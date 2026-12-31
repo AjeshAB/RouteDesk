@@ -1,0 +1,76 @@
+# RouteDesk backend
+
+The API, in Rust with Axum and PostgreSQL. See [docs/architecture.md](../docs/architecture.md) for how it works and [AGENTS.md](../AGENTS.md) for the rules of the code.
+
+## Set up
+
+```sh
+docker compose up -d        # in the repository root
+cp .env.example .env        # every setting is explained in the file
+cargo run --bin create_admin -- you@example.com "Your Name"
+cargo run
+```
+
+`create_admin` prints a temporary password. Run it again with another email if nobody can log in as Admin any more.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `cargo run` | Starts the API on port 8080 and applies new migrations |
+| `cargo run --bin create_admin -- <email> <name>` | Creates an Admin |
+| `cargo run --bin export_openapi` | Prints the description of the API |
+| `cargo test --workspace` | Runs all tests. Needs the database, and gives each test its own copy |
+| `cargo clippy --workspace --all-targets` | Looks for mistakes |
+| `cargo sqlx prepare --workspace -- --all-targets` | Updates `.sqlx` after a query changed |
+
+The last one needs `cargo install sqlx-cli --no-default-features --features postgres,rustls`, and a database with all migrations: start the API once, or run `sqlx migrate run`.
+
+## Layout
+
+```
+migrations/            numbered SQL files, applied in order
+crates/
+  common/              settings, password hashing, random secrets
+  domain/              rules and record types
+    src/access/        modules, permissions and the signed-in person
+  db/                  SQL, one file per record type
+  integrations/        email
+  services/            use cases, one file each
+  api/
+    src/routes/        one folder per feature, one file per endpoint
+    src/extractors/    reading the login, the input and the visitor's address
+    src/middleware/    checks on every request
+    src/bin/           command line tools
+    tests/             tests of the whole API
+```
+
+## Errors
+
+Every error has the same shape. `fields` is only there when input was not valid.
+
+```json
+{
+  "code": "validation",
+  "message": "Please check the highlighted fields.",
+  "fields": { "email": "Another user already has this email address." }
+}
+```
+
+## Connecting a mail server
+
+Emails go through the `Mailer` trait in `crates/integrations/src/mail`. `LogMailer` writes them to the log. To send them for real:
+
+1. Add an `SmtpMailer` in a new file there that implements `Mailer`.
+2. Add its settings to `AppConfig` and `.env.example`.
+3. Use it in `crates/api/src/main.rs` in place of `LogMailer`.
+
+## Common problems
+
+**`setting DATABASE_URL is missing`**: copy `.env.example` to `.env`, and run commands from the `backend` folder.
+
+**A changed query does not compile with "no cached data"**: start the database, or run the `prepare` command above.
+
+**Every change is refused with `foreign_origin`**: `APP_ORIGIN` must be exactly the address in the browser, including the port. `localhost` and `127.0.0.1` count as different.
+
+**Login works but the next page asks to log in again**: `COOKIE_SECURE=true` needs HTTPS. Set it to `false` for local work.

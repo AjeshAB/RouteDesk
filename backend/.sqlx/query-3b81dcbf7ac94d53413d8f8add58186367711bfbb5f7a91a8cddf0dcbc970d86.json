@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"count!\"\n           FROM sessions\n           JOIN users ON users.id = sessions.user_id\n           WHERE sessions.revoked_at IS NULL\n             AND sessions.expires_at > now()\n             AND sessions.last_seen_at > $1\n             AND users.is_active\n             AND ($2::text IS NULL\n                  OR strpos(lower(users.full_name), lower($2)) > 0\n                  OR strpos(users.email, lower($2)) > 0\n                  OR strpos(sessions.ip, $2) > 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3b81dcbf7ac94d53413d8f8add58186367711bfbb5f7a91a8cddf0dcbc970d86"
+}

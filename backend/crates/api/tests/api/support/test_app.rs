@@ -1,0 +1,114 @@
+//! An API with its own database and an inbox that can be inspected.
+
+use std::sync::Arc;
+
+use api::{AppState, HttpSettings, build_router};
+use axum::Router;
+use domain::{access::Portal, roles::RoleInput, sessions::SessionPolicy, users::UserInput};
+use integrations::mail::MemoryMailer;
+use services::AppContext;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use super::TestClient;
+
+/// Password of every user made by [`TestApp::add_user`].
+pub const PASSWORD: &str = "a perfectly fine password";
+
+/// The API under test.
+pub struct TestApp {
+    /// Its database.
+    pub pool: PgPool,
+    /// Every email it "sent".
+    pub mailer: Arc<MemoryMailer>,
+    router: Router,
+}
+
+impl TestApp {
+    /// Builds the API on a database prepared by `#[sqlx::test]`.
+    pub fn new(pool: PgPool) -> Self {
+        let mailer = Arc::new(MemoryMailer::default());
+        let state = AppState {
+            http: HttpSettings {
+                app_origin: "http://app.test".to_owned(),
+                cookie_secure: false,
+                trusted_proxy_hops: 1,
+            },
+            ctx: AppContext {
+                pool: pool.clone(),
+                mailer: mailer.clone(),
+                app_origin: "http://app.test".to_owned(),
+                session_policy: SessionPolicy::new(24, 30),
+            },
+        };
+        Self {
+            pool,
+            mailer,
+            router: build_router(state),
+        }
+    }
+
+    /// A visitor who is not logged in.
+    pub fn visitor(&self) -> TestClient {
+        TestClient::new(self.router.clone())
+    }
+
+    /// Finds a preset role.
+    pub async fn role_id(&self, name: &str) -> Uuid {
+        sqlx::query_scalar("SELECT id FROM roles WHERE name = $1")
+            .bind(name)
+            .fetch_one(&self.pool)
+            .await
+            .unwrap()
+    }
+
+    /// Adds a role with exactly these permissions.
+    pub async fn add_role(&self, name: &str, permissions: &[&str]) -> Uuid {
+        let keys: Vec<String> = permissions.iter().map(|key| (*key).to_owned()).collect();
+        let input = RoleInput::new(name, "", &keys, Portal::Operations).unwrap();
+        let id = Uuid::now_v7();
+        let mut conn = self.pool.acquire().await.unwrap();
+        db::roles::insert(&mut conn, id, Portal::Operations, &input)
+            .await
+            .unwrap();
+        id
+    }
+
+    /// Adds an active user with [`PASSWORD`].
+    pub async fn add_user(&self, email: &str, role_id: Uuid) -> Uuid {
+        let input = UserInput::new(email, "Test Person", true, vec![role_id]).unwrap();
+        let hash = common::security::hash_password(PASSWORD).unwrap();
+        let id = Uuid::now_v7();
+        let mut conn = self.pool.acquire().await.unwrap();
+        db::users::insert(&mut conn, id, &input, &hash)
+            .await
+            .unwrap();
+        db::users::set_password(&mut conn, id, &hash, false)
+            .await
+            .unwrap();
+        id
+    }
+
+    /// Adds a user with a new role and logs them in.
+    pub async fn signed_in_with(&self, email: &str, permissions: &[&str]) -> TestClient {
+        let role_id = self
+            .add_role(&format!("Role of {email}"), permissions)
+            .await;
+        self.add_user(email, role_id).await;
+        self.logged_in(email).await
+    }
+
+    /// Adds an Admin and logs them in.
+    pub async fn admin(&self) -> TestClient {
+        self.add_user("admin@example.com", self.role_id("Admin").await)
+            .await;
+        self.logged_in("admin@example.com").await
+    }
+
+    /// Logs in an existing user on a new device.
+    pub async fn logged_in(&self, email: &str) -> TestClient {
+        let mut client = self.visitor();
+        client.login(email, PASSWORD).await.expect(204);
+        client
+    }
+}

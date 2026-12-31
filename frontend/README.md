@@ -1,0 +1,54 @@
+# RouteDesk frontend
+
+The website for both portals, in Next.js and TypeScript. See [AGENTS.md](../AGENTS.md) for the rules of the code.
+
+## Set up
+
+Start the [backend](../backend/README.md) first, then:
+
+```sh
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. If the API is not on `http://127.0.0.1:8080`, copy `.env.example` to `.env.local` and set `API_URL`. `npm run build` stores this address, so set it before building too.
+
+## Commands
+
+| Command                                         | What it does                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                                   | Starts the website and reloads on changes                    |
+| `npm run build`, `npm start`                    | Builds and runs the production version                       |
+| `npm run lint`, `npm run typecheck`, `npm test` | Checks                                                       |
+| `npm run format`                                | Formats all files                                            |
+| `npm run api:generate`                          | Updates the API client after the backend changed. Needs Rust |
+
+## Layout
+
+```
+src/
+  app/                  pages only
+    (auth)/             login and passwords
+    (operations)/       operations portal
+    (customer)/         customer portal
+  features/<feature>/   components, data hooks and rules of one feature
+  components/ui/        buttons, fields, tables and other shared parts
+  components/layout/    frame of the portals, and the menu
+  lib/api/generated/    API client. Generated, do not edit
+  lib/auth/             who is signed in and what they may do
+  styles/globals.css    colours, corners and type
+```
+
+## How things work
+
+**Loading data.** Client components use hooks such as `useUsers`, built on TanStack Query. `unwrap` turns an API answer into data or an `ApiError`, whose `fields` go straight to the form fields.
+
+**Protecting pages.** Each portal's layout calls `requirePortal`, and pages wrap their content in `RequirePermission`. This decides what people see. The API checks everything again.
+
+**The look.** Use the names from `globals.css`, such as `bg-panel` and `text-ink-muted`, not fixed colours. Strong colour is reserved for link status.
+
+## Common problems
+
+**"RouteDesk is not available right now"**: the API is not running, or `API_URL` is wrong.
+
+**Saving or logging in is refused with "This request did not come from RouteDesk"**: open the site at the address in the backend's `APP_ORIGIN`.
