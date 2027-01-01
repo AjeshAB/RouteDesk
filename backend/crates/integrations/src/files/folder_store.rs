@@ -7,8 +7,8 @@ use object_store::local::LocalFileSystem;
 
 use super::{FileStore, FileStoreError, object};
 
-/// Keeps files in a folder. For development: a folder has no copies elsewhere
-/// and cannot be shared by several servers.
+/// Keeps files in a folder. For development or a single server: a folder has no
+/// copies elsewhere and cannot be shared by several servers.
 #[derive(Debug)]
 pub struct FolderStore(LocalFileSystem);
 

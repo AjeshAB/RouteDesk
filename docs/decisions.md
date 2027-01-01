@@ -113,3 +113,7 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Screen preferences in cookies, not in the browser's storage.** The server reads a cookie before it draws the page, so a dark page never flashes white first. Nothing has to be stored with the account.
 
 **Blue for neutral states, although the product is emerald.** "Planned" in emerald would look the same as "Active" in green.
+
+**Open core: MIT, and a folder for paid features.** Anyone can use, change and host the core. A separate folder makes it plain which licence applies to a file. Contributors keep their copyright and sign nothing, because MIT already allows the core to be used together with paid code.
+
+**Self-hosting builds the images on the server.** Ready-made images would be quicker to install, but have to be published and kept safe. They can follow with the first numbered release.

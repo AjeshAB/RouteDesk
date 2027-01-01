@@ -1,0 +1,35 @@
+# Features
+
+Everything RouteDesk can do today. Add a line here when you build something new.
+
+- Login, logout, automatic session renewal, forgotten and changed passwords
+- Users, with one or more roles each
+- Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery Masters, Feasibility Challengers, Network Warriors and Sales Team exist from the start
+- Tickets for new connections, faults, payments and other requests, about a link, location or project, each with a team, people, files and a timeline of notes, calls, visits and changes
+- Ticket settings on screen: your own statuses, types, priorities and timeline entries, which status can follow which, and what must be filled in first
+- A ticket board with drag and drop, and a list with groups. Both have filters on any field, sorting and their own columns. Views are saved for oneself, shared with all staff or pinned to the menu
+- Changes to many tickets at once, tags, merging of repeated tickets and an Excel download
+- A ticket for each new connection, which follows the link from team to team until it is live, and the tickets on every link, location and project page
+- Customers raise tickets, answer, add files and see where they stand in their portal. Notes stay with staff
+- One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
+- Roles with any mix of permissions, chosen module by module, and role sets
+- Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
+- Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
+- Everything about a link from the first request to its end: about 65 optional details, equipment, contacts and a stage that moves from request to live
+- Wi-Fi, router and portal passwords, encrypted, with a record of everyone who looked at one
+- ISPs with their support contacts, and a settings page for the lists that forms offer
+- Prices and ISP costs on a link, location or project, with the margin per month: once, monthly, every 3 months, yearly or any other period, with discounts
+- Invoices that are made on the day they are due, with GST, numbers without gaps, PDF download, credit notes and payments
+- Tax rates, service codes and your own companies as settings, so another country needs no new code
+- Importing locations and links from Excel, with a check that lists every mistake before anything is saved
+- Form fields that can be hidden, required or added on screen, also from a stage of the installation on
+- Alerts for late installations, ending contracts and warranties, and unpaid invoices, with rules for the company, a project, a location or a link
+- Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
+- Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
+- Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs
+- A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
+- Logged-in devices, which an administrator can log out from a distance
+- A history of who changed what
+- Light and dark mode, which follow the device or each person's own choice, and a menu that folds to its icons
+
+Emails are not sent yet. They are written to the log of the API. See [Connecting a mail server](../backend/README.md#connecting-a-mail-server).

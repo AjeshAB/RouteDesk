@@ -4,7 +4,8 @@
     "title": "RouteDesk API",
     "description": "Signed-in endpoints use the session cookie set by the login endpoint.",
     "license": {
-      "name": ""
+      "name": "MIT",
+      "identifier": "MIT"
     },
     "version": "0.1.0"
   },
