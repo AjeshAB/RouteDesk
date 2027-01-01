@@ -5,7 +5,7 @@ use domain::{
         Actor,
         catalogue::{
             alerts, charges, customer_invoices, devices, isp_payments, isps, links, locations,
-            projects, roles, settings, teams, tickets, users,
+            noc_wall, projects, roles, settings, teams, tickets, users,
         },
     },
     change_log::{EntityType, HistoryEntry},
@@ -37,6 +37,7 @@ pub async fn list_history(
         EntityType::Link => links::VIEW,
         EntityType::Ticket => tickets::VIEW,
         EntityType::TicketView => tickets::SHARE_VIEWS,
+        EntityType::NocWallFilter => noc_wall::SHARE_FILTERS,
         EntityType::TicketSetting => tickets::CONFIGURE,
         EntityType::Price => charges::VIEW,
         EntityType::Cost => charges::VIEW_COSTS,

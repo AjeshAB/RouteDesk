@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Ticket,
+  Tv,
   UsersRound,
   Users,
   Wallet,
@@ -152,6 +153,12 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           href: "/operations/monitoring",
           icon: Activity,
           permission: "monitoring.view",
+        },
+        {
+          label: "NOC wall",
+          href: "/operations/noc-wall",
+          icon: Tv,
+          permission: "noc_wall.view",
         },
         {
           label: "Uptime report",

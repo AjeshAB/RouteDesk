@@ -1,0 +1,268 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.project_id, projects.name AS project_name, links.location_id,\n                  locations.name AS location_name, monitoring.status AS \"status!\",\n                  monitoring.status_since AS \"status_since?\", own_address AS \"own_address?\",\n                  static_ipv4 AS \"static_ipv4?\", last_checked_at AS \"last_checked_at?\",\n                  last_replied_at AS \"last_replied_at?\",\n                  (SELECT coalesce(jsonb_agg(jsonb_build_array(checked_at, avg_ms,\n                              (sent - received) * 100.0 / greatest(sent, 1))\n                              ORDER BY checked_at), '[]')\n                   FROM (SELECT checked_at, avg_ms, sent, received FROM link_checks\n                         WHERE link_id = links.id\n                         ORDER BY checked_at DESC LIMIT 30) AS latest)\n                      AS \"recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>\",\n                  -- Another link at the location works, even if badly.\n                  EXISTS (SELECT 1 FROM link_monitoring AS other\n                          JOIN links AS other_link ON other_link.id = other.link_id\n                          WHERE other_link.location_id = links.location_id\n                            AND other_link.id <> links.id\n                            AND other_link.stage NOT IN ('terminated', 'not_feasible')\n                            AND other.status IN ('up', 'weak')) AS \"location_works!\",\n                  ticket.id AS \"ticket_id?\", ticket.code AS \"ticket_code?\",\n                  ticket.subject AS \"ticket_subject?\", ticket.status_name AS \"ticket_status?\",\n                  ticket.status_colour AS \"ticket_colour?\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           -- The ticket about this outage first, then the newest open one.\n           LEFT JOIN LATERAL (\n               SELECT tickets.id, tickets.code, tickets.subject,\n                      ticket_statuses.name AS status_name, ticket_statuses.colour AS status_colour\n               FROM tickets\n               JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id\n               WHERE $9 AND tickets.link_id = links.id AND tickets.resolved_at IS NULL\n                 AND tickets.merged_into_id IS NULL\n               ORDER BY tickets.link_down_since IS NOT NULL DESC, tickets.created_at DESC\n               LIMIT 1) AS ticket ON TRUE\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, NULL))\n             AND monitoring.status IN ('down', 'weak')\n             AND ($8::text IS NULL OR monitoring.status = $8)\n           ORDER BY monitoring.status = 'weak',\n                    CASE WHEN $10 = 'longest' THEN monitoring.status_since END,\n                    CASE WHEN $10 = 'newest' THEN monitoring.status_since END DESC,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $11",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "isp_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "project_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "location_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "status_since?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status_since"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "own_address?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "own_address"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "static_ipv4?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "static_ipv4"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "last_checked_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "last_checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "last_replied_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "last_replied_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "location_works!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "ticket_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "ticket_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "ticket_subject?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "ticket_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "ticket_colour?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "colour"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "77714e78f61b3e80e50b6a9fbc87d07860d15f954623f205ab88048c34752a17"
+}
