@@ -51,6 +51,8 @@ flowchart TD
 
 **Stored passwords.** Each is encrypted with AES-256-GCM, using the key in `SECRETS_KEY`, and tied to its own record so that it cannot be swapped with another. They live in a table of their own, never appear in lists or the history, and are sent only when someone with permission asks for one. That is recorded. Wi-Fi passwords have a separate permission, because more people need them.
 
+**Fields without code.** Under Settings > Form fields, an administrator hides or requires a detail, or adds one. Hidden details keep their values. Custom ones are stored next to the others under `extra_<id>`. Code never reads the catalogue directly: `services/src/shared/fields.rs` loads `RecordFields`, which is the catalogue with these settings applied. A link cannot move on to a stage while a detail that is required there is missing.
+
 ## Prices, tax and invoices
 
 ```mermaid
@@ -105,3 +107,20 @@ Rules that keep this safe:
 - Only an Admin can manage Admins, and the last active Admin cannot be removed.
 - Nobody can change their own roles or deactivate themselves.
 - Permissions for modules that are not built yet can already be given. They take effect when the module arrives.
+
+## Alerts
+
+```mermaid
+flowchart LR
+    Dates[Dates in the records] --> Run[Timer, every minute]
+    Rules[Closest rule] --> Run
+    Run --> Alert
+    Alert --> Screen[Alerts page]
+    Alert --> Emails[alert_emails] --> Mailer
+```
+
+- `domain/src/alerts/event.rs` lists what can happen. Each event has a rule of the company. A project, location or link can have its own, which replaces it as a whole.
+- `services/src/alerts/run_alerts.rs` compares dates with the rules, opens what is new, closes what is no longer true, and decides with `next_step` whether to tell people, remind them or wait for the time window. An alert has a key, so running this again does not repeat it.
+- Emails are first stored together with the alert and then sent, so none is lost while the mail server is away.
+- Events of live links have rules already. Live monitoring only has to open and close alerts for them. The rest of the way is the same.
+- Customers are reached through the contacts of their own project, never through a role, because a role would reach all customers.

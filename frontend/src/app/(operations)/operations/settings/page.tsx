@@ -17,9 +17,14 @@ export default function SettingsPage() {
         title="Settings"
         description="Your company, tax rates, and the choices that forms offer."
         actions={
-          <ButtonLink href="/operations/settings/fields">
-            Form fields
-          </ButtonLink>
+          <>
+            <ButtonLink href="/operations/settings/fields">
+              Form fields
+            </ButtonLink>
+            <ButtonLink href="/operations/settings/alerts">
+              Alert rules
+            </ButtonLink>
+          </>
         }
       />
       <div className="grid items-start gap-4 xl:grid-cols-2">

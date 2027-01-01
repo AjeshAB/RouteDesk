@@ -33,7 +33,9 @@ These rules apply to everyone who changes code here, people and AI agents alike.
 
 **Add a module or permission.** Add a file in `backend/crates/domain/src/access/catalogue/` and list it in `mod.rs`. The role editor picks it up by itself. When its pages exist, add them to `frontend/src/components/layout/navigation.ts`.
 
-**Add an optional detail** to a project, location, ISP, link or device. Add one line in `backend/crates/domain/src/fields/catalogue/`. The form, the page, the checks and the history pick it up. Mark it `.internal()` if customers must not see it. Never change the key of an existing one.
+**Add a built-in detail** to a project, location, ISP, link or device. Add one line in `backend/crates/domain/src/fields/catalogue/`. The form, the page, the checks and the history pick it up. Mark it `.internal()` if customers must not see it. Never change the key of an existing one. What only one company needs is a custom field, added under Settings > Form fields without code.
+
+**Add an alert.** Add the event with its conditions and wording in `backend/crates/domain/src/alerts/event.rs`, and its starting rule in a migration. If it follows from dates in the records, add a query to `db/src/alert_facts.rs`. New rules must not email customers by themselves.
 
 **Change the database.** Add a new numbered file in `backend/migrations`. Never edit one that has been merged.
 

@@ -7,6 +7,7 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
+import { AlertRulesPanel } from "@/features/alerts/alert-rules-panel";
 import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
@@ -71,6 +72,7 @@ export function LinkPage({ id }: { id: string }) {
       <EquipmentPanel linkId={id} canEdit={canEdit} />
       <ContactsPanel owner={{ kind: "link", id }} canEdit={canEdit} />
       <DetailsView record="link" details={link.details} />
+      <AlertRulesPanel owner={{ kind: "link", id }} />
       <HistoryPanel entityType="link" id={id} />
     </>
   );

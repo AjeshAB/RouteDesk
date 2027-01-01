@@ -1,10 +1,7 @@
 //! `GET /api/alerts`
 
 use axum::{Json, extract::State};
-use domain::{
-    alerts::Alert,
-    shared::{Page, PageRequest},
-};
+use domain::{alerts::Alert, shared::PageRequest};
 use serde::{Deserialize, Serialize};
 use services::alerts;
 use utoipa::{IntoParams, ToSchema};
@@ -32,8 +29,13 @@ pub struct ListAlertsQuery {
 #[derive(Serialize, ToSchema)]
 pub struct AlertsResponse {
     /// The alerts, newest first.
-    #[serde(flatten)]
-    page: Page<Alert>,
+    items: Vec<Alert>,
+    /// How many there are on all pages.
+    total: i64,
+    /// This page's number, starting at 1.
+    page: u32,
+    /// Rows per page.
+    page_size: u32,
     /// How many are still true and were not seen, on all pages.
     unread: i64,
 }
@@ -54,7 +56,10 @@ pub async fn list_alerts(
     let page = PageRequest::new(query.page, query.page_size);
     let list = alerts::list_alerts(&state.ctx, &actor, query.only_open, page).await?;
     Ok(Json(AlertsResponse {
-        page: list.page,
+        items: list.page.items,
+        total: list.page.total,
+        page: list.page.page,
+        page_size: list.page.page_size,
         unread: list.unread,
     }))
 }
