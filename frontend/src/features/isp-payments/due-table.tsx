@@ -129,7 +129,7 @@ export function DueTable({
         }
       />
       {canCreate && dues.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="bg-panel sticky bottom-0 flex flex-wrap items-center gap-3 py-3">
           <Button
             look="primary"
             disabled={ticked.length === 0 || problem !== null}

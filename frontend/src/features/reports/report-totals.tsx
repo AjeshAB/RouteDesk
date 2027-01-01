@@ -9,7 +9,7 @@ export function ReportTotals({ sums }: { sums: ReportSums }) {
     {
       label: "ISP costs",
       amount: sums.isp_costs,
-      note: "Payments, less refunds",
+      note: "Less refunds",
     },
     {
       label: "Expenses",

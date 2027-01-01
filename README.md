@@ -28,10 +28,13 @@ A platform for managing internet connections across many customer sites: live li
 - ISPs with their support contacts, and a settings page for the lists that forms offer
 - Prices and ISP costs on a link, location or project, with the margin per month: once, monthly, every 3 months, yearly or any other period, with discounts
 - Invoices that are made on the day they are due, with GST, numbers without gaps, PDF download, credit notes and payments
+- ISP payments: what each ISP has to be paid and when, worked out from the costs, with payments, payment proofs, ISP invoices, income tax held back, rejections and refunds
+- Expenses of the office and one-off payments for locations, with receipts and sums
+- A finance report with income, costs and margin by project, location, ISP or month, based on the due, payment, activation or commencement date, with an Excel download
 - Tax rates, service codes and your own companies as settings, so another country needs no new code
 - Importing locations and links from Excel, with a check that lists every mistake before anything is saved
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
-- Alerts for late installations, ending contracts and warranties, and unpaid invoices, with rules for the company, a project, a location or a link
+- Alerts for late installations, ending contracts and warranties, unpaid invoices and ISP payments that are due, with rules for the company, a project, a location or a link
 - Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
 - Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
 - Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs

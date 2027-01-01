@@ -22,7 +22,10 @@ export function ExpenseTotals({
           >
             <StatTile label="This month" value={money(total.this_month)} />
             <StatTile label="Last month" value={money(total.last_month)} />
-            <StatTile label="This year" value={money(total.this_year)} />
+            <StatTile
+              label="This financial year"
+              value={money(total.this_year)}
+            />
             <StatTile
               label={isFiltered ? "All that match" : "All time"}
               value={money(total.listed)}
