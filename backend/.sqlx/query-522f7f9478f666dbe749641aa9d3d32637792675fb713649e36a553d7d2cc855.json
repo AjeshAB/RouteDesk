@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT charge_id AS \"charge_id!\", period_start, period_end\n           FROM invoice_lines\n           JOIN invoices ON invoices.id = invoice_lines.invoice_id\n           WHERE invoices.project_id = $1 AND holds_period AND charge_id IS NOT NULL\n           ORDER BY period_start",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "charge_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "charge_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "period_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "period_start"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "period_end",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "period_end"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "522f7f9478f666dbe749641aa9d3d32637792675fb713649e36a553d7d2cc855"
+}

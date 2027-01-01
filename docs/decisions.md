@@ -23,3 +23,13 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Passwords for routers are encrypted, not hashed.** People have to read them again. The key is in the settings and not in the database, so a stolen backup is not enough. Each row notes which key was used, so that keys can be changed later.
 
 **Countries, states and tax numbers are data.** India is filled in. Another country is a few rows, not new code.
+
+**Invoices are made by the API itself, on a timer.** The work is small and safe to repeat, so a separate program or a queue would only be one more thing to run. It can move to the monitoring worker later, because it is an ordinary service.
+
+**Drafts wait for approval by default.** An invoice cannot be changed once it has a number. A customer can be switched to automatic when the prices have proved right.
+
+**PDFs are drawn in Rust with `krilla`.** The alternative was printing a web page with a headless browser, which needs several hundred megabytes and a second program on the server. Noto Sans is inside the program because the standard PDF fonts have no rupee sign. It covers Latin, Greek and Cyrillic letters. Names in Malayalam or Hindi need another font.
+
+**No invoice without a state.** If the state of a site is missing, the project shows what to fill in. Guessing would put the wrong tax on a legal document.
+
+**Ending a link does not change invoices that exist.** If it was paid in advance, someone decides whether to give money back, and writes a credit note.

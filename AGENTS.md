@@ -11,6 +11,7 @@ These rules apply to everyone who changes code here, people and AI agents alike.
   - `services` check permission first, apply the rules and own the transaction. No SQL, no HTTP.
   - `db` holds all SQL. No rules.
   - `domain` holds the rules as plain code, without SQL or HTTP.
+  - `documents` draws PDF files from records that a service loaded.
 - **Frontend pages in `src/app` only put components together.** Logic goes in `src/features/<feature>`, and parts used by several features in `src/components/ui`.
 - **Reuse before adding.** Look in `domain/src/shared`, `services/src/shared` and `components/ui` first. When something is needed a second time, move it to a shared place instead of copying it.
 
@@ -37,6 +38,10 @@ These rules apply to everyone who changes code here, people and AI agents alike.
 **Change the database.** Add a new numbered file in `backend/migrations`. Never edit one that has been merged.
 
 **Change a query.** Run `cargo sqlx prepare --workspace -- --all-targets` in `backend` and commit `.sqlx`.
+
+**Change a tax rate.** Never in code. Rates are data under Settings. A new country needs rows in `countries` and `regions`, and tax categories.
+
+**Work with money.** Use whole hundredths and the helpers in `domain/src/shared/money.rs`. Never use floating-point numbers. An issued invoice must never change: correct it with a credit note.
 
 **Change an endpoint.** Run `npm run api:generate` in `frontend` and commit the result. Never edit `src/lib/api/generated` by hand.
 

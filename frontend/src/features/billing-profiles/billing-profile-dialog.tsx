@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api/api-error";
 import type { BillingProfile, BillingProfileInput } from "@/lib/api/generated";
 import { useFormState } from "@/lib/use-form-state";
 
+import { BillingRulesFields } from "./billing-rules-fields";
 import { useSaveBillingProfile } from "./use-save-billing-profile";
 
 /** Who invoices are addressed to. */
@@ -80,6 +81,11 @@ export function BillingProfileDialog({
           // The currency follows the country unless someone sets it.
           if (name === "country_code") setValue("currency", null);
         }}
+      />
+      <BillingRulesFields
+        value={values.rules ?? {}}
+        errors={error?.fields}
+        onChange={(rules) => setValue("rules", rules)}
       />
       <DetailsForm
         record="billing_profile"

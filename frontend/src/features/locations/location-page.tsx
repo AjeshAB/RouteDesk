@@ -8,6 +8,7 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { useCan } from "@/features/auth/current-user-provider";
+import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
 import { HistoryPanel } from "@/features/history/history-panel";
@@ -77,6 +78,7 @@ export function LocationPage({ id }: { id: string }) {
           }
         />
       )}
+      <ChargesPanel owner={{ kind: "location", id }} />
       <ContactsPanel owner={{ kind: "location", id }} canEdit={canEdit} />
       <DetailsView record="location" details={location.details} />
       <HistoryPanel entityType="location" id={id} />

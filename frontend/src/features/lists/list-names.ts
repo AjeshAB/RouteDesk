@@ -17,6 +17,10 @@ export const LIST_NAMES: Record<
     title: "Equipment types",
     description: "Devices that belong to a link.",
   },
+  charge_type: {
+    title: "Charge types",
+    description: "What customers pay for, and what ISPs charge.",
+  },
   location_type: {
     title: "Location types",
     description: "Kinds of sites.",

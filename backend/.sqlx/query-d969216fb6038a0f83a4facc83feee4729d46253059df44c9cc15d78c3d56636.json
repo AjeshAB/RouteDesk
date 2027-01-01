@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT line_id, name, rate_bp, amount\n         FROM invoice_line_taxes\n         JOIN invoice_lines ON invoice_lines.id = invoice_line_taxes.line_id\n         WHERE invoice_id = $1\n         ORDER BY invoice_line_taxes.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "line_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_line_taxes",
+            "name": "line_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoice_line_taxes",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "rate_bp",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "invoice_line_taxes",
+            "name": "rate_bp"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_line_taxes",
+            "name": "amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d969216fb6038a0f83a4facc83feee4729d46253059df44c9cc15d78c3d56636"
+}

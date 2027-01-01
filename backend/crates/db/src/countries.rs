@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use chrono::NaiveDate;
 use domain::places::{Country, Region};
 use sqlx::PgConnection;
 
@@ -34,10 +35,22 @@ pub async fn tax_number_fits(
     .await
 }
 
+/// Which day it is in a country right now.
+pub async fn today(conn: &mut PgConnection, country: &Country) -> sqlx::Result<NaiveDate> {
+    sqlx::query_scalar!(
+        r#"SELECT (now() AT TIME ZONE $1::text)::date AS "today!""#,
+        country.time_zone
+    )
+    .fetch_one(conn)
+    .await
+}
+
 /// Loads countries. With `code`, only that one.
 async fn select(conn: &mut PgConnection, code: Option<&str>) -> sqlx::Result<Vec<Country>> {
     let countries = sqlx::query!(
-        "SELECT code, name, currency, tax_number_label, tax_number_pattern FROM countries
+        "SELECT code, name, currency, tax_number_label, tax_number_pattern,
+                time_zone, fiscal_year_start_month
+         FROM countries
          WHERE $1::text IS NULL OR code = $1
          ORDER BY name",
         code
@@ -45,7 +58,7 @@ async fn select(conn: &mut PgConnection, code: Option<&str>) -> sqlx::Result<Vec
     .fetch_all(&mut *conn)
     .await?;
     let regions = sqlx::query!(
-        "SELECT country_code, code, name, tax_prefix FROM regions
+        "SELECT country_code, code, name, tax_prefix, is_territory FROM regions
          WHERE $1::text IS NULL OR country_code = $1
          ORDER BY name",
         code
@@ -62,6 +75,7 @@ async fn select(conn: &mut PgConnection, code: Option<&str>) -> sqlx::Result<Vec
                 code: row.code,
                 name: row.name,
                 tax_prefix: row.tax_prefix,
+                is_territory: row.is_territory,
             });
     }
     Ok(countries
@@ -73,6 +87,8 @@ async fn select(conn: &mut PgConnection, code: Option<&str>) -> sqlx::Result<Vec
             currency: row.currency,
             tax_number_label: row.tax_number_label,
             tax_number_pattern: row.tax_number_pattern,
+            time_zone: row.time_zone,
+            fiscal_year_start_month: row.fiscal_year_start_month.unsigned_abs(),
         })
         .collect())
 }

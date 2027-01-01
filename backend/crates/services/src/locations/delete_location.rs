@@ -10,7 +10,7 @@ use uuid::Uuid;
 use super::shared::load_location;
 use crate::{
     AppContext, ServiceResult,
-    shared::{explain_constraint, record_change},
+    shared::{explain_constraints, record_change},
 };
 
 /// Removes a location without links.
@@ -19,14 +19,14 @@ pub async fn delete_location(ctx: &AppContext, actor: &Actor, id: Uuid) -> Servi
     let mut tx = ctx.pool.begin().await?;
     let before = load_location(&mut tx, actor, id).await?;
     db::locations::delete(&mut tx, id).await.map_err(|error| {
-        explain_constraint(
+        explain_constraints(
             error,
-            "links_location_fkey",
+[("links_location_fkey",
             DomainError::Conflict(
                 "This location still has links. Remove them first, or close the location instead."
                     .to_owned(),
-            ),
-        )
+            ),),
+("invoice_lines_charge_fkey", DomainError::Conflict("This location is on an invoice. Close it instead, which keeps its records.".to_owned())),],)
     })?;
     record_change(
         &mut tx,

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invoices\n         SET number = $2, issued_on = $3, due_on = $4, seller = $5, buyer = $6, note = $7,\n             tax = (SELECT coalesce(sum(amount), 0) FROM invoice_line_taxes\n                    JOIN invoice_lines ON invoice_lines.id = invoice_line_taxes.line_id\n                    WHERE invoice_lines.invoice_id = $1)\n         WHERE id = $1 AND number IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Jsonb",
+        "Jsonb",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c5e2fe2d0f84b18abd5ab605d47febdea717d0bd04094ea856eb52b7bfd34624"
+}

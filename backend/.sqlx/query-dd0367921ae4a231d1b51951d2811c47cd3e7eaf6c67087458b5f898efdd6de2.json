@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT coalesce(charges.project_id, locations.project_id) AS \"id!\"\n           FROM charges\n           LEFT JOIN links ON links.id = charges.link_id\n           LEFT JOIN locations ON locations.id = coalesce(charges.location_id, links.location_id)\n           WHERE charges.side = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "dd0367921ae4a231d1b51951d2811c47cd3e7eaf6c67087458b5f898efdd6de2"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM tax_rates WHERE category_id = $1 AND valid_from = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ff7b964cf528b9b79b5c8118d9c10856ab3fff7d7030ad578ba2ae721ccd7614"
+}

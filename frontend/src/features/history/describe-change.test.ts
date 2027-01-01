@@ -17,6 +17,19 @@ test("fields are named the way the forms name them", () => {
   ]);
 });
 
+test("amounts and percentages are written for people", () => {
+  const changes = {
+    "Internet plan: amount": { from: 200000, to: 250050 },
+    "Internet plan: discount_bp": { from: 0, to: 1050 },
+    "Payment: method": { from: null, to: "bank_transfer" },
+  };
+  expect(describeChanges(changes, {})).toEqual([
+    { label: "Internet plan: Amount", from: "2000.00", to: "2500.50" },
+    { label: "Internet plan: Discount", from: "0%", to: "10.5%" },
+    { label: "Payment: Method", from: "", to: "bank transfer" },
+  ]);
+});
+
 test("a line without fields is fine", () => {
   expect(describeChanges(null, {})).toEqual([]);
 });

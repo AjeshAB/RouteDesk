@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sellers SET is_default = FALSE WHERE is_default",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "09ebe4ba03f8dadf52f5f2a7f00f4aa0123c4e53c356a0de9b5920ef7c5e46ea"
+}

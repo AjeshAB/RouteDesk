@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tax_rates (category_id, valid_from, situation, position, name, rate_bp)\n         SELECT $1, $2, situation, position, name, rate_bp\n         FROM unnest($3::text[], $4::text[], $5::int[])\n              WITH ORDINALITY AS rate (situation, name, rate_bp, position)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "TextArray",
+        "TextArray",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d961832e411b4a953c1c911decf426cf713d24d793070fc50f83b72d59736195"
+}

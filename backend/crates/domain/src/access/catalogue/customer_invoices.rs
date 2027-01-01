@@ -30,13 +30,13 @@ pub(super) const MODULE: Module = Module {
         Action {
             permission: CREATE,
             label: "Create",
-            description: "Create an invoice",
+            description: "Prepare drafts of invoices that are due",
             audience: Audience::Operations,
         },
         Action {
             permission: EDIT,
             label: "Edit",
-            description: "Change, verify or update the status of an invoice",
+            description: "Issue invoices, take them back and record payments",
             audience: Audience::Operations,
         },
         Action {

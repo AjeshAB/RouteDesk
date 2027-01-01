@@ -1,9 +1,14 @@
 //! Shared set-up for the tests.
 
+mod billing;
 mod records;
 mod test_app;
 mod test_client;
 
+pub use billing::{
+    BilledProject, add_billed_project, add_charge, add_example_charges, add_seller, months_later,
+    profile_details, quarterly, run_billing, seller_details, today,
+};
 pub use records::{
     add_link, add_location, add_project, id_of, link_details, location_details, option_id,
 };

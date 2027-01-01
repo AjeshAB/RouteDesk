@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tax_categories\n         SET name = $2, service_code = $3, place_rule = $4, is_active = $5\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dc7bf67564b2712e5a383c25ee7e304546b06545c3cad86a638ffaf8345b4136"
+}

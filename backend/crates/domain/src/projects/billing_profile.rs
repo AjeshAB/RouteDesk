@@ -5,6 +5,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
+    charges::BillingRules,
     fields::{Details, RecordKind},
     places::Country,
     shared::{DomainError, Validator, tidy, tidy_required},
@@ -37,6 +38,8 @@ pub struct BillingProfile {
     pub currency: String,
     /// Where invoices are sent.
     pub invoice_emails: Vec<String>,
+    /// How it is invoiced.
+    pub rules: BillingRules,
     /// Optional details.
     pub details: Details,
 }
@@ -63,6 +66,9 @@ pub struct BillingProfileInput {
     /// Where invoices are sent.
     #[serde(default)]
     pub invoice_emails: Vec<String>,
+    /// How it is invoiced.
+    #[serde(default)]
+    pub rules: BillingRules,
     /// Optional details.
     #[serde(default)]
     pub details: Details,
@@ -95,12 +101,11 @@ impl BillingProfileInput {
             details: self
                 .details
                 .checked(RecordKind::BillingProfile, &mut validator)?,
+            rules: self.rules,
             country_code: self.country_code,
         };
-        let region = country.and_then(|country| {
-            let code = input.region_code.as_ref()?;
-            country.regions.iter().find(|region| region.code == *code)
-        });
+        input.rules.check(&mut validator);
+        let region = country.and_then(|country| country.region(input.region_code.as_deref()?));
         let prefix = region.and_then(|region| region.tax_prefix.as_deref());
         validator
             .text("legal_name", &input.legal_name, 200)
@@ -156,10 +161,13 @@ mod tests {
             currency: "INR".to_owned(),
             tax_number_label: "GST number".to_owned(),
             tax_number_pattern: None,
+            time_zone: "Asia/Kolkata".to_owned(),
+            fiscal_year_start_month: 4,
             regions: vec![Region {
                 code: "KL".to_owned(),
                 name: "Kerala".to_owned(),
                 tax_prefix: Some("32".to_owned()),
+                is_territory: false,
             }],
         }
     }
@@ -175,6 +183,7 @@ mod tests {
             postal_code: None,
             currency: None,
             invoice_emails: vec![" Bills@Acme.in ".to_owned()],
+            rules: BillingRules::default(),
             details: Details::default(),
         }
     }

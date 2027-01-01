@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM invoices WHERE id = $1 AND number IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "20096a2d38e9ffc22f779ad2fa0b1250151fa10f0eb29a07dbcacfb29bca7602"
+}

@@ -69,13 +69,16 @@ impl Changes {
     }
 }
 
-/// Lists a record's filled-in fields, with its details next to them.
+/// Groups of fields inside a record that are compared one by one.
+const PARTS: [&str; 3] = ["details", "rules", "cycle"];
+
+/// Lists a record's filled-in fields, with those of its parts next to them.
 fn flatten<T: Serialize>(record: Option<&T>) -> Map<String, Value> {
     let mut fields = Map::new();
     if let Some(Ok(Value::Object(object))) = record.map(serde_json::to_value) {
         for (key, value) in object {
             match value {
-                Value::Object(details) if key == "details" => fields.extend(details),
+                Value::Object(part) if PARTS.contains(&key.as_str()) => fields.extend(part),
                 value => {
                     fields.insert(key, value);
                 }

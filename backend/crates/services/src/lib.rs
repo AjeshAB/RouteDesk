@@ -10,9 +10,11 @@ mod shared;
 
 pub mod auth;
 pub mod billing_profiles;
+pub mod charges;
 pub mod contacts;
 pub mod devices;
 pub mod history;
+pub mod invoices;
 pub mod isps;
 pub mod link_credentials;
 pub mod link_equipment;
@@ -23,6 +25,8 @@ pub mod projects;
 pub mod reference;
 pub mod role_sets;
 pub mod roles;
+pub mod sellers;
+pub mod tax_categories;
 pub mod users;
 
 pub use context::AppContext;

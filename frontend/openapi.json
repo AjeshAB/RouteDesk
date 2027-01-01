@@ -263,6 +263,173 @@
         }
       }
     },
+    "/api/charges": {
+      "get": {
+        "tags": [
+          "charges"
+        ],
+        "summary": "Lists what a project, location or link costs the customer and us.",
+        "operationId": "list_charges",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChargeOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "charges"
+        ],
+        "summary": "Adds a charge to a project, location or link.",
+        "operationId": "create_charge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewChargeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/charges/{id}": {
+      "put": {
+        "tags": [
+          "charges"
+        ],
+        "summary": "Changes a charge. Existing invoices keep the old price.",
+        "operationId": "update_charge",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "charges"
+        ],
+        "summary": "Removes a charge that was never invoiced.",
+        "operationId": "delete_charge",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/contacts": {
       "get": {
         "tags": [
@@ -860,6 +1027,351 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Page_HistoryEntry"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Lists invoices and credit notes, drafts and newest first.",
+        "operationId": "list_invoices",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a number, customer or project name.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only invoices of this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only invoices with this status.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InvoiceStatus"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Only invoices or only credit notes.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InvoiceKind"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Invoice"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{id}": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Returns an invoice with its lines and payments.",
+        "operationId": "get_invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Throws a draft away. What was on it is due again.",
+        "operationId": "delete_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{id}/credit-notes": {
+      "post": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Takes back an invoice or a part of it. Returns the credit note.",
+        "operationId": "credit_invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{id}/issue": {
+      "post": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Gives a draft its number. It cannot be changed afterwards.",
+        "operationId": "issue_invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{id}/payments": {
+      "post": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Records a payment. Returns the invoice with it.",
+        "operationId": "add_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{id}/pdf": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Downloads an invoice or credit note as a PDF.",
+        "operationId": "get_invoice_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
                 }
               }
             }
@@ -1977,6 +2489,38 @@
         }
       }
     },
+    "/api/payments/{id}": {
+      "delete": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Removes a payment that was entered by mistake.",
+        "operationId": "delete_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects": {
       "get": {
         "tags": [
@@ -2278,6 +2822,96 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingProfile"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/invoices": {
+      "post": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Makes the invoices that are due today.",
+        "operationId": "create_due_invoices",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRunResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/upcoming-invoices": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Shows which invoices are coming, and what is missing for others.",
+        "operationId": "preview_invoices",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Number of days, up to 400.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPlan"
                 }
               }
             }
@@ -2630,6 +3264,324 @@
         }
       }
     },
+    "/api/sellers": {
+      "get": {
+        "tags": [
+          "sellers"
+        ],
+        "summary": "Lists our own registrations, the default one first.",
+        "operationId": "list_sellers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Seller"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "sellers"
+        ],
+        "summary": "Adds one of our registrations.",
+        "operationId": "create_seller",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seller"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sellers/{id}": {
+      "put": {
+        "tags": [
+          "sellers"
+        ],
+        "summary": "Changes one of our registrations.",
+        "operationId": "update_seller",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seller"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sellers"
+        ],
+        "summary": "Removes a registration that no invoice names.",
+        "operationId": "delete_seller",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tax-categories": {
+      "get": {
+        "tags": [
+          "tax-categories"
+        ],
+        "summary": "Lists tax categories with every rate they had.",
+        "operationId": "list_tax_categories",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaxCategory"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "tax-categories"
+        ],
+        "summary": "Adds a tax category without rates.",
+        "operationId": "create_tax_category",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaxCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxCategory"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tax-categories/{id}": {
+      "put": {
+        "tags": [
+          "tax-categories"
+        ],
+        "summary": "Changes a tax category.",
+        "operationId": "update_tax_category",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaxCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxCategory"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tax-categories/{id}/rates": {
+      "put": {
+        "tags": [
+          "tax-categories"
+        ],
+        "summary": "Sets the rates that apply from a day on.",
+        "operationId": "set_tax_rates",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateSetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxCategory"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "tags": [
@@ -2916,6 +3868,30 @@
           "customer"
         ]
       },
+      "BillingPlan": {
+        "type": "object",
+        "description": "What can be invoiced, and what stands in the way of the rest.",
+        "required": [
+          "invoices",
+          "problems"
+        ],
+        "properties": {
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedInvoice"
+            },
+            "description": "Invoices, earliest first."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Charges that cannot be invoiced, each with what to do about it."
+          }
+        }
+      },
       "BillingProfile": {
         "type": "object",
         "description": "A legal name, address and tax number. A customer that is registered in\nseveral states has one for each.",
@@ -2926,6 +3902,7 @@
           "country_code",
           "currency",
           "invoice_emails",
+          "rules",
           "details"
         ],
         "properties": {
@@ -2989,6 +3966,10 @@
               "null"
             ],
             "description": "State code."
+          },
+          "rules": {
+            "$ref": "#/components/schemas/BillingRules",
+            "description": "How it is invoiced."
           },
           "tax_number": {
             "type": [
@@ -3061,12 +4042,96 @@
             ],
             "description": "State code."
           },
+          "rules": {
+            "$ref": "#/components/schemas/BillingRules",
+            "description": "How it is invoiced."
+          },
           "tax_number": {
             "type": [
               "string",
               "null"
             ],
             "description": "Tax number, such as a GST number."
+          }
+        }
+      },
+      "BillingRules": {
+        "type": "object",
+        "description": "The invoicing settings of a billing profile.",
+        "properties": {
+          "due_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days after the invoice date until payment is due.",
+            "default": 15
+          },
+          "grouping": {
+            "$ref": "#/components/schemas/Grouping",
+            "description": "What goes on one invoice.",
+            "default": "profile"
+          },
+          "invoice_day": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Day of the month on which periods start. Empty for the day a charge\nstarted, 31 for the last day.",
+            "default": null
+          },
+          "is_auto_issue": {
+            "type": "boolean",
+            "description": "Whether invoices are issued without someone checking them first.",
+            "default": false
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Used for locations that have no billing profile of their own.",
+            "default": false
+          },
+          "is_zero_rated": {
+            "type": "boolean",
+            "description": "A special economic zone or an export, with the paperwork on file.",
+            "default": false
+          },
+          "part_period": {
+            "$ref": "#/components/schemas/PartPeriod",
+            "description": "What happens with parts of a period.",
+            "default": "by_day"
+          },
+          "seller_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Our registration on its invoices. Empty for the default one.",
+            "default": null
+          }
+        }
+      },
+      "BillingRunResponse": {
+        "type": "object",
+        "description": "What was made.",
+        "required": [
+          "created",
+          "problems"
+        ],
+        "properties": {
+          "created": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Ids of the new invoices."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What is missing for others."
           }
         }
       },
@@ -3085,6 +4150,183 @@
           "new_password": {
             "type": "string",
             "description": "Password to use from now on."
+          }
+        }
+      },
+      "Charge": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ChargeInput",
+            "description": "What a person entered."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type_name"
+            ],
+            "properties": {
+              "billed_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Last day that was invoiced."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Charge id."
+              },
+              "tax_category_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of its tax category."
+              },
+              "type_name": {
+                "type": "string",
+                "description": "Name of its type."
+              }
+            }
+          }
+        ],
+        "description": "A price on a project, location or link."
+      },
+      "ChargeInput": {
+        "type": "object",
+        "description": "What a person enters for a charge.",
+        "required": [
+          "side",
+          "type_id",
+          "currency",
+          "amount",
+          "quantity",
+          "cycle",
+          "starts_on"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Price before tax for one piece, in hundredths (paise)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Three-letter currency code."
+          },
+          "cycle": {
+            "$ref": "#/components/schemas/Cycle",
+            "description": "How often it repeats."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text for the invoice. Empty for the name of the type."
+          },
+          "discount_bp": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Discount in hundredths of a percent: 1000 is 10%."
+          },
+          "ends_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Last day to charge for."
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of pieces, such as static IP addresses."
+          },
+          "side": {
+            "$ref": "#/components/schemas/ChargeSide",
+            "description": "Who pays."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First day to charge for."
+          },
+          "tax_category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "How it is taxed. Required for what customers pay."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "What it is for, from the list of charge types."
+          }
+        }
+      },
+      "ChargeOwner": {
+        "type": "object",
+        "description": "The record a charge belongs to.",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its id."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ChargeOwnerKind",
+            "description": "Kind of record."
+          }
+        }
+      },
+      "ChargeOwnerKind": {
+        "type": "string",
+        "description": "Kind of record a charge belongs to.",
+        "enum": [
+          "project",
+          "location",
+          "link"
+        ]
+      },
+      "ChargeSide": {
+        "type": "string",
+        "description": "Who pays.",
+        "enum": [
+          "customer",
+          "isp"
+        ]
+      },
+      "ChargesResponse": {
+        "type": "object",
+        "description": "The charges of a record. Prices or costs are missing if the person may not see\nthem.",
+        "required": [
+          "items",
+          "monthly"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Charge"
+            },
+            "description": "Charges, oldest first."
+          },
+          "monthly": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyTotal"
+            },
+            "description": "Running charges per month, for each currency."
           }
         }
       },
@@ -3453,6 +4695,51 @@
           "other"
         ]
       },
+      "CreditInput": {
+        "type": "object",
+        "description": "What a person enters for a credit note.",
+        "required": [
+          "reason",
+          "lines"
+        ],
+        "properties": {
+          "bill_again": {
+            "type": "boolean",
+            "description": "Whether the periods are invoiced again. Only for lines that are taken\nback completely."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditLineInput"
+            },
+            "description": "What to take back."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why. Printed on the credit note."
+          }
+        }
+      },
+      "CreditLineInput": {
+        "type": "object",
+        "description": "One line to take back.",
+        "required": [
+          "line_id",
+          "net"
+        ],
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Line of the invoice."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount before tax, in hundredths (paise)."
+          }
+        }
+      },
       "CurrentUserResponse": {
         "type": "object",
         "description": "The signed-in person.",
@@ -3502,6 +4789,45 @@
             "description": "Names of their roles."
           }
         }
+      },
+      "Cycle": {
+        "type": "object",
+        "description": "How often a charge repeats: a price per month that is invoiced every three\nmonths has `price_every` 1 and `bill_every` 3.",
+        "required": [
+          "unit",
+          "price_every",
+          "bill_every",
+          "timing"
+        ],
+        "properties": {
+          "bill_every": {
+            "type": "integer",
+            "format": "int32",
+            "description": "It is invoiced after this many units. A multiple of `price_every`."
+          },
+          "price_every": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The amount is for this many units."
+          },
+          "timing": {
+            "$ref": "#/components/schemas/Timing",
+            "description": "When a period is invoiced."
+          },
+          "unit": {
+            "$ref": "#/components/schemas/CycleUnit",
+            "description": "What the numbers below count."
+          }
+        }
+      },
+      "CycleUnit": {
+        "type": "string",
+        "description": "What a cycle counts in.",
+        "enum": [
+          "once",
+          "day",
+          "month"
+        ]
       },
       "Details": {
         "type": "object",
@@ -3587,7 +4913,12 @@
           "location",
           "isp",
           "link",
-          "list_option"
+          "list_option",
+          "price",
+          "cost",
+          "invoice",
+          "seller",
+          "tax_category"
         ]
       },
       "Equipment": {
@@ -3767,6 +5098,15 @@
           }
         }
       },
+      "Grouping": {
+        "type": "string",
+        "description": "What goes on one invoice.",
+        "enum": [
+          "profile",
+          "location",
+          "link"
+        ]
+      },
       "HistoryEntry": {
         "type": "object",
         "description": "A line in the change log as people read it.",
@@ -3800,6 +5140,326 @@
             "type": "integer",
             "format": "int64",
             "description": "Line number."
+          }
+        }
+      },
+      "Invoice": {
+        "type": "object",
+        "description": "One row in a list of invoices.",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "project_id",
+          "project_name",
+          "buyer_name",
+          "currency",
+          "net",
+          "tax",
+          "total",
+          "paid",
+          "credited",
+          "open",
+          "created_at"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": "string",
+            "description": "Name of the customer on it."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was created."
+          },
+          "credited": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Taken back by credit notes."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Last day to pay."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Invoice id."
+          },
+          "issued_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day it was issued."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InvoiceKind",
+            "description": "Invoice or credit note."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Before tax, in hundredths (paise)."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Number. Empty for a draft."
+          },
+          "open": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Left to pay. Negative if the customer has money coming back."
+          },
+          "paid": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Paid so far, with income tax that was held back."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Project it is for."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of the project."
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus",
+            "description": "Where it stands."
+          },
+          "tax": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Tax."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "With tax."
+          }
+        }
+      },
+      "InvoiceDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Invoice",
+            "description": "The row in the list."
+          },
+          {
+            "type": "object",
+            "required": [
+              "is_zero_rated",
+              "seller",
+              "buyer",
+              "place_of_supply",
+              "lines",
+              "payments",
+              "credit_notes"
+            ],
+            "properties": {
+              "buyer": {
+                "$ref": "#/components/schemas/Party",
+                "description": "Who buys."
+              },
+              "corrects": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/InvoiceSummary",
+                    "description": "For a credit note: the invoice it corrects."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "credit_notes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/InvoiceSummary"
+                },
+                "description": "Credit notes for it."
+              },
+              "is_zero_rated": {
+                "type": "boolean",
+                "description": "Whether it is exempt because of a special economic zone or export."
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/InvoiceLine"
+                },
+                "description": "What is charged."
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Reason, or a sentence that the law asks for."
+              },
+              "payments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Payment"
+                },
+                "description": "Payments, oldest first."
+              },
+              "place_of_supply": {
+                "type": "string",
+                "description": "State or country whose tax applies."
+              },
+              "seller": {
+                "$ref": "#/components/schemas/Party",
+                "description": "Who sells."
+              }
+            }
+          }
+        ],
+        "description": "An invoice with everything on it."
+      },
+      "InvoiceKind": {
+        "type": "string",
+        "description": "Kind of document.",
+        "enum": [
+          "invoice",
+          "credit_note"
+        ]
+      },
+      "InvoiceLine": {
+        "type": "object",
+        "description": "One line on an invoice.",
+        "required": [
+          "id",
+          "description",
+          "place",
+          "period_start",
+          "period_end",
+          "unit_price",
+          "quantity_milli",
+          "discount_bp",
+          "net",
+          "credited",
+          "taxes"
+        ],
+        "properties": {
+          "credited": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount before tax that credit notes took back."
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for."
+          },
+          "discount_bp": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Discount in hundredths of a percent."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Line id."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Before tax."
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day."
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "description": "First day."
+          },
+          "place": {
+            "type": "string",
+            "description": "Site and link."
+          },
+          "quantity_milli": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of pieces times price periods, in thousandths."
+          },
+          "service_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SAC or HSN code."
+          },
+          "taxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineTax"
+            },
+            "description": "Taxes on this line."
+          },
+          "unit_price": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Price for one, in hundredths (paise)."
+          }
+        }
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "description": "Where an invoice stands. The database works it out\nfrom the amounts and dates when it is read, so it is never stale.",
+        "enum": [
+          "draft",
+          "unpaid",
+          "part_paid",
+          "overdue",
+          "paid",
+          "credited"
+        ]
+      },
+      "InvoiceSummary": {
+        "type": "object",
+        "description": "A link to another document.",
+        "required": [
+          "id",
+          "number",
+          "issued_on",
+          "total"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its id."
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day it was issued."
+          },
+          "number": {
+            "type": "string",
+            "description": "Its number."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "With tax."
           }
         }
       },
@@ -3857,6 +5517,31 @@
           "name": {
             "type": "string",
             "description": "Unique name."
+          }
+        }
+      },
+      "LineTax": {
+        "type": "object",
+        "description": "A tax on a line, copied from the rates of that day.",
+        "required": [
+          "name",
+          "rate_bp",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount in hundredths (paise)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name, such as CGST."
+          },
+          "rate_bp": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Hundredths of a percent."
           }
         }
       },
@@ -4091,7 +5776,8 @@
           "product",
           "link_role",
           "connection_type",
-          "equipment_type"
+          "equipment_type",
+          "charge_type"
         ]
       },
       "ListOption": {
@@ -4489,6 +6175,49 @@
           }
         }
       },
+      "MonthlyTotal": {
+        "type": "object",
+        "description": "Repeating charges in one currency, as an average month.",
+        "required": [
+          "currency",
+          "price",
+          "cost"
+        ],
+        "properties": {
+          "cost": {
+            "type": "integer",
+            "format": "int64",
+            "description": "What we pay ISPs."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64",
+            "description": "What the customer pays, in hundredths (paise)."
+          }
+        }
+      },
+      "NewChargeRequest": {
+        "type": "object",
+        "description": "A new charge and the record it belongs to.",
+        "required": [
+          "owner",
+          "charge"
+        ],
+        "properties": {
+          "charge": {
+            "$ref": "#/components/schemas/ChargeInput",
+            "description": "The price."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ChargeOwner",
+            "description": "The record."
+          }
+        }
+      },
       "NewContactRequest": {
         "type": "object",
         "description": "A new contact and the record it belongs to.",
@@ -4718,6 +6447,149 @@
                   "type": "integer",
                   "format": "int64",
                   "description": "Line number."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_Invoice": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One row in a list of invoices.",
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "project_id",
+                "project_name",
+                "buyer_name",
+                "currency",
+                "net",
+                "tax",
+                "total",
+                "paid",
+                "credited",
+                "open",
+                "created_at"
+              ],
+              "properties": {
+                "buyer_name": {
+                  "type": "string",
+                  "description": "Name of the customer on it."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was created."
+                },
+                "credited": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Taken back by credit notes."
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Currency code."
+                },
+                "due_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "Last day to pay."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Invoice id."
+                },
+                "issued_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "Day it was issued."
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/InvoiceKind",
+                  "description": "Invoice or credit note."
+                },
+                "net": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Before tax, in hundredths (paise)."
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Number. Empty for a draft."
+                },
+                "open": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Left to pay. Negative if the customer has money coming back."
+                },
+                "paid": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Paid so far, with income tax that was held back."
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Project it is for."
+                },
+                "project_name": {
+                  "type": "string",
+                  "description": "Name of the project."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/InvoiceStatus",
+                  "description": "Where it stands."
+                },
+                "tax": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Tax."
+                },
+                "total": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "With tax."
                 }
               }
             },
@@ -5285,6 +7157,266 @@
           }
         }
       },
+      "PartPeriod": {
+        "type": "string",
+        "description": "What happens if only a part of a period is used.",
+        "enum": [
+          "by_day",
+          "full",
+          "free"
+        ]
+      },
+      "Party": {
+        "type": "object",
+        "description": "A seller or buyer as printed. A copy, so that it stays as it was.",
+        "required": [
+          "name",
+          "address",
+          "tax_number_label"
+        ],
+        "properties": {
+          "address": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Address, one line each."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address."
+          },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For the seller: last line of the page."
+          },
+          "name": {
+            "type": "string",
+            "description": "Legal name."
+          },
+          "payment_details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For the seller: how to pay."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number."
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State, with its code for tax purposes."
+          },
+          "tax_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tax number."
+          },
+          "tax_number_label": {
+            "type": "string",
+            "description": "What the tax number is called, such as \"GST number\"."
+          }
+        }
+      },
+      "Payment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaymentInput",
+            "description": "What a person entered."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "invoice_id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Payment id."
+              },
+              "invoice_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The invoice it is for."
+              }
+            }
+          }
+        ],
+        "description": "A payment for an invoice."
+      },
+      "PaymentInput": {
+        "type": "object",
+        "description": "What a person enters for a payment.",
+        "required": [
+          "paid_on",
+          "method",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount received, in hundredths (paise)."
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "description": "How it was paid."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Internal note."
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day on which the money arrived."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Transaction or cheque number."
+          },
+          "withheld": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Income tax that the customer held back (TDS), in hundredths."
+          }
+        }
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "description": "How the customer paid.",
+        "enum": [
+          "bank_transfer",
+          "upi",
+          "cheque",
+          "card",
+          "cash",
+          "other"
+        ]
+      },
+      "PlaceRule": {
+        "type": "string",
+        "description": "Whose state decides about the tax.",
+        "enum": [
+          "site",
+          "customer"
+        ]
+      },
+      "PlannedInvoice": {
+        "type": "object",
+        "description": "An invoice that does not exist yet.",
+        "required": [
+          "billing_profile_id",
+          "buyer_name",
+          "place_name",
+          "bill_on",
+          "currency",
+          "lines",
+          "net",
+          "tax"
+        ],
+        "properties": {
+          "bill_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day on which it is due to be made."
+          },
+          "billing_profile_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Who it goes to."
+          },
+          "buyer_name": {
+            "type": "string",
+            "description": "Name of who it goes to."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedLine"
+            },
+            "description": "What is charged."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Before tax, in hundredths (paise)."
+          },
+          "place_name": {
+            "type": "string",
+            "description": "That place in words."
+          },
+          "tax": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Tax."
+          }
+        }
+      },
+      "PlannedLine": {
+        "type": "object",
+        "description": "A line of an invoice that does not exist yet.",
+        "required": [
+          "description",
+          "place",
+          "period_start",
+          "period_end",
+          "net"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What it is for."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Before tax."
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day."
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "description": "First day."
+          },
+          "place": {
+            "type": "string",
+            "description": "Site and link."
+          }
+        }
+      },
       "Portal": {
         "type": "string",
         "description": "Which portal a role opens.",
@@ -5375,6 +7507,52 @@
           "on_hold",
           "closed"
         ]
+      },
+      "RateInput": {
+        "type": "object",
+        "description": "One tax in a new set.",
+        "required": [
+          "situation",
+          "name",
+          "rate_bp"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the tax."
+          },
+          "rate_bp": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Hundredths of a percent."
+          },
+          "situation": {
+            "$ref": "#/components/schemas/Situation",
+            "description": "When it applies."
+          }
+        }
+      },
+      "RateSetInput": {
+        "type": "object",
+        "description": "New rates from a day on. Replaces a set that starts on the same day.",
+        "required": [
+          "valid_from",
+          "rates"
+        ],
+        "properties": {
+          "rates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RateInput"
+            },
+            "description": "Every tax in every situation. A situation that is left out is not taxed."
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "description": "First day of the new rates."
+          }
+        }
       },
       "RecordFieldsResponse": {
         "type": "object",
@@ -5600,6 +7778,139 @@
           }
         }
       },
+      "Seller": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SellerInput",
+            "description": "What is printed about it, and how it numbers invoices."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Seller id."
+              }
+            }
+          }
+        ],
+        "description": "A registration under which we send invoices."
+      },
+      "SellerInput": {
+        "type": "object",
+        "description": "What an administrator enters for a seller.",
+        "required": [
+          "legal_name",
+          "address",
+          "country_code",
+          "invoice_prefix",
+          "credit_prefix",
+          "is_default"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Street address."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country code."
+          },
+          "credit_prefix": {
+            "type": "string",
+            "description": "Start of credit note numbers."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address on invoices."
+          },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last line of every invoice."
+          },
+          "invoice_prefix": {
+            "type": "string",
+            "description": "Start of invoice numbers, such as RD in RD/26-27/00001."
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Used for customers that have no other seller chosen."
+          },
+          "legal_name": {
+            "type": "string",
+            "description": "Name on invoices."
+          },
+          "payment_details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Bank account or UPI address."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number on invoices."
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postal code."
+          },
+          "region_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State code. Decides which tax applies."
+          },
+          "tax_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tax number. Without one, no tax is added to invoices."
+          },
+          "zero_rated_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sentence for sales without tax to a special economic zone or abroad."
+          }
+        }
+      },
+      "Situation": {
+        "type": "string",
+        "description": "How the place of supply relates to the seller.",
+        "enum": [
+          "same_region",
+          "same_territory",
+          "other_region",
+          "zero_rated"
+        ]
+      },
       "Stage": {
         "type": "string",
         "description": "Where a link stands between the first request and its end.",
@@ -5721,6 +8032,120 @@
           }
         }
       },
+      "TaxCategory": {
+        "type": "object",
+        "description": "A kind of sale, such as internet service, with every rate it ever had.",
+        "required": [
+          "id",
+          "country_code",
+          "name",
+          "place_rule",
+          "is_active",
+          "rates"
+        ],
+        "properties": {
+          "country_code": {
+            "type": "string",
+            "description": "Country whose tax this is."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Category id."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new charges."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name shown to staff."
+          },
+          "place_rule": {
+            "$ref": "#/components/schemas/PlaceRule",
+            "description": "Whose state decides about the tax."
+          },
+          "rates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRate"
+            },
+            "description": "Rates, newest set first."
+          },
+          "service_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code that the country asks for on invoices: SAC or HSN in India."
+          }
+        }
+      },
+      "TaxCategoryInput": {
+        "type": "object",
+        "description": "What an administrator enters for a category.",
+        "required": [
+          "country_code",
+          "name",
+          "place_rule",
+          "is_active"
+        ],
+        "properties": {
+          "country_code": {
+            "type": "string",
+            "description": "Country whose tax this is. Cannot be changed later."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new charges."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name shown to staff."
+          },
+          "place_rule": {
+            "$ref": "#/components/schemas/PlaceRule",
+            "description": "Whose state decides about the tax."
+          },
+          "service_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code for invoices."
+          }
+        }
+      },
+      "TaxRate": {
+        "type": "object",
+        "description": "One tax in one situation.",
+        "required": [
+          "valid_from",
+          "situation",
+          "name",
+          "rate_bp"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the tax, such as CGST."
+          },
+          "rate_bp": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Hundredths of a percent: 900 is 9%."
+          },
+          "situation": {
+            "$ref": "#/components/schemas/Situation",
+            "description": "When it applies."
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "description": "First day of the set it belongs to. The set lasts until the next one."
+          }
+        }
+      },
       "TemporaryPasswordResponse": {
         "type": "object",
         "description": "A password to pass on to the user.",
@@ -5733,6 +8158,14 @@
             "description": "Password for the next login. Shown only once."
           }
         }
+      },
+      "Timing": {
+        "type": "string",
+        "description": "When a period is invoiced.",
+        "enum": [
+          "advance",
+          "arrears"
+        ]
       },
       "UpdateRoleRequest": {
         "type": "object",

@@ -9,9 +9,12 @@ import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { useCan } from "@/features/auth/current-user-provider";
 import { BillingProfilesPanel } from "@/features/billing-profiles/billing-profiles-panel";
+import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
 import { HistoryPanel } from "@/features/history/history-panel";
+import { InvoiceList } from "@/features/invoices/invoice-list";
+import { UpcomingInvoicesPanel } from "@/features/invoices/upcoming-invoices-panel";
 import { LocationList } from "@/features/locations/location-list";
 
 import { ProjectStatusBadge } from "./project-status";
@@ -26,6 +29,7 @@ export function ProjectPage({ id }: { id: string }) {
   const canEdit = useCan("projects.edit");
   const canDelete = useCan("projects.delete");
   const canSeeLocations = useCan("locations.view");
+  const canSeeInvoices = useCan("customer_invoices.view");
   const canAddLocation = useCan("locations.create");
 
   if (!project) return error ? <ErrorAlert error={error} /> : <Loading />;
@@ -77,6 +81,13 @@ export function ProjectPage({ id }: { id: string }) {
       <DetailsView record="project" details={project.details} />
       <ContactsPanel owner={{ kind: "project", id }} canEdit={canEdit} />
       <BillingProfilesPanel projectId={id} canEdit={canEdit} />
+      <ChargesPanel owner={{ kind: "project", id }} />
+      {canSeeInvoices && (
+        <>
+          <UpcomingInvoicesPanel projectId={id} />
+          <InvoiceList title="Invoices" projectId={id} />
+        </>
+      )}
       <HistoryPanel entityType="project" id={id} />
     </>
   );
