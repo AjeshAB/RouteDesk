@@ -42,7 +42,7 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
             {time}
             {entry.is_public && (
               <span className="ml-2">
-                <Badge tone="brand">
+                <Badge tone="info">
                   {entry.is_from_customer
                     ? "From the customer"
                     : "Customer sees it"}

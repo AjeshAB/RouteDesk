@@ -23,7 +23,7 @@ export function BillingProfileCard({
       <div className="min-w-0">
         <p className="flex items-center gap-2 font-semibold">
           {profile.legal_name}
-          {profile.rules.is_default && <Badge tone="brand">Default</Badge>}
+          {profile.rules.is_default && <Badge tone="info">Default</Badge>}
         </p>
         <p className="text-ink-muted text-sm">
           {[profile.tax_number, profile.city, profile.currency]

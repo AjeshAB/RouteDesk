@@ -47,7 +47,7 @@ const COLUMNS: Column<User>[] = [
         {user.roles.map((role) => (
           <Badge
             key={role.id}
-            tone={role.portal === "customer" ? "brand" : "neutral"}
+            tone={role.portal === "customer" ? "info" : "neutral"}
           >
             {role.name}
           </Badge>

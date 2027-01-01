@@ -62,7 +62,7 @@ export function TeamMembersPanel({ team }: { team: Team }) {
             ))}
           </Select>
         ) : (
-          <Badge tone={member.position === "lead" ? "brand" : "neutral"}>
+          <Badge tone={member.position === "lead" ? "info" : "neutral"}>
             {POSITION_LABELS[member.position]}
           </Badge>
         ),

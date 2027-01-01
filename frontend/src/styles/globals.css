@@ -2,50 +2,84 @@
 
 /*
  * RouteDesk's colours, type and corners. Components use these names only, so a
- * change here changes the whole product. Strong colour is kept for link status.
+ * change here changes the whole product.
+ *
+ * Every colour is light-dark(on white, in dark mode). The browser picks one by
+ * the "color-scheme" below, so components need no "dark:" classes.
  */
 @theme {
   --font-sans: "Figtree Variable", system-ui, sans-serif;
 
-  --color-ground: #ebebe8;
-  --color-panel: #ffffff;
-  --color-well: #f5f5f2;
-  --color-line: #e3e2dd;
-  --color-line-strong: #8a8980;
+  --color-ground: light-dark(#f4f8f6, #0a110e);
+  --color-panel: light-dark(#ffffff, #111a16);
+  --color-well: light-dark(#eff5f2, #1b2722);
+  --color-line: light-dark(#dce6e1, #26342e);
+  --color-line-strong: light-dark(#7a8983, #6d8078);
 
-  --color-ink: #0e0e0f;
-  --color-ink-soft: #3c3e42;
-  --color-ink-muted: #5f6266;
+  --color-ink: light-dark(#0c1512, #ecf4f0);
+  --color-ink-soft: light-dark(#36433d, #c3d0ca);
+  --color-ink-muted: light-dark(#586660, #96a69f);
 
-  --color-brand: #2a4fd0;
-  --color-brand-dark: #1c389c;
-  --color-brand-soft: #dfe5fb;
+  /* Emerald. "dark" is the stronger tone: text on "soft", and hovered fills. */
+  --color-brand: light-dark(#047857, #34d399);
+  --color-brand-dark: light-dark(#065f46, #6ee7b7);
+  --color-brand-soft: light-dark(#d5f5e6, #0d3a2b);
+  /* Text and icons on a filled "brand" or "bad" ground. */
+  --color-on-brand: light-dark(#ffffff, #03241a);
+  --color-on-bad: light-dark(#ffffff, #2d0806);
 
-  --color-good: #1b6b43;
-  --color-good-soft: #d9f0e3;
-  --color-warn: #7a4a00;
-  --color-warn-soft: #fbebcd;
-  --color-bad: #a81e18;
-  --color-bad-soft: #fbdedb;
+  /* Neutral states, such as "Planned". Blue, as emerald would look like "good". */
+  --color-info: light-dark(#1d4196, #a9c3ff);
+  --color-info-soft: light-dark(#dfe8fc, #1b2c54);
+
+  --color-good: light-dark(#1b6b2f, #86dd98);
+  --color-good-soft: light-dark(#ddf2dc, #17381f);
+  --color-warn: light-dark(#7a4a00, #f5c469);
+  --color-warn-soft: light-dark(#fbebcd, #3d2c0a);
+  --color-bad: light-dark(#a81e18, #ff9c94);
+  --color-bad-soft: light-dark(#fbdedb, #4a1a17);
 
   /* The same three for small marks in charts, where a dark tone looks black. */
-  --color-good-mark: #0f9d58;
-  --color-warn-mark: #f2a600;
-  --color-bad-mark: #d92d20;
+  --color-good-mark: light-dark(#0f9d58, #2fbf71);
+  --color-warn-mark: light-dark(#f2a600, #f5b52e);
+  --color-bad-mark: light-dark(#d92d20, #f0564a);
 
   /* More colours to tell statuses of tickets apart. They mean nothing. */
-  --color-tag-purple: #5b2fa0;
-  --color-tag-purple-soft: #e9e0f9;
-  --color-tag-teal: #0b5e63;
-  --color-tag-teal-soft: #d3eff0;
-  --color-tag-pink: #97235f;
-  --color-tag-pink-soft: #fadfec;
+  --color-tag-purple: light-dark(#5b2fa0, #cdb4fb);
+  --color-tag-purple-soft: light-dark(#e9e0f9, #35225a);
+  --color-tag-teal: light-dark(#0b5e63, #7fdbe0);
+  --color-tag-teal-soft: light-dark(#d3eff0, #0e3a3d);
+  --color-tag-pink: light-dark(#97235f, #f7a8cf);
+  --color-tag-pink-soft: light-dark(#fadfec, #4b1a34);
+
+  /* Laid over the page behind a dialog. */
+  --color-shade: light-dark(#0c151266, #000000a6);
 
   --radius-panel: 20px;
   --radius-control: 14px;
 }
 
 @layer base {
+  /* Follows the device, unless the person chose a theme (features/theme). */
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* Browsers leave out dark grounds on paper, which would hide light text. */
+  @media print {
+    :root:root:root {
+      color-scheme: light;
+    }
+  }
+
   body {
     background: var(--color-ground);
     color: var(--color-ink);
@@ -61,7 +95,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #6b9bff;
+    outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
 }

@@ -33,7 +33,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         event.preventDefault();
         onClose();
       }}
-      className="rounded-panel border-line bg-panel text-ink backdrop:bg-ink/40 m-auto w-[min(34rem,calc(100vw-2rem))] border p-6"
+      className="rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto w-[min(34rem,calc(100vw-2rem))] border p-6"
     >
       <h2 id={titleId} className="mb-4 text-xl font-semibold">
         {title}

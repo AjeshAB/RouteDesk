@@ -8,7 +8,7 @@ export function TeamBadges({ teams }: { teams: UserTeam[] }) {
       {teams.map((team) => (
         <Badge
           key={team.id}
-          tone={team.position === "lead" ? "brand" : "neutral"}
+          tone={team.position === "lead" ? "info" : "neutral"}
         >
           {team.name}
           {team.position === "lead" && " (Lead)"}

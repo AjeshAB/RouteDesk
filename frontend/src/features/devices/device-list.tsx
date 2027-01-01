@@ -69,7 +69,7 @@ export function DeviceList() {
     {
       header: "Actions",
       render: (device) => {
-        if (device.is_current) return <Badge tone="brand">This device</Badge>;
+        if (device.is_current) return <Badge tone="info">This device</Badge>;
         return (
           canRevoke && (
             <Button

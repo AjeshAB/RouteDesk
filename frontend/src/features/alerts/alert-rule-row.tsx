@@ -37,7 +37,7 @@ export function AlertRuleRow({ owner, current }: AlertRuleRowProps) {
         <ErrorAlert error={reset.error} />
       </div>
       {!isCompany && (
-        <Badge tone={isOwn ? "brand" : "neutral"}>
+        <Badge tone={isOwn ? "info" : "neutral"}>
           {isOwn ? "Own rule" : `From ${OWNER_NAMES[source.kind]}`}
         </Badge>
       )}
