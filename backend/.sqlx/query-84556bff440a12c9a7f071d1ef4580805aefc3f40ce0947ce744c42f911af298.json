@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, project_id, legal_name, tax_number, address, city, country_code,\n                  region_code, postal_code, currency, invoice_emails,\n                  details AS \"details: Json<Details>\"\n           FROM billing_profiles\n           WHERE ($1::uuid IS NULL OR id = $1) AND ($2::uuid IS NULL OR project_id = $2)\n           ORDER BY lower(legal_name), id",
+  "query": "SELECT id, project_id, legal_name, tax_number, address, city, country_code,\n                  region_code, postal_code, currency, invoice_emails,\n                  is_default, seller_id, is_zero_rated, invoice_day, part_period, due_days,\n                  grouping, is_auto_issue,\n                  details AS \"details: Json<Details>\"\n           FROM billing_profiles\n           WHERE ($1::uuid IS NULL OR id = $1) AND ($2::uuid IS NULL OR project_id = $2)\n           ORDER BY lower(legal_name), id",
   "describe": {
     "columns": [
       {
@@ -126,6 +126,94 @@
       },
       {
         "ordinal": 11,
+        "name": "is_default",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "is_default"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "seller_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "seller_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "is_zero_rated",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "is_zero_rated"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "invoice_day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "invoice_day"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "part_period",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "part_period"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "due_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "due_days"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "grouping",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "grouping"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "is_auto_issue",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "is_auto_issue"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
         "name": "details: Json<Details>",
         "type_info": "Jsonb",
         "origin": {
@@ -154,8 +242,16 @@
       true,
       false,
       false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
       false
     ]
   },
-  "hash": "40034711716af15ddc503a6d6ecbf4bc9876c5bbabde97b7009570b5ced1e213"
+  "hash": "84556bff440a12c9a7f071d1ef4580805aefc3f40ce0947ce744c42f911af298"
 }

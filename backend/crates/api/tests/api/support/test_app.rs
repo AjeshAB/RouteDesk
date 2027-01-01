@@ -22,6 +22,8 @@ pub struct TestApp {
     pub pool: PgPool,
     /// Every email it "sent".
     pub mailer: Arc<MemoryMailer>,
+    /// What the services work with.
+    pub ctx: AppContext,
     router: Router,
 }
 
@@ -46,6 +48,7 @@ impl TestApp {
         Self {
             pool,
             mailer,
+            ctx: state.ctx.clone(),
             router: build_router(state),
         }
     }

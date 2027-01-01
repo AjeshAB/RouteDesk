@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO number_series (seller_id, kind, fiscal_year, last_number)\n         VALUES ($1, $2, $3, 1)\n         ON CONFLICT (seller_id, kind, fiscal_year)\n         DO UPDATE SET last_number = number_series.last_number + 1\n         RETURNING last_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "number_series",
+            "name": "last_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "86e717c43a2747090d94673dc082b02110e401d21807ebe1e9cda8ac95181bd6"
+}

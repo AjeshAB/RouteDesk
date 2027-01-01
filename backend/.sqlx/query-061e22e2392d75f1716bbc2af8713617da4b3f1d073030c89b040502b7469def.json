@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO invoice_lines\n             (id, invoice_id, position, charge_id, corrects_id, tax_category_id, description, place,\n              service_code, period_start, period_end, unit_price, quantity_milli, discount_bp, net,\n              holds_period)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "061e22e2392d75f1716bbc2af8713617da4b3f1d073030c89b040502b7469def"
+}

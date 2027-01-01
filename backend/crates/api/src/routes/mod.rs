@@ -2,10 +2,12 @@
 
 mod auth;
 mod billing_profiles;
+mod charges;
 mod contacts;
 mod devices;
 mod health;
 mod history;
+mod invoices;
 mod isps;
 mod link_credentials;
 mod link_equipment;
@@ -17,6 +19,8 @@ mod projects;
 mod reference;
 mod role_sets;
 mod roles;
+mod sellers;
+mod tax_categories;
 mod users;
 
 use utoipa::OpenApi;
@@ -34,8 +38,10 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(roles::router())
         .merge(devices::router())
         .merge(billing_profiles::router())
+        .merge(charges::router())
         .merge(contacts::router())
         .merge(history::router())
+        .merge(invoices::router())
         .merge(isps::router())
         .merge(link_credentials::router())
         .merge(link_equipment::router())
@@ -44,6 +50,8 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(locations::router())
         .merge(projects::router())
         .merge(reference::router())
+        .merge(sellers::router())
+        .merge(tax_categories::router())
         .merge(users::router());
     OpenApiRouter::with_openapi(ApiInfo::openapi()).nest("/api", features)
 }

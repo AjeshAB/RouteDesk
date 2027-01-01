@@ -32,6 +32,20 @@ export type ActionResponse = {
 export type Audience = 'both' | 'operations' | 'customer';
 
 /**
+ * What can be invoiced, and what stands in the way of the rest.
+ */
+export type BillingPlan = {
+    /**
+     * Invoices, earliest first.
+     */
+    invoices: Array<PlannedInvoice>;
+    /**
+     * Charges that cannot be invoiced, each with what to do about it.
+     */
+    problems: Array<string>;
+};
+
+/**
  * A legal name, address and tax number. A customer that is registered in
  * several states has one for each.
  */
@@ -81,6 +95,10 @@ export type BillingProfile = {
      */
     region_code?: string | null;
     /**
+     * How it is invoiced.
+     */
+    rules: BillingRules;
+    /**
      * Tax number, such as a GST number.
      */
     tax_number?: string | null;
@@ -127,9 +145,66 @@ export type BillingProfileInput = {
      */
     region_code?: string | null;
     /**
+     * How it is invoiced.
+     */
+    rules?: BillingRules;
+    /**
      * Tax number, such as a GST number.
      */
     tax_number?: string | null;
+};
+
+/**
+ * The invoicing settings of a billing profile.
+ */
+export type BillingRules = {
+    /**
+     * Days after the invoice date until payment is due.
+     */
+    due_days?: number;
+    /**
+     * What goes on one invoice.
+     */
+    grouping?: Grouping;
+    /**
+     * Day of the month on which periods start. Empty for the day a charge
+     * started, 31 for the last day.
+     */
+    invoice_day?: number | null;
+    /**
+     * Whether invoices are issued without someone checking them first.
+     */
+    is_auto_issue?: boolean;
+    /**
+     * Used for locations that have no billing profile of their own.
+     */
+    is_default?: boolean;
+    /**
+     * A special economic zone or an export, with the paperwork on file.
+     */
+    is_zero_rated?: boolean;
+    /**
+     * What happens with parts of a period.
+     */
+    part_period?: PartPeriod;
+    /**
+     * Our registration on its invoices. Empty for the default one.
+     */
+    seller_id?: string | null;
+};
+
+/**
+ * What was made.
+ */
+export type BillingRunResponse = {
+    /**
+     * Ids of the new invoices.
+     */
+    created: Array<string>;
+    /**
+     * What is missing for others.
+     */
+    problems: Array<string>;
 };
 
 /**
@@ -144,6 +219,117 @@ export type ChangePasswordRequest = {
      * Password to use from now on.
      */
     new_password: string;
+};
+
+/**
+ * A price on a project, location or link.
+ */
+export type Charge = ChargeInput & {
+    /**
+     * Last day that was invoiced.
+     */
+    billed_until?: string | null;
+    /**
+     * Charge id.
+     */
+    id: string;
+    /**
+     * Name of its tax category.
+     */
+    tax_category_name?: string | null;
+    /**
+     * Name of its type.
+     */
+    type_name: string;
+};
+
+/**
+ * What a person enters for a charge.
+ */
+export type ChargeInput = {
+    /**
+     * Price before tax for one piece, in hundredths (paise).
+     */
+    amount: number;
+    /**
+     * Three-letter currency code.
+     */
+    currency: string;
+    /**
+     * How often it repeats.
+     */
+    cycle: Cycle;
+    /**
+     * Text for the invoice. Empty for the name of the type.
+     */
+    description?: string | null;
+    /**
+     * Discount in hundredths of a percent: 1000 is 10%.
+     */
+    discount_bp?: number;
+    /**
+     * Last day to charge for.
+     */
+    ends_on?: string | null;
+    /**
+     * Number of pieces, such as static IP addresses.
+     */
+    quantity: number;
+    /**
+     * Who pays.
+     */
+    side: ChargeSide;
+    /**
+     * First day to charge for.
+     */
+    starts_on: string;
+    /**
+     * How it is taxed. Required for what customers pay.
+     */
+    tax_category_id?: string | null;
+    /**
+     * What it is for, from the list of charge types.
+     */
+    type_id: string;
+};
+
+/**
+ * The record a charge belongs to.
+ */
+export type ChargeOwner = {
+    /**
+     * Its id.
+     */
+    id: string;
+    /**
+     * Kind of record.
+     */
+    kind: ChargeOwnerKind;
+};
+
+/**
+ * Kind of record a charge belongs to.
+ */
+export type ChargeOwnerKind = 'project' | 'location' | 'link';
+
+/**
+ * Who pays.
+ */
+export type ChargeSide = 'customer' | 'isp';
+
+/**
+ * The charges of a record. Prices or costs are missing if the person may not see
+ * them.
+ */
+export type ChargesResponse = {
+    /**
+     * Charges, oldest first.
+     */
+    items: Array<Charge>;
+    /**
+     * Running charges per month, for each currency.
+     */
+    monthly: Array<MonthlyTotal>;
 };
 
 /**
@@ -386,6 +572,39 @@ export type CredentialInput = {
 export type CredentialKind = 'wifi' | 'router' | 'isp_portal' | 'connection' | 'other';
 
 /**
+ * What a person enters for a credit note.
+ */
+export type CreditInput = {
+    /**
+     * Whether the periods are invoiced again. Only for lines that are taken
+     * back completely.
+     */
+    bill_again?: boolean;
+    /**
+     * What to take back.
+     */
+    lines: Array<CreditLineInput>;
+    /**
+     * Why. Printed on the credit note.
+     */
+    reason: string;
+};
+
+/**
+ * One line to take back.
+ */
+export type CreditLineInput = {
+    /**
+     * Line of the invoice.
+     */
+    line_id: string;
+    /**
+     * Amount before tax, in hundredths (paise).
+     */
+    net: number;
+};
+
+/**
  * The signed-in person.
  */
 export type CurrentUserResponse = {
@@ -419,6 +638,34 @@ export type CurrentUserResponse = {
      */
     role_names: Array<string>;
 };
+
+/**
+ * How often a charge repeats: a price per month that is invoiced every three
+ * months has `price_every` 1 and `bill_every` 3.
+ */
+export type Cycle = {
+    /**
+     * It is invoiced after this many units. A multiple of `price_every`.
+     */
+    bill_every: number;
+    /**
+     * The amount is for this many units.
+     */
+    price_every: number;
+    /**
+     * When a period is invoiced.
+     */
+    timing: Timing;
+    /**
+     * What the numbers below count.
+     */
+    unit: CycleUnit;
+};
+
+/**
+ * What a cycle counts in.
+ */
+export type CycleUnit = 'once' | 'day' | 'month';
 
 /**
  * Field keys and their values. Holds only what was filled in.
@@ -478,7 +725,7 @@ export type DeviceResponse = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option';
+export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
 
 /**
  * A router, modem, SIM card or other device.
@@ -604,6 +851,11 @@ export type ForgotPasswordRequest = {
 };
 
 /**
+ * What goes on one invoice.
+ */
+export type Grouping = 'profile' | 'location' | 'link';
+
+/**
  * A line in the change log as people read it.
  */
 export type HistoryEntry = {
@@ -627,6 +879,206 @@ export type HistoryEntry = {
      * Line number.
      */
     id: number;
+};
+
+/**
+ * One row in a list of invoices.
+ */
+export type Invoice = {
+    /**
+     * Name of the customer on it.
+     */
+    buyer_name: string;
+    /**
+     * When it was created.
+     */
+    created_at: string;
+    /**
+     * Taken back by credit notes.
+     */
+    credited: number;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * Last day to pay.
+     */
+    due_on?: string | null;
+    /**
+     * Invoice id.
+     */
+    id: string;
+    /**
+     * Day it was issued.
+     */
+    issued_on?: string | null;
+    /**
+     * Invoice or credit note.
+     */
+    kind: InvoiceKind;
+    /**
+     * Before tax, in hundredths (paise).
+     */
+    net: number;
+    /**
+     * Number. Empty for a draft.
+     */
+    number?: string | null;
+    /**
+     * Left to pay. Negative if the customer has money coming back.
+     */
+    open: number;
+    /**
+     * Paid so far, with income tax that was held back.
+     */
+    paid: number;
+    /**
+     * Project it is for.
+     */
+    project_id: string;
+    /**
+     * Name of the project.
+     */
+    project_name: string;
+    /**
+     * Where it stands.
+     */
+    status: InvoiceStatus;
+    /**
+     * Tax.
+     */
+    tax: number;
+    /**
+     * With tax.
+     */
+    total: number;
+};
+
+/**
+ * An invoice with everything on it.
+ */
+export type InvoiceDetails = Invoice & {
+    /**
+     * Who buys.
+     */
+    buyer: Party;
+    corrects?: InvoiceSummary | null;
+    /**
+     * Credit notes for it.
+     */
+    credit_notes: Array<InvoiceSummary>;
+    /**
+     * Whether it is exempt because of a special economic zone or export.
+     */
+    is_zero_rated: boolean;
+    /**
+     * What is charged.
+     */
+    lines: Array<InvoiceLine>;
+    /**
+     * Reason, or a sentence that the law asks for.
+     */
+    note?: string | null;
+    /**
+     * Payments, oldest first.
+     */
+    payments: Array<Payment>;
+    /**
+     * State or country whose tax applies.
+     */
+    place_of_supply: string;
+    /**
+     * Who sells.
+     */
+    seller: Party;
+};
+
+/**
+ * Kind of document.
+ */
+export type InvoiceKind = 'invoice' | 'credit_note';
+
+/**
+ * One line on an invoice.
+ */
+export type InvoiceLine = {
+    /**
+     * Amount before tax that credit notes took back.
+     */
+    credited: number;
+    /**
+     * What it is for.
+     */
+    description: string;
+    /**
+     * Discount in hundredths of a percent.
+     */
+    discount_bp: number;
+    /**
+     * Line id.
+     */
+    id: string;
+    /**
+     * Before tax.
+     */
+    net: number;
+    /**
+     * Last day.
+     */
+    period_end: string;
+    /**
+     * First day.
+     */
+    period_start: string;
+    /**
+     * Site and link.
+     */
+    place: string;
+    /**
+     * Number of pieces times price periods, in thousandths.
+     */
+    quantity_milli: number;
+    /**
+     * SAC or HSN code.
+     */
+    service_code?: string | null;
+    /**
+     * Taxes on this line.
+     */
+    taxes: Array<LineTax>;
+    /**
+     * Price for one, in hundredths (paise).
+     */
+    unit_price: number;
+};
+
+/**
+ * Where an invoice stands. The database works it out
+ * from the amounts and dates when it is read, so it is never stale.
+ */
+export type InvoiceStatus = 'draft' | 'unpaid' | 'part_paid' | 'overdue' | 'paid' | 'credited';
+
+/**
+ * A link to another document.
+ */
+export type InvoiceSummary = {
+    /**
+     * Its id.
+     */
+    id: string;
+    /**
+     * Day it was issued.
+     */
+    issued_on: string;
+    /**
+     * Its number.
+     */
+    number: string;
+    /**
+     * With tax.
+     */
+    total: number;
 };
 
 /**
@@ -671,6 +1123,24 @@ export type IspInput = {
      * Unique name.
      */
     name: string;
+};
+
+/**
+ * A tax on a line, copied from the rates of that day.
+ */
+export type LineTax = {
+    /**
+     * Amount in hundredths (paise).
+     */
+    amount: number;
+    /**
+     * Name, such as CGST.
+     */
+    name: string;
+    /**
+     * Hundredths of a percent.
+     */
+    rate_bp: number;
 };
 
 /**
@@ -814,7 +1284,7 @@ export type LinkStagesResponse = {
 /**
  * Which list a choice belongs to.
  */
-export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type';
+export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type' | 'charge_type';
 
 /**
  * One choice in a list.
@@ -1076,6 +1546,38 @@ export type ModuleResponse = {
 };
 
 /**
+ * Repeating charges in one currency, as an average month.
+ */
+export type MonthlyTotal = {
+    /**
+     * What we pay ISPs.
+     */
+    cost: number;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * What the customer pays, in hundredths (paise).
+     */
+    price: number;
+};
+
+/**
+ * A new charge and the record it belongs to.
+ */
+export type NewChargeRequest = {
+    /**
+     * The price.
+     */
+    charge: ChargeInput;
+    /**
+     * The record.
+     */
+    owner: ChargeOwner;
+};
+
+/**
  * A new contact and the record it belongs to.
  */
 export type NewContactRequest = {
@@ -1230,6 +1732,97 @@ export type PageHistoryEntry = {
          * Line number.
          */
         id: number;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageInvoice = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Name of the customer on it.
+         */
+        buyer_name: string;
+        /**
+         * When it was created.
+         */
+        created_at: string;
+        /**
+         * Taken back by credit notes.
+         */
+        credited: number;
+        /**
+         * Currency code.
+         */
+        currency: string;
+        /**
+         * Last day to pay.
+         */
+        due_on?: string | null;
+        /**
+         * Invoice id.
+         */
+        id: string;
+        /**
+         * Day it was issued.
+         */
+        issued_on?: string | null;
+        /**
+         * Invoice or credit note.
+         */
+        kind: InvoiceKind;
+        /**
+         * Before tax, in hundredths (paise).
+         */
+        net: number;
+        /**
+         * Number. Empty for a draft.
+         */
+        number?: string | null;
+        /**
+         * Left to pay. Negative if the customer has money coming back.
+         */
+        open: number;
+        /**
+         * Paid so far, with income tax that was held back.
+         */
+        paid: number;
+        /**
+         * Project it is for.
+         */
+        project_id: string;
+        /**
+         * Name of the project.
+         */
+        project_name: string;
+        /**
+         * Where it stands.
+         */
+        status: InvoiceStatus;
+        /**
+         * Tax.
+         */
+        tax: number;
+        /**
+         * With tax.
+         */
+        total: number;
     }>;
     /**
      * This page's number, starting at 1.
@@ -1579,6 +2172,171 @@ export type PageUser = {
 };
 
 /**
+ * What happens if only a part of a period is used.
+ */
+export type PartPeriod = 'by_day' | 'full' | 'free';
+
+/**
+ * A seller or buyer as printed. A copy, so that it stays as it was.
+ */
+export type Party = {
+    /**
+     * Address, one line each.
+     */
+    address: Array<string>;
+    /**
+     * Email address.
+     */
+    email?: string | null;
+    /**
+     * For the seller: last line of the page.
+     */
+    footer?: string | null;
+    /**
+     * Legal name.
+     */
+    name: string;
+    /**
+     * For the seller: how to pay.
+     */
+    payment_details?: string | null;
+    /**
+     * Phone number.
+     */
+    phone?: string | null;
+    /**
+     * State, with its code for tax purposes.
+     */
+    region?: string | null;
+    /**
+     * Tax number.
+     */
+    tax_number?: string | null;
+    /**
+     * What the tax number is called, such as "GST number".
+     */
+    tax_number_label: string;
+};
+
+/**
+ * A payment for an invoice.
+ */
+export type Payment = PaymentInput & {
+    /**
+     * Payment id.
+     */
+    id: string;
+    /**
+     * The invoice it is for.
+     */
+    invoice_id: string;
+};
+
+/**
+ * What a person enters for a payment.
+ */
+export type PaymentInput = {
+    /**
+     * Amount received, in hundredths (paise).
+     */
+    amount: number;
+    /**
+     * How it was paid.
+     */
+    method: PaymentMethod;
+    /**
+     * Internal note.
+     */
+    note?: string | null;
+    /**
+     * Day on which the money arrived.
+     */
+    paid_on: string;
+    /**
+     * Transaction or cheque number.
+     */
+    reference?: string | null;
+    /**
+     * Income tax that the customer held back (TDS), in hundredths.
+     */
+    withheld?: number;
+};
+
+/**
+ * How the customer paid.
+ */
+export type PaymentMethod = 'bank_transfer' | 'upi' | 'cheque' | 'card' | 'cash' | 'other';
+
+/**
+ * Whose state decides about the tax.
+ */
+export type PlaceRule = 'site' | 'customer';
+
+/**
+ * An invoice that does not exist yet.
+ */
+export type PlannedInvoice = {
+    /**
+     * Day on which it is due to be made.
+     */
+    bill_on: string;
+    /**
+     * Who it goes to.
+     */
+    billing_profile_id: string;
+    /**
+     * Name of who it goes to.
+     */
+    buyer_name: string;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * What is charged.
+     */
+    lines: Array<PlannedLine>;
+    /**
+     * Before tax, in hundredths (paise).
+     */
+    net: number;
+    /**
+     * That place in words.
+     */
+    place_name: string;
+    /**
+     * Tax.
+     */
+    tax: number;
+};
+
+/**
+ * A line of an invoice that does not exist yet.
+ */
+export type PlannedLine = {
+    /**
+     * What it is for.
+     */
+    description: string;
+    /**
+     * Before tax.
+     */
+    net: number;
+    /**
+     * Last day.
+     */
+    period_end: string;
+    /**
+     * First day.
+     */
+    period_start: string;
+    /**
+     * Site and link.
+     */
+    place: string;
+};
+
+/**
  * Which portal a role opens.
  */
 export type Portal = 'customer' | 'operations';
@@ -1643,6 +2401,38 @@ export type ProjectInput = {
  * Where a project stands.
  */
 export type ProjectStatus = 'active' | 'on_hold' | 'closed';
+
+/**
+ * One tax in a new set.
+ */
+export type RateInput = {
+    /**
+     * Name of the tax.
+     */
+    name: string;
+    /**
+     * Hundredths of a percent.
+     */
+    rate_bp: number;
+    /**
+     * When it applies.
+     */
+    situation: Situation;
+};
+
+/**
+ * New rates from a day on. Replaces a set that starts on the same day.
+ */
+export type RateSetInput = {
+    /**
+     * Every tax in every situation. A situation that is left out is not taxed.
+     */
+    rates: Array<RateInput>;
+    /**
+     * First day of the new rates.
+     */
+    valid_from: string;
+};
 
 /**
  * The optional details of one kind of record.
@@ -1805,6 +2595,87 @@ export type RoleSummary = {
 };
 
 /**
+ * A registration under which we send invoices.
+ */
+export type Seller = SellerInput & {
+    /**
+     * Seller id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a seller.
+ */
+export type SellerInput = {
+    /**
+     * Street address.
+     */
+    address: string;
+    /**
+     * City.
+     */
+    city?: string | null;
+    /**
+     * Country code.
+     */
+    country_code: string;
+    /**
+     * Start of credit note numbers.
+     */
+    credit_prefix: string;
+    /**
+     * Email address on invoices.
+     */
+    email?: string | null;
+    /**
+     * Last line of every invoice.
+     */
+    footer?: string | null;
+    /**
+     * Start of invoice numbers, such as RD in RD/26-27/00001.
+     */
+    invoice_prefix: string;
+    /**
+     * Used for customers that have no other seller chosen.
+     */
+    is_default: boolean;
+    /**
+     * Name on invoices.
+     */
+    legal_name: string;
+    /**
+     * Bank account or UPI address.
+     */
+    payment_details?: string | null;
+    /**
+     * Phone number on invoices.
+     */
+    phone?: string | null;
+    /**
+     * Postal code.
+     */
+    postal_code?: string | null;
+    /**
+     * State code. Decides which tax applies.
+     */
+    region_code?: string | null;
+    /**
+     * Tax number. Without one, no tax is added to invoices.
+     */
+    tax_number?: string | null;
+    /**
+     * Sentence for sales without tax to a special economic zone or abroad.
+     */
+    zero_rated_note?: string | null;
+};
+
+/**
+ * How the place of supply relates to the seller.
+ */
+export type Situation = 'same_region' | 'same_territory' | 'other_region' | 'zero_rated';
+
+/**
  * Where a link stands between the first request and its end.
  */
 export type Stage = 'requested' | 'feasibility' | 'ordered' | 'installation' | 'noc_check' | 'live' | 'blocked' | 'not_feasible' | 'terminated';
@@ -1877,6 +2748,88 @@ export type StageMove = {
 };
 
 /**
+ * A kind of sale, such as internet service, with every rate it ever had.
+ */
+export type TaxCategory = {
+    /**
+     * Country whose tax this is.
+     */
+    country_code: string;
+    /**
+     * Category id.
+     */
+    id: string;
+    /**
+     * Whether it is offered for new charges.
+     */
+    is_active: boolean;
+    /**
+     * Name shown to staff.
+     */
+    name: string;
+    /**
+     * Whose state decides about the tax.
+     */
+    place_rule: PlaceRule;
+    /**
+     * Rates, newest set first.
+     */
+    rates: Array<TaxRate>;
+    /**
+     * Code that the country asks for on invoices: SAC or HSN in India.
+     */
+    service_code?: string | null;
+};
+
+/**
+ * What an administrator enters for a category.
+ */
+export type TaxCategoryInput = {
+    /**
+     * Country whose tax this is. Cannot be changed later.
+     */
+    country_code: string;
+    /**
+     * Whether it is offered for new charges.
+     */
+    is_active: boolean;
+    /**
+     * Name shown to staff.
+     */
+    name: string;
+    /**
+     * Whose state decides about the tax.
+     */
+    place_rule: PlaceRule;
+    /**
+     * Code for invoices.
+     */
+    service_code?: string | null;
+};
+
+/**
+ * One tax in one situation.
+ */
+export type TaxRate = {
+    /**
+     * Name of the tax, such as CGST.
+     */
+    name: string;
+    /**
+     * Hundredths of a percent: 900 is 9%.
+     */
+    rate_bp: number;
+    /**
+     * When it applies.
+     */
+    situation: Situation;
+    /**
+     * First day of the set it belongs to. The set lasts until the next one.
+     */
+    valid_from: string;
+};
+
+/**
  * A password to pass on to the user.
  */
 export type TemporaryPasswordResponse = {
@@ -1885,6 +2838,11 @@ export type TemporaryPasswordResponse = {
      */
     temporary_password: string;
 };
+
+/**
+ * When a period is invoiced.
+ */
+export type Timing = 'advance' | 'arrears';
 
 /**
  * New details of a role.
@@ -2142,6 +3100,95 @@ export type UpdateBillingProfileResponses = {
 };
 
 export type UpdateBillingProfileResponse = UpdateBillingProfileResponses[keyof UpdateBillingProfileResponses];
+
+export type ListChargesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: ChargeOwnerKind;
+        /**
+         * Its id.
+         */
+        owner_id: string;
+    };
+    url: '/api/charges';
+};
+
+export type ListChargesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListChargesError = ListChargesErrors[keyof ListChargesErrors];
+
+export type ListChargesResponses = {
+    200: ChargesResponse;
+};
+
+export type ListChargesResponse = ListChargesResponses[keyof ListChargesResponses];
+
+export type CreateChargeData = {
+    body: NewChargeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/charges';
+};
+
+export type CreateChargeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateChargeError = CreateChargeErrors[keyof CreateChargeErrors];
+
+export type CreateChargeResponses = {
+    201: Charge;
+};
+
+export type CreateChargeResponse = CreateChargeResponses[keyof CreateChargeResponses];
+
+export type DeleteChargeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/charges/{id}';
+};
+
+export type DeleteChargeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteChargeError = DeleteChargeErrors[keyof DeleteChargeErrors];
+
+export type DeleteChargeResponses = {
+    204: void;
+};
+
+export type DeleteChargeResponse = DeleteChargeResponses[keyof DeleteChargeResponses];
+
+export type UpdateChargeData = {
+    body: ChargeInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/charges/{id}';
+};
+
+export type UpdateChargeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateChargeError = UpdateChargeErrors[keyof UpdateChargeErrors];
+
+export type UpdateChargeResponses = {
+    200: Charge;
+};
+
+export type UpdateChargeResponse = UpdateChargeResponses[keyof UpdateChargeResponses];
 
 export type ListContactsData = {
     body?: never;
@@ -2476,6 +3523,176 @@ export type ListHistoryResponses = {
 };
 
 export type ListHistoryResponse = ListHistoryResponses[keyof ListHistoryResponses];
+
+export type ListInvoicesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a number, customer or project name.
+         */
+        search?: string;
+        /**
+         * Only invoices of this project.
+         */
+        project_id?: string;
+        /**
+         * Only invoices with this status.
+         */
+        status?: InvoiceStatus;
+        /**
+         * Only invoices or only credit notes.
+         */
+        kind?: InvoiceKind;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/invoices';
+};
+
+export type ListInvoicesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListInvoicesError = ListInvoicesErrors[keyof ListInvoicesErrors];
+
+export type ListInvoicesResponses = {
+    200: PageInvoice;
+};
+
+export type ListInvoicesResponse = ListInvoicesResponses[keyof ListInvoicesResponses];
+
+export type DeleteDraftData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invoices/{id}';
+};
+
+export type DeleteDraftErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteDraftError = DeleteDraftErrors[keyof DeleteDraftErrors];
+
+export type DeleteDraftResponses = {
+    204: void;
+};
+
+export type DeleteDraftResponse = DeleteDraftResponses[keyof DeleteDraftResponses];
+
+export type GetInvoiceData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invoices/{id}';
+};
+
+export type GetInvoiceErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetInvoiceError = GetInvoiceErrors[keyof GetInvoiceErrors];
+
+export type GetInvoiceResponses = {
+    200: InvoiceDetails;
+};
+
+export type GetInvoiceResponse = GetInvoiceResponses[keyof GetInvoiceResponses];
+
+export type CreditInvoiceData = {
+    body: CreditInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invoices/{id}/credit-notes';
+};
+
+export type CreditInvoiceErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreditInvoiceError = CreditInvoiceErrors[keyof CreditInvoiceErrors];
+
+export type CreditInvoiceResponses = {
+    201: InvoiceDetails;
+};
+
+export type CreditInvoiceResponse = CreditInvoiceResponses[keyof CreditInvoiceResponses];
+
+export type IssueInvoiceData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invoices/{id}/issue';
+};
+
+export type IssueInvoiceErrors = {
+    '4XX': ErrorBody;
+};
+
+export type IssueInvoiceError = IssueInvoiceErrors[keyof IssueInvoiceErrors];
+
+export type IssueInvoiceResponses = {
+    200: InvoiceDetails;
+};
+
+export type IssueInvoiceResponse = IssueInvoiceResponses[keyof IssueInvoiceResponses];
+
+export type AddPaymentData = {
+    body: PaymentInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invoices/{id}/payments';
+};
+
+export type AddPaymentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type AddPaymentError = AddPaymentErrors[keyof AddPaymentErrors];
+
+export type AddPaymentResponses = {
+    201: InvoiceDetails;
+};
+
+export type AddPaymentResponse = AddPaymentResponses[keyof AddPaymentResponses];
+
+export type GetInvoicePdfData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invoices/{id}/pdf';
+};
+
+export type GetInvoicePdfErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetInvoicePdfError = GetInvoicePdfErrors[keyof GetInvoicePdfErrors];
+
+export type GetInvoicePdfResponses = {
+    200: Array<number>;
+};
+
+export type GetInvoicePdfResponse = GetInvoicePdfResponses[keyof GetInvoicePdfResponses];
 
 export type ListIspsData = {
     body?: never;
@@ -3034,6 +4251,27 @@ export type ListModulesResponses = {
 
 export type ListModulesResponse = ListModulesResponses[keyof ListModulesResponses];
 
+export type DeletePaymentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/payments/{id}';
+};
+
+export type DeletePaymentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeletePaymentError = DeletePaymentErrors[keyof DeletePaymentErrors];
+
+export type DeletePaymentResponses = {
+    204: void;
+};
+
+export type DeletePaymentResponse = DeletePaymentResponses[keyof DeletePaymentResponses];
+
 export type ListProjectsData = {
     body?: never;
     path?: never;
@@ -3193,6 +4431,53 @@ export type CreateBillingProfileResponses = {
 };
 
 export type CreateBillingProfileResponse = CreateBillingProfileResponses[keyof CreateBillingProfileResponses];
+
+export type CreateDueInvoicesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}/invoices';
+};
+
+export type CreateDueInvoicesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateDueInvoicesError = CreateDueInvoicesErrors[keyof CreateDueInvoicesErrors];
+
+export type CreateDueInvoicesResponses = {
+    200: BillingRunResponse;
+};
+
+export type CreateDueInvoicesResponse = CreateDueInvoicesResponses[keyof CreateDueInvoicesResponses];
+
+export type PreviewInvoicesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * Number of days, up to 400.
+         */
+        days?: number;
+    };
+    url: '/api/projects/{id}/upcoming-invoices';
+};
+
+export type PreviewInvoicesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type PreviewInvoicesError = PreviewInvoicesErrors[keyof PreviewInvoicesErrors];
+
+export type PreviewInvoicesResponses = {
+    200: BillingPlan;
+};
+
+export type PreviewInvoicesResponse = PreviewInvoicesResponses[keyof PreviewInvoicesResponses];
 
 export type ListRoleSetsData = {
     body?: never;
@@ -3374,6 +4659,166 @@ export type UpdateRoleResponses = {
 };
 
 export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
+
+export type ListSellersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/sellers';
+};
+
+export type ListSellersErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListSellersError = ListSellersErrors[keyof ListSellersErrors];
+
+export type ListSellersResponses = {
+    200: Array<Seller>;
+};
+
+export type ListSellersResponse = ListSellersResponses[keyof ListSellersResponses];
+
+export type CreateSellerData = {
+    body: SellerInput;
+    path?: never;
+    query?: never;
+    url: '/api/sellers';
+};
+
+export type CreateSellerErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateSellerError = CreateSellerErrors[keyof CreateSellerErrors];
+
+export type CreateSellerResponses = {
+    201: Seller;
+};
+
+export type CreateSellerResponse = CreateSellerResponses[keyof CreateSellerResponses];
+
+export type DeleteSellerData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/sellers/{id}';
+};
+
+export type DeleteSellerErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteSellerError = DeleteSellerErrors[keyof DeleteSellerErrors];
+
+export type DeleteSellerResponses = {
+    204: void;
+};
+
+export type DeleteSellerResponse = DeleteSellerResponses[keyof DeleteSellerResponses];
+
+export type UpdateSellerData = {
+    body: SellerInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/sellers/{id}';
+};
+
+export type UpdateSellerErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateSellerError = UpdateSellerErrors[keyof UpdateSellerErrors];
+
+export type UpdateSellerResponses = {
+    200: Seller;
+};
+
+export type UpdateSellerResponse = UpdateSellerResponses[keyof UpdateSellerResponses];
+
+export type ListTaxCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/tax-categories';
+};
+
+export type ListTaxCategoriesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTaxCategoriesError = ListTaxCategoriesErrors[keyof ListTaxCategoriesErrors];
+
+export type ListTaxCategoriesResponses = {
+    200: Array<TaxCategory>;
+};
+
+export type ListTaxCategoriesResponse = ListTaxCategoriesResponses[keyof ListTaxCategoriesResponses];
+
+export type CreateTaxCategoryData = {
+    body: TaxCategoryInput;
+    path?: never;
+    query?: never;
+    url: '/api/tax-categories';
+};
+
+export type CreateTaxCategoryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTaxCategoryError = CreateTaxCategoryErrors[keyof CreateTaxCategoryErrors];
+
+export type CreateTaxCategoryResponses = {
+    201: TaxCategory;
+};
+
+export type CreateTaxCategoryResponse = CreateTaxCategoryResponses[keyof CreateTaxCategoryResponses];
+
+export type UpdateTaxCategoryData = {
+    body: TaxCategoryInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tax-categories/{id}';
+};
+
+export type UpdateTaxCategoryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTaxCategoryError = UpdateTaxCategoryErrors[keyof UpdateTaxCategoryErrors];
+
+export type UpdateTaxCategoryResponses = {
+    200: TaxCategory;
+};
+
+export type UpdateTaxCategoryResponse = UpdateTaxCategoryResponses[keyof UpdateTaxCategoryResponses];
+
+export type SetTaxRatesData = {
+    body: RateSetInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tax-categories/{id}/rates';
+};
+
+export type SetTaxRatesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetTaxRatesError = SetTaxRatesErrors[keyof SetTaxRatesErrors];
+
+export type SetTaxRatesResponses = {
+    200: TaxCategory;
+};
+
+export type SetTaxRatesResponse = SetTaxRatesResponses[keyof SetTaxRatesResponses];
 
 export type ListUsersData = {
     body?: never;

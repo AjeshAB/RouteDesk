@@ -7,6 +7,7 @@
 //! - [`users`], [`roles`], [`sessions`]: the records and their rules
 //! - [`projects`], [`locations`], [`isps`], [`links`], [`contacts`]: customers,
 //!   their sites and their internet links
+//! - [`charges`], [`tax`], [`sellers`], [`invoices`]: prices and billing
 //! - [`fields`]: the optional details of those records
 //! - [`lists`], [`places`]: choices offered on screen
 //! - [`change_log`]: what is recorded when something changes
@@ -14,8 +15,10 @@
 
 pub mod access;
 pub mod change_log;
+pub mod charges;
 pub mod contacts;
 pub mod fields;
+pub mod invoices;
 pub mod isps;
 pub mod links;
 pub mod lists;
@@ -23,6 +26,8 @@ pub mod locations;
 pub mod places;
 pub mod projects;
 pub mod roles;
+pub mod sellers;
 pub mod sessions;
 pub mod shared;
+pub mod tax;
 pub mod users;

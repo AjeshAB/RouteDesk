@@ -1,0 +1,190 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH sums AS (\n               SELECT invoices.id, invoices.kind, invoices.number, invoices.project_id,\n                      projects.name AS project_name, invoices.buyer ->> 'name' AS buyer_name,\n                      invoices.issued_on, invoices.due_on, invoices.currency, invoices.net,\n                      invoices.tax, invoices.created_at,\n                      -- Late or not depends on the day where the seller is.\n                      (now() AT TIME ZONE countries.time_zone)::date AS today,\n                      (SELECT coalesce(sum(amount + withheld), 0)::bigint FROM payments\n                       WHERE invoice_id = invoices.id) AS paid,\n                      (SELECT coalesce(sum(credits.net + credits.tax), 0)::bigint\n                       FROM invoices AS credits WHERE credits.corrects_id = invoices.id) AS credited\n               FROM invoices\n               JOIN projects ON projects.id = invoices.project_id\n               JOIN sellers ON sellers.id = invoices.seller_id\n               JOIN countries ON countries.code = sellers.country_code\n               WHERE ($1::uuid IS NULL OR invoices.id = $1)\n                 AND ($2::text IS NULL OR strpos(\n                      lower(concat_ws(' ', invoices.number, invoices.buyer ->> 'name',\n                                      projects.name)), lower($2)) > 0)\n                 AND ($3::uuid IS NULL OR invoices.project_id = $3)\n                 AND ($4::text IS NULL OR invoices.kind = $4)\n                 AND ($5::uuid IS NULL OR (invoices.number IS NOT NULL AND EXISTS (\n                      SELECT 1 FROM user_projects\n                      WHERE user_id = $5 AND project_id = invoices.project_id)))\n           ), known AS (\n               SELECT *, CASE\n                   WHEN number IS NULL THEN 'draft'\n                   WHEN net + tax > 0 AND credited >= net + tax THEN 'credited'\n                   WHEN kind = 'credit_note' OR paid + credited >= net + tax THEN 'paid'\n                   WHEN due_on < today THEN 'overdue'\n                   WHEN paid > 0 THEN 'part_paid'\n                   ELSE 'unpaid'\n               END AS status\n               FROM sums\n           )\n           SELECT id, kind, number, status AS \"status!\", project_id, project_name,\n                  buyer_name AS \"buyer_name!\", issued_on, due_on, currency, net, tax,\n                  paid AS \"paid!\", credited AS \"credited!\", created_at,\n                  count(*) OVER () AS \"matches!\"\n           FROM known\n           WHERE $6::text IS NULL OR (status = $6 AND (kind = 'invoice' OR $6 = 'draft'))\n           ORDER BY issued_on DESC NULLS FIRST, created_at DESC, id\n           LIMIT $7 OFFSET $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "project_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "buyer_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "issued_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "issued_on"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "due_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "due_on"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "net",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "net"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "tax",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "tax"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "paid!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "credited!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "matches!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      null,
+      true,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "a4ec11373f788f71ea89eb03ae0c0c5aab86bb4f38b96c153c95e7b2dcd7c596"
+}

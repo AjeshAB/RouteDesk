@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT category_id, valid_from, situation, name, rate_bp\n         FROM tax_rates\n         WHERE $1::uuid IS NULL OR category_id = $1\n         ORDER BY valid_from DESC, situation, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "category_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "category_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "valid_from",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "valid_from"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "situation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "situation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "rate_bp",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "rate_bp"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "76d288113e7bbc81f686ac0cae5abde116c0c9dd6e0d654cf67fe7199d9f326c"
+}

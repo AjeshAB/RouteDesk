@@ -1,0 +1,167 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, charge_id, tax_category_id, description, place, service_code, period_start,\n                  period_end, unit_price, quantity_milli, discount_bp, net,\n                  (SELECT coalesce(sum(credits.net), 0)::bigint FROM invoice_lines AS credits\n                   WHERE credits.corrects_id = invoice_lines.id) AS \"credited!\"\n           FROM invoice_lines\n           WHERE invoice_id = $1\n           ORDER BY position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "charge_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "charge_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "tax_category_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "tax_category_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "place",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "place"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "service_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "service_code"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "period_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "period_start"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "period_end",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "period_end"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "unit_price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "unit_price"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "quantity_milli",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "quantity_milli"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "discount_bp",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "discount_bp"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "net",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_lines",
+            "name": "net"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "credited!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "5166d40af9f72451387dbf3f1ab9f35930e16284312a07828bf98a83c62ec51b"
+}

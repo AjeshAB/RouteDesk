@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateIspData, CreateIspErrors, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteIspData, DeleteIspErrors, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetIspData, GetIspErrors, GetIspResponses, GetLinkData, GetLinkErrors, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateIspData, UpdateIspErrors, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { AddPaymentData, AddPaymentErrors, AddPaymentResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateChargeData, CreateChargeErrors, CreateChargeResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateDueInvoicesData, CreateDueInvoicesErrors, CreateDueInvoicesResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateIspData, CreateIspErrors, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateSellerData, CreateSellerErrors, CreateSellerResponses, CreateTaxCategoryData, CreateTaxCategoryErrors, CreateTaxCategoryResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreditInvoiceData, CreditInvoiceErrors, CreditInvoiceResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteChargeData, DeleteChargeErrors, DeleteChargeResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteDraftData, DeleteDraftErrors, DeleteDraftResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteIspData, DeleteIspErrors, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeletePaymentData, DeletePaymentErrors, DeletePaymentResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, DeleteSellerData, DeleteSellerErrors, DeleteSellerResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetIspData, GetIspErrors, GetIspResponses, GetLinkData, GetLinkErrors, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthResponses, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListChargesData, ListChargesErrors, ListChargesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListSellersData, ListSellersErrors, ListSellersResponses, ListTaxCategoriesData, ListTaxCategoriesErrors, ListTaxCategoriesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, PreviewInvoicesData, PreviewInvoicesErrors, PreviewInvoicesResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, SetTaxRatesData, SetTaxRatesErrors, SetTaxRatesResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateChargeData, UpdateChargeErrors, UpdateChargeResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateIspData, UpdateIspErrors, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateSellerData, UpdateSellerErrors, UpdateSellerResponses, UpdateTaxCategoryData, UpdateTaxCategoryErrors, UpdateTaxCategoryResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -86,6 +86,40 @@ export const deleteBillingProfile = <ThrowOnError extends boolean = false>(optio
  */
 export const updateBillingProfile = <ThrowOnError extends boolean = false>(options: Options<UpdateBillingProfileData, ThrowOnError>): RequestResult<UpdateBillingProfileResponses, UpdateBillingProfileErrors, ThrowOnError> => (options.client ?? client).put<UpdateBillingProfileResponses, UpdateBillingProfileErrors, ThrowOnError>({
     url: '/api/billing-profiles/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists what a project, location or link costs the customer and us.
+ */
+export const listCharges = <ThrowOnError extends boolean = false>(options: Options<ListChargesData, ThrowOnError>): RequestResult<ListChargesResponses, ListChargesErrors, ThrowOnError> => (options.client ?? client).get<ListChargesResponses, ListChargesErrors, ThrowOnError>({ url: '/api/charges', ...options });
+
+/**
+ * Adds a charge to a project, location or link.
+ */
+export const createCharge = <ThrowOnError extends boolean = false>(options: Options<CreateChargeData, ThrowOnError>): RequestResult<CreateChargeResponses, CreateChargeErrors, ThrowOnError> => (options.client ?? client).post<CreateChargeResponses, CreateChargeErrors, ThrowOnError>({
+    url: '/api/charges',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a charge that was never invoiced.
+ */
+export const deleteCharge = <ThrowOnError extends boolean = false>(options: Options<DeleteChargeData, ThrowOnError>): RequestResult<DeleteChargeResponses, DeleteChargeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteChargeResponses, DeleteChargeErrors, ThrowOnError>({ url: '/api/charges/{id}', ...options });
+
+/**
+ * Changes a charge. Existing invoices keep the old price.
+ */
+export const updateCharge = <ThrowOnError extends boolean = false>(options: Options<UpdateChargeData, ThrowOnError>): RequestResult<UpdateChargeResponses, UpdateChargeErrors, ThrowOnError> => (options.client ?? client).put<UpdateChargeResponses, UpdateChargeErrors, ThrowOnError>({
+    url: '/api/charges/{id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -197,6 +231,55 @@ export const health = <ThrowOnError extends boolean = false>(options?: Options<H
  * Lists who changed a record, newest first.
  */
 export const listHistory = <ThrowOnError extends boolean = false>(options: Options<ListHistoryData, ThrowOnError>): RequestResult<ListHistoryResponses, ListHistoryErrors, ThrowOnError> => (options.client ?? client).get<ListHistoryResponses, ListHistoryErrors, ThrowOnError>({ url: '/api/history', ...options });
+
+/**
+ * Lists invoices and credit notes, drafts and newest first.
+ */
+export const listInvoices = <ThrowOnError extends boolean = false>(options?: Options<ListInvoicesData, ThrowOnError>): RequestResult<ListInvoicesResponses, ListInvoicesErrors, ThrowOnError> => (options?.client ?? client).get<ListInvoicesResponses, ListInvoicesErrors, ThrowOnError>({ url: '/api/invoices', ...options });
+
+/**
+ * Throws a draft away. What was on it is due again.
+ */
+export const deleteDraft = <ThrowOnError extends boolean = false>(options: Options<DeleteDraftData, ThrowOnError>): RequestResult<DeleteDraftResponses, DeleteDraftErrors, ThrowOnError> => (options.client ?? client).delete<DeleteDraftResponses, DeleteDraftErrors, ThrowOnError>({ url: '/api/invoices/{id}', ...options });
+
+/**
+ * Returns an invoice with its lines and payments.
+ */
+export const getInvoice = <ThrowOnError extends boolean = false>(options: Options<GetInvoiceData, ThrowOnError>): RequestResult<GetInvoiceResponses, GetInvoiceErrors, ThrowOnError> => (options.client ?? client).get<GetInvoiceResponses, GetInvoiceErrors, ThrowOnError>({ url: '/api/invoices/{id}', ...options });
+
+/**
+ * Takes back an invoice or a part of it. Returns the credit note.
+ */
+export const creditInvoice = <ThrowOnError extends boolean = false>(options: Options<CreditInvoiceData, ThrowOnError>): RequestResult<CreditInvoiceResponses, CreditInvoiceErrors, ThrowOnError> => (options.client ?? client).post<CreditInvoiceResponses, CreditInvoiceErrors, ThrowOnError>({
+    url: '/api/invoices/{id}/credit-notes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Gives a draft its number. It cannot be changed afterwards.
+ */
+export const issueInvoice = <ThrowOnError extends boolean = false>(options: Options<IssueInvoiceData, ThrowOnError>): RequestResult<IssueInvoiceResponses, IssueInvoiceErrors, ThrowOnError> => (options.client ?? client).post<IssueInvoiceResponses, IssueInvoiceErrors, ThrowOnError>({ url: '/api/invoices/{id}/issue', ...options });
+
+/**
+ * Records a payment. Returns the invoice with it.
+ */
+export const addPayment = <ThrowOnError extends boolean = false>(options: Options<AddPaymentData, ThrowOnError>): RequestResult<AddPaymentResponses, AddPaymentErrors, ThrowOnError> => (options.client ?? client).post<AddPaymentResponses, AddPaymentErrors, ThrowOnError>({
+    url: '/api/invoices/{id}/payments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Downloads an invoice or credit note as a PDF.
+ */
+export const getInvoicePdf = <ThrowOnError extends boolean = false>(options: Options<GetInvoicePdfData, ThrowOnError>): RequestResult<GetInvoicePdfResponses, GetInvoicePdfErrors, ThrowOnError> => (options.client ?? client).get<GetInvoicePdfResponses, GetInvoicePdfErrors, ThrowOnError>({ url: '/api/invoices/{id}/pdf', ...options });
 
 /**
  * Lists every ISP, by name.
@@ -403,6 +486,11 @@ export const updateLocation = <ThrowOnError extends boolean = false>(options: Op
 export const listModules = <ThrowOnError extends boolean = false>(options?: Options<ListModulesData, ThrowOnError>): RequestResult<ListModulesResponses, ListModulesErrors, ThrowOnError> => (options?.client ?? client).get<ListModulesResponses, ListModulesErrors, ThrowOnError>({ url: '/api/modules', ...options });
 
 /**
+ * Removes a payment that was entered by mistake.
+ */
+export const deletePayment = <ThrowOnError extends boolean = false>(options: Options<DeletePaymentData, ThrowOnError>): RequestResult<DeletePaymentResponses, DeletePaymentErrors, ThrowOnError> => (options.client ?? client).delete<DeletePaymentResponses, DeletePaymentErrors, ThrowOnError>({ url: '/api/payments/{id}', ...options });
+
+/**
  * Lists projects, by name.
  */
 export const listProjects = <ThrowOnError extends boolean = false>(options?: Options<ListProjectsData, ThrowOnError>): RequestResult<ListProjectsResponses, ListProjectsErrors, ThrowOnError> => (options?.client ?? client).get<ListProjectsResponses, ListProjectsErrors, ThrowOnError>({ url: '/api/projects', ...options });
@@ -457,6 +545,16 @@ export const createBillingProfile = <ThrowOnError extends boolean = false>(optio
         ...options.headers
     }
 });
+
+/**
+ * Makes the invoices that are due today.
+ */
+export const createDueInvoices = <ThrowOnError extends boolean = false>(options: Options<CreateDueInvoicesData, ThrowOnError>): RequestResult<CreateDueInvoicesResponses, CreateDueInvoicesErrors, ThrowOnError> => (options.client ?? client).post<CreateDueInvoicesResponses, CreateDueInvoicesErrors, ThrowOnError>({ url: '/api/projects/{id}/invoices', ...options });
+
+/**
+ * Shows which invoices are coming, and what is missing for others.
+ */
+export const previewInvoices = <ThrowOnError extends boolean = false>(options: Options<PreviewInvoicesData, ThrowOnError>): RequestResult<PreviewInvoicesResponses, PreviewInvoicesErrors, ThrowOnError> => (options.client ?? client).get<PreviewInvoicesResponses, PreviewInvoicesErrors, ThrowOnError>({ url: '/api/projects/{id}/upcoming-invoices', ...options });
 
 /**
  * Lists every role set.
@@ -524,6 +622,81 @@ export const getRole = <ThrowOnError extends boolean = false>(options: Options<G
  */
 export const updateRole = <ThrowOnError extends boolean = false>(options: Options<UpdateRoleData, ThrowOnError>): RequestResult<UpdateRoleResponses, UpdateRoleErrors, ThrowOnError> => (options.client ?? client).put<UpdateRoleResponses, UpdateRoleErrors, ThrowOnError>({
     url: '/api/roles/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists our own registrations, the default one first.
+ */
+export const listSellers = <ThrowOnError extends boolean = false>(options?: Options<ListSellersData, ThrowOnError>): RequestResult<ListSellersResponses, ListSellersErrors, ThrowOnError> => (options?.client ?? client).get<ListSellersResponses, ListSellersErrors, ThrowOnError>({ url: '/api/sellers', ...options });
+
+/**
+ * Adds one of our registrations.
+ */
+export const createSeller = <ThrowOnError extends boolean = false>(options: Options<CreateSellerData, ThrowOnError>): RequestResult<CreateSellerResponses, CreateSellerErrors, ThrowOnError> => (options.client ?? client).post<CreateSellerResponses, CreateSellerErrors, ThrowOnError>({
+    url: '/api/sellers',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a registration that no invoice names.
+ */
+export const deleteSeller = <ThrowOnError extends boolean = false>(options: Options<DeleteSellerData, ThrowOnError>): RequestResult<DeleteSellerResponses, DeleteSellerErrors, ThrowOnError> => (options.client ?? client).delete<DeleteSellerResponses, DeleteSellerErrors, ThrowOnError>({ url: '/api/sellers/{id}', ...options });
+
+/**
+ * Changes one of our registrations.
+ */
+export const updateSeller = <ThrowOnError extends boolean = false>(options: Options<UpdateSellerData, ThrowOnError>): RequestResult<UpdateSellerResponses, UpdateSellerErrors, ThrowOnError> => (options.client ?? client).put<UpdateSellerResponses, UpdateSellerErrors, ThrowOnError>({
+    url: '/api/sellers/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists tax categories with every rate they had.
+ */
+export const listTaxCategories = <ThrowOnError extends boolean = false>(options?: Options<ListTaxCategoriesData, ThrowOnError>): RequestResult<ListTaxCategoriesResponses, ListTaxCategoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListTaxCategoriesResponses, ListTaxCategoriesErrors, ThrowOnError>({ url: '/api/tax-categories', ...options });
+
+/**
+ * Adds a tax category without rates.
+ */
+export const createTaxCategory = <ThrowOnError extends boolean = false>(options: Options<CreateTaxCategoryData, ThrowOnError>): RequestResult<CreateTaxCategoryResponses, CreateTaxCategoryErrors, ThrowOnError> => (options.client ?? client).post<CreateTaxCategoryResponses, CreateTaxCategoryErrors, ThrowOnError>({
+    url: '/api/tax-categories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Changes a tax category.
+ */
+export const updateTaxCategory = <ThrowOnError extends boolean = false>(options: Options<UpdateTaxCategoryData, ThrowOnError>): RequestResult<UpdateTaxCategoryResponses, UpdateTaxCategoryErrors, ThrowOnError> => (options.client ?? client).put<UpdateTaxCategoryResponses, UpdateTaxCategoryErrors, ThrowOnError>({
+    url: '/api/tax-categories/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Sets the rates that apply from a day on.
+ */
+export const setTaxRates = <ThrowOnError extends boolean = false>(options: Options<SetTaxRatesData, ThrowOnError>): RequestResult<SetTaxRatesResponses, SetTaxRatesErrors, ThrowOnError> => (options.client ?? client).put<SetTaxRatesResponses, SetTaxRatesErrors, ThrowOnError>({
+    url: '/api/tax-categories/{id}/rates',
     ...options,
     headers: {
         'Content-Type': 'application/json',

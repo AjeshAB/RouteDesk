@@ -30,6 +30,17 @@ pub enum EntityType {
     Link,
     /// A choice in an editable list.
     ListOption,
+    /// What a customer pays for a project, location or link. Has the id of that
+    /// record, but a history of its own, because not everyone may see prices.
+    Price,
+    /// What an ISP costs, kept apart for the same reason.
+    Cost,
+    /// An invoice or credit note, with its payments.
+    Invoice,
+    /// One of our own registrations.
+    Seller,
+    /// A tax category with its rates.
+    TaxCategory,
 }
 
 impl EntityType {
@@ -45,6 +56,11 @@ impl EntityType {
             Self::Isp => "isp",
             Self::Link => "link",
             Self::ListOption => "list_option",
+            Self::Price => "price",
+            Self::Cost => "cost",
+            Self::Invoice => "invoice",
+            Self::Seller => "seller",
+            Self::TaxCategory => "tax_category",
         }
     }
 }

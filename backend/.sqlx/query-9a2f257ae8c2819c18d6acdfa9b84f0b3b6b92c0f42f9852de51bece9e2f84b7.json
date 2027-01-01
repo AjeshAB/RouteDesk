@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sellers\n         SET legal_name = $2, tax_number = $3, address = $4, city = $5, country_code = $6,\n             region_code = $7, postal_code = $8, email = $9, phone = $10, payment_details = $11,\n             zero_rated_note = $12, footer = $13, invoice_prefix = $14, credit_prefix = $15,\n             is_default = $16\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9a2f257ae8c2819c18d6acdfa9b84f0b3b6b92c0f42f9852de51bece9e2f84b7"
+}

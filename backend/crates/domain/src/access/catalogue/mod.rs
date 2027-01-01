@@ -10,6 +10,7 @@
 //! It then appears in the role editor by itself. The protected Admin role gets
 //! it automatically; other roles start without it.
 
+pub mod charges;
 pub mod customer_invoices;
 pub mod dashboard;
 mod definition;
@@ -45,6 +46,7 @@ pub const MODULES: &[Module] = &[
     noc_wall::MODULE,
     tickets::MODULE,
     ticket_reports::MODULE,
+    charges::MODULE,
     customer_invoices::MODULE,
     isp_payments::MODULE,
     office_expenses::MODULE,

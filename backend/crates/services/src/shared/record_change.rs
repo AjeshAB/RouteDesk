@@ -9,11 +9,11 @@ use uuid::Uuid;
 
 use crate::ServiceResult;
 
-/// Records what a person did to a record. An update that changed nothing leaves
+/// Records what a person did to a record, or `None` for RouteDesk itself. An update that changed nothing leaves
 /// no trace.
-pub(crate) async fn record_change(
+pub(crate) async fn record_change<'a>(
     conn: &mut PgConnection,
-    actor: &Actor,
+    actor: impl Into<Option<&'a Actor>>,
     (entity_type, entity_id): (EntityType, Uuid),
     action: ChangeAction,
     changes: Changes,
@@ -24,7 +24,7 @@ pub(crate) async fn record_change(
     db::change_log::insert(
         conn,
         ChangeEntry {
-            actor_id: Some(actor.user_id),
+            actor_id: actor.into().map(|actor| actor.user_id),
             entity_type,
             entity_id,
             action,

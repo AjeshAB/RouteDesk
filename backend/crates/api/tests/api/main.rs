@@ -8,9 +8,11 @@
 
 mod auth;
 mod billing_profiles;
+mod charges;
 mod contacts;
 mod devices;
 mod history;
+mod invoices;
 mod isps;
 mod link_credentials;
 mod links;
@@ -21,5 +23,7 @@ mod password_reset;
 mod projects;
 mod role_sets;
 mod roles;
+mod sellers;
 mod support;
+mod tax_categories;
 mod users;

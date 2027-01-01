@@ -7,7 +7,7 @@ use domain::{
 };
 use uuid::Uuid;
 
-use super::shared::{check_input, load_billing_profile};
+use super::shared::{check_input, explain_seller_gone, load_billing_profile, settle_default};
 use crate::{AppContext, ServiceResult, projects::load_project, shared::record_change};
 
 /// Adds a billing profile to a project.
@@ -20,9 +20,12 @@ pub async fn create_billing_profile(
     actor.require(projects::EDIT)?;
     let mut tx = ctx.pool.begin().await?;
     load_project(&mut tx, actor, project_id).await?;
-    let input = check_input(&mut tx, input).await?;
+    let mut input = check_input(&mut tx, input).await?;
     let id = Uuid::now_v7();
-    db::billing_profiles::insert(&mut tx, id, project_id, &input).await?;
+    settle_default(&mut tx, project_id, id, &mut input).await?;
+    db::billing_profiles::insert(&mut tx, id, project_id, &input)
+        .await
+        .map_err(explain_seller_gone)?;
     let created = load_billing_profile(&mut tx, actor, id).await?;
     record_change(
         &mut tx,

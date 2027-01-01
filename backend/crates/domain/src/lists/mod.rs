@@ -22,6 +22,8 @@ pub enum ListKey {
     ConnectionType,
     /// Kind of device, such as Router.
     EquipmentType,
+    /// What is charged for, such as Static IP.
+    ChargeType,
 }
 
 impl ListKey {
@@ -33,6 +35,7 @@ impl ListKey {
             Self::LinkRole => "link_role",
             Self::ConnectionType => "connection_type",
             Self::EquipmentType => "equipment_type",
+            Self::ChargeType => "charge_type",
         }
     }
 }
@@ -47,6 +50,7 @@ impl FromStr for ListKey {
             Self::LinkRole,
             Self::ConnectionType,
             Self::EquipmentType,
+            Self::ChargeType,
         ]
         .into_iter()
         .find(|list| list.as_str() == value)

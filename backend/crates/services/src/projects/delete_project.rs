@@ -10,7 +10,7 @@ use uuid::Uuid;
 use super::shared::load_project;
 use crate::{
     AppContext, ServiceResult,
-    shared::{explain_constraint, record_change},
+    shared::{explain_constraints, record_change},
 };
 
 /// Removes a project that nothing depends on.
@@ -19,13 +19,13 @@ pub async fn delete_project(ctx: &AppContext, actor: &Actor, id: Uuid) -> Servic
     let mut tx = ctx.pool.begin().await?;
     let before = load_project(&mut tx, actor, id).await?;
     db::projects::delete(&mut tx, id).await.map_err(|error| {
-        explain_constraint(
+        explain_constraints(
             error,
-            "locations_project_fkey",
+[("locations_project_fkey",
             DomainError::Conflict(
                 "This project still has locations. Remove them first, or close the project instead.".to_owned(),
-            ),
-        )
+            ),),
+("invoices_billing_profile_fkey", DomainError::Conflict("This project is on an invoice. Close it instead, which keeps its records.".to_owned())),],)
     })?;
     record_change(
         &mut tx,

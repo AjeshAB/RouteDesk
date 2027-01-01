@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, country_code, name, service_code, place_rule, is_active\n         FROM tax_categories\n         WHERE $1::uuid IS NULL OR id = $1\n         ORDER BY country_code, lower(name)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "country_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "country_code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "service_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "service_code"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "place_rule",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "place_rule"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "is_active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "36e5745463d57ea0d065b09fdcf091e2f72ca1106c03c00a0afb523bf4adb647"
+}

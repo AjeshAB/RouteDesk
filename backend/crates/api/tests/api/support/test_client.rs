@@ -25,6 +25,8 @@ pub struct TestResponse {
     pub status: u16,
     /// JSON body, or null if there was none.
     pub body: Value,
+    /// Body as it came, for files.
+    pub bytes: Vec<u8>,
 }
 
 impl TestResponse {
@@ -78,6 +80,7 @@ impl TestClient {
         TestResponse {
             status,
             body: serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+            bytes: bytes.to_vec(),
         }
     }
 

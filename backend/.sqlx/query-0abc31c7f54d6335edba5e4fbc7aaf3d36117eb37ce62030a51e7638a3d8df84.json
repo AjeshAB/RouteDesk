@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing_profiles\n         SET legal_name = $2, tax_number = $3, address = $4, city = $5, country_code = $6,\n             region_code = $7, postal_code = $8, currency = $9, invoice_emails = $10,\n             details = $11, is_default = $12, seller_id = $13, is_zero_rated = $14,\n             invoice_day = $15, part_period = $16, due_days = $17, grouping = $18,\n             is_auto_issue = $19\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "TextArray",
+        "Jsonb",
+        "Bool",
+        "Uuid",
+        "Bool",
+        "Int4",
+        "Text",
+        "Int4",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0abc31c7f54d6335edba5e4fbc7aaf3d36117eb37ce62030a51e7638a3d8df84"
+}

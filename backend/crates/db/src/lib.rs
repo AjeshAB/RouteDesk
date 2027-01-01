@@ -10,21 +10,28 @@ mod stored;
 
 pub mod billing_profiles;
 pub mod change_log;
+pub mod charges;
 pub mod contacts;
 pub mod countries;
 pub mod equipment;
 pub mod failed_logins;
+pub mod invoice_lines;
+pub mod invoices;
 pub mod isps;
 pub mod link_credentials;
 pub mod link_stages;
 pub mod links;
 pub mod lists;
 pub mod locations;
+pub mod number_series;
 pub mod password_resets;
+pub mod payments;
 pub mod projects;
 pub mod role_sets;
 pub mod roles;
+pub mod sellers;
 pub mod sessions;
+pub mod tax_categories;
 pub mod users;
 
 pub use constraint::violated_constraint;

@@ -13,9 +13,17 @@ pub(crate) fn explain_constraint(
     constraint: &str,
     explanation: DomainError,
 ) -> ServiceError {
-    if db::violated_constraint(&error) == Some(constraint) {
-        explanation.into()
-    } else {
-        error.into()
-    }
+    explain_constraints(error, [(constraint, explanation)])
+}
+
+/// Like [`explain_constraint`], for a write that several constraints can stop.
+pub(crate) fn explain_constraints<const N: usize>(
+    error: sqlx::Error,
+    explanations: [(&str, DomainError); N],
+) -> ServiceError {
+    let violated = db::violated_constraint(&error).map(str::to_owned);
+    explanations
+        .into_iter()
+        .find(|(constraint, _)| violated.as_deref() == Some(constraint))
+        .map_or_else(|| error.into(), |(_, explanation)| explanation.into())
 }
