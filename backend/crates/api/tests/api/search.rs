@@ -154,7 +154,7 @@ async fn staff_find_every_kind_that_they_can_open(pool: PgPool) {
     for (text, kind) in [
         ("airtel", "isp"),
         ("admin@example.com", "user"),
-        ("network warriors", "team"),
+        ("network", "team"),
         ("noc lead", "role"),
     ] {
         let found = counts(&mut admin, text).await;

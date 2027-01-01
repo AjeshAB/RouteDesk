@@ -1,0 +1,90 @@
+# Runs all of RouteDesk on one server. docs/self-hosting.md explains how.
+name: routedesk
+
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: routedesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Fill in POSTGRES_PASSWORD in self-host/.env}
+      POSTGRES_DB: routedesk
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routedesk -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: routedesk-backend
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://routedesk:${POSTGRES_PASSWORD}@database:5432/routedesk
+      API_BIND_ADDRESS: 0.0.0.0:8080
+      APP_ORIGIN: https://${DOMAIN:?Fill in DOMAIN in self-host/.env}
+      COOKIE_SECURE: "true"
+      # Caddy is the only proxy in front of the website.
+      TRUSTED_PROXY_HOPS: "1"
+      SECRETS_KEY: ${SECRETS_KEY:?Fill in SECRETS_KEY in self-host/.env}
+      FILES_BUCKET: ${FILES_BUCKET:-}
+      FILES_REGION: ${FILES_REGION:-}
+      FILES_ENDPOINT: ${FILES_ENDPOINT:-}
+      FILES_ACCESS_KEY_ID: ${FILES_ACCESS_KEY_ID:-}
+      FILES_SECRET_ACCESS_KEY: ${FILES_SECRET_ACCESS_KEY:-}
+      FILES_FOLDER: /data/files
+      RUST_LOG: ${RUST_LOG:-info}
+    volumes:
+      - files:/data/files
+    # Lets the program send pings without administrator rights.
+    sysctls: &allow-pings
+      net.ipv4.ping_group_range: "0 2147483647"
+
+  worker:
+    # The same image as the API, which builds it.
+    image: routedesk-backend
+    pull_policy: never
+    command: worker
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+      # The API creates and updates the tables.
+      api:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://routedesk:${POSTGRES_PASSWORD}@database:5432/routedesk
+      RUST_LOG: ${RUST_LOG:-info}
+    sysctls: *allow-pings
+
+  web:
+    image: routedesk-frontend
+    build: ../frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+
+volumes:
+  database:
+  files:
+  certificates:

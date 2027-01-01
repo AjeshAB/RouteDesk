@@ -74,7 +74,7 @@ async fn customers_and_staff_answer_each_other(pool: PgPool) {
     let waiting = json!({ "conditions": [condition("awaits_reply", "is_yes", &[])] });
     let found = search(&mut admin, waiting.clone()).await;
     assert_eq!(found["total"], 1);
-    assert_eq!(found["items"][0]["team_name"], "Network Warriors");
+    assert_eq!(found["items"][0]["team_name"], "Network");
 
     let entries = format!("/api/tickets/{id}/entries");
     let note = json!({ "body": "They never pay on time" });

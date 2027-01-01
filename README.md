@@ -1,51 +1,54 @@
-# RouteDesk
+<h1 align="center">RouteDesk</h1>
 
-A platform for managing internet connections across many customer sites: live link monitoring, ticketing, billing and payments. One login opens one of two portals, depending on the person's role:
+<p align="center">
+  <strong>Open source software for managing internet connections across many customer sites.</strong><br>
+  Monitoring, tickets, billing and a portal for your customers, in one place.
+</p>
 
-- **Customer portal**: customers see their own sites, links, payments and tickets.
-- **Operations portal**: staff manage customers, links, monitoring, finance and users.
+<p align="center">
+  <a href="docs/self-hosting.md">Self-host</a> ·
+  <a href="docs/features.md">Features</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-## What works today
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/live-view-dark.png">
+  <img alt="The live view: how many links are down, weak and up, and the latest checks of each link" src="docs/images/live-view-light.png">
+</picture>
 
-- Login, logout, automatic session renewal, forgotten and changed passwords
-- Users, with one or more roles each
-- Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery Masters, Feasibility Challengers, Network Warriors and Sales Team exist from the start
-- Tickets for new connections, faults, payments and other requests, about a link, location or project, each with a team, people, files and a timeline of notes, calls, visits and changes
-- Ticket settings on screen: your own statuses, types, priorities and timeline entries, which status can follow which, and what must be filled in first
-- A ticket board with drag and drop, and a list with groups. Both have filters on any field, sorting and their own columns. Views are saved for oneself, shared with all staff or pinned to the menu
-- Changes to many tickets at once, tags, merging of repeated tickets and an Excel download
-- A ticket for each new connection, which follows the link from team to team until it is live, and the tickets on every link, location and project page
-- Customers raise tickets, answer, add files and see where they stand in their portal. Notes stay with staff
-- Time targets for the first reply and for the whole work, by priority, type or project, in working hours with holidays. Lists show the time left, and the team is told before and after a miss
-- Rules that change tickets by themselves, automatic sharing of new tickets within a team, saved replies, followers and mentions of colleagues
-- A ticket for every link that monitoring finds down, one for each outage
-- One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
-- Roles with any mix of permissions, chosen module by module, and role sets
-- Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
-- Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
-- Everything about a link from the first request to its end: about 65 optional details, equipment, contacts and a stage that moves from request to live
-- Wi-Fi, router and portal passwords, encrypted, with a record of everyone who looked at one
-- ISPs with their support contacts, and a settings page for the lists that forms offer
-- Prices and ISP costs on a link, location or project, with the margin per month: once, monthly, every 3 months, yearly or any other period, with discounts
-- Invoices that are made on the day they are due, with GST, numbers without gaps, PDF download, credit notes and payments
-- ISP payments: what each ISP has to be paid and when, worked out from the costs, with payments, payment proofs, ISP invoices, income tax held back, rejections and refunds
-- Expenses of the office and one-off payments for locations, with receipts and sums
-- A finance report with income, costs and margin by project, location, ISP or month, based on the due, payment, activation or commencement date, with an Excel download
-- Tax rates, service codes and your own companies as settings, so another country needs no new code
-- Importing locations and links from Excel, with a check that lists every mistake before anything is saved
-- Form fields that can be hidden, required or added on screen, also from a stage of the installation on
-- Alerts for late installations, ending contracts and warranties, unpaid invoices and ISP payments that are due, with rules for the company, a project, a location or a link
-- Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
-- Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
-- Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs
-- A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
-- Logged-in devices, which an administrator can log out from a distance
-- A history of who changed what
-- Light and dark mode, which follow the device or each person's own choice, and a menu that folds to its icons
+RouteDesk is for companies that order, install and look after internet links from several ISPs for their customers. Your staff work in the operations portal. Your customers log in to their own portal and see their sites, links, tickets and invoices, and nothing else.
 
-Emails are not sent yet. They are written to the API's log, including password reset links. See [Connecting a mail server](backend/README.md#connecting-a-mail-server).
+## What it does
 
-## Run it on your computer
+- **Live monitoring.** Every live link is pinged once a minute. See what is up, weak or down, with uptime, outages, latency and packet loss for up to a year.
+- **Tickets.** A board and list with your own statuses, types and fields. A new connection moves from team to team until it is live, and customers can raise and answer tickets. Time targets and rules keep work from being forgotten.
+- **Projects, locations and links.** Everything about a connection, from the first request to its end, with an encrypted store for router and Wi-Fi passwords.
+- **Billing.** Prices and ISP costs, and invoices with GST, PDF download, credit notes and payments. ISP payments with proofs and refunds, expenses, and reports of income, costs and margin. Tax rates are settings, so other countries need no new code.
+- **Alerts.** For links that are down, late installations, ending contracts and unpaid invoices, with rules for the company, a project, a location or a link.
+- **Flexible access.** Teams, and roles with any mix of permissions, chosen module by module.
+- **Made to fit.** Your own form fields, import from Excel, one search over everything, light and dark mode.
+
+[All features](docs/features.md)
+
+> [!NOTE]
+> RouteDesk is young and has no numbered releases yet. It cannot send emails so far: they are written to the log of the API.
+
+## Self-host
+
+You need a server with Docker and a domain name. To try it on your own computer, keep `DOMAIN=localhost`.
+
+```sh
+git clone https://github.com/AjeshAB/RouteDesk.git
+cd RouteDesk/self-host
+cp .env.example .env          # then fill in the first three settings
+docker compose up -d --build
+docker compose exec api create_admin you@example.com "Your Name"
+```
+
+The last command prints a temporary password. [The guide](docs/self-hosting.md) explains the settings, backups and updates. Afterwards, [first steps](docs/first-steps.md) shows how to monitor a link and send an invoice.
+
+## Develop on your computer
 
 You need [Rust](https://rustup.rs) 1.94 or newer, [Node.js](https://nodejs.org) 22.18 or newer, and Docker (or your own PostgreSQL 16).
 
@@ -72,38 +75,34 @@ cargo run --bin worker
 
 Open <http://localhost:3000> and log in with the temporary password. The API creates and updates the database tables by itself.
 
-## Send your first invoice
-
-1. Under **Settings**, add your company with its state and GST number. Without a GST number, invoices have no tax.
-2. On the project, add a billing profile with the customer's address. Fill in the state of each location, because it decides between CGST + SGST and IGST.
-3. On a link, add what the customer pays. **Upcoming invoices** on the project shows what will be invoiced and says if something is missing.
-4. The API creates drafts at start-up and then every hour. Open one under **Invoices** and issue it. To skip this step for a customer, tick "Issue invoices without asking" on the billing profile.
-
-The tax settings that come with RouteDesk are a starting point, not advice. Let your accountant confirm the rates, the service codes and the state rule before the first real invoice.
-
-## Monitor your first link
-
-1. Fill in the static IPv4 address of a link, and move the link to **Live**. Nothing else is needed.
-2. Keep the monitoring program running. Within a minute the link shows up under **Live view** in the menu.
-3. If it stays "Down" although it works, its router probably does not answer pings. Allow them there, or enter another address under **Uptime and pings > Settings** on the link, such as the gateway.
-4. Under **Alerts**, choose who is told when a link is down. To begin with, staff are told on screen only.
-
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
 | [`backend/`](backend/README.md) | API and monitoring program in Rust, and the database migrations |
 | [`frontend/`](frontend/README.md) | Website in Next.js and TypeScript |
+| [`self-host/`](docs/self-hosting.md) | Everything to run RouteDesk on a server with Docker |
+| [`enterprise/`](enterprise/README.md) | Reserved for paid features. Empty today |
+| [`docs/features.md`](docs/features.md) | Everything RouteDesk can do |
 | [`docs/architecture.md`](docs/architecture.md) | How the parts fit together, login and permissions |
 | [`docs/decisions.md`](docs/decisions.md) | Technical choices and their reasons |
 | [`AGENTS.md`](AGENTS.md) | Rules for everyone who writes code here, people and AI agents |
-| `.github/workflows/` | Checks that run on every pull request |
 
 ## Before going live
+
+The [self-hosting setup](docs/self-hosting.md) takes care of the first two points.
 
 - Serve the site over HTTPS and set `COOKIE_SECURE=true`.
 - Put a reverse proxy in front of the frontend, and do not expose the API or the frontend server directly. `TRUSTED_PROXY_HOPS` in [`backend/.env.example`](backend/.env.example) explains why.
 - Give the live site its own `SECRETS_KEY`, and keep a copy somewhere safe, apart from the database backups. Without it the stored Wi-Fi and router passwords cannot be read again.
-- Create a private bucket for uploaded files in Amazon S3 or any storage that works like it, and fill in the `FILES_*` settings. See [Keeping uploaded files](backend/README.md#keeping-uploaded-files). Back it up together with the database.
+- Back up the uploaded files together with the database. A folder is enough for one server. With several, use a private bucket in Amazon S3 or any storage that works like it. See [Keeping uploaded files](backend/README.md#keeping-uploaded-files).
 - Run the monitoring program on a server that is always on, and let it restart by itself. See [Monitoring links](backend/README.md#monitoring-links).
 - Connect a mail server. Until then, anyone who can read the API's log can use the reset links in it.
+
+## Contribute
+
+Bug reports, ideas and code are welcome. Start with the [contributor guide](CONTRIBUTING.md). Please report security problems [privately](SECURITY.md).
+
+## Licence
+
+RouteDesk is open core. The core, which today is all of RouteDesk, is free under the [MIT License](LICENSE). The [`enterprise`](enterprise/README.md) folder is reserved for paid features and has a [commercial licence](enterprise/LICENSE), which is still a draft.

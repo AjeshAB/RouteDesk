@@ -13,6 +13,7 @@ These rules apply to everyone who changes code here, people and AI agents alike.
   - `domain` holds the rules as plain code, without SQL or HTTP.
   - `documents` draws PDF files and spreadsheets from records that a service loaded, and reads spreadsheets.
 - **Frontend pages in `src/app` only put components together.** Logic goes in `src/features/<feature>`, and parts used by several features in `src/components/ui`.
+- **The core stands alone.** Everything outside `enterprise` is free under the MIT License and must build, run and pass its tests without that folder. Only paid features go in there. Never move a feature out of the core unless the owner of the project asks for it.
 - **Reuse before adding.** Look in `domain/src/shared`, `services/src/shared` and `components/ui` first. When something is needed a second time, move it to a shared place instead of copying it.
 
 ## Comments
@@ -22,6 +23,7 @@ These rules apply to everyone who changes code here, people and AI agents alike.
 
 ## Security
 
+- This repository is public, with its history. Use made-up data in code, tests, screenshots and pull requests.
 - Every service that acts for a person takes an `Actor` and starts with `actor.require(...)`. Hiding a button is never the protection.
 - Anyone handing out access must pass `require_can_grant`, so nobody can give away more than they have.
 - Customer requests must be limited to that customer's own projects, in the service. Pass `actor.limited_to()` to the query, which then leaves out the rest.
@@ -38,6 +40,10 @@ These rules apply to everyone who changes code here, people and AI agents alike.
 **Add an alert.** Add the event with its conditions and wording in `backend/crates/domain/src/alerts/event.rs`, and its starting rule in a migration. If it follows from dates in the records, add a query to `db/src/alert_facts.rs`. New rules must not email customers by themselves.
 
 **Make something searchable.** Optional details are searched by themselves. For another column, add it to the query of its record in `backend/crates/db/src/search`, and its name to `domain/src/search/fact_labels.rs`. Leave it out for customers if it is internal, and test that.
+
+**Add a setting.** Read it in `backend/crates/common/src/config`, explain it in `backend/.env.example`, and pass it on in `self-host/compose.yml`.
+
+**Describe a new feature.** Add a line to [docs/features.md](docs/features.md). The README names only the main ones.
 
 **Change the database.** Add a new numbered file in `backend/migrations`. Never edit one that has been merged.
 

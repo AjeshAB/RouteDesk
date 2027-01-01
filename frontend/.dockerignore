@@ -1,0 +1,5 @@
+# Keeps local settings and build output out of the image.
+.env*
+.next/
+node_modules/
+coverage/

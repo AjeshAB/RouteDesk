@@ -123,10 +123,7 @@ mod tests {
             is_active: true,
             sharing: TeamSharing::default(),
         };
-        assert_eq!(
-            input(" Network Warriors ").checked().unwrap().name,
-            "Network Warriors"
-        );
+        assert_eq!(input(" Network ").checked().unwrap().name, "Network");
         assert!(input("  ").checked().is_err());
     }
 }

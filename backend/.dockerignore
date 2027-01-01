@@ -1,0 +1,4 @@
+# Keeps secrets and build output out of the image.
+.env
+files/
+target/

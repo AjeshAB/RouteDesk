@@ -1,0 +1,34 @@
+RouteDesk Enterprise License
+
+DRAFT. This text has not been reviewed by a lawyer. It will be replaced by a
+final version before any paid feature is offered.
+
+Copyright (c) 2026 Ajesh AB. All rights reserved.
+
+1. What this covers. These terms apply to everything in the "enterprise" folder
+   of the RouteDesk repository (the "Enterprise Software"). The rest of the
+   repository has its own licence, in the LICENSE file at its root.
+
+2. Reading and trying. You may read the Enterprise Software, and copy, change
+   and run it for development and testing, as long as no real customers or live
+   links are managed with it.
+
+3. Production use. Any other use needs a written agreement with the copyright
+   holder.
+
+4. What is not allowed. Without written permission you may not sell, rent,
+   sublicense or redistribute the Enterprise Software, offer it to others as a
+   service, or remove or get around its licence checks. Copies made on GitHub
+   through its "fork" function are allowed.
+
+5. Changes you make. Changes to the Enterprise Software may only be used under
+   these same terms.
+
+6. Third-party components stay under the licences of their owners.
+
+7. End. These rights end by themselves if you break these terms. You must then
+   stop using the Enterprise Software and delete your copies.
+
+8. No warranty. THE ENTERPRISE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+   ANY KIND, EXPRESS OR IMPLIED. AS FAR AS THE LAW ALLOWS, THE COPYRIGHT HOLDER
+   IS NOT LIABLE FOR ANY CLAIM OR DAMAGE ARISING FROM IT OR ITS USE.

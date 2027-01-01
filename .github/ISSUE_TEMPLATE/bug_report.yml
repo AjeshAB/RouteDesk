@@ -1,0 +1,42 @@
+name: Bug
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use made-up data. Do not post real names, addresses, IP addresses or passwords.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we repeat it?
+      placeholder: |
+        1. Open ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The commit you run. `git rev-parse --short HEAD` shows it.
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run RouteDesk?
+      options:
+        - Self-hosted with Docker
+        - Development setup
+        - Something else
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages from the log
+      description: Remove passwords, reset links and customer data first.
+      render: text

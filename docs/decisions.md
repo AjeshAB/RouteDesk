@@ -135,3 +135,9 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **In a report by payment date, an invoice counts once it is paid in full.** A part payment does not say which lines it is for.
 
 **Alerts about ISP payments reach back 31 days.** Otherwise the first costs of an old link would send a message for every month since it started.
+
+**Open core: MIT, and a folder for paid features.** Anyone can use, change and host the core. A separate folder makes it plain which licence applies to a file. Contributors keep their copyright and sign nothing, because MIT already allows the core to be used together with paid code.
+
+**Self-hosting builds the images on the server.** Ready-made images would be quicker to install, but have to be published and kept safe. They can follow with the first numbered release.
+
+**A migration can tell a new installation by its empty list of users.** All migrations run before the first user is made. What ships with RouteDesk can therefore be improved for new installations without changing what people already use.
