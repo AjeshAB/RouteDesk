@@ -42,6 +42,28 @@ impl TicketOptions {
             .map_or(preferred, |status| status.id)
     }
 
+    /// The status that a ticket of this type gets when it is opened again.
+    pub fn reopening_status(&self, ticket_type: &TicketType) -> Uuid {
+        let preferred = self.settings.input.reopen_status_id;
+        if ticket_type.input.uses(preferred) {
+            preferred
+        } else {
+            self.starting_status(ticket_type)
+        }
+    }
+
+    /// The status with which RouteDesk ends a ticket of this type by itself.
+    pub fn closing_status(&self, ticket_type: &TicketType) -> Result<Uuid, DomainError> {
+        self.statuses
+            .iter()
+            .filter(|status| status.input.is_active && ticket_type.input.uses(status.id))
+            .find(|status| status.input.group == StatusGroup::Resolved)
+            .map(|status| status.id)
+            .ok_or_else(|| {
+                DomainError::Conflict("This type of ticket has no status to close it.".to_owned())
+            })
+    }
+
     /// Checks that tickets can still start, pause and end after a change to the
     /// statuses or types.
     pub fn check_usable(&self) -> Result<(), DomainError> {
@@ -135,6 +157,9 @@ pub(super) mod tests {
                     code_prefix: "TKT".to_owned(),
                     new_status_id: Uuid::from_u128(1),
                     reopen_status_id: Uuid::from_u128(1),
+                    reopen_days: 7,
+                    connection_type_id: None,
+                    stage_teams: Vec::new(),
                 },
             },
             statuses: vec![
@@ -156,6 +181,7 @@ pub(super) mod tests {
                     status_ids: Vec::new(),
                     moves: Vec::new(),
                     hidden_fields: Vec::new(),
+                    is_for_customers: false,
                     is_active: true,
                 },
             }],

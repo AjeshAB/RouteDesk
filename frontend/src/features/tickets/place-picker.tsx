@@ -15,9 +15,13 @@ import type { Place } from "./place";
 /** Chooses the link, location or project that a ticket is about. */
 export function PlacePicker({
   value,
+  isRequired = false,
+  error,
   onChange,
 }: {
   value: Place | null;
+  isRequired?: boolean;
+  error?: string;
   onChange: (place: Place | null) => void;
 }) {
   const kinds = [
@@ -47,7 +51,9 @@ export function PlacePicker({
         <>
           <SelectField
             label="It is about"
-            emptyLabel="Nothing in particular"
+            required={isRequired}
+            error={error}
+            emptyLabel={isRequired ? "Choose" : "Nothing in particular"}
             options={kinds}
             value={kind}
             onChange={setKind}

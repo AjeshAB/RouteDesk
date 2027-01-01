@@ -9,10 +9,12 @@ mod change_status;
 mod changes;
 mod colour;
 mod condition;
+mod customer_ticket;
 mod entry;
 mod entry_type;
 mod field;
 mod group;
+mod link_follow;
 mod options;
 mod priority;
 mod query;
@@ -30,14 +32,19 @@ pub use change_status::{StatusChange, check_required_details};
 pub use changes::ticket_changes;
 pub use colour::TicketColour;
 pub use condition::{TicketCondition, TicketOperator};
-pub use entry::{TicketEntry, TicketEntryInput, TimelineChange, TimelineItem};
+pub use customer_ticket::{
+    CustomerReply, CustomerReplyInput, CustomerTicket, CustomerTicketInput, CustomerTicketType,
+    reopens_until,
+};
+pub use entry::{TicketEntry, TicketEntryInput, TimelineChange, TimelineItem, TimelineStep};
 pub use entry_type::{TicketEntryType, TicketEntryTypeInput};
 pub use field::{TicketField, TicketFieldSource, TicketFields, TicketProperty};
 pub use group::TicketGroup;
+pub use link_follow::{FollowStep, can_follow};
 pub use options::TicketOptions;
 pub use priority::{TicketPriority, TicketPriorityInput};
-pub use query::{TicketFilter, TicketQuery, TicketSort, TicketTest, TicketViewer};
-pub use settings::{TicketSettings, TicketSettingsInput};
+pub use query::{TicketFilter, TicketPlace, TicketQuery, TicketSort, TicketTest, TicketViewer};
+pub use settings::{StageTeam, TicketSettings, TicketSettingsInput};
 pub use status::{StatusGroup, TicketStatus, TicketStatusInput};
 pub use tag::checked_tags;
 pub use ticket::{Ticket, TicketInput, TicketPerson};

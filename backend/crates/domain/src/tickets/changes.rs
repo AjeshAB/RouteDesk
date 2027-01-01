@@ -21,6 +21,8 @@ struct LoggedTicket<'a> {
     assigned_to: Vec<&'a str>,
     tags: &'a [String],
     merged_into: Option<&'a str>,
+    /// Only noted once it is true, because most tickets start without it.
+    shown_to_customer: Option<bool>,
     details: &'a Details,
 }
 
@@ -43,6 +45,7 @@ impl<'a> From<&'a Ticket> for LoggedTicket<'a> {
                 .collect(),
             tags: &ticket.tags,
             merged_into: ticket.merged_into_code.as_deref(),
+            shown_to_customer: ticket.is_for_customer.then_some(true),
             details: &ticket.details,
         }
     }

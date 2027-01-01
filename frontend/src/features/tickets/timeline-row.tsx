@@ -1,10 +1,12 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
 import { useFieldLabels } from "@/features/fields/use-field-labels";
 import { ChangeList } from "@/features/history/change-list";
 import { describeChanges } from "@/features/history/describe-change";
+import { STAGES } from "@/features/links/link-stage";
 import type { TicketEntry, TimelineItem } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 
@@ -24,18 +26,29 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
       {formatDateTime(item.created_at)}
     </span>
   );
-  const { entry, change } = item;
+  const { entry, change, step, alert } = item;
 
   if (entry) {
     return (
-      <li className="rounded-control bg-warn-soft/50 p-4">
+      <li
+        className={`rounded-control p-4 ${entry.is_public ? "bg-brand-soft/60" : "bg-warn-soft/50"}`}
+      >
         <div className="flex flex-wrap items-start justify-between gap-x-3">
           <p>
             <strong className="font-semibold">
-              {entry.type_name ?? "Note"}
+              {entry.type_name ?? (entry.is_public ? "Reply" : "Note")}
             </strong>{" "}
             by {name}
             {time}
+            {entry.is_public && (
+              <span className="ml-2">
+                <Badge tone="brand">
+                  {entry.is_from_customer
+                    ? "From the customer"
+                    : "Customer sees it"}
+                </Badge>
+              </span>
+            )}
           </p>
           {canEdit && entry.author_id === me && (
             <Button
@@ -59,6 +72,34 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
               .join(" ")}
           </p>
         )}
+      </li>
+    );
+  }
+  if (step) {
+    return (
+      <li className="px-4 py-1">
+        <p>
+          <strong className="font-semibold">
+            Link: {STAGES[step.to_stage].label}
+          </strong>{" "}
+          by {name}
+          {time}
+        </p>
+        {step.note && (
+          <p className="text-ink-soft text-sm whitespace-pre-line">
+            {step.note}
+          </p>
+        )}
+      </li>
+    );
+  }
+  if (alert) {
+    return (
+      <li className="px-4 py-1">
+        <p>
+          <strong className="font-semibold">Alert:</strong> {alert}
+          {time}
+        </p>
       </li>
     );
   }

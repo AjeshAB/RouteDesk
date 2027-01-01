@@ -5,7 +5,7 @@ use crate::access::Permission;
 
 /// See tickets.
 pub const VIEW: Permission = Permission::define("tickets.view");
-/// Raise a ticket.
+/// Raise a ticket. Customers also need it to answer.
 pub const CREATE: Permission = Permission::define("tickets.create");
 /// Work on tickets and change their status.
 pub const EDIT: Permission = Permission::define("tickets.edit");
@@ -34,8 +34,8 @@ pub(super) const MODULE: Module = Module {
         Action {
             permission: CREATE,
             label: "Create",
-            description: "Raise a ticket",
-            audience: Audience::Operations,
+            description: "Raise a ticket. Customers can also answer in theirs",
+            audience: Audience::Both,
         },
         Action {
             permission: EDIT,

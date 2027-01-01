@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -14,6 +15,7 @@ import { TextLink } from "@/components/ui/text-link";
 import { useCan } from "@/features/auth/current-user-provider";
 import { DetailsView } from "@/features/fields/details-view";
 import { FilesPanel } from "@/features/files/files-panel";
+import { StagePanel } from "@/features/links/stage-panel";
 
 import { AssigneesPanel } from "./assignees-panel";
 import { MergeDialog } from "./merge-dialog";
@@ -34,6 +36,7 @@ export function TicketPage({ id }: { id: string }) {
   const canEdit = useCan("tickets.edit");
   const [isMerging, setIsMerging] = useState(false);
   const canDelete = useCan("tickets.delete");
+  const canSeeLinks = useCan("links.view");
   const problem = error ?? options.error;
 
   if (!ticket || !options.data) {
@@ -47,6 +50,11 @@ export function TicketPage({ id }: { id: string }) {
         description={ticket.code}
         actions={
           <>
+            {ticket.awaits_reply && (
+              <span className="self-center">
+                <Badge tone="warn">Customer waits for an answer</Badge>
+              </span>
+            )}
             {canDelete && (
               <DeleteButton
                 noun="ticket"
@@ -96,6 +104,9 @@ export function TicketPage({ id }: { id: string }) {
           <TicketFacts ticket={ticket} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
+          {ticket.follows_link && ticket.link_id && canSeeLinks && (
+            <StagePanel linkId={ticket.link_id} />
+          )}
           {ticket.description && (
             <Panel title="Description">
               <p className="break-words whitespace-pre-line">
@@ -103,7 +114,7 @@ export function TicketPage({ id }: { id: string }) {
               </p>
             </Panel>
           )}
-          <TimelinePanel ticketId={id} canEdit={canEdit} />
+          <TimelinePanel ticket={ticket} canEdit={canEdit} />
           <FilesPanel owner={{ kind: "ticket", id }} canEdit={canEdit} />
           <DetailsView
             record="ticket"

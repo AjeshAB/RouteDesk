@@ -63,6 +63,8 @@ async fn add_site(
             location_id,
             is_installed: link.is_installed,
             live_on: link.live_on,
+            // A file with many sites would flood the teams with tickets.
+            raise_ticket: false,
             link: link.link,
         };
         add_link(conn, actor, new).await?;

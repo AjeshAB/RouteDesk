@@ -1,0 +1,284 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT tickets.id, tickets.code, tickets.subject, tickets.description,\n                  types.name AS type_name, types.icon AS type_icon,\n                  coalesce(statuses.customer_name, statuses.name) AS \"status_name!\",\n                  statuses.colour AS status_colour, statuses.status_group,\n                  projects.name AS project_name,\n                  tickets.location_id, locations.name AS \"location_name?\",\n                  tickets.link_id, links.code AS \"link_code?\",\n                  tickets.details AS \"details: Json<Details>\",\n                  coalesce((SELECT NOT is_from_customer FROM ticket_entries\n                            WHERE ticket_id = tickets.id AND is_public\n                            ORDER BY created_at DESC, id DESC LIMIT 1), FALSE) AS \"is_answered!\",\n                  targets.id AS \"merged_into_id?\", targets.code AS \"merged_into_code?\",\n                  settings.reopen_days,\n                  tickets.created_at, tickets.updated_at, tickets.resolved_at,\n                  count(*) OVER () AS \"total!\"\n           FROM tickets\n           JOIN user_projects ON user_projects.project_id = tickets.project_id\n                             AND user_projects.user_id = $1\n           JOIN projects ON projects.id = tickets.project_id\n           JOIN ticket_types AS types ON types.id = tickets.type_id\n           JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id\n           CROSS JOIN ticket_settings AS settings\n           LEFT JOIN locations ON locations.id = tickets.location_id\n           LEFT JOIN links ON links.id = tickets.link_id\n           LEFT JOIN tickets AS targets ON targets.id = tickets.merged_into_id\n           WHERE tickets.is_for_customer\n             AND ($2::uuid IS NULL OR tickets.id = $2)\n             AND ($3::text IS NULL OR strpos(\n                  lower(concat_ws(' ', tickets.code, tickets.subject, locations.name)),\n                  lower($3)) > 0)\n             AND ($4::text IS NULL OR statuses.status_group = $4)\n             AND ($5::uuid IS NULL OR tickets.link_id = $5)\n             AND ($6::uuid IS NULL OR tickets.location_id = $6)\n           ORDER BY tickets.created_at DESC, tickets.id DESC\n           LIMIT $7 OFFSET $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "type_icon",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "icon"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "status_colour",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "colour"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "status_group"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "project_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "location_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "link_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "link_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "link_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "details: Json<Details>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "is_answered!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "merged_into_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "merged_into_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "reopen_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ticket_settings",
+            "name": "reopen_days"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "resolved_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolved_at"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "7d96ee08fc729785059e6dfc22afe94444576035ec32238de45c97602bab810f"
+}

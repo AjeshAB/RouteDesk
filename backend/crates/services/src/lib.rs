@@ -13,6 +13,7 @@ pub mod auth;
 pub mod billing_profiles;
 pub mod charges;
 pub mod contacts;
+pub mod customer_tickets;
 pub mod devices;
 pub mod fields;
 pub mod files;

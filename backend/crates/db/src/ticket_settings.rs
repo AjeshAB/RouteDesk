@@ -1,21 +1,39 @@
-//! The `ticket_settings` table, which has a single row.
+//! The `ticket_settings` table, which has a single row, and `ticket_stage_teams`.
 
-use domain::tickets::{TicketSettings, TicketSettingsInput};
+use domain::tickets::{StageTeam, TicketSettings, TicketSettingsInput};
 use sqlx::PgConnection;
+use uuid::Uuid;
+
+use crate::stored::parse_stored;
 
 /// Loads the settings.
 pub async fn load(conn: &mut PgConnection) -> sqlx::Result<TicketSettings> {
     let row = sqlx::query!(
-        "SELECT id, code_prefix, new_status_id, reopen_status_id FROM ticket_settings"
+        "SELECT id, code_prefix, new_status_id, reopen_status_id, reopen_days, connection_type_id
+         FROM ticket_settings"
     )
-    .fetch_one(conn)
+    .fetch_one(&mut *conn)
     .await?;
+    let stage_teams = sqlx::query!("SELECT stage, team_id FROM ticket_stage_teams ORDER BY stage")
+        .fetch_all(conn)
+        .await?
+        .into_iter()
+        .map(|row| {
+            Ok(StageTeam {
+                stage: parse_stored(&row.stage)?,
+                team_id: row.team_id,
+            })
+        })
+        .collect::<sqlx::Result<_>>()?;
     Ok(TicketSettings {
         id: row.id,
         input: TicketSettingsInput {
             code_prefix: row.code_prefix,
             new_status_id: row.new_status_id,
             reopen_status_id: row.reopen_status_id,
+            reopen_days: row.reopen_days,
+            connection_type_id: row.connection_type_id,
+            stage_teams,
         },
     })
 }
@@ -33,12 +51,38 @@ pub async fn lock(conn: &mut PgConnection) -> sqlx::Result<()> {
 /// Stores changed settings.
 pub async fn update(conn: &mut PgConnection, input: &TicketSettingsInput) -> sqlx::Result<()> {
     sqlx::query!(
-        "UPDATE ticket_settings SET code_prefix = $1, new_status_id = $2, reopen_status_id = $3",
+        "UPDATE ticket_settings
+         SET code_prefix = $1, new_status_id = $2, reopen_status_id = $3, reopen_days = $4,
+             connection_type_id = $5",
         input.code_prefix,
         input.new_status_id,
-        input.reopen_status_id
+        input.reopen_status_id,
+        input.reopen_days,
+        input.connection_type_id
     )
-    .execute(conn)
+    .execute(&mut *conn)
     .await?;
+    sqlx::query!("DELETE FROM ticket_stage_teams")
+        .execute(&mut *conn)
+        .await?;
+    for item in &input.stage_teams {
+        sqlx::query!(
+            "INSERT INTO ticket_stage_teams (stage, team_id) VALUES ($1, $2)",
+            item.stage.as_str(),
+            item.team_id
+        )
+        .execute(&mut *conn)
+        .await?;
+    }
     Ok(())
+}
+
+/// Whether tickets go to this team at some stage of a link.
+pub async fn is_stage_team(conn: &mut PgConnection, team_id: Uuid) -> sqlx::Result<bool> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM ticket_stage_teams WHERE team_id = $1) AS "exists!""#,
+        team_id
+    )
+    .fetch_one(conn)
+    .await
 }

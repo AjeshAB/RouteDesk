@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tickets\n         SET subject = $2, description = $3, type_id = $4, priority_id = $5, team_id = $6,\n             project_id = $7, location_id = $8, link_id = $9, details = $10, updated_at = now(),\n             is_for_customer = $11,\n             follows_link = follows_link AND link_id IS NOT DISTINCT FROM $9\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "42ad818ebfbebe56a9f7dc3e882b1c574eb5bebbdda770d76596484c728d92bf"
+}

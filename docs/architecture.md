@@ -96,7 +96,9 @@ flowchart LR
 - **Changes to several tickets** go through the same services as a change to one, one ticket at a time. What could not be changed comes back with the reason.
 - **A merged ticket** is closed and points to the one that goes on. Its notes and files move there.
 - Changing the status names the status that the person saw. If a colleague was faster, the request is refused instead of undoing their change.
-- For now only staff can use tickets. Every service checks this with `actor.require_staff()`.
+- **A ticket can follow a new link.** Ticket settings name the type for new connections and the team for each stage. `domain/src/tickets/link_follow.rs` decides what a step of the link means, and `services/src/tickets/follow_link.rs` passes the ticket on, closes it or opens it again, in the transaction of the step. The link keeps its own stages, and the timeline shows them with the alerts about the link.
+- **Customers** see a ticket only if it is marked for them and belongs to one of their projects. They have endpoints (`/customer-tickets`) and record types of their own, in `domain/src/tickets/customer_ticket.rs`. What a ticket gains later therefore stays with staff until somebody adds it there. They never see team, priority, names of staff or internal notes. The staff endpoints refuse them with `actor.require_staff()`.
+- **Replies** are timeline entries with `is_public`. `awaits_reply` says that the customer wrote last. A reply of the customer opens a closed ticket again for a number of days, which is a setting.
 
 ## Login and sessions
 

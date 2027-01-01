@@ -12,6 +12,7 @@ use super::{
 };
 use crate::{
     fields::FieldType,
+    links::Stage,
     shared::{DomainError, tidy},
 };
 
@@ -92,6 +93,20 @@ pub enum TicketTest {
     IsEmpty(bool),
 }
 
+/// The record whose tickets to list, for its page. Empty for all tickets.
+#[derive(Debug, Clone, Copy, Default, Deserialize, ToSchema)]
+pub struct TicketPlace {
+    /// The customer.
+    #[serde(default)]
+    pub project_id: Option<Uuid>,
+    /// The location.
+    #[serde(default)]
+    pub location_id: Option<Uuid>,
+    /// The link.
+    #[serde(default)]
+    pub link_id: Option<Uuid>,
+}
+
 /// A checked [`TicketQuery`], ready for the database.
 #[derive(Debug, Clone)]
 pub struct TicketFilter {
@@ -105,9 +120,18 @@ pub struct TicketFilter {
     pub utc_offset_minutes: i32,
     /// Leaves out tickets that were done before this day.
     pub done_since: Option<NaiveDate>,
+    /// Limits it to one record.
+    pub place: TicketPlace,
 }
 
 impl TicketFilter {
+    /// Leaves out tickets about anything else.
+    #[must_use]
+    pub fn about(mut self, place: TicketPlace) -> Self {
+        self.place = place;
+        self
+    }
+
     /// Leaves out tickets that were done longer ago, so that the last column of
     /// a board stays short.
     #[must_use]
@@ -171,6 +195,7 @@ impl TicketQuery {
             sort,
             utc_offset_minutes: viewer.utc_offset_minutes,
             done_since: None,
+            place: TicketPlace::default(),
         })
     }
 }
@@ -290,6 +315,10 @@ fn choices_of(
             (TicketProperty::StatusGroup, group) => {
                 group.parse::<StatusGroup>().ok()?;
                 choices.push(group.to_owned());
+            }
+            (TicketProperty::LinkStage, stage) => {
+                stage.parse::<Stage>().ok()?;
+                choices.push(stage.to_owned());
             }
             (_, id) => choices.push(id.parse::<Uuid>().ok()?.to_string()),
         }

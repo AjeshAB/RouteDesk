@@ -1021,6 +1021,200 @@ export type CustomFieldInput = {
 };
 
 /**
+ * A message between the customer and staff.
+ */
+export type CustomerReply = {
+    /**
+     * Who of the customer wrote it. Empty for staff.
+     */
+    author_name?: string | null;
+    /**
+     * The text.
+     */
+    body: string;
+    /**
+     * When it was written.
+     */
+    created_at: string;
+    /**
+     * When it was last corrected.
+     */
+    edited_at?: string | null;
+    /**
+     * Id of the message.
+     */
+    id: string;
+    /**
+     * Whether staff wrote it. Customers do not learn who it was.
+     */
+    is_from_staff: boolean;
+};
+
+/**
+ * What a customer enters as a reply.
+ */
+export type CustomerReplyInput = {
+    /**
+     * The text.
+     */
+    body: string;
+};
+
+/**
+ * A ticket as its customer sees it.
+ */
+export type CustomerTicket = {
+    /**
+     * Until when a reply opens the closed ticket again. Empty while it is open.
+     */
+    can_reply_until?: string | null;
+    /**
+     * Readable code, such as TKT-1042.
+     */
+    code: string;
+    /**
+     * When it was raised.
+     */
+    created_at: string;
+    /**
+     * The whole story.
+     */
+    description?: string | null;
+    /**
+     * Details that are for customers.
+     */
+    details: Details;
+    /**
+     * Ticket id.
+     */
+    id: string;
+    /**
+     * Whether staff wrote last.
+     */
+    is_answered: boolean;
+    /**
+     * Code of that link.
+     */
+    link_code?: string | null;
+    /**
+     * The link it is about.
+     */
+    link_id?: string | null;
+    /**
+     * The location it is about.
+     */
+    location_id?: string | null;
+    /**
+     * Name of that location.
+     */
+    location_name?: string | null;
+    /**
+     * Code of the ticket that goes on in place of this one.
+     */
+    merged_into_code?: string | null;
+    /**
+     * That ticket.
+     */
+    merged_into_id?: string | null;
+    /**
+     * Name of the project.
+     */
+    project_name: string;
+    /**
+     * When it was done.
+     */
+    resolved_at?: string | null;
+    /**
+     * Colour of its status.
+     */
+    status_colour: TicketColour;
+    /**
+     * What its status means.
+     */
+    status_group: StatusGroup;
+    /**
+     * Name of its status, in the words for customers.
+     */
+    status_name: string;
+    /**
+     * What it is about, in one line.
+     */
+    subject: string;
+    /**
+     * Picture of its type.
+     */
+    type_icon: TicketIcon;
+    /**
+     * Name of its type.
+     */
+    type_name: string;
+    /**
+     * When it last changed or got a reply.
+     */
+    updated_at: string;
+};
+
+/**
+ * What a customer enters for a ticket. Priority and team come from the type.
+ */
+export type CustomerTicketInput = {
+    /**
+     * The whole story.
+     */
+    description?: string | null;
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * The link it is about.
+     */
+    link_id?: string | null;
+    /**
+     * The location it is about.
+     */
+    location_id?: string | null;
+    /**
+     * The project. Follows from the location or link if there is one.
+     */
+    project_id?: string | null;
+    /**
+     * What it is about, in one line.
+     */
+    subject: string;
+    /**
+     * Kind of request.
+     */
+    type_id: string;
+};
+
+/**
+ * A type of ticket that customers can raise.
+ */
+export type CustomerTicketType = {
+    /**
+     * What it is for.
+     */
+    description: string;
+    /**
+     * Keys of the details that it does not ask for.
+     */
+    hidden_fields: Array<string>;
+    /**
+     * Its picture.
+     */
+    icon: TicketIcon;
+    /**
+     * Type id.
+     */
+    id: string;
+    /**
+     * Its name.
+     */
+    name: string;
+};
+
+/**
  * How often a charge repeats: a price per month that is invoiced every three
  * months has `price_every` 1 and `bill_every` 3.
  */
@@ -2158,6 +2352,10 @@ export type NewLink = {
      * The location it serves, which never changes.
      */
     location_id: string;
+    /**
+     * Whether to raise a ticket that follows it until it is live.
+     */
+    raise_ticket?: boolean;
 };
 
 /**
@@ -2192,6 +2390,117 @@ export type NewLocation = {
  * What happens to an alert outside the window.
  */
 export type OutsideWindow = 'hold' | 'drop';
+
+/**
+ * One page of a list.
+ */
+export type PageCustomerTicket = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Until when a reply opens the closed ticket again. Empty while it is open.
+         */
+        can_reply_until?: string | null;
+        /**
+         * Readable code, such as TKT-1042.
+         */
+        code: string;
+        /**
+         * When it was raised.
+         */
+        created_at: string;
+        /**
+         * The whole story.
+         */
+        description?: string | null;
+        /**
+         * Details that are for customers.
+         */
+        details: Details;
+        /**
+         * Ticket id.
+         */
+        id: string;
+        /**
+         * Whether staff wrote last.
+         */
+        is_answered: boolean;
+        /**
+         * Code of that link.
+         */
+        link_code?: string | null;
+        /**
+         * The link it is about.
+         */
+        link_id?: string | null;
+        /**
+         * The location it is about.
+         */
+        location_id?: string | null;
+        /**
+         * Name of that location.
+         */
+        location_name?: string | null;
+        /**
+         * Code of the ticket that goes on in place of this one.
+         */
+        merged_into_code?: string | null;
+        /**
+         * That ticket.
+         */
+        merged_into_id?: string | null;
+        /**
+         * Name of the project.
+         */
+        project_name: string;
+        /**
+         * When it was done.
+         */
+        resolved_at?: string | null;
+        /**
+         * Colour of its status.
+         */
+        status_colour: TicketColour;
+        /**
+         * What its status means.
+         */
+        status_group: StatusGroup;
+        /**
+         * Name of its status, in the words for customers.
+         */
+        status_name: string;
+        /**
+         * What it is about, in one line.
+         */
+        subject: string;
+        /**
+         * Picture of its type.
+         */
+        type_icon: TicketIcon;
+        /**
+         * Name of its type.
+         */
+        type_name: string;
+        /**
+         * When it last changed or got a reply.
+         */
+        updated_at: string;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
 
 /**
  * One page of a list.
@@ -2676,6 +2985,10 @@ export type PageTicket = {
          */
         assignees: Array<TicketPerson>;
         /**
+         * Whether the customer wrote last and waits for an answer.
+         */
+        awaits_reply: boolean;
+        /**
          * Readable code, such as TKT-1042.
          */
         code: string;
@@ -2696,9 +3009,17 @@ export type PageTicket = {
          */
         details: Details;
         /**
+         * Whether the stages of that link decide the team and the end of the ticket.
+         */
+        follows_link: boolean;
+        /**
          * Ticket id.
          */
         id: string;
+        /**
+         * Whether the customer sees it and its replies.
+         */
+        is_for_customer: boolean;
         /**
          * Provider of that link.
          */
@@ -2711,6 +3032,7 @@ export type PageTicket = {
          * The link it is about.
          */
         link_id?: string | null;
+        link_stage?: Stage | null;
         /**
          * The location it is about.
          */
@@ -2826,6 +3148,10 @@ export type PageTimelineItem = {
          * Who did it. Empty for RouteDesk itself, or if their account is gone.
          */
         actor_name?: string | null;
+        /**
+         * Headline of an alert about the link.
+         */
+        alert?: string | null;
         change?: TimelineChange | null;
         /**
          * When it happened.
@@ -2836,6 +3162,7 @@ export type PageTimelineItem = {
          * Unique within the timeline.
          */
         key: string;
+        step?: TimelineStep | null;
     }>;
     /**
      * This page's number, starting at 1.
@@ -3475,6 +3802,10 @@ export type SearchTicketsRequest = {
      */
     page_size?: number | null;
     /**
+     * Only tickets about one record.
+     */
+    place?: TicketPlace;
+    /**
      * Filters and order.
      */
     query: TicketQuery;
@@ -3645,6 +3976,20 @@ export type StageMove = {
      * Stage it moves to.
      */
     to: Stage;
+};
+
+/**
+ * The team that takes over when a link reaches a stage.
+ */
+export type StageTeam = {
+    /**
+     * The stage.
+     */
+    stage: Stage;
+    /**
+     * The team.
+     */
+    team_id: string;
 };
 
 /**
@@ -3961,6 +4306,10 @@ export type Ticket = {
      */
     assignees: Array<TicketPerson>;
     /**
+     * Whether the customer wrote last and waits for an answer.
+     */
+    awaits_reply: boolean;
+    /**
      * Readable code, such as TKT-1042.
      */
     code: string;
@@ -3981,9 +4330,17 @@ export type Ticket = {
      */
     details: Details;
     /**
+     * Whether the stages of that link decide the team and the end of the ticket.
+     */
+    follows_link: boolean;
+    /**
      * Ticket id.
      */
     id: string;
+    /**
+     * Whether the customer sees it and its replies.
+     */
+    is_for_customer: boolean;
     /**
      * Provider of that link.
      */
@@ -3996,6 +4353,7 @@ export type Ticket = {
      * The link it is about.
      */
     link_id?: string | null;
+    link_stage?: Stage | null;
     /**
      * The location it is about.
      */
@@ -4191,7 +4549,7 @@ export type TicketCondition = {
 };
 
 /**
- * Something that a person wrote in the timeline. Only staff see it.
+ * Something that a person wrote in the timeline. Customers only see replies.
  */
 export type TicketEntry = {
     /**
@@ -4215,6 +4573,14 @@ export type TicketEntry = {
      */
     id: string;
     /**
+     * Whether the customer wrote it.
+     */
+    is_from_customer: boolean;
+    /**
+     * Whether it is a reply, which the customer sees.
+     */
+    is_public: boolean;
+    /**
      * Kind of entry. Empty for a plain note.
      */
     type_id?: string | null;
@@ -4236,6 +4602,10 @@ export type TicketEntryInput = {
      * How long it took, for kinds that ask for it.
      */
     duration_minutes?: number | null;
+    /**
+     * Whether it is a reply, which the customer sees.
+     */
+    is_public?: boolean;
     /**
      * Kind of entry. Empty for a plain note.
      */
@@ -4346,6 +4716,10 @@ export type TicketInput = {
      */
     details?: Details;
     /**
+     * Whether the customer sees it and its replies. Needs a project.
+     */
+    is_for_customer?: boolean;
+    /**
      * The link it is about.
      */
     link_id?: string | null;
@@ -4423,6 +4797,24 @@ export type TicketPerson = {
      * User id.
      */
     id: string;
+};
+
+/**
+ * The record whose tickets to list, for its page. Empty for all tickets.
+ */
+export type TicketPlace = {
+    /**
+     * The link.
+     */
+    link_id?: string | null;
+    /**
+     * The location.
+     */
+    location_id?: string | null;
+    /**
+     * The customer.
+     */
+    project_id?: string | null;
 };
 
 /**
@@ -4509,13 +4901,26 @@ export type TicketSettingsInput = {
      */
     code_prefix: string;
     /**
+     * The type of the ticket that comes with a new link. Empty for no ticket.
+     */
+    connection_type_id?: string | null;
+    /**
      * The status of a new ticket.
      */
     new_status_id: string;
     /**
+     * Days during which a reply of the customer opens a closed ticket again.
+     */
+    reopen_days: number;
+    /**
      * The status of a ticket that is opened again.
      */
     reopen_status_id: string;
+    /**
+     * Who takes over at which stage of a link. At the others, the ticket stays
+     * with its team.
+     */
+    stage_teams?: Array<StageTeam>;
 };
 
 /**
@@ -4627,6 +5032,10 @@ export type TicketTypeInput = {
      * Whether new tickets can have it.
      */
     is_active: boolean;
+    /**
+     * Whether customers can raise it, and see new tickets of it.
+     */
+    is_for_customers?: boolean;
     /**
      * The status changes it allows. Empty for all.
      */
@@ -4779,13 +5188,18 @@ export type TimelineChange = {
 };
 
 /**
- * One line of the timeline: either an entry or a change.
+ * One line of the timeline: an entry, a change, a step of the link or an alert
+ * about it.
  */
 export type TimelineItem = {
     /**
      * Who did it. Empty for RouteDesk itself, or if their account is gone.
      */
     actor_name?: string | null;
+    /**
+     * Headline of an alert about the link.
+     */
+    alert?: string | null;
     change?: TimelineChange | null;
     /**
      * When it happened.
@@ -4796,6 +5210,22 @@ export type TimelineItem = {
      * Unique within the timeline.
      */
     key: string;
+    step?: TimelineStep | null;
+};
+
+/**
+ * A step that the link of the ticket took.
+ */
+export type TimelineStep = {
+    from_stage?: Stage | null;
+    /**
+     * Why, or anything worth remembering.
+     */
+    note?: string | null;
+    /**
+     * Stage after.
+     */
+    to_stage: Stage;
 };
 
 /**
@@ -5642,6 +6072,151 @@ export type UpdateCustomFieldResponses = {
 };
 
 export type UpdateCustomFieldResponse = UpdateCustomFieldResponses[keyof UpdateCustomFieldResponses];
+
+export type ListCustomerTicketTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/customer-ticket-types';
+};
+
+export type ListCustomerTicketTypesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListCustomerTicketTypesError = ListCustomerTicketTypesErrors[keyof ListCustomerTicketTypesErrors];
+
+export type ListCustomerTicketTypesResponses = {
+    200: Array<CustomerTicketType>;
+};
+
+export type ListCustomerTicketTypesResponse = ListCustomerTicketTypesResponses[keyof ListCustomerTicketTypesResponses];
+
+export type ListCustomerTicketsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a code, subject or location.
+         */
+        search?: string;
+        /**
+         * Only tickets whose status means this.
+         */
+        group?: StatusGroup;
+        /**
+         * Only tickets about this link.
+         */
+        link_id?: string;
+        /**
+         * Only tickets about this location.
+         */
+        location_id?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/customer-tickets';
+};
+
+export type ListCustomerTicketsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListCustomerTicketsError = ListCustomerTicketsErrors[keyof ListCustomerTicketsErrors];
+
+export type ListCustomerTicketsResponses = {
+    200: PageCustomerTicket;
+};
+
+export type ListCustomerTicketsResponse = ListCustomerTicketsResponses[keyof ListCustomerTicketsResponses];
+
+export type CreateCustomerTicketData = {
+    body: CustomerTicketInput;
+    path?: never;
+    query?: never;
+    url: '/api/customer-tickets';
+};
+
+export type CreateCustomerTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateCustomerTicketError = CreateCustomerTicketErrors[keyof CreateCustomerTicketErrors];
+
+export type CreateCustomerTicketResponses = {
+    201: CustomerTicket;
+};
+
+export type CreateCustomerTicketResponse = CreateCustomerTicketResponses[keyof CreateCustomerTicketResponses];
+
+export type GetCustomerTicketData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/customer-tickets/{id}';
+};
+
+export type GetCustomerTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetCustomerTicketError = GetCustomerTicketErrors[keyof GetCustomerTicketErrors];
+
+export type GetCustomerTicketResponses = {
+    200: CustomerTicket;
+};
+
+export type GetCustomerTicketResponse = GetCustomerTicketResponses[keyof GetCustomerTicketResponses];
+
+export type ListCustomerRepliesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/customer-tickets/{id}/replies';
+};
+
+export type ListCustomerRepliesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListCustomerRepliesError = ListCustomerRepliesErrors[keyof ListCustomerRepliesErrors];
+
+export type ListCustomerRepliesResponses = {
+    200: Array<CustomerReply>;
+};
+
+export type ListCustomerRepliesResponse = ListCustomerRepliesResponses[keyof ListCustomerRepliesResponses];
+
+export type ReplyToTicketData = {
+    body: CustomerReplyInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/customer-tickets/{id}/replies';
+};
+
+export type ReplyToTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ReplyToTicketError = ReplyToTicketErrors[keyof ReplyToTicketErrors];
+
+export type ReplyToTicketResponses = {
+    201: CustomerTicket;
+};
+
+export type ReplyToTicketResponse = ReplyToTicketResponses[keyof ReplyToTicketResponses];
 
 export type ListDevicesData = {
     body?: never;

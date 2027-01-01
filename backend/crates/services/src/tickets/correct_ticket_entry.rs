@@ -11,7 +11,7 @@ use uuid::Uuid;
 use super::{entry_rules::check_entry, shared::load_ticket_to_change};
 use crate::{AppContext, ServiceResult, shared::record_change};
 
-/// Stores a corrected entry. Only its author can do this, and the timeline keeps
+/// Stores a corrected entry, which stays a note or a reply. Only its author can do this, and the timeline keeps
 /// the old text.
 pub async fn correct_ticket_entry(
     ctx: &AppContext,

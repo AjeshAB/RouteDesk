@@ -5,6 +5,7 @@ mod auth;
 mod billing_profiles;
 mod charges;
 mod contacts;
+mod customer_tickets;
 mod devices;
 mod fields;
 mod files;
@@ -48,6 +49,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(modules::router())
         .merge(role_sets::router())
         .merge(roles::router())
+        .merge(customer_tickets::router())
         .merge(devices::router())
         .merge(billing_profiles::router())
         .merge(charges::router())

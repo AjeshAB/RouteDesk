@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT ticket_types.id, ticket_types.name, ticket_types.description, icon,\n                  ticket_types.position, default_team_id, teams.name AS \"team_name?\",\n                  default_priority_id, ticket_priorities.name AS priority_name, status_ids,\n                  moves AS \"moves: Json<Vec<StatusMove>>\", hidden_fields, ticket_types.is_active\n           FROM ticket_types\n           JOIN ticket_priorities ON ticket_priorities.id = default_priority_id\n           LEFT JOIN teams ON teams.id = default_team_id\n           ORDER BY ticket_types.position, lower(ticket_types.name)",
+  "query": "SELECT ticket_types.id, ticket_types.name, ticket_types.description, icon,\n                  ticket_types.position, default_team_id, teams.name AS \"team_name?\",\n                  default_priority_id, ticket_priorities.name AS priority_name, status_ids,\n                  moves AS \"moves: Json<Vec<StatusMove>>\", hidden_fields, is_for_customers, ticket_types.is_active\n           FROM ticket_types\n           JOIN ticket_priorities ON ticket_priorities.id = default_priority_id\n           LEFT JOIN teams ON teams.id = default_team_id\n           ORDER BY ticket_types.position, lower(ticket_types.name)",
   "describe": {
     "columns": [
       {
@@ -137,6 +137,17 @@
       },
       {
         "ordinal": 12,
+        "name": "is_for_customers",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "is_for_customers"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
         "name": "is_active",
         "type_info": "Bool",
         "origin": {
@@ -163,8 +174,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "7d2f24b7f7cf75a9ffe2e888c308f25ea6dd04c842a6b516e5739916dd75f48f"
+  "hash": "3df229fed67a3596d75ad621dda18882da0461bf20d7674ca87bc1cd2a6d0045"
 }

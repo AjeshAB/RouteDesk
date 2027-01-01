@@ -21,6 +21,7 @@ export function EntryDialog({ ticketId, entry, onClose }: EntryDialogProps) {
   const [value, setValue] = useState<TicketEntryInput>({
     type_id: entry.type_id,
     body: entry.body,
+    is_public: entry.is_public,
     duration_minutes: entry.duration_minutes,
   });
   const error = save.error ? ApiError.from(save.error) : null;
@@ -33,7 +34,10 @@ export function EntryDialog({ ticketId, entry, onClose }: EntryDialogProps) {
       onSubmit={() => save.mutate(value, { onSuccess: onClose })}
       onClose={onClose}
     >
-      <p className="text-ink-muted">The timeline keeps the old text as well.</p>
+      <p className="text-ink-muted">
+        The timeline keeps the old text as well.
+        {entry.is_public && " The customer sees the new text."}
+      </p>
       <EntryFields
         value={value}
         errors={error?.fields ?? {}}

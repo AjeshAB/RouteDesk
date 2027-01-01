@@ -78,6 +78,9 @@ pub struct TicketTypeInput {
     /// Keys of the details that it does not ask for.
     #[serde(default)]
     pub hidden_fields: Vec<String>,
+    /// Whether customers can raise it, and see new tickets of it.
+    #[serde(default)]
+    pub is_for_customers: bool,
     /// Whether new tickets can have it.
     pub is_active: bool,
 }

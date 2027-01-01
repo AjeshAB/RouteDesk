@@ -6,6 +6,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::{StatusGroup, TicketColour, TicketIcon};
+use crate::links::Stage;
 use crate::{
     fields::{Details, RecordFields},
     shared::{DomainError, Validator, tidy, tidy_required},
@@ -69,6 +70,14 @@ pub struct Ticket {
     pub link_code: Option<String>,
     /// Provider of that link.
     pub isp_name: Option<String>,
+    /// Where that link stands.
+    pub link_stage: Option<Stage>,
+    /// Whether the stages of that link decide the team and the end of the ticket.
+    pub follows_link: bool,
+    /// Whether the customer sees it and its replies.
+    pub is_for_customer: bool,
+    /// Whether the customer wrote last and waits for an answer.
+    pub awaits_reply: bool,
     /// Who works on it.
     pub assignees: Vec<TicketPerson>,
     /// Free labels.
@@ -101,6 +110,7 @@ impl Ticket {
             project_id: self.project_id,
             location_id: self.location_id,
             link_id: self.link_id,
+            is_for_customer: self.is_for_customer,
             details: self.details.clone(),
         }
     }
@@ -126,6 +136,9 @@ pub struct TicketInput {
     pub location_id: Option<Uuid>,
     /// The link it is about.
     pub link_id: Option<Uuid>,
+    /// Whether the customer sees it and its replies. Needs a project.
+    #[serde(default)]
+    pub is_for_customer: bool,
     /// Optional details.
     #[serde(default)]
     pub details: Details,

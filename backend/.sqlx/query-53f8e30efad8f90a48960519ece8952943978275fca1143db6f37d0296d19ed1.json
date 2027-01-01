@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_types\n         SET name = $2, description = $3, icon = $4, position = $5, default_team_id = $6,\n             default_priority_id = $7, status_ids = $8, moves = $9, hidden_fields = $10,\n             is_active = $11, is_for_customers = $12\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "Jsonb",
+        "TextArray",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "53f8e30efad8f90a48960519ece8952943978275fca1143db6f37d0296d19ed1"
+}

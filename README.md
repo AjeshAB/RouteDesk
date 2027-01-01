@@ -14,6 +14,8 @@ A platform for managing internet connections across many customer sites: live li
 - Ticket settings on screen: your own statuses, types, priorities and timeline entries, which status can follow which, and what must be filled in first
 - A ticket board with drag and drop, and a list with groups. Both have filters on any field, sorting and their own columns. Views are saved for oneself, shared with all staff or pinned to the menu
 - Changes to many tickets at once, tags, merging of repeated tickets and an Excel download
+- A ticket for each new connection, which follows the link from team to team until it is live, and the tickets on every link, location and project page
+- Customers raise tickets, answer, add files and see where they stand in their portal. Notes stay with staff
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
 - Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own

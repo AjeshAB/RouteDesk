@@ -19,6 +19,7 @@ import { InvoiceList } from "@/features/invoices/invoice-list";
 import { UpcomingInvoicesPanel } from "@/features/invoices/upcoming-invoices-panel";
 import { LocationList } from "@/features/locations/location-list";
 import { ImportButton } from "@/features/site-imports/import-button";
+import { PlaceTickets } from "@/features/tickets/place-tickets";
 
 import { ProjectStatusBadge } from "./project-status";
 import { useDeleteProject } from "./use-delete-project";
@@ -84,6 +85,7 @@ export function ProjectPage({ id }: { id: string }) {
           }
         />
       )}
+      <PlaceTickets place={{ kind: "project", id }} />
       <DetailsView record="project" details={project.details} />
       <ContactsPanel owner={{ kind: "project", id }} canEdit={canEdit} />
       <FilesPanel owner={{ kind: "project", id }} canEdit={canEdit} />

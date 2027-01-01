@@ -15,6 +15,7 @@ import { DetailsView } from "@/features/fields/details-view";
 import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { LinkList } from "@/features/links/link-list";
+import { PlaceTickets } from "@/features/tickets/place-tickets";
 
 import { LocationFacts } from "./location-facts";
 import { LocationStatusBadge } from "./location-status";
@@ -80,6 +81,7 @@ export function LocationPage({ id }: { id: string }) {
           }
         />
       )}
+      <PlaceTickets place={{ kind: "location", id }} />
       <ChargesPanel owner={{ kind: "location", id }} />
       <ContactsPanel owner={{ kind: "location", id }} canEdit={canEdit} />
       <FilesPanel owner={{ kind: "location", id }} canEdit={canEdit} />

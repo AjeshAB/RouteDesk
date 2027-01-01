@@ -15,6 +15,9 @@ use crate::{AppContext, ServiceResult, ticket_settings::load_options};
 /// Notes and files move to the other ticket, which also gets a note with what
 /// the first one said. The first one is closed without asking for a cause,
 /// because that belongs to the ticket that goes on.
+///
+/// A customer who sees the first ticket must be able to follow it to the other
+/// one, and must not get to see there what was kept from them here.
 pub async fn merge_ticket(
     ctx: &AppContext,
     actor: &Actor,
@@ -41,18 +44,23 @@ pub async fn merge_ticket(
             .into());
         }
     }
+    let same_customer = before.project_id == target.project_id;
+    if before.is_for_customer && !(target.is_for_customer && same_customer) {
+        return Err(DomainError::Conflict(format!(
+            "The customer sees {} but would not see {}. Merge only into a ticket that the same \
+             customer sees.",
+            before.code, target.code
+        ))
+        .into());
+    }
+    if !before.is_for_customer {
+        db::tickets::hide_from_customers(&mut tx, id).await?;
+    }
     if before.status_group != StatusGroup::Resolved {
         let options = load_options(&mut tx).await?;
         let ticket_type = type_of(&options, before.type_id)?;
-        let status = options
-            .statuses
-            .iter()
-            .filter(|status| status.input.is_active && ticket_type.input.uses(status.id))
-            .find(|status| status.input.group == StatusGroup::Resolved)
-            .ok_or_else(|| {
-                DomainError::Conflict("This type of ticket has no status to close it.".to_owned())
-            })?;
-        db::tickets::set_status(&mut tx, id, status.id, &before.details).await?;
+        let status_id = options.closing_status(ticket_type)?;
+        db::tickets::set_status(&mut tx, id, status_id, &before.details).await?;
     }
     db::tickets::merge(&mut tx, id, into_id).await?;
     let mut text = format!("Merged {}: {}", before.code, before.subject);
@@ -60,8 +68,20 @@ pub async fn merge_ticket(
         text = format!("{text}\n\n{description}");
     }
     let note = TicketEntryInput::note(text);
-    db::ticket_entries::insert(&mut tx, Uuid::now_v7(), into_id, actor.user_id, &note).await?;
-    db::tickets::touch(&mut tx, into_id).await?;
+    db::ticket_entries::insert(
+        &mut tx,
+        Uuid::now_v7(),
+        into_id,
+        actor.user_id,
+        false,
+        &note,
+    )
+    .await?;
+    if before.awaits_reply && target.status_group != StatusGroup::Resolved {
+        db::tickets::set_awaits_reply(&mut tx, into_id, true).await?;
+    } else {
+        db::tickets::touch(&mut tx, into_id).await?;
+    }
     let after = load_ticket(&mut tx, actor, id).await?;
     record_ticket_change(&mut tx, actor, Some(&before), Some(&after)).await?;
     let target = load_ticket(&mut tx, actor, into_id).await?;

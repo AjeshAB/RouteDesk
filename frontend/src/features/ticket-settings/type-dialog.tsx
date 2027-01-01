@@ -156,6 +156,14 @@ export function TypeDialog({
         }
       />
       <Checkbox
+        label="For customers"
+        description="Customers can raise tickets of this type. They see new ones that staff raise too, unless staff untick that."
+        isChecked={values.is_for_customers ?? false}
+        onChange={(isForCustomers) =>
+          setValue("is_for_customers", isForCustomers)
+        }
+      />
+      <Checkbox
         label="In use"
         description="Unticking hides it from new tickets. Those that have it keep it."
         isChecked={values.is_active}

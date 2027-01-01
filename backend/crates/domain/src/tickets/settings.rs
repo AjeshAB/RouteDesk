@@ -4,8 +4,11 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::{StatusGroup, TicketStatus};
-use crate::shared::{DomainError, Validator};
+use super::{StatusGroup, TicketStatus, TicketType};
+use crate::{
+    links::Stage,
+    shared::{DomainError, Validator},
+};
 
 /// Settings that apply to every ticket.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -17,6 +20,15 @@ pub struct TicketSettings {
     pub input: TicketSettingsInput,
 }
 
+/// The team that takes over when a link reaches a stage.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct StageTeam {
+    /// The stage.
+    pub stage: Stage,
+    /// The team.
+    pub team_id: Uuid,
+}
+
 /// What an administrator can set for every ticket.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 pub struct TicketSettingsInput {
@@ -26,11 +38,29 @@ pub struct TicketSettingsInput {
     pub new_status_id: Uuid,
     /// The status of a ticket that is opened again.
     pub reopen_status_id: Uuid,
+    /// Days during which a reply of the customer opens a closed ticket again.
+    pub reopen_days: i32,
+    /// The type of the ticket that comes with a new link. Empty for no ticket.
+    pub connection_type_id: Option<Uuid>,
+    /// Who takes over at which stage of a link. At the others, the ticket stays
+    /// with its team.
+    #[serde(default)]
+    pub stage_teams: Vec<StageTeam>,
 }
 
 impl TicketSettingsInput {
-    /// Cleans and checks the input against every status there is.
-    pub fn checked(self, statuses: &[TicketStatus]) -> Result<Self, DomainError> {
+    /// The team that takes over at a stage.
+    pub fn team_at(&self, stage: Stage) -> Option<Uuid> {
+        let found = self.stage_teams.iter().find(|item| item.stage == stage);
+        found.map(|item| item.team_id)
+    }
+
+    /// Cleans and checks the input against every status and type there is.
+    pub fn checked(
+        self,
+        statuses: &[TicketStatus],
+        types: &[TicketType],
+    ) -> Result<Self, DomainError> {
         let input = Self {
             code_prefix: self.code_prefix.trim().to_uppercase(),
             ..self
@@ -56,6 +86,26 @@ impl TicketSettingsInput {
                 "reopen_status_id",
                 can_start(input.reopen_status_id),
                 message,
+            )
+            .check(
+                "reopen_days",
+                (0..=365).contains(&input.reopen_days),
+                "Enter a number of days up to 365.",
+            )
+            .check(
+                "connection_type_id",
+                input
+                    .connection_type_id
+                    .is_none_or(|id| types.iter().any(|item| item.id == id)),
+                "Choose one of the options.",
+            )
+            .check(
+                "stage_teams",
+                input.stage_teams.iter().enumerate().all(|(index, item)| {
+                    let earlier = &input.stage_teams[..index];
+                    earlier.iter().all(|other| other.stage != item.stage)
+                }),
+                "Choose one team for each stage.",
             )
             .finish()?;
         Ok(input)

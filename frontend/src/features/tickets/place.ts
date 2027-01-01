@@ -7,6 +7,20 @@ export interface Place {
   name: string;
 }
 
+/** A place before its name is known. */
+export type PlaceKey = Pick<Place, "kind" | "id">;
+
+/** The place in the address of a page, such as `?link=…`. The most exact wins. */
+export function placeInAddress(
+  parameters: Record<string, string | string[] | undefined>,
+): PlaceKey | null {
+  for (const kind of ["link", "location", "project"] as const) {
+    const id = parameters[kind];
+    if (typeof id === "string" && id) return { kind, id };
+  }
+  return null;
+}
+
 /** The most exact place of a ticket. */
 export function placeOf(ticket: Ticket): Place | null {
   if (ticket.link_id) {
@@ -26,7 +40,7 @@ export function placeOf(ticket: Ticket): Place | null {
 
 /** The place as the API takes it. The backend fills in what follows from it. */
 export function placeInput(
-  place: Place | null,
+  place: PlaceKey | null,
 ): Pick<TicketInput, "project_id" | "location_id" | "link_id"> {
   const idIf = (kind: Place["kind"]) =>
     place?.kind === kind ? place.id : null;

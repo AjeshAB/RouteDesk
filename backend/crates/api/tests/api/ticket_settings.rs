@@ -85,10 +85,10 @@ async fn tickets_can_always_start_and_end(pool: PgPool) {
     let reopened = ticket_option(&mut admin, "statuses", "Reopened").await;
     let closed = ticket_option(&mut admin, "statuses", "Closed").await;
     let wrong = json!({ "code_prefix": "HD", "new_status_id": closed["id"],
-                        "reopen_status_id": reopened["id"] });
+                        "reopen_status_id": reopened["id"], "reopen_days": 7 });
     admin.put("/api/ticket-settings", wrong).await.expect(422);
     let right = json!({ "code_prefix": "hd", "new_status_id": started["id"],
-                        "reopen_status_id": reopened["id"] });
+                        "reopen_status_id": reopened["id"], "reopen_days": 7 });
     admin.put("/api/ticket-settings", right).await.expect(200);
     change(&mut admin, "statuses", "Open", off, 200).await;
     let body = ticket_details(&mut admin, "Link down", "No signal").await;

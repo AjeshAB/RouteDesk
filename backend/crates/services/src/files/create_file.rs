@@ -3,7 +3,7 @@
 use domain::{
     access::Actor,
     change_log::{ChangeAction, Changes},
-    files::{FileFormat, FileInput, StoredFile},
+    files::{FileAudience, FileFormat, FileInput, StoredFile},
     lists::ListKey,
     shared::{DomainError, RecordOwner},
 };
@@ -29,8 +29,12 @@ pub async fn create_file(
     let id = Uuid::now_v7();
     let (format, input) = {
         let mut conn = ctx.pool.acquire().await?;
-        require_owner(&mut conn, actor, owner, OwnerAccess::Edit).await?;
-        let (format, input) = check(input, &content)?;
+        require_owner(&mut conn, actor, owner, OwnerAccess::Add).await?;
+        let (format, mut input) = check(input, &content)?;
+        if actor.is_customer() {
+            // They could not see it themselves otherwise.
+            input.audience = FileAudience::Customer;
+        }
         load_choice(&mut conn, "type_id", ListKey::FileType, input.type_id).await?;
         db::file_removals::plan(&mut conn, id).await?;
         (format, input)
@@ -42,7 +46,7 @@ pub async fn create_file(
 
     let mut tx = ctx.pool.begin().await?;
     // The record may be gone by now.
-    require_owner(&mut tx, actor, owner, OwnerAccess::Edit).await?;
+    require_owner(&mut tx, actor, owner, OwnerAccess::Add).await?;
     if !db::file_removals::cancel(&mut tx, id).await? {
         return Err(ServiceError::Internal("an upload took too long".to_owned()));
     }

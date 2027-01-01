@@ -18,8 +18,8 @@ use crate::{
     shared::{load_fields, record_change},
 };
 
-/// Loads a ticket. Customers are turned away: their portal has no tickets yet,
-/// and a ticket holds notes that are not for them.
+/// Loads a ticket for staff. Customers are turned away: they have services of
+/// their own in `customer_tickets`, which leave out what is not for them.
 pub(crate) async fn load_ticket(
     conn: &mut PgConnection,
     actor: &Actor,
@@ -50,7 +50,7 @@ pub(super) async fn load_type_fields(
 }
 
 /// Finds the type of a ticket.
-pub(super) fn type_of(options: &TicketOptions, id: Uuid) -> Result<&TicketType, DomainError> {
+pub(crate) fn type_of(options: &TicketOptions, id: Uuid) -> Result<&TicketType, DomainError> {
     options
         .types
         .iter()
@@ -105,7 +105,7 @@ pub(super) async fn check_input(
 
 /// Takes the location from the link and the project from the location, so that
 /// the three can never disagree.
-async fn resolve_place(
+pub(crate) async fn resolve_place(
     conn: &mut PgConnection,
     actor: &Actor,
     mut input: TicketInput,
@@ -119,12 +119,14 @@ async fn resolve_place(
     } else if let Some(id) = input.project_id {
         load_project(conn, actor, id).await?;
     }
+    // Without a project, there is no customer who could see it.
+    input.is_for_customer &= input.project_id.is_some();
     Ok(input)
 }
 
 /// Records what differs between two versions of a ticket. Pass `None` for one
 /// that is new or gone.
-pub(super) async fn record_ticket_change(
+pub(crate) async fn record_ticket_change(
     conn: &mut PgConnection,
     actor: &Actor,
     before: Option<&Ticket>,

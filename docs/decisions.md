@@ -79,3 +79,15 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Closed tickets leave the board after 14 days.** Otherwise the last column would grow for ever. The list still has them.
 
 **Cards have a "Move to" list besides dragging.** It works with a keyboard, a screen reader and on a phone, where dragging across columns is hard.
+
+**The link leads, its ticket follows.** Both could say how far an installation is, and would soon disagree. So the stage is kept on the link alone, and people can take the step from either page.
+
+**A second open ticket for a link is a warning, not an error.** A slow link can also have a billing question.
+
+**Customers get records of their own instead of trimmed staff records.** Forgetting to add a field there is a gap that somebody notices. Forgetting to remove one would be a leak that nobody notices.
+
+**Old tickets stay hidden from customers.** They were written when nobody but staff could read them. Staff can show them one by one.
+
+**When a ticket changes to another customer, its replies and files become internal.** They were meant for the first customer.
+
+**Timeline entries start as internal.** A note that goes to the customer by mistake does more harm than a reply that has to be sent again.

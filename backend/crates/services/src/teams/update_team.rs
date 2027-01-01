@@ -91,6 +91,14 @@ async fn require_no_tickets(conn: &mut PgConnection, team_id: Uuid) -> ServiceRe
         ))
         .into());
     }
+    if db::ticket_settings::is_stage_team(conn, team_id).await? {
+        return Err(DomainError::Conflict(
+            "Tickets for new links go to this team at some step. Choose another team for it under \
+             Ticket settings first."
+                .to_owned(),
+        )
+        .into());
+    }
     Ok(())
 }
 

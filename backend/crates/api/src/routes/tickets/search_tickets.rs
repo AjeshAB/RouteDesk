@@ -3,7 +3,7 @@
 use axum::{Json, extract::State};
 use domain::{
     shared::{Page, PageRequest},
-    tickets::{Ticket, TicketQuery},
+    tickets::{Ticket, TicketPlace, TicketQuery},
 };
 use serde::Deserialize;
 use services::tickets;
@@ -21,6 +21,9 @@ use crate::{
 pub struct SearchTicketsRequest {
     /// Filters and order.
     query: TicketQuery,
+    /// Only tickets about one record.
+    #[serde(default)]
+    place: TicketPlace,
     /// Minutes that the reader's clock is ahead of UTC. Decides what "today" is.
     #[serde(default)]
     utc_offset_minutes: i32,
@@ -48,6 +51,7 @@ pub async fn search_tickets(
         &state.ctx,
         &actor,
         &body.query,
+        body.place,
         body.utc_offset_minutes,
         page,
     )

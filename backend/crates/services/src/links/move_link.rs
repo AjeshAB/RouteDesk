@@ -16,6 +16,7 @@ use super::shared::{load_link, load_link_locked, require_role_free};
 use crate::{
     AppContext, ServiceResult,
     shared::{load_fields, record_change},
+    tickets::follow_link,
 };
 
 /// Takes a link one step further, or back.
@@ -69,6 +70,7 @@ pub async fn move_link(
         Changes::between(Some(&before), Some(&after)),
     )
     .await?;
+    follow_link(&mut tx, actor, id, before.stage, after.stage).await?;
     tx.commit().await?;
     Ok(after)
 }

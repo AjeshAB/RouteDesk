@@ -205,7 +205,7 @@ async fn tickets_need_their_permissions(pool: PgPool) {
     let mut reader = app.signed_in_with("r@example.com", &["tickets.view"]).await;
     reader.get(&path).await.expect(200);
     let mut stranger = app.signed_in_with("s@example.com", &["users.view"]).await;
-    // The customer role can view tickets, but their portal has none yet.
+    // Customers have endpoints of their own, which leave out what is internal.
     let mut customer = app.customer_of("c@example.com", &[project]).await;
     for client in [&mut stranger, &mut customer] {
         for read in [
@@ -217,7 +217,6 @@ async fn tickets_need_their_permissions(pool: PgPool) {
             path.clone(),
             format!("{path}/timeline"),
             format!("{path}/candidates"),
-            format!("/api/files?owner_kind=ticket&owner_id={id}"),
         ] {
             client.get(&read).await.expect(403);
         }
@@ -227,6 +226,9 @@ async fn tickets_need_their_permissions(pool: PgPool) {
             client.post(&path, query.clone()).await.expect(403);
         }
     }
+    let files = format!("/api/files?owner_kind=ticket&owner_id={id}");
+    stranger.get(&files).await.expect(403);
+    customer.get(&files).await.expect(404);
     for client in [&mut reader, &mut stranger, &mut customer] {
         client.post("/api/tickets", body.clone()).await.expect(403);
         client.put(&path, body.clone()).await.expect(403);

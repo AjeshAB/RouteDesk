@@ -11,16 +11,24 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::shared::{check_input, explain_isp_gone, load_link, require_role_free};
-use crate::{AppContext, ServiceResult, locations::load_location, shared::record_change};
+use crate::{
+    AppContext, ServiceResult, locations::load_location, shared::record_change,
+    tickets::raise_for_link,
+};
 
 /// Adds a link to a location.
 ///
 /// A new one starts with a request. One that works already starts live, so that
-/// existing sites can be entered without walking through the installation.
+/// existing sites can be entered without walking through the installation. A
+/// ticket is only raised for the first kind.
 pub async fn create_link(ctx: &AppContext, actor: &Actor, new: NewLink) -> ServiceResult<Link> {
     actor.require(links::CREATE)?;
     let mut tx = ctx.pool.begin().await?;
+    let raise_ticket = new.raise_ticket && !new.is_installed;
     let created = add_link(&mut tx, actor, new).await?;
+    if raise_ticket {
+        raise_for_link(&mut tx, actor, &created).await?;
+    }
     tx.commit().await?;
     Ok(created)
 }

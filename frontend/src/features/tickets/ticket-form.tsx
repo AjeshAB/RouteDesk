@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormFooter } from "@/components/ui/form-footer";
 import { Panel } from "@/components/ui/panel";
 import { SelectField } from "@/components/ui/select-field";
@@ -12,6 +13,7 @@ import { ApiError } from "@/lib/api/api-error";
 import type { Team, TicketInput, TicketOptions } from "@/lib/api/generated";
 import { useFormState } from "@/lib/use-form-state";
 
+import { LinkTicketsNotice } from "./link-tickets-notice";
 import { placeInput, type Place } from "./place";
 import { PlacePicker } from "./place-picker";
 
@@ -63,13 +65,19 @@ export function TicketForm({
     if (!isNew || !next) return;
     setValue("priority_id", next.default_priority_id);
     setValue("team_id", next.default_team_id);
+    setValue("is_for_customer", next.is_for_customers);
   }
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit({ ...values, ...placeInput(place) });
+        onSubmit({
+          ...values,
+          ...placeInput(place),
+          // Without a project there is no customer.
+          is_for_customer: Boolean(place && values.is_for_customer),
+        });
       }}
       className="flex flex-col gap-4"
     >
@@ -117,6 +125,19 @@ export function TicketForm({
         />
       </Panel>
       <PlacePicker value={place} onChange={setPlace} />
+      {isNew && place?.kind === "link" && (
+        <LinkTicketsNotice linkId={place.id} />
+      )}
+      {place && (
+        <Panel title="Customer">
+          <Checkbox
+            label="The customer sees this ticket"
+            description="They can read the subject, the description, the status and your replies, and answer. Notes, team and priority stay with staff."
+            isChecked={values.is_for_customer ?? false}
+            onChange={(isSeen) => setValue("is_for_customer", isSeen)}
+          />
+        </Panel>
+      )}
       <DetailsForm
         record="ticket"
         hiddenKeys={type?.hidden_fields}
