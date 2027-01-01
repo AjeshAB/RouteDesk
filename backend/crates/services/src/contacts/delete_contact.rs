@@ -6,8 +6,11 @@ use domain::{
 };
 use uuid::Uuid;
 
-use super::shared::{history_of, load_editable_contact};
-use crate::{AppContext, ServiceResult, shared::record_change};
+use super::shared::load_editable_contact;
+use crate::{
+    AppContext, ServiceResult,
+    shared::{history_of, record_change},
+};
 
 /// Removes a contact.
 pub async fn delete_contact(ctx: &AppContext, actor: &Actor, id: Uuid) -> ServiceResult<()> {

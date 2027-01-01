@@ -9,6 +9,7 @@
 //!   their sites and their internet links
 //! - [`charges`], [`tax`], [`sellers`], [`invoices`]: prices and billing
 //! - [`fields`]: the optional details of those records
+//! - [`files`]: photos, invoices and other files of those records
 //! - [`lists`], [`places`]: choices offered on screen
 //! - [`site_imports`]: reading locations and links from a spreadsheet
 //! - [`change_log`]: what is recorded when something changes
@@ -20,6 +21,7 @@ pub mod change_log;
 pub mod charges;
 pub mod contacts;
 pub mod fields;
+pub mod files;
 pub mod invoices;
 pub mod isps;
 pub mod links;

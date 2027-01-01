@@ -21,6 +21,10 @@ export const LIST_NAMES: Record<
     title: "Charge types",
     description: "What customers pay for, and what ISPs charge.",
   },
+  file_type: {
+    title: "File types",
+    description: "What an uploaded file is, such as Contract.",
+  },
   location_type: {
     title: "Location types",
     description: "Kinds of sites.",

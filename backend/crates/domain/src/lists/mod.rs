@@ -24,6 +24,8 @@ pub enum ListKey {
     EquipmentType,
     /// What is charged for, such as Static IP.
     ChargeType,
+    /// What a file is, such as Contract.
+    FileType,
 }
 
 impl ListKey {
@@ -36,6 +38,7 @@ impl ListKey {
             Self::ConnectionType => "connection_type",
             Self::EquipmentType => "equipment_type",
             Self::ChargeType => "charge_type",
+            Self::FileType => "file_type",
         }
     }
 }
@@ -51,6 +54,7 @@ impl FromStr for ListKey {
             Self::ConnectionType,
             Self::EquipmentType,
             Self::ChargeType,
+            Self::FileType,
         ]
         .into_iter()
         .find(|list| list.as_str() == value)

@@ -755,25 +755,6 @@ export type ContactInput = {
 };
 
 /**
- * The record a contact belongs to.
- */
-export type ContactOwner = {
-    /**
-     * Its id.
-     */
-    id: string;
-    /**
-     * Kind of record.
-     */
-    kind: ContactOwnerKind;
-};
-
-/**
- * Kind of record a contact belongs to.
- */
-export type ContactOwnerKind = 'project' | 'location' | 'isp' | 'link';
-
-/**
  * A country that addresses and tax numbers can belong to.
  */
 export type Country = {
@@ -1210,6 +1191,39 @@ export type FieldRule = {
  * What a field holds, and so which input it gets.
  */
 export type FieldType = 'text' | 'long_text' | 'number' | 'date' | 'choice' | 'yes_no';
+
+/**
+ * Who gets to see a file, out of everyone who sees its record.
+ */
+export type FileAudience = 'customer' | 'staff' | 'costs';
+
+/**
+ * Format of a file. Web pages, SVG pictures and programs are missing on
+ * purpose: a browser could run what is inside them.
+ */
+export type FileFormat = 'jpeg' | 'png' | 'webp' | 'heic' | 'pdf' | 'docx' | 'xlsx' | 'csv' | 'txt';
+
+/**
+ * Name and description of a file. Only the name and audience are required.
+ */
+export type FileInput = {
+    /**
+     * Who gets to see it.
+     */
+    audience: FileAudience;
+    /**
+     * Name with its ending, such as `rack.jpg`.
+     */
+    name: string;
+    /**
+     * A remark. Everyone who sees the file sees it.
+     */
+    note?: string | null;
+    /**
+     * What it is, from the list of file types.
+     */
+    type_id?: string | null;
+};
 
 /**
  * Whose password was forgotten.
@@ -1735,7 +1749,7 @@ export type LinkStagesResponse = {
 /**
  * Which list a choice belongs to.
  */
-export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type' | 'charge_type';
+export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type' | 'charge_type' | 'file_type';
 
 /**
  * One choice in a list.
@@ -2039,7 +2053,7 @@ export type NewContactRequest = {
     /**
      * The record.
      */
-    owner: ContactOwner;
+    owner: RecordOwner;
 };
 
 /**
@@ -3012,6 +3026,25 @@ export type RecordFields = {
 export type RecordKind = 'project' | 'billing_profile' | 'location' | 'isp' | 'link' | 'equipment';
 
 /**
+ * The record that a contact or a file belongs to.
+ */
+export type RecordOwner = {
+    /**
+     * Its id.
+     */
+    id: string;
+    /**
+     * Kind of record.
+     */
+    kind: RecordOwnerKind;
+};
+
+/**
+ * Kind of record that contacts and files can belong to.
+ */
+export type RecordOwnerKind = 'project' | 'location' | 'isp' | 'link';
+
+/**
  * A state or union territory.
  */
 export type Region = {
@@ -3313,6 +3346,52 @@ export type StageMove = {
      * Stage it moves to.
      */
     to: Stage;
+};
+
+/**
+ * A file, without its content.
+ */
+export type StoredFile = {
+    /**
+     * Who gets to see it.
+     */
+    audience: FileAudience;
+    /**
+     * When it was uploaded.
+     */
+    created_at: string;
+    /**
+     * Its format.
+     */
+    format: FileFormat;
+    /**
+     * File id. Also its name in the storage.
+     */
+    id: string;
+    /**
+     * Name with its ending.
+     */
+    name: string;
+    /**
+     * A remark.
+     */
+    note?: string | null;
+    /**
+     * Size in bytes.
+     */
+    size_bytes: number;
+    /**
+     * What it is.
+     */
+    type_id?: string | null;
+    /**
+     * Name of that type, such as "Installation photo".
+     */
+    type_name?: string | null;
+    /**
+     * Who uploaded it. Empty for customers, and if their account is gone.
+     */
+    uploaded_by_name?: string | null;
 };
 
 /**
@@ -4021,7 +4100,7 @@ export type ListContactsData = {
         /**
          * Kind of record.
          */
-        owner_kind: ContactOwnerKind;
+        owner_kind: RecordOwnerKind;
         /**
          * Its id.
          */
@@ -4360,6 +4439,141 @@ export type SetFieldRuleResponses = {
 };
 
 export type SetFieldRuleResponse = SetFieldRuleResponses[keyof SetFieldRuleResponses];
+
+export type ListFilesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: RecordOwnerKind;
+        /**
+         * Its id.
+         */
+        owner_id: string;
+    };
+    url: '/api/files';
+};
+
+export type ListFilesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListFilesError = ListFilesErrors[keyof ListFilesErrors];
+
+export type ListFilesResponses = {
+    200: Array<StoredFile>;
+};
+
+export type ListFilesResponse = ListFilesResponses[keyof ListFilesResponses];
+
+export type CreateFileData = {
+    body: ApiFile;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: RecordOwnerKind;
+        /**
+         * Its id.
+         */
+        owner_id: string;
+        /**
+         * Name with its ending, such as `rack.jpg`.
+         */
+        name: string;
+        /**
+         * What it is, from the list of file types.
+         */
+        type_id?: string;
+        /**
+         * Who gets to see it.
+         */
+        audience: FileAudience;
+        /**
+         * A remark. Everyone who sees the file sees it.
+         */
+        note?: string;
+    };
+    url: '/api/files';
+};
+
+export type CreateFileErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateFileError = CreateFileErrors[keyof CreateFileErrors];
+
+export type CreateFileResponses = {
+    201: StoredFile;
+};
+
+export type CreateFileResponse = CreateFileResponses[keyof CreateFileResponses];
+
+export type DeleteFileData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/files/{id}';
+};
+
+export type DeleteFileErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteFileError = DeleteFileErrors[keyof DeleteFileErrors];
+
+export type DeleteFileResponses = {
+    204: void;
+};
+
+export type DeleteFileResponse = DeleteFileResponses[keyof DeleteFileResponses];
+
+export type UpdateFileData = {
+    body: FileInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/files/{id}';
+};
+
+export type UpdateFileErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateFileError = UpdateFileErrors[keyof UpdateFileErrors];
+
+export type UpdateFileResponses = {
+    200: StoredFile;
+};
+
+export type UpdateFileResponse = UpdateFileResponses[keyof UpdateFileResponses];
+
+export type GetFileContentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/files/{id}/content';
+};
+
+export type GetFileContentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetFileContentError = GetFileContentErrors[keyof GetFileContentErrors];
+
+export type GetFileContentResponses = {
+    200: Array<number>;
+};
+
+export type GetFileContentResponse = GetFileContentResponses[keyof GetFileContentResponses];
 
 export type HealthData = {
     body?: never;

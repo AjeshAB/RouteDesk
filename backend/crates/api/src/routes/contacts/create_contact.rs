@@ -1,7 +1,10 @@
 //! `POST /api/contacts`
 
 use axum::{Json, extract::State, http::StatusCode};
-use domain::contacts::{Contact, ContactInput, ContactOwner};
+use domain::{
+    contacts::{Contact, ContactInput},
+    shared::RecordOwner,
+};
 use serde::Deserialize;
 use services::contacts;
 use utoipa::ToSchema;
@@ -16,7 +19,7 @@ use crate::{
 #[derive(Deserialize, ToSchema)]
 pub struct NewContactRequest {
     /// The record.
-    owner: ContactOwner,
+    owner: RecordOwner,
     /// The person.
     contact: ContactInput,
 }

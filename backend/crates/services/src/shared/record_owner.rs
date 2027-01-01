@@ -1,0 +1,64 @@
+//! Who may see and change what belongs to a record, such as its contacts and files.
+
+use domain::{
+    access::{
+        Actor, Permission,
+        catalogue::{isps, links, locations, projects},
+    },
+    change_log::EntityType,
+    shared::{RecordOwner, RecordOwnerKind},
+};
+use sqlx::PgConnection;
+use uuid::Uuid;
+
+use crate::{
+    ServiceResult, isps::load_isp, links::load_link, locations::load_location,
+    projects::load_project,
+};
+
+/// What someone wants to do with them.
+#[derive(Clone, Copy)]
+pub(crate) enum OwnerAccess {
+    /// Read them.
+    View,
+    /// Add, change or remove one.
+    Edit,
+}
+
+/// Checks that the person may see or change the record that they belong to, and
+/// that the record exists. They follow the permissions of their owner.
+pub(crate) async fn require_owner(
+    conn: &mut PgConnection,
+    actor: &Actor,
+    owner: RecordOwner,
+    access: OwnerAccess,
+) -> ServiceResult<()> {
+    let (view, edit): (Permission, Permission) = match owner.kind {
+        RecordOwnerKind::Project => (projects::VIEW, projects::EDIT),
+        RecordOwnerKind::Location => (locations::VIEW, locations::EDIT),
+        RecordOwnerKind::Isp => (isps::VIEW, isps::EDIT),
+        RecordOwnerKind::Link => (links::VIEW, links::EDIT),
+    };
+    actor.require(match access {
+        OwnerAccess::View => view,
+        OwnerAccess::Edit => edit,
+    })?;
+    match owner.kind {
+        RecordOwnerKind::Project => drop(load_project(conn, actor, owner.id).await?),
+        RecordOwnerKind::Location => drop(load_location(conn, actor, owner.id).await?),
+        RecordOwnerKind::Isp => drop(load_isp(conn, owner.id).await?),
+        RecordOwnerKind::Link => drop(load_link(conn, actor, owner.id).await?),
+    }
+    Ok(())
+}
+
+/// The record in whose history a change appears.
+pub(crate) fn history_of(owner: RecordOwner) -> (EntityType, Uuid) {
+    let entity_type = match owner.kind {
+        RecordOwnerKind::Project => EntityType::Project,
+        RecordOwnerKind::Location => EntityType::Location,
+        RecordOwnerKind::Isp => EntityType::Isp,
+        RecordOwnerKind::Link => EntityType::Link,
+    };
+    (entity_type, owner.id)
+}

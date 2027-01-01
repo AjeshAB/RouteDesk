@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO file_removals (file_id, remove_after) VALUES ($1, now() + interval '1 hour')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "07ee6c763523d249761058189a1a2fff27fad0f90a17a85d28ce7902fe1b13f3"
+}

@@ -4,6 +4,11 @@ const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8080";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Without this, uploads above 10 MB are cut off on their way to the API. A
+    // little more than the API accepts, so that the API can explain its limit.
+    proxyClientMaxBodySize: "25mb",
+  },
   /**
    * The browser only ever talks to this server, which passes API calls on. That
    * keeps the session cookie on one site and makes CORS unnecessary.

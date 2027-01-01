@@ -10,3 +10,6 @@ next-env.d.ts
 *.tsbuildinfo
 coverage/
 .DS_Store
+
+# Uploaded files during development.
+backend/files/

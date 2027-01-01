@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use common::security::SecretBox;
 use domain::sessions::SessionPolicy;
-use integrations::mail::Mailer;
+use integrations::{files::FileStore, mail::Mailer};
 use sqlx::PgPool;
 
 /// Shared resources and settings. Cheap to clone.
@@ -14,6 +14,8 @@ pub struct AppContext {
     pub pool: PgPool,
     /// Sends email.
     pub mailer: Arc<dyn Mailer>,
+    /// Keeps the content of uploaded files.
+    pub files: Arc<dyn FileStore>,
     /// Public address of the site, used to build links in emails.
     pub app_origin: String,
     /// Encrypts passwords that have to be read again, such as those of Wi-Fi.

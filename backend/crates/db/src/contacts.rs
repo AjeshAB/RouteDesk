@@ -1,21 +1,24 @@
 //! The `contacts` table.
 
-use domain::contacts::{Contact, ContactInput, ContactOwner, ContactOwnerKind};
+use domain::{
+    contacts::{Contact, ContactInput},
+    shared::{RecordOwner, RecordOwnerKind},
+};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 /// Lists the contacts of a record, in the order they were added.
-pub async fn list(conn: &mut PgConnection, owner: ContactOwner) -> sqlx::Result<Vec<Contact>> {
+pub async fn list(conn: &mut PgConnection, owner: RecordOwner) -> sqlx::Result<Vec<Contact>> {
     sqlx::query_as!(
         Contact,
         "SELECT id, name, purpose, job_title, phone, whatsapp, email, available, notes
          FROM contacts
          WHERE project_id = $1 OR location_id = $2 OR isp_id = $3 OR link_id = $4
          ORDER BY created_at, id",
-        owner.id_if(ContactOwnerKind::Project),
-        owner.id_if(ContactOwnerKind::Location),
-        owner.id_if(ContactOwnerKind::Isp),
-        owner.id_if(ContactOwnerKind::Link)
+        owner.id_if(RecordOwnerKind::Project),
+        owner.id_if(RecordOwnerKind::Location),
+        owner.id_if(RecordOwnerKind::Isp),
+        owner.id_if(RecordOwnerKind::Link)
     )
     .fetch_all(conn)
     .await
@@ -25,7 +28,7 @@ pub async fn list(conn: &mut PgConnection, owner: ContactOwner) -> sqlx::Result<
 pub async fn find(
     conn: &mut PgConnection,
     id: Uuid,
-) -> sqlx::Result<Option<(Contact, ContactOwner)>> {
+) -> sqlx::Result<Option<(Contact, RecordOwner)>> {
     let row = sqlx::query!(
         "SELECT id, name, purpose, job_title, phone, whatsapp, email, available, notes,
                 project_id, location_id, isp_id, link_id
@@ -37,15 +40,8 @@ pub async fn find(
     let Some(row) = row else { return Ok(None) };
 
     // A CHECK constraint makes sure that exactly one of these is filled in.
-    let (kind, owner_id) = [
-        (ContactOwnerKind::Project, row.project_id),
-        (ContactOwnerKind::Location, row.location_id),
-        (ContactOwnerKind::Isp, row.isp_id),
-        (ContactOwnerKind::Link, row.link_id),
-    ]
-    .into_iter()
-    .find_map(|(kind, id)| Some((kind, id?)))
-    .ok_or_else(|| sqlx::Error::Decode("contact without an owner".into()))?;
+    let owner = RecordOwner::from_columns(row.project_id, row.location_id, row.isp_id, row.link_id)
+        .ok_or_else(|| sqlx::Error::Decode("contact without an owner".into()))?;
 
     let contact = Contact {
         id: row.id,
@@ -58,14 +54,14 @@ pub async fn find(
         available: row.available,
         notes: row.notes,
     };
-    Ok(Some((contact, ContactOwner { kind, id: owner_id })))
+    Ok(Some((contact, owner)))
 }
 
 /// Stores a new contact.
 pub async fn insert(
     conn: &mut PgConnection,
     id: Uuid,
-    owner: ContactOwner,
+    owner: RecordOwner,
     input: &ContactInput,
 ) -> sqlx::Result<()> {
     sqlx::query!(
@@ -74,10 +70,10 @@ pub async fn insert(
               whatsapp, email, available, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         id,
-        owner.id_if(ContactOwnerKind::Project),
-        owner.id_if(ContactOwnerKind::Location),
-        owner.id_if(ContactOwnerKind::Isp),
-        owner.id_if(ContactOwnerKind::Link),
+        owner.id_if(RecordOwnerKind::Project),
+        owner.id_if(RecordOwnerKind::Location),
+        owner.id_if(RecordOwnerKind::Isp),
+        owner.id_if(RecordOwnerKind::Link),
         input.name,
         input.purpose,
         input.job_title,

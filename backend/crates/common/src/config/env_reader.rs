@@ -23,6 +23,11 @@ pub(super) fn required(name: &'static str) -> Result<String, ConfigError> {
     env::var(name).map_err(|_| ConfigError::Missing(name))
 }
 
+/// Reads a setting that can be left out. An empty one counts as left out.
+pub(super) fn optional(name: &'static str) -> Option<String> {
+    env::var(name).ok().filter(|value| !value.trim().is_empty())
+}
+
 /// Reads and parses a setting, falling back to `default` when it is not set.
 pub(super) fn parsed_or<T>(name: &'static str, default: T) -> Result<T, ConfigError>
 where

@@ -3,6 +3,7 @@
 use common::security::{PasswordHashError, SecretBoxError};
 use documents::DocumentError;
 use domain::shared::DomainError;
+use integrations::files::FileStoreError;
 
 /// Result of a service.
 pub type ServiceResult<T> = Result<T, ServiceError>;
@@ -39,6 +40,12 @@ impl From<SecretBoxError> for ServiceError {
 impl From<DocumentError> for ServiceError {
     fn from(error: DocumentError) -> Self {
         Self::Internal(format!("document: {error}"))
+    }
+}
+
+impl From<FileStoreError> for ServiceError {
+    fn from(error: FileStoreError) -> Self {
+        Self::Internal(error.to_string())
     }
 }
 

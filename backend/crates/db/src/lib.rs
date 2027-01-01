@@ -24,6 +24,8 @@ pub mod custom_fields;
 pub mod equipment;
 pub mod failed_logins;
 pub mod field_settings;
+pub mod file_removals;
+pub mod files;
 pub mod invoice_lines;
 pub mod invoices;
 pub mod isps;

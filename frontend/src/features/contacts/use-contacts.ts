@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { unwrap } from "@/lib/api/client";
-import { listContacts, type ContactOwner } from "@/lib/api/generated";
+import { listContacts, type RecordOwner } from "@/lib/api/generated";
 
 /** The contacts of a project, location, ISP or link. */
-export function useContacts(owner: ContactOwner) {
+export function useContacts(owner: RecordOwner) {
   return useQuery({
     queryKey: ["contacts", owner],
     queryFn: () =>
