@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lower(email) AS \"email!\" FROM contacts\n           WHERE email IS NOT NULL\n             AND (project_id = $1 OR location_id = $2 OR link_id = $3)\n             AND EXISTS (SELECT 1 FROM unnest($4::text[]) AS word\n                         WHERE strpos(lower(purpose), lower(word)) > 0)\n           UNION\n           SELECT lower(unnest(billing_profiles.invoice_emails)) FROM invoices\n           JOIN billing_profiles ON billing_profiles.id = invoices.billing_profile_id\n           WHERE $6 AND invoices.id = $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b9a898a01e5b6de10686780292dcf554249acaf4b8315098919dfa17a20c8a2c"
+}

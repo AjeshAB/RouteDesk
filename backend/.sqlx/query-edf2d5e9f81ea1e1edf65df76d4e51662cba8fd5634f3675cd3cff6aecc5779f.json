@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH places AS (\n               SELECT links.id AS link_id, links.code AS link, links.details, isps.name AS isp,\n                      locations.id AS location_id, locations.name AS location,\n                      locations.project_id, countries.time_zone\n               FROM links\n               JOIN locations ON locations.id = links.location_id\n               JOIN countries ON countries.code = locations.country_code\n               JOIN isps ON isps.id = links.isp_id\n               WHERE links.stage NOT IN ('not_feasible', 'terminated')\n           ), dates AS (\n               SELECT concat_ws(':', 'link', link_id, field) AS source, project_id, location_id,\n                      link_id, time_zone, location, link, isp, what, date\n               FROM places, LATERAL (VALUES\n                   ('lock_in_end', 'Lock-in', (details ->> 'lock_in_end')::date),\n                   ('renewal_date', 'Contract', (details ->> 'renewal_date')::date),\n                   -- The last day of a contract of so many months.\n                   ('contract', 'Contract', ((details ->> 'contract_start')::date\n                       + make_interval(months => least(1200,\n                           (details ->> 'contract_months')::numeric)::integer))::date - 1)\n               ) AS ends (field, what, date)\n               -- With a renewal date, the end of the contract is the same news twice.\n               WHERE NOT (field = 'contract' AND details ? 'renewal_date')\n               UNION ALL\n               SELECT concat_ws(':', 'equipment', link_equipment.id), project_id, location_id,\n                      places.link_id, time_zone, location, link, isp,\n                      'Warranty of ' || list_options.label,\n                      (link_equipment.details ->> 'warranty_end')::date\n               FROM link_equipment\n               JOIN places ON places.link_id = link_equipment.link_id\n               JOIN list_options ON list_options.id = link_equipment.type_id\n               WHERE NOT link_equipment.details ? 'returned_on'\n               UNION ALL\n               SELECT concat_ws(':', 'project', projects.id), projects.id, NULL, NULL,\n                      -- A project has no place of its own, so that of a site has to do.\n                      coalesce((SELECT countries.time_zone FROM locations\n                                JOIN countries ON countries.code = locations.country_code\n                                WHERE locations.project_id = projects.id\n                                ORDER BY locations.created_at LIMIT 1), 'UTC'),\n                      NULL, NULL, NULL, 'Customer contract',\n                      (projects.details ->> 'contract_end')::date\n               FROM projects WHERE projects.status <> 'closed'\n           )\n           SELECT concat_ws(':', 'ends', source, date) AS \"key!\", project_id AS \"project_id!\",\n                  location_id AS \"location_id?\", link_id AS \"link_id?\",\n                  NULL::uuid AS invoice_id, time_zone AS \"time_zone!\",\n                  (now() AT TIME ZONE time_zone)::date AS \"today!\", date AS \"date!\",\n                  projects.name AS project, location AS \"location?\", link AS \"link?\",\n                  isp AS \"isp?\", what AS \"what!\"\n           FROM dates JOIN projects ON projects.id = dates.project_id\n           WHERE date - (now() AT TIME ZONE time_zone)::date BETWEEN 0 AND 366",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "location_id?",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "link_id?",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "invoice_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "time_zone!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "date!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "project",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "location?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "link?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "isp?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "what!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "edf2d5e9f81ea1e1edf65df76d4e51662cba8fd5634f3675cd3cff6aecc5779f"
+}

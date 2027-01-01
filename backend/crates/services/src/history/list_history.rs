@@ -4,8 +4,8 @@ use domain::{
     access::{
         Actor,
         catalogue::{
-            charges, customer_invoices, devices, isps, links, locations, projects, roles, settings,
-            users,
+            alerts, charges, customer_invoices, devices, isps, links, locations, projects, roles,
+            settings, users,
         },
     },
     change_log::{EntityType, HistoryEntry},
@@ -40,6 +40,7 @@ pub async fn list_history(
         EntityType::Price => charges::VIEW,
         EntityType::Cost => charges::VIEW_COSTS,
         EntityType::Invoice => customer_invoices::VIEW,
+        EntityType::AlertRule | EntityType::AlertPause => alerts::VIEW,
         EntityType::ListOption
         | EntityType::Field
         | EntityType::Seller

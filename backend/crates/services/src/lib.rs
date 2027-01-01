@@ -8,6 +8,7 @@ mod context;
 mod error;
 mod shared;
 
+pub mod alerts;
 pub mod auth;
 pub mod billing_profiles;
 pub mod charges;

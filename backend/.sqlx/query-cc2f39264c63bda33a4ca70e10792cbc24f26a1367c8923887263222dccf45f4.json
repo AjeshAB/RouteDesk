@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT users.id, users.email FROM users\n         WHERE users.is_active AND EXISTS (\n             SELECT 1 FROM user_roles JOIN roles ON roles.id = user_roles.role_id\n             WHERE user_roles.user_id = users.id AND roles.portal = 'operations'\n               AND (users.id = ANY ($1) OR roles.id = ANY ($2)))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "cc2f39264c63bda33a4ca70e10792cbc24f26a1367c8923887263222dccf45f4"
+}

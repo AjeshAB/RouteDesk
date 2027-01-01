@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT invoices.id, invoices.project_id, projects.name AS project,\n                  invoices.number AS \"number!\", invoices.due_on AS \"due_on!\", invoices.currency,\n                  countries.time_zone,\n                  (now() AT TIME ZONE countries.time_zone)::date AS \"today!\",\n                  sums.left_to_pay AS \"left_to_pay!\"\n           FROM invoices\n           JOIN projects ON projects.id = invoices.project_id\n           JOIN sellers ON sellers.id = invoices.seller_id\n           JOIN countries ON countries.code = sellers.country_code\n           CROSS JOIN LATERAL (SELECT invoices.net + invoices.tax\n               - (SELECT coalesce(sum(amount + withheld), 0)::bigint FROM payments\n                  WHERE invoice_id = invoices.id)\n               - (SELECT coalesce(sum(credits.net + credits.tax), 0)::bigint\n                  FROM invoices AS credits WHERE credits.corrects_id = invoices.id)\n               AS left_to_pay) AS sums\n           WHERE invoices.kind = 'invoice' AND invoices.number IS NOT NULL\n             AND invoices.due_on IS NOT NULL AND sums.left_to_pay > 0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "project",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "number!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "due_on!",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "due_on"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "time_zone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "countries",
+            "name": "time_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "left_to_pay!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e80e018fad42f2dbdbf7a17069f91bc8d9acad7d9c660ffb08dcb784297e5b34"
+}
