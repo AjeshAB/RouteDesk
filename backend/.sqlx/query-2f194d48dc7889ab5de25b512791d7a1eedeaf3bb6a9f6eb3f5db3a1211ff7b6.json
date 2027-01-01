@@ -1,0 +1,57 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT checked_at, host(address) AS \"address!\",\n                  round_trips AS \"round_trips: Vec<Option<f32>>\", count(*) OVER () AS \"total!\"\n           FROM link_checks\n           WHERE link_id = $1 AND (NOT $2 OR received < sent)\n           ORDER BY checked_at DESC LIMIT $3 OFFSET $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_checks",
+            "name": "checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "address!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "round_trips: Vec<Option<f32>>",
+        "type_info": "Float4Array",
+        "origin": {
+          "Table": {
+            "table": "link_checks",
+            "name": "round_trips"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "2f194d48dc7889ab5de25b512791d7a1eedeaf3bb6a9f6eb3f5db3a1211ff7b6"
+}

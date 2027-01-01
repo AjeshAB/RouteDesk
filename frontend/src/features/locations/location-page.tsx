@@ -15,6 +15,7 @@ import { DetailsView } from "@/features/fields/details-view";
 import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { LinkList } from "@/features/links/link-list";
+import { LocationStatusPanel } from "@/features/monitoring/location-status-panel";
 import { PlaceTickets } from "@/features/tickets/place-tickets";
 
 import { LocationFacts } from "./location-facts";
@@ -68,6 +69,7 @@ export function LocationPage({ id }: { id: string }) {
         }
       />
       <LocationFacts location={location} />
+      <LocationStatusPanel locationId={id} />
       {canSeeLinks && (
         <LinkList
           title="ISP links"

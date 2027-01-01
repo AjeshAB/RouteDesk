@@ -68,6 +68,18 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 
 **Employees take tickets, leads hand them out.** Nobody gets work from a colleague without their lead knowing, and a free ticket does not have to wait for a lead.
 
+**Monitoring is a program of its own.** Links must be checked while the API is updated or restarted. It also needs the permission to ping, and no keys.
+
+**Pings are sent by our code, not by the `ping` command.** Starting a process for each link every minute would be slow, and its output differs between systems. `surge-ping` needs no administrator rights on most Linux systems.
+
+**Ten pings a minute.** One ping cannot tell a lost packet from an outage, and gives no jitter. Ten show a loss of 10% at once and take five seconds.
+
+**Status changes are stored, not worked out later.** An outage then stays what it was when people were told about it, even if the limits change afterwards.
+
+**Single pings are kept for 30 days, half hours for good.** A hundred links make over four million checks a month. The half hours are enough for every chart and for uptime over years.
+
+**Charts are drawn by a small component of our own.** They need a line, a band and columns over time. A chart library would be many times larger than the page around it.
+
 **Ticket filters are the one query that is put together at run time.** Everything else is checked by SQLx when it compiles. With any field, comparison and order, that would take thousands of fixed queries. So one file builds the text from a fixed list of fields, and has tests for each kind of field.
 
 **Searching tickets is a POST.** A set of filters is a small document. In an address it would be hard to read, and limited in length.

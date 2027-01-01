@@ -25,6 +25,7 @@ pub mod link_equipment;
 pub mod links;
 pub mod lists;
 pub mod locations;
+pub mod monitoring;
 pub mod projects;
 pub mod reference;
 pub mod role_sets;

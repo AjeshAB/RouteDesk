@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT extract(hour FROM slot_start AT TIME ZONE $3)::integer AS \"key!\",\n                  sum(checks) AS \"checks!\", sum(failed_checks) AS \"failed_checks!\",\n                  sum(sent) AS \"sent!\", sum(received) AS \"received!\",\n                  sum(latency_sum_ms) AS \"latency_sum_ms!\", min(min_ms) AS min_ms,\n                  max(max_ms) AS max_ms, sum(jitter_sum_ms) AS \"jitter_sum_ms!\",\n                  sum(jitter_checks) AS \"jitter_checks!\"\n           FROM link_check_slots WHERE link_id = $1 AND slot_start >= $2\n           GROUP BY 1 ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "failed_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "sent!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "received!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "latency_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "min_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "max_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "jitter_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "jitter_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "336a2ee945a12c304f77a8952984f639828472f67a7a7b9582d4c229da0dc501"
+}

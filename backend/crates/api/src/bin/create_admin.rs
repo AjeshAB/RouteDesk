@@ -6,7 +6,7 @@ use std::{env, error::Error, sync::Arc};
 
 use common::config::AppConfig;
 use domain::{sessions::SessionPolicy, shared::DomainError};
-use integrations::{files::MemoryStore, mail::LogMailer};
+use integrations::{files::MemoryStore, mail::LogMailer, ping::IcmpPinger};
 use services::{AppContext, ServiceError, users::create_first_admin};
 
 #[tokio::main]
@@ -22,8 +22,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let ctx = AppContext {
         pool: db::connect(&config.database_url).await?,
         mailer: Arc::new(LogMailer),
-        // This program does not touch files.
+        // This program does not touch files and pings nobody.
         files: Arc::new(MemoryStore::default()),
+        pinger: Arc::new(IcmpPinger::default()),
         app_origin: config.app_origin,
         secret_box: config.secret_box,
         session_policy: SessionPolicy::new(config.session_idle_hours, config.session_max_days),

@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE monitoring.status = 'down') AS \"down!\",\n                  count(*) FILTER (WHERE monitoring.status = 'weak') AS \"weak!\",\n                  count(*) FILTER (WHERE monitoring.status = 'up') AS \"up!\",\n                  count(*) FILTER (WHERE monitoring.status = 'waiting') AS \"waiting!\",\n                  count(*) FILTER (WHERE monitoring.status = 'unmonitored') AS \"unmonitored!\",\n                  max(last_checked_at) FILTER (WHERE monitoring.status <> 'unmonitored')\n                      AS last_checked_at,\n                  coalesce(max(last_checked_at) FILTER (WHERE monitoring.status <> 'unmonitored')\n                      < now() - make_interval(mins => $2::bigint::integer), TRUE) AS \"is_late!\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND ($1::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects\n                  WHERE user_id = $1 AND project_id = locations.project_id))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "down!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "weak!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "up!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "unmonitored!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_checked_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_late!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "40bb9ec4fd72d4daf85b6dd6ee270ae7264eb240d165af3fc1825ed5ef4e238d"
+}

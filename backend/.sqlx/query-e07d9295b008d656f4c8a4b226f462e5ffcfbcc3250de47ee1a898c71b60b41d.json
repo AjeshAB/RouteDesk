@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT status, status_since, streak_result, streak_count, streak_since, last_checked_at\n         FROM link_monitors WHERE link_id = $1 AND is_on FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitors",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitors",
+            "name": "status_since"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "streak_result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitors",
+            "name": "streak_result"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "streak_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "link_monitors",
+            "name": "streak_count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "streak_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitors",
+            "name": "streak_since"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitors",
+            "name": "last_checked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "e07d9295b008d656f4c8a4b226f462e5ffcfbcc3250de47ee1a898c71b60b41d"
+}
