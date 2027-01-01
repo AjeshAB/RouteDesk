@@ -24,8 +24,9 @@ export function MapPanel({ sites }: { sites: DashboardSite[] }) {
   const [together, setTogether] = useState<string[] | null>(null);
 
   const placed = useMemo(
-    () => placeSites(sites, cities.data ?? []),
-    [sites, cities.data],
+    // Waits for the cities, because the map chooses its view only once.
+    () => (cities.isPending ? [] : placeSites(sites, cities.data ?? [])),
+    [sites, cities.data, cities.isPending],
   );
   const select = useCallback((ids: string[]) => {
     setSelectedId(ids.length === 1 ? (ids[0] ?? null) : null);
