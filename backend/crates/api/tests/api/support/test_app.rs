@@ -86,7 +86,8 @@ impl TestApp {
 
     /// Adds an active user with [`PASSWORD`].
     pub async fn add_user(&self, email: &str, role_id: Uuid) -> Uuid {
-        let input = UserInput::new(email, "Test Person", true, vec![role_id], vec![]).unwrap();
+        let input =
+            UserInput::new(email, "Test Person", true, vec![role_id], vec![], vec![]).unwrap();
         let hash = common::security::hash_password(PASSWORD).unwrap();
         let id = Uuid::now_v7();
         let mut conn = self.pool.acquire().await.unwrap();

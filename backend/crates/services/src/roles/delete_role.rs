@@ -8,9 +8,9 @@ use domain::{
 use uuid::Uuid;
 
 use super::shared::load_editable_role;
-use crate::{AppContext, ServiceResult, shared::explain_constraint};
+use crate::{AppContext, ServiceResult, shared::explain_constraints};
 
-/// Removes a role that nobody holds. It also disappears from role sets.
+/// Removes a role that nobody holds and no team gives. It also disappears from role sets.
 pub async fn delete_role(ctx: &AppContext, actor: &Actor, id: Uuid) -> ServiceResult<()> {
     actor.require(roles::DELETE)?;
     let mut tx = ctx.pool.begin().await?;
@@ -19,12 +19,23 @@ pub async fn delete_role(ctx: &AppContext, actor: &Actor, id: Uuid) -> ServiceRe
     // The database refuses to remove a role that is in use, even if it was
     // given to someone a moment ago.
     db::roles::delete(&mut tx, id).await.map_err(|error| {
-        explain_constraint(
-            error,
-            "user_roles_role_id_fkey",
+        let given_by_team = || {
             DomainError::Conflict(
-                "Users still have this role. Give them another role first.".to_owned(),
-            ),
+                "A team still gives this role. Choose another role for the team first.".to_owned(),
+            )
+        };
+        explain_constraints(
+            error,
+            [
+                (
+                    "user_roles_role_id_fkey",
+                    DomainError::Conflict(
+                        "Users still have this role. Give them another role first.".to_owned(),
+                    ),
+                ),
+                ("teams_lead_role_id_fkey", given_by_team()),
+                ("teams_employee_role_id_fkey", given_by_team()),
+            ],
         )
     })?;
     db::change_log::insert(

@@ -18,6 +18,8 @@ pub enum EntityType {
     Role,
     /// A role set.
     RoleSet,
+    /// A team, with its members.
+    Team,
     /// A login on a device.
     Session,
     /// A project, with its contacts and billing profiles.
@@ -56,6 +58,7 @@ impl EntityType {
             Self::User => "user",
             Self::Role => "role",
             Self::RoleSet => "role_set",
+            Self::Team => "team",
             Self::Session => "session",
             Self::Project => "project",
             Self::Location => "location",

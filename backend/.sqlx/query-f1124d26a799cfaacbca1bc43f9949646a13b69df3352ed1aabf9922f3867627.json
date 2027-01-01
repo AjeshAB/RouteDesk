@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT users.id, users.email FROM users\n         WHERE users.is_active AND EXISTS (\n             SELECT 1 FROM user_roles JOIN roles ON roles.id = user_roles.role_id\n             WHERE user_roles.user_id = users.id AND roles.portal = 'operations'\n               AND (users.id = ANY ($1) OR roles.id = ANY ($2)))",
+  "query": "SELECT users.id, users.email FROM users\n         WHERE users.is_active AND EXISTS (\n             SELECT 1 FROM user_access_roles AS held JOIN roles ON roles.id = held.role_id\n             WHERE held.user_id = users.id AND roles.portal = 'operations'\n               AND (users.id = ANY ($1) OR roles.id = ANY ($2)))",
   "describe": {
     "columns": [
       {
@@ -37,5 +37,5 @@
       false
     ]
   },
-  "hash": "cc2f39264c63bda33a4ca70e10792cbc24f26a1367c8923887263222dccf45f4"
+  "hash": "f1124d26a799cfaacbca1bc43f9949646a13b69df3352ed1aabf9922f3867627"
 }

@@ -22,8 +22,8 @@ pub async fn staff(
         StaffRecipient,
         "SELECT users.id, users.email FROM users
          WHERE users.is_active AND EXISTS (
-             SELECT 1 FROM user_roles JOIN roles ON roles.id = user_roles.role_id
-             WHERE user_roles.user_id = users.id AND roles.portal = 'operations'
+             SELECT 1 FROM user_access_roles AS held JOIN roles ON roles.id = held.role_id
+             WHERE held.user_id = users.id AND roles.portal = 'operations'
                AND (users.id = ANY ($1) OR roles.id = ANY ($2)))",
         &recipients.user_ids,
         &recipients.role_ids
@@ -73,8 +73,8 @@ pub async fn options(conn: &mut PgConnection) -> sqlx::Result<RecipientOptions> 
         RecipientOption,
         "SELECT id, full_name AS name FROM users
          WHERE is_active AND EXISTS (
-             SELECT 1 FROM user_roles JOIN roles ON roles.id = user_roles.role_id
-             WHERE user_roles.user_id = users.id AND roles.portal = 'operations')
+             SELECT 1 FROM user_access_roles AS held JOIN roles ON roles.id = held.role_id
+             WHERE held.user_id = users.id AND roles.portal = 'operations')
          ORDER BY lower(full_name), id"
     )
     .fetch_all(conn)

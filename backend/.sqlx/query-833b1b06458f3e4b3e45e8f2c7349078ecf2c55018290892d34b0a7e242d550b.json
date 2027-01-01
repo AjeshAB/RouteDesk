@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO team_members (team_id, user_id, position) VALUES ($1, $2, $3)\n         ON CONFLICT (team_id, user_id) DO UPDATE SET position = EXCLUDED.position",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "833b1b06458f3e4b3e45e8f2c7349078ecf2c55018290892d34b0a7e242d550b"
+}

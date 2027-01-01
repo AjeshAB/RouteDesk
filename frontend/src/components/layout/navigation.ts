@@ -8,6 +8,7 @@ import {
   ReceiptText,
   Settings,
   ShieldCheck,
+  UsersRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -122,6 +123,12 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           href: "/operations/users",
           icon: Users,
           permission: "users.view",
+        },
+        {
+          label: "Teams",
+          href: "/operations/teams",
+          icon: UsersRound,
+          permission: "teams.view",
         },
         {
           label: "Roles",

@@ -52,7 +52,7 @@ async fn select(conn: &mut PgConnection, ids: Option<&[Uuid]>) -> sqlx::Result<V
         r#"SELECT id, name, description, portal, is_protected, updated_at,
                   ARRAY(SELECT permission FROM role_permissions
                         WHERE role_id = roles.id) AS "permissions!",
-                  (SELECT count(*) FROM user_roles WHERE role_id = roles.id) AS "user_count!"
+                  (SELECT count(*) FROM user_access_roles WHERE role_id = roles.id) AS "user_count!"
            FROM roles
            WHERE $1::uuid[] IS NULL OR id = ANY($1)
            ORDER BY is_protected DESC, lower(name)"#,
@@ -80,11 +80,14 @@ pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Role
     Ok(select(conn, Some(&[id])).await?.pop())
 }
 
-/// Loads the roles a user holds.
+/// Loads every role a user has, given directly or by a team.
 pub async fn list_for_user(conn: &mut PgConnection, user_id: Uuid) -> sqlx::Result<Vec<Role>> {
-    let ids = sqlx::query_scalar!("SELECT role_id FROM user_roles WHERE user_id = $1", user_id)
-        .fetch_all(&mut *conn)
-        .await?;
+    let ids = sqlx::query_scalar!(
+        r#"SELECT role_id AS "role_id!" FROM user_access_roles WHERE user_id = $1"#,
+        user_id
+    )
+    .fetch_all(&mut *conn)
+    .await?;
     find_many(conn, &ids).await
 }
 

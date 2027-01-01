@@ -53,3 +53,7 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **ISP invoices are files for people who see costs.** Otherwise an uploaded invoice would show what the cost permission hides.
 
 **Files have a list of types instead of a field for each.** One link has many photos and a new invoice every month, which a form field for one file could not hold. The types are an editable list.
+
+**Teams give roles, they have no permissions of their own.** A second place for permissions would make it hard to see what a person may do. A role that comes from a team is looked up, not copied, so leaving the team takes it away at once. That is the difference to a role set.
+
+**Teams are switched off, not deleted.** Tickets will name the team that worked on them.

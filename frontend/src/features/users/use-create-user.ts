@@ -1,15 +1,14 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 
+import { useRefreshMembers } from "@/features/teams/use-refresh-members";
 import { unwrap } from "@/lib/api/client";
 import { createUser, type UserRequest } from "@/lib/api/generated";
 
-import { USERS_KEY } from "./use-users";
-
 /** Adds a user. The answer holds a temporary password that is shown once. */
 export function useCreateUser() {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshMembers();
   return useMutation({
     mutationFn: (body: UserRequest) => unwrap(createUser({ body })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: USERS_KEY }),
+    onSuccess: refresh,
   });
 }

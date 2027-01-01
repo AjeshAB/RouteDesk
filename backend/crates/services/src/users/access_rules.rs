@@ -26,8 +26,8 @@ pub(crate) fn require_can_manage(actor: &Actor, roles: &[Role]) -> Result<(), Do
     actor.require_can_grant(&combined)
 }
 
-/// Checks that the actor may manage an existing user, given the roles they hold.
-pub(super) async fn require_can_manage_user(
+/// Checks that the actor may manage an existing user, given the roles they have.
+pub(crate) async fn require_can_manage_user(
     conn: &mut PgConnection,
     actor: &Actor,
     user_id: Uuid,
@@ -36,12 +36,13 @@ pub(super) async fn require_can_manage_user(
     Ok(require_can_manage(actor, &held)?)
 }
 
-/// Loads the roles picked for a user and checks that they fit together.
-pub(super) async fn load_picked_roles(
+/// Loads every role that a user would have with the picked roles and teams, and
+/// checks that they fit together.
+pub(super) async fn load_picked_access(
     conn: &mut PgConnection,
     input: &UserInput,
 ) -> ServiceResult<Vec<Role>> {
-    let roles = db::roles::find_many(conn, &input.role_ids).await?;
+    let mut roles = db::roles::find_many(conn, &input.role_ids).await?;
     if roles.len() != input.role_ids.len() {
         return Err(DomainError::field("role_ids", "A chosen role no longer exists.").into());
     }
@@ -56,7 +57,34 @@ pub(super) async fn load_picked_roles(
         )
         .into());
     }
+    let team_roles = load_team_roles(conn, input).await?;
+    if !input.teams.is_empty() && roles.iter().any(|role| role.portal != Portal::Operations) {
+        return Err(DomainError::field("teams", "Customers cannot be in a team.").into());
+    }
+    roles.extend(team_roles);
+    if roles.is_empty() {
+        return Err(DomainError::field(
+            "role_ids",
+            "These teams give no role. Choose at least one.",
+        )
+        .into());
+    }
     Ok(roles)
+}
+
+/// Loads the roles that come with the picked teams.
+async fn load_team_roles(conn: &mut PgConnection, input: &UserInput) -> ServiceResult<Vec<Role>> {
+    let team_ids: Vec<Uuid> = input.teams.iter().map(|place| place.team_id).collect();
+    let teams = db::teams::find_many(conn, &team_ids).await?;
+    let mut role_ids = Vec::new();
+    for place in &input.teams {
+        let team = teams
+            .iter()
+            .find(|team| team.id == place.team_id && team.is_active)
+            .ok_or_else(|| DomainError::field("teams", "A chosen team is no longer in use."))?;
+        role_ids.extend(team.role_of(place.position));
+    }
+    Ok(db::roles::find_many(conn, &role_ids).await?)
 }
 
 /// Checks the projects picked for a user.

@@ -24,8 +24,10 @@ pub struct ListUsersQuery {
     search: Option<String>,
     /// Only active, or only deactivated, users.
     is_active: Option<bool>,
-    /// Only users with this role.
+    /// Only users with this role, given directly or by a team.
     role_id: Option<Uuid>,
+    /// Only users in this team.
+    team_id: Option<Uuid>,
     /// Page number, starting at 1.
     page: Option<u32>,
     /// Rows per page, up to 100.
@@ -49,6 +51,7 @@ pub async fn list_users(
         search: query.search.filter(|text| !text.trim().is_empty()),
         is_active: query.is_active,
         role_id: query.role_id,
+        team_id: query.team_id,
     };
     let page = PageRequest::new(query.page, query.page_size);
     Ok(Json(

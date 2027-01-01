@@ -5,7 +5,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::access::Portal;
+use crate::{access::Portal, teams::TeamPosition};
 
 /// A role as shown on a user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -18,6 +18,17 @@ pub struct RoleSummary {
     pub portal: Portal,
     /// Whether this is the protected Admin role.
     pub is_protected: bool,
+}
+
+/// A team as shown on a user.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+pub struct UserTeam {
+    /// Team id.
+    pub id: Uuid,
+    /// Team name.
+    pub name: String,
+    /// What the user is there.
+    pub position: TeamPosition,
 }
 
 /// A project as shown on a customer's login.
@@ -46,8 +57,10 @@ pub struct User {
     pub last_login_at: Option<DateTime<Utc>>,
     /// When the account was created.
     pub created_at: DateTime<Utc>,
-    /// Their roles, by name.
+    /// The roles they were given directly, by name.
     pub roles: Vec<RoleSummary>,
+    /// The teams they are in, by name. Each gives the role of their position.
+    pub teams: Vec<UserTeam>,
     /// The projects a customer login can see, by name. Empty for staff, who are
     /// not limited to projects.
     pub projects: Vec<UserProject>,
@@ -60,6 +73,8 @@ pub struct UserFilter {
     pub search: Option<String>,
     /// Only active, or only deactivated, users.
     pub is_active: Option<bool>,
-    /// Only users with this role.
+    /// Only users with this role, given directly or by a team.
     pub role_id: Option<Uuid>,
+    /// Only users in this team.
+    pub team_id: Option<Uuid>,
 }

@@ -4,7 +4,7 @@
 //! and types, so they can be read and tested on their own.
 //!
 //! - [`access`]: modules, permissions and what a signed-in person may do
-//! - [`users`], [`roles`], [`sessions`]: the records and their rules
+//! - [`users`], [`roles`], [`teams`], [`sessions`]: the records and their rules
 //! - [`projects`], [`locations`], [`isps`], [`links`], [`contacts`]: customers,
 //!   their sites and their internet links
 //! - [`charges`], [`tax`], [`sellers`], [`invoices`]: prices and billing
@@ -35,4 +35,5 @@ pub mod sessions;
 pub mod shared;
 pub mod site_imports;
 pub mod tax;
+pub mod teams;
 pub mod users;

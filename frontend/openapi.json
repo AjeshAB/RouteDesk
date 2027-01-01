@@ -4586,6 +4586,307 @@
         }
       }
     },
+    "/api/teams": {
+      "get": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Lists every team, those in use first.",
+        "operationId": "list_teams",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Team"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Adds a team without people.",
+        "operationId": "create_team",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Team"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/teams/{id}": {
+      "get": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Returns one team.",
+        "operationId": "get_team",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Team"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Changes a team. Its people get the access of a newly chosen role at once.",
+        "operationId": "update_team",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Team"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/teams/{id}/members": {
+      "get": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Lists the people in a team, leads first.",
+        "operationId": "list_team_members",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamMember"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/teams/{id}/members/{user_id}": {
+      "put": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Puts a person in a team, or changes what they are there. Returns everyone in\nthe team.",
+        "operationId": "set_team_member",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamMember"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Takes a person out of a team, together with the role that came with it.",
+        "operationId": "remove_team_member",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "tags": [
@@ -4615,7 +4916,17 @@
           {
             "name": "role_id",
             "in": "query",
-            "description": "Only users with this role.",
+            "description": "Only users with this role, given directly or by a team.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "query",
+            "description": "Only users in this team.",
             "required": false,
             "schema": {
               "type": "string",
@@ -4747,7 +5058,7 @@
         "tags": [
           "users"
         ],
-        "summary": "Changes a user's details, roles or active status.",
+        "summary": "Changes a user's details, roles, teams or active status.",
         "operationId": "update_user",
         "parameters": [
           {
@@ -6551,6 +6862,7 @@
           "user",
           "role",
           "role_set",
+          "team",
           "session",
           "project",
           "location",
@@ -8895,6 +9207,7 @@
                 "must_change_password",
                 "created_at",
                 "roles",
+                "teams",
                 "projects"
               ],
               "properties": {
@@ -8944,7 +9257,14 @@
                   "items": {
                     "$ref": "#/components/schemas/RoleSummary"
                   },
-                  "description": "Their roles, by name."
+                  "description": "The roles they were given directly, by name."
+                },
+                "teams": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserTeam"
+                  },
+                  "description": "The teams they are in, by name. Each gives the role of their position."
                 }
               }
             },
@@ -10201,6 +10521,184 @@
           }
         }
       },
+      "Team": {
+        "type": "object",
+        "description": "A group of staff who share a kind of work.\n\nBeing in a team gives a person the role of their position for as long as they\nare in it, next to the roles they were given directly.",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "is_active",
+          "member_count"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What the team works on."
+          },
+          "employee_role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Role that employees get. Empty if the team gives them none."
+          },
+          "employee_role_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its name."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Team id."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether the team is in use."
+          },
+          "lead_role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Role that leads get. Empty if the team gives them none."
+          },
+          "lead_role_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its name."
+          },
+          "member_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many people are in it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          }
+        }
+      },
+      "TeamInput": {
+        "type": "object",
+        "description": "Details of a new or changed team.",
+        "required": [
+          "name",
+          "description",
+          "is_active"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What the team works on. May be empty."
+          },
+          "employee_role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Role that employees get. Empty for none."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether the team is in use."
+          },
+          "lead_role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Role that leads get. Empty for none."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          }
+        }
+      },
+      "TeamMember": {
+        "type": "object",
+        "description": "A person in a team.",
+        "required": [
+          "user_id",
+          "full_name",
+          "email",
+          "is_active",
+          "position"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Their email address."
+          },
+          "full_name": {
+            "type": "string",
+            "description": "Their name."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether they can log in."
+          },
+          "position": {
+            "$ref": "#/components/schemas/TeamPosition",
+            "description": "What they are in the team."
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User id."
+          }
+        }
+      },
+      "TeamMemberRequest": {
+        "type": "object",
+        "description": "What the person is in the team.",
+        "required": [
+          "position"
+        ],
+        "properties": {
+          "position": {
+            "$ref": "#/components/schemas/TeamPosition",
+            "description": "Lead or employee."
+          }
+        }
+      },
+      "TeamPlace": {
+        "type": "object",
+        "description": "A team that a person is in, and as what.",
+        "required": [
+          "team_id",
+          "position"
+        ],
+        "properties": {
+          "position": {
+            "$ref": "#/components/schemas/TeamPosition",
+            "description": "What the person is there."
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Team id."
+          }
+        }
+      },
+      "TeamPosition": {
+        "type": "string",
+        "description": "What a person is in a team. Each position comes with a role.",
+        "enum": [
+          "lead",
+          "employee"
+        ]
+      },
       "TemporaryPasswordResponse": {
         "type": "object",
         "description": "A password to pass on to the user.",
@@ -10259,6 +10757,7 @@
           "must_change_password",
           "created_at",
           "roles",
+          "teams",
           "projects"
         ],
         "properties": {
@@ -10308,7 +10807,14 @@
             "items": {
               "$ref": "#/components/schemas/RoleSummary"
             },
-            "description": "Their roles, by name."
+            "description": "The roles they were given directly, by name."
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserTeam"
+            },
+            "description": "The teams they are in, by name. Each gives the role of their position."
           }
         }
       },
@@ -10367,7 +10873,38 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Roles to hold. All must belong to the same portal."
+            "description": "Roles to hold directly. All must belong to the same portal."
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamPlace"
+            },
+            "description": "Teams to be in. Each gives the role of the position. Leave empty for\ncustomers."
+          }
+        }
+      },
+      "UserTeam": {
+        "type": "object",
+        "description": "A team as shown on a user.",
+        "required": [
+          "id",
+          "name",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Team id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Team name."
+          },
+          "position": {
+            "$ref": "#/components/schemas/TeamPosition",
+            "description": "What the user is there."
           }
         }
       }

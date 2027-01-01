@@ -1,6 +1,6 @@
 //! What the create and update endpoints accept.
 
-use domain::{shared::DomainError, users::UserInput};
+use domain::{shared::DomainError, teams::TeamPlace, users::UserInput};
 use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -14,8 +14,12 @@ pub struct UserRequest {
     full_name: String,
     /// Whether the person can log in.
     is_active: bool,
-    /// Roles to hold. All must belong to the same portal.
+    /// Roles to hold directly. All must belong to the same portal.
     role_ids: Vec<Uuid>,
+    /// Teams to be in. Each gives the role of the position. Leave empty for
+    /// customers.
+    #[serde(default)]
+    teams: Vec<TeamPlace>,
     /// Projects a customer can see. Leave empty for staff.
     #[serde(default)]
     project_ids: Vec<Uuid>,
@@ -30,6 +34,7 @@ impl TryFrom<UserRequest> for UserInput {
             &body.full_name,
             body.is_active,
             body.role_ids,
+            body.teams,
             body.project_ids,
         )
     }

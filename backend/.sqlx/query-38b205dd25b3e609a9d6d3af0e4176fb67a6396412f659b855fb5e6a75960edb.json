@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, email, full_name, is_active, must_change_password, last_login_at, created_at\n         FROM users\n         WHERE ($1::text IS NULL\n                OR strpos(lower(full_name), lower($1)) > 0\n                OR strpos(email, lower($1)) > 0)\n           AND ($2::boolean IS NULL OR is_active = $2)\n           AND ($3::uuid IS NULL OR EXISTS (\n                SELECT 1 FROM user_roles WHERE user_id = users.id AND role_id = $3))\n         ORDER BY lower(full_name), id\n         LIMIT $4 OFFSET $5",
+  "query": "SELECT id, email, full_name, is_active, must_change_password, last_login_at, created_at\n         FROM users\n         WHERE ($1::text IS NULL\n                OR strpos(lower(full_name), lower($1)) > 0\n                OR strpos(email, lower($1)) > 0)\n           AND ($2::boolean IS NULL OR is_active = $2)\n           AND ($3::uuid IS NULL OR EXISTS (\n                SELECT 1 FROM user_access_roles WHERE user_id = users.id AND role_id = $3))\n           AND ($4::uuid IS NULL OR EXISTS (\n                SELECT 1 FROM team_members WHERE user_id = users.id AND team_id = $4))\n         ORDER BY lower(full_name), id\n         LIMIT $5 OFFSET $6",
   "describe": {
     "columns": [
       {
@@ -86,6 +86,7 @@
         "Text",
         "Bool",
         "Uuid",
+        "Uuid",
         "Int8",
         "Int8"
       ]
@@ -100,5 +101,5 @@
       false
     ]
   },
-  "hash": "85ab372567c9a3f8dd371330568f024591f8bb628dcc85a17735a82e190e53b0"
+  "hash": "38b205dd25b3e609a9d6d3af0e4176fb67a6396412f659b855fb5e6a75960edb"
 }

@@ -17,9 +17,8 @@ pub async fn create_first_admin(
 ) -> ServiceResult<CreatedUser> {
     let mut tx = ctx.pool.begin().await?;
     let admin_role_id = db::roles::lock_admin_role(&mut tx).await?;
-    let input = UserInput::new(email, full_name, true, vec![admin_role_id], vec![])?;
-    let roles = db::roles::find_many(&mut tx, &input.role_ids).await?;
-    let created = store_user(&mut tx, None, &input, &roles).await?;
+    let input = UserInput::new(email, full_name, true, vec![admin_role_id], vec![], vec![])?;
+    let created = store_user(&mut tx, None, &input).await?;
     tx.commit().await?;
     Ok(created)
 }
