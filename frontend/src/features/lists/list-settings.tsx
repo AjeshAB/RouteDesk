@@ -2,44 +2,34 @@
 
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
-import { Select } from "@/components/ui/select";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import type { ListKey } from "@/lib/api/generated";
-import { useAddressFilters } from "@/lib/use-address-filters";
 
 import { LIST_NAMES } from "./list-names";
 import { ListPanel } from "./list-panel";
 import { useListOptions } from "./use-list-options";
 
-const LISTS = Object.entries(LIST_NAMES).map(([value, { title }]) => ({
-  value,
-  label: title,
-}));
+const LISTS = Object.keys(LIST_NAMES) as ListKey[];
 
-/** The lists that an administrator can extend, one at a time. */
+/** The lists that an administrator can extend, each on its own tab. */
 export function ListSettings() {
-  const options = useListOptions();
-  const { filters, setFilters } = useAddressFilters({ list: "link_role" });
-  const list = (
-    filters.list in LIST_NAMES ? filters.list : "link_role"
-  ) as ListKey;
+  const { data: options, error } = useListOptions();
+  if (!options) return error ? <ErrorAlert error={error} /> : <Loading />;
   return (
-    <>
-      <Select
-        aria-label="List"
-        className="sm:max-w-72"
-        options={LISTS}
-        value={list}
-        onChange={(list) => setFilters({ list })}
-      />
-      <ErrorAlert error={options.error} />
-      {options.isPending && <Loading />}
-      {options.data && (
-        <ListPanel
-          key={list}
-          list={list}
-          options={options.data.filter((option) => option.list === list)}
-        />
-      )}
-    </>
+    <SectionTabs
+      label="Lists"
+      param="list"
+      sections={LISTS.map((list) => ({
+        key: list,
+        label: LIST_NAMES[list].title,
+        content: (
+          <ListPanel
+            key={list}
+            list={list}
+            options={options.filter((option) => option.list === list)}
+          />
+        ),
+      }))}
+    />
   );
 }

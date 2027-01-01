@@ -26,11 +26,11 @@ export const LIST_NAMES: Record<
     description: "What an uploaded file is, such as Contract.",
   },
   office_expense_type: {
-    title: "Types of office expenses",
+    title: "Office expenses",
     description: "What the office spends money on, such as Rent.",
   },
   location_expense_type: {
-    title: "Types of location expenses",
+    title: "Location expenses",
     description: "One-off payments for a location, such as Cabling.",
   },
   location_type: {
