@@ -6,7 +6,7 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
 import { Panel } from "@/components/ui/panel";
-import type { TicketEntry } from "@/lib/api/generated";
+import type { Ticket, TicketEntry } from "@/lib/api/generated";
 
 import { EntryDialog } from "./entry-dialog";
 import { EntryForm } from "./entry-form";
@@ -15,18 +15,18 @@ import { useTicketTimeline } from "./use-ticket-timeline";
 
 /** Everything that happened to a ticket, newest first, and a form to add to it. */
 export function TimelinePanel({
-  ticketId,
+  ticket,
   canEdit,
 }: {
-  ticketId: string;
+  ticket: Ticket;
   canEdit: boolean;
 }) {
   const [page, setPage] = useState(1);
-  const timeline = useTicketTimeline(ticketId, page);
+  const timeline = useTicketTimeline(ticket.id, page);
   const [correcting, setCorrecting] = useState<TicketEntry | null>(null);
   return (
     <Panel title="Timeline">
-      {canEdit && <EntryForm ticketId={ticketId} />}
+      {canEdit && <EntryForm ticket={ticket} />}
       <ErrorAlert error={timeline.error} />
       {timeline.isPending && <Loading />}
       {timeline.data && (
@@ -51,7 +51,7 @@ export function TimelinePanel({
       )}
       {correcting && (
         <EntryDialog
-          ticketId={ticketId}
+          ticketId={ticket.id}
           entry={correcting}
           onClose={() => setCorrecting(null)}
         />

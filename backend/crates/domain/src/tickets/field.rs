@@ -43,6 +43,12 @@ stored_enum! {
         Link = "link",
         /// Name of the link's provider.
         Isp = "isp",
+        /// Where the link stands.
+        LinkStage = "link_stage",
+        /// Whether the customer sees it.
+        IsForCustomer = "is_for_customer",
+        /// Whether the customer waits for an answer.
+        AwaitsReply = "awaits_reply",
         /// Who raised it.
         CreatedBy = "created_by",
         /// When it was raised.
@@ -56,7 +62,7 @@ stored_enum! {
 
 impl TicketProperty {
     /// Every property, in the order in which people see them.
-    const ALL: [Self; 18] = [
+    const ALL: [Self; 21] = [
         Self::Code,
         Self::Subject,
         Self::Description,
@@ -71,6 +77,9 @@ impl TicketProperty {
         Self::Location,
         Self::Link,
         Self::Isp,
+        Self::LinkStage,
+        Self::IsForCustomer,
+        Self::AwaitsReply,
         Self::CreatedBy,
         Self::CreatedAt,
         Self::UpdatedAt,
@@ -94,6 +103,9 @@ impl TicketProperty {
             Self::Location => "Location",
             Self::Link => "Link",
             Self::Isp => "ISP",
+            Self::LinkStage => "Step of the link",
+            Self::IsForCustomer => "Shown to the customer",
+            Self::AwaitsReply => "Customer waits for an answer",
             Self::CreatedBy => "Raised by",
             Self::CreatedAt => "Raised",
             Self::UpdatedAt => "Last change",
@@ -110,7 +122,9 @@ impl TicketProperty {
             | Self::Priority
             | Self::Team
             | Self::Assignees
-            | Self::Tags => FieldType::Choice,
+            | Self::Tags
+            | Self::LinkStage => FieldType::Choice,
+            Self::IsForCustomer | Self::AwaitsReply => FieldType::YesNo,
             Self::CreatedAt | Self::UpdatedAt | Self::ResolvedAt => FieldType::Date,
             Self::Description => FieldType::LongText,
             _ => FieldType::Text,
@@ -160,7 +174,7 @@ impl TicketField {
             options: Vec::new(),
             is_shown: true,
             can_sort: kind != FieldType::LongText && !has_many,
-            can_group: kind == FieldType::Choice
+            can_group: matches!(kind, FieldType::Choice | FieldType::YesNo)
                 || matches!(property, TicketProperty::Project | TicketProperty::Isp),
             source: TicketFieldSource::Property(property),
         }

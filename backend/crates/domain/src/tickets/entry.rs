@@ -7,6 +7,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::TicketEntryType;
+use crate::links::Stage;
 use crate::shared::{DomainError, Validator, tidy_required};
 
 /// Longest note.
@@ -14,7 +15,7 @@ pub(super) const MAX_BODY: usize = 10_000;
 /// Longest duration: a week.
 const MAX_MINUTES: i32 = 7 * 24 * 60;
 
-/// Something that a person wrote in the timeline. Only staff see it.
+/// Something that a person wrote in the timeline. Customers only see replies.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct TicketEntry {
     /// Entry id.
@@ -29,6 +30,10 @@ pub struct TicketEntry {
     pub duration_minutes: Option<i32>,
     /// Who wrote it, and so who can correct it.
     pub author_id: Option<Uuid>,
+    /// Whether it is a reply, which the customer sees.
+    pub is_public: bool,
+    /// Whether the customer wrote it.
+    pub is_from_customer: bool,
     /// When it was last corrected.
     pub edited_at: Option<DateTime<Utc>>,
 }
@@ -42,7 +47,19 @@ pub struct TimelineChange {
     pub changes: Value,
 }
 
-/// One line of the timeline: either an entry or a change.
+/// A step that the link of the ticket took.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct TimelineStep {
+    /// Stage before. Empty for the first one.
+    pub from_stage: Option<Stage>,
+    /// Stage after.
+    pub to_stage: Stage,
+    /// Why, or anything worth remembering.
+    pub note: Option<String>,
+}
+
+/// One line of the timeline: an entry, a change, a step of the link or an alert
+/// about it.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct TimelineItem {
     /// Unique within the timeline.
@@ -55,6 +72,10 @@ pub struct TimelineItem {
     pub entry: Option<TicketEntry>,
     /// What changed.
     pub change: Option<TimelineChange>,
+    /// A step that the link took.
+    pub step: Option<TimelineStep>,
+    /// Headline of an alert about the link.
+    pub alert: Option<String>,
 }
 
 /// What a person enters for the timeline.
@@ -66,6 +87,9 @@ pub struct TicketEntryInput {
     pub body: String,
     /// How long it took, for kinds that ask for it.
     pub duration_minutes: Option<i32>,
+    /// Whether it is a reply, which the customer sees.
+    #[serde(default)]
+    pub is_public: bool,
 }
 
 impl TicketEntryInput {
@@ -75,6 +99,15 @@ impl TicketEntryInput {
             type_id: None,
             body,
             duration_minutes: None,
+            is_public: false,
+        }
+    }
+
+    /// A message between the customer and staff.
+    pub fn reply(body: String) -> Self {
+        Self {
+            is_public: true,
+            ..Self::note(body)
         }
     }
 

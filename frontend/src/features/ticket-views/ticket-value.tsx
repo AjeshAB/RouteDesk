@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { StageBadge } from "@/features/links/link-stage";
 import { ColourBadge } from "@/features/tickets/colour-badge";
 import { TicketIcon } from "@/features/tickets/ticket-icon";
 import { STATUS_GROUPS } from "@/features/ticket-settings/status-groups";
@@ -76,6 +77,12 @@ export function TicketValue({
       return ticket.link_code;
     case "isp":
       return ticket.isp_name;
+    case "link_stage":
+      return ticket.link_stage && <StageBadge stage={ticket.link_stage} />;
+    case "is_for_customer":
+      return ticket.is_for_customer ? "Customer sees it" : "Staff only";
+    case "awaits_reply":
+      return ticket.awaits_reply && <Badge tone="warn">Customer waits</Badge>;
     case "created_by":
       return ticket.created_by_name;
     case "created_at":

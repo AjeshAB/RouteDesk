@@ -82,6 +82,9 @@ pub struct NewLink {
     pub is_installed: bool,
     /// The day an installed link went live, if known.
     pub live_on: Option<NaiveDate>,
+    /// Whether to raise a ticket that follows it until it is live.
+    #[serde(default)]
+    pub raise_ticket: bool,
     /// Its details.
     pub link: LinkInput,
 }

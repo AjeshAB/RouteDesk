@@ -35,6 +35,10 @@ struct TicketRow {
     link_id: Option<Uuid>,
     link_code: Option<String>,
     isp_name: Option<String>,
+    link_stage: Option<String>,
+    follows_link: bool,
+    is_for_customer: bool,
+    awaits_reply: bool,
     assignees: Json<Vec<TicketPerson>>,
     details: Json<Details>,
     created_by_name: Option<String>,
@@ -74,6 +78,10 @@ impl TryFrom<TicketRow> for Ticket {
             link_id: row.link_id,
             link_code: row.link_code,
             isp_name: row.isp_name,
+            link_stage: row.link_stage.as_deref().map(parse_stored).transpose()?,
+            follows_link: row.follows_link,
+            is_for_customer: row.is_for_customer,
+            awaits_reply: row.awaits_reply,
             assignees: row.assignees.0,
             details: row.details.0,
             created_by_name: row.created_by_name,
@@ -106,6 +114,8 @@ pub async fn find_many(conn: &mut PgConnection, ids: &[Uuid]) -> sqlx::Result<Ve
                   tickets.project_id, projects.name AS "project_name?",
                   tickets.location_id, locations.name AS "location_name?",
                   tickets.link_id, links.code AS "link_code?", isps.name AS "isp_name?",
+                  links.stage AS "link_stage?", tickets.follows_link,
+                  tickets.is_for_customer, tickets.awaits_reply,
                   (SELECT coalesce(json_agg(
                               json_build_object('id', users.id, 'full_name', users.full_name)
                               ORDER BY lower(users.full_name), users.id), '[]')
@@ -167,45 +177,77 @@ pub async fn has_status(conn: &mut PgConnection, status_id: Uuid) -> sqlx::Resul
     .await
 }
 
+/// Lists the tickets that follow a link, newest first. Those that were merged
+/// into another one are over for good.
+pub async fn list_following(conn: &mut PgConnection, link_id: Uuid) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT id FROM tickets
+         WHERE link_id = $1 AND follows_link AND merged_into_id IS NULL
+         ORDER BY created_at DESC, id DESC",
+        link_id
+    )
+    .fetch_all(conn)
+    .await
+}
+
+/// A ticket to store, besides what a person enters.
+pub struct NewTicket {
+    /// Its id.
+    pub id: Uuid,
+    /// Its first status.
+    pub status_id: Uuid,
+    /// Who raises it.
+    pub created_by: Uuid,
+    /// Whether its link decides how it goes on.
+    pub follows_link: bool,
+    /// Whether a customer raised it and waits for an answer.
+    pub awaits_reply: bool,
+}
+
 /// Stores a new ticket, whose code continues the numbering.
 pub async fn insert(
     conn: &mut PgConnection,
-    id: Uuid,
+    new: NewTicket,
     input: &TicketInput,
-    status_id: Uuid,
-    created_by: Uuid,
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO tickets
              (id, code, subject, description, type_id, status_id, priority_id, team_id,
-              project_id, location_id, link_id, details, created_by)
+              project_id, location_id, link_id, details, created_by, is_for_customer,
+              follows_link, awaits_reply)
          SELECT $1, code_prefix || '-' || nextval('ticket_numbers'),
-                $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+                $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
          FROM ticket_settings",
-        id,
+        new.id,
         input.subject,
         input.description,
         input.type_id,
-        status_id,
+        new.status_id,
         input.priority_id,
         input.team_id,
         input.project_id,
         input.location_id,
         input.link_id,
         Json(&input.details) as _,
-        created_by
+        new.created_by,
+        input.is_for_customer,
+        new.follows_link,
+        new.awaits_reply
     )
     .execute(conn)
     .await?;
     Ok(())
 }
 
-/// Stores a changed ticket.
+/// Stores a changed ticket. One that is about another link now no longer follows
+/// the old one.
 pub async fn update(conn: &mut PgConnection, id: Uuid, input: &TicketInput) -> sqlx::Result<()> {
     sqlx::query!(
         "UPDATE tickets
          SET subject = $2, description = $3, type_id = $4, priority_id = $5, team_id = $6,
-             project_id = $7, location_id = $8, link_id = $9, details = $10, updated_at = now()
+             project_id = $7, location_id = $8, link_id = $9, details = $10, updated_at = now(),
+             is_for_customer = $11,
+             follows_link = follows_link AND link_id IS NOT DISTINCT FROM $9
          WHERE id = $1",
         id,
         input.subject,
@@ -216,7 +258,8 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &TicketInput) -> s
         input.project_id,
         input.location_id,
         input.link_id,
-        Json(&input.details) as _
+        Json(&input.details) as _,
+        input.is_for_customer
     )
     .execute(conn)
     .await?;
@@ -240,7 +283,8 @@ pub async fn set_status(
              END,
              merged_into_id = CASE ticket_statuses.status_group
                  WHEN 'resolved' THEN tickets.merged_into_id
-             END
+             END,
+             awaits_reply = tickets.awaits_reply AND ticket_statuses.status_group <> 'resolved'
          FROM ticket_statuses
          WHERE tickets.id = $1 AND ticket_statuses.id = $2",
         id,
@@ -296,6 +340,52 @@ pub async fn merge(conn: &mut PgConnection, id: Uuid, into_id: Uuid) -> sqlx::Re
         "UPDATE files SET ticket_id = $2 WHERE ticket_id = $1",
         id,
         into_id
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Passes a ticket to another team.
+pub async fn set_team(conn: &mut PgConnection, id: Uuid, team_id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets SET team_id = $2, updated_at = now() WHERE id = $1",
+        id,
+        team_id
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Notes whether the customer waits for an answer.
+pub async fn set_awaits_reply(
+    conn: &mut PgConnection,
+    id: Uuid,
+    awaits_reply: bool,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets SET awaits_reply = $2, updated_at = now() WHERE id = $1",
+        id,
+        awaits_reply
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Keeps the replies and files of a ticket for staff, because the ticket will be
+/// seen by a customer whom they were not meant for.
+pub async fn hide_from_customers(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE ticket_entries SET is_public = FALSE WHERE ticket_id = $1 AND is_public",
+        id
+    )
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query!(
+        "UPDATE files SET audience = 'staff' WHERE ticket_id = $1 AND audience = 'customer'",
+        id
     )
     .execute(conn)
     .await?;

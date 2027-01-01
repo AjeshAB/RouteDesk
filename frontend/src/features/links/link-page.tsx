@@ -17,6 +17,7 @@ import { HistoryPanel } from "@/features/history/history-panel";
 import { CredentialsPanel } from "@/features/link-credentials/credentials-panel";
 import { EquipmentPanel } from "@/features/link-equipment/equipment-panel";
 import { LinkMonitoringPanel } from "@/features/monitoring/link-monitoring-panel";
+import { PlaceTickets } from "@/features/tickets/place-tickets";
 
 import { LinkFacts } from "./link-facts";
 import { StageBadge } from "./link-stage";
@@ -68,6 +69,7 @@ export function LinkPage({ id }: { id: string }) {
       />
       <StagePanel linkId={id} />
       <LinkMonitoringPanel linkId={id} />
+      <PlaceTickets place={{ kind: "link", id }} />
       <LinkFacts link={link} />
       {/* Customers never get passwords through the portal. */}
       {isStaff && <CredentialsPanel linkId={id} canEdit={canEdit} />}

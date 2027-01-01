@@ -17,9 +17,12 @@ import { useFiles } from "./use-files";
 export function FilesPanel({
   owner,
   canEdit,
+  canAdd = canEdit,
 }: {
   owner: RecordOwner;
   canEdit: boolean;
+  /** For those who can add files, but not change them. */
+  canAdd?: boolean;
 }) {
   const files = useFiles(owner);
   const [isAdding, setIsAdding] = useState(false);
@@ -28,7 +31,7 @@ export function FilesPanel({
     <Panel
       title="Files"
       actions={
-        canEdit && <Button onClick={() => setIsAdding(true)}>Add files</Button>
+        canAdd && <Button onClick={() => setIsAdding(true)}>Add files</Button>
       }
     >
       <ErrorAlert error={files.error} />

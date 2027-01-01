@@ -1282,6 +1282,297 @@
         }
       }
     },
+    "/api/customer-ticket-types": {
+      "get": {
+        "tags": [
+          "customer tickets"
+        ],
+        "summary": "Lists what customers can raise tickets for.",
+        "operationId": "list_customer_ticket_types",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerTicketType"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer-tickets": {
+      "get": {
+        "tags": [
+          "customer tickets"
+        ],
+        "summary": "Lists the tickets that a customer sees, newest first.",
+        "operationId": "list_customer_tickets",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a code, subject or location.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "description": "Only tickets whose status means this.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StatusGroup"
+            }
+          },
+          {
+            "name": "link_id",
+            "in": "query",
+            "description": "Only tickets about this link.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "description": "Only tickets about this location.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CustomerTicket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "customer tickets"
+        ],
+        "summary": "Raises a ticket as a customer.",
+        "operationId": "create_customer_ticket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerTicketInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerTicket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer-tickets/{id}": {
+      "get": {
+        "tags": [
+          "customer tickets"
+        ],
+        "summary": "Shows a ticket to its customer.",
+        "operationId": "get_customer_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerTicket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer-tickets/{id}/replies": {
+      "get": {
+        "tags": [
+          "customer tickets"
+        ],
+        "summary": "Lists what the customer and staff wrote to each other, oldest first.",
+        "operationId": "list_customer_replies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerReply"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "customer tickets"
+        ],
+        "summary": "Answers in a ticket as its customer. Opens a ticket again that was closed lately.",
+        "operationId": "reply_to_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerReplyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerTicket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/devices": {
       "get": {
         "tags": [
@@ -8998,6 +9289,299 @@
           }
         }
       },
+      "CustomerReply": {
+        "type": "object",
+        "description": "A message between the customer and staff.",
+        "required": [
+          "id",
+          "body",
+          "is_from_staff",
+          "created_at"
+        ],
+        "properties": {
+          "author_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who of the customer wrote it. Empty for staff."
+          },
+          "body": {
+            "type": "string",
+            "description": "The text."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was written."
+          },
+          "edited_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was last corrected."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the message."
+          },
+          "is_from_staff": {
+            "type": "boolean",
+            "description": "Whether staff wrote it. Customers do not learn who it was."
+          }
+        }
+      },
+      "CustomerReplyInput": {
+        "type": "object",
+        "description": "What a customer enters as a reply.",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "The text."
+          }
+        }
+      },
+      "CustomerTicket": {
+        "type": "object",
+        "description": "A ticket as its customer sees it.",
+        "required": [
+          "id",
+          "code",
+          "subject",
+          "type_name",
+          "type_icon",
+          "status_name",
+          "status_colour",
+          "status_group",
+          "project_name",
+          "details",
+          "is_answered",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "can_reply_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Until when a reply opens the closed ticket again. Empty while it is open."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as TKT-1042."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was raised."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The whole story."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Details that are for customers."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ticket id."
+          },
+          "is_answered": {
+            "type": "boolean",
+            "description": "Whether staff wrote last."
+          },
+          "link_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of that link."
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The link it is about."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location it is about."
+          },
+          "location_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that location."
+          },
+          "merged_into_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of the ticket that goes on in place of this one."
+          },
+          "merged_into_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "That ticket."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of the project."
+          },
+          "resolved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was done."
+          },
+          "status_colour": {
+            "$ref": "#/components/schemas/TicketColour",
+            "description": "Colour of its status."
+          },
+          "status_group": {
+            "$ref": "#/components/schemas/StatusGroup",
+            "description": "What its status means."
+          },
+          "status_name": {
+            "type": "string",
+            "description": "Name of its status, in the words for customers."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What it is about, in one line."
+          },
+          "type_icon": {
+            "$ref": "#/components/schemas/TicketIcon",
+            "description": "Picture of its type."
+          },
+          "type_name": {
+            "type": "string",
+            "description": "Name of its type."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it last changed or got a reply."
+          }
+        }
+      },
+      "CustomerTicketInput": {
+        "type": "object",
+        "description": "What a customer enters for a ticket. Priority and team come from the type.",
+        "required": [
+          "type_id",
+          "subject"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The whole story."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The link it is about."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location it is about."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project. Follows from the location or link if there is one."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What it is about, in one line."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Kind of request."
+          }
+        }
+      },
+      "CustomerTicketType": {
+        "type": "object",
+        "description": "A type of ticket that customers can raise.",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "icon",
+          "hidden_fields"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What it is for."
+          },
+          "hidden_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the details that it does not ask for."
+          },
+          "icon": {
+            "$ref": "#/components/schemas/TicketIcon",
+            "description": "Its picture."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Type id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          }
+        }
+      },
       "Cycle": {
         "type": "object",
         "description": "How often a charge repeats: a price per month that is invoiced every three\nmonths has `price_every` 1 and `bill_every` 3.",
@@ -11596,6 +12180,10 @@
             "type": "string",
             "format": "uuid",
             "description": "The location it serves, which never changes."
+          },
+          "raise_ticket": {
+            "type": "boolean",
+            "description": "Whether to raise a ticket that follows it until it is live."
           }
         }
       },
@@ -11643,6 +12231,183 @@
           "hold",
           "drop"
         ]
+      },
+      "Page_CustomerTicket": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A ticket as its customer sees it.",
+              "required": [
+                "id",
+                "code",
+                "subject",
+                "type_name",
+                "type_icon",
+                "status_name",
+                "status_colour",
+                "status_group",
+                "project_name",
+                "details",
+                "is_answered",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "can_reply_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Until when a reply opens the closed ticket again. Empty while it is open."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Readable code, such as TKT-1042."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was raised."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The whole story."
+                },
+                "details": {
+                  "$ref": "#/components/schemas/Details",
+                  "description": "Details that are for customers."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Ticket id."
+                },
+                "is_answered": {
+                  "type": "boolean",
+                  "description": "Whether staff wrote last."
+                },
+                "link_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code of that link."
+                },
+                "link_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The link it is about."
+                },
+                "location_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The location it is about."
+                },
+                "location_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that location."
+                },
+                "merged_into_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code of the ticket that goes on in place of this one."
+                },
+                "merged_into_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "That ticket."
+                },
+                "project_name": {
+                  "type": "string",
+                  "description": "Name of the project."
+                },
+                "resolved_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When it was done."
+                },
+                "status_colour": {
+                  "$ref": "#/components/schemas/TicketColour",
+                  "description": "Colour of its status."
+                },
+                "status_group": {
+                  "$ref": "#/components/schemas/StatusGroup",
+                  "description": "What its status means."
+                },
+                "status_name": {
+                  "type": "string",
+                  "description": "Name of its status, in the words for customers."
+                },
+                "subject": {
+                  "type": "string",
+                  "description": "What it is about, in one line."
+                },
+                "type_icon": {
+                  "$ref": "#/components/schemas/TicketIcon",
+                  "description": "Picture of its type."
+                },
+                "type_name": {
+                  "type": "string",
+                  "description": "Name of its type."
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it last changed or got a reply."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
       },
       "Page_DeviceResponse": {
         "type": "object",
@@ -12803,6 +13568,9 @@
                 "priority_id",
                 "priority_name",
                 "priority_colour",
+                "follows_link",
+                "is_for_customer",
+                "awaits_reply",
                 "assignees",
                 "tags",
                 "details",
@@ -12816,6 +13584,10 @@
                     "$ref": "#/components/schemas/TicketPerson"
                   },
                   "description": "Who works on it."
+                },
+                "awaits_reply": {
+                  "type": "boolean",
+                  "description": "Whether the customer wrote last and waits for an answer."
                 },
                 "code": {
                   "type": "string",
@@ -12844,10 +13616,18 @@
                   "$ref": "#/components/schemas/Details",
                   "description": "Optional details."
                 },
+                "follows_link": {
+                  "type": "boolean",
+                  "description": "Whether the stages of that link decide the team and the end of the ticket."
+                },
                 "id": {
                   "type": "string",
                   "format": "uuid",
                   "description": "Ticket id."
+                },
+                "is_for_customer": {
+                  "type": "boolean",
+                  "description": "Whether the customer sees it and its replies."
                 },
                 "isp_name": {
                   "type": [
@@ -12870,6 +13650,17 @@
                   ],
                   "format": "uuid",
                   "description": "The link it is about."
+                },
+                "link_stage": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Stage",
+                      "description": "Where that link stands."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "location_id": {
                   "type": [
@@ -13035,7 +13826,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "description": "One line of the timeline: either an entry or a change.",
+              "description": "One line of the timeline: an entry, a change, a step of the link or an alert\nabout it.",
               "required": [
                 "key",
                 "created_at"
@@ -13047,6 +13838,13 @@
                     "null"
                   ],
                   "description": "Who did it. Empty for RouteDesk itself, or if their account is gone."
+                },
+                "alert": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Headline of an alert about the link."
                 },
                 "change": {
                   "oneOf": [
@@ -13078,6 +13876,17 @@
                 "key": {
                   "type": "string",
                   "description": "Unique within the timeline."
+                },
+                "step": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TimelineStep",
+                      "description": "A step that the link took."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             },
@@ -14079,6 +14888,10 @@
             "description": "Rows per page, up to 100.",
             "minimum": 0
           },
+          "place": {
+            "$ref": "#/components/schemas/TicketPlace",
+            "description": "Only tickets about one record."
+          },
           "query": {
             "$ref": "#/components/schemas/TicketQuery",
             "description": "Filters and order."
@@ -14415,6 +15228,25 @@
           "to": {
             "$ref": "#/components/schemas/Stage",
             "description": "Stage it moves to."
+          }
+        }
+      },
+      "StageTeam": {
+        "type": "object",
+        "description": "The team that takes over when a link reaches a stage.",
+        "required": [
+          "stage",
+          "team_id"
+        ],
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "The stage."
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The team."
           }
         }
       },
@@ -14903,6 +15735,9 @@
           "priority_id",
           "priority_name",
           "priority_colour",
+          "follows_link",
+          "is_for_customer",
+          "awaits_reply",
           "assignees",
           "tags",
           "details",
@@ -14916,6 +15751,10 @@
               "$ref": "#/components/schemas/TicketPerson"
             },
             "description": "Who works on it."
+          },
+          "awaits_reply": {
+            "type": "boolean",
+            "description": "Whether the customer wrote last and waits for an answer."
           },
           "code": {
             "type": "string",
@@ -14944,10 +15783,18 @@
             "$ref": "#/components/schemas/Details",
             "description": "Optional details."
           },
+          "follows_link": {
+            "type": "boolean",
+            "description": "Whether the stages of that link decide the team and the end of the ticket."
+          },
           "id": {
             "type": "string",
             "format": "uuid",
             "description": "Ticket id."
+          },
+          "is_for_customer": {
+            "type": "boolean",
+            "description": "Whether the customer sees it and its replies."
           },
           "isp_name": {
             "type": [
@@ -14970,6 +15817,17 @@
             ],
             "format": "uuid",
             "description": "The link it is about."
+          },
+          "link_stage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Stage",
+                "description": "Where that link stands."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "location_id": {
             "type": [
@@ -15358,10 +16216,12 @@
       },
       "TicketEntry": {
         "type": "object",
-        "description": "Something that a person wrote in the timeline. Only staff see it.",
+        "description": "Something that a person wrote in the timeline. Customers only see replies.",
         "required": [
           "id",
-          "body"
+          "body",
+          "is_public",
+          "is_from_customer"
         ],
         "properties": {
           "author_id": {
@@ -15396,6 +16256,14 @@
             "type": "string",
             "format": "uuid",
             "description": "Entry id."
+          },
+          "is_from_customer": {
+            "type": "boolean",
+            "description": "Whether the customer wrote it."
+          },
+          "is_public": {
+            "type": "boolean",
+            "description": "Whether it is a reply, which the customer sees."
           },
           "type_id": {
             "type": [
@@ -15432,6 +16300,10 @@
             ],
             "format": "int32",
             "description": "How long it took, for kinds that ask for it."
+          },
+          "is_public": {
+            "type": "boolean",
+            "description": "Whether it is a reply, which the customer sees."
           },
           "type_id": {
             "type": [
@@ -15603,6 +16475,10 @@
             "$ref": "#/components/schemas/Details",
             "description": "Optional details."
           },
+          "is_for_customer": {
+            "type": "boolean",
+            "description": "Whether the customer sees it and its replies. Needs a project."
+          },
           "link_id": {
             "type": [
               "string",
@@ -15746,6 +16622,36 @@
           }
         }
       },
+      "TicketPlace": {
+        "type": "object",
+        "description": "The record whose tickets to list, for its page. Empty for all tickets.",
+        "properties": {
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The link."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The customer."
+          }
+        }
+      },
       "TicketPriority": {
         "allOf": [
           {
@@ -15882,22 +16788,43 @@
         "required": [
           "code_prefix",
           "new_status_id",
-          "reopen_status_id"
+          "reopen_status_id",
+          "reopen_days"
         ],
         "properties": {
           "code_prefix": {
             "type": "string",
             "description": "What the codes of new tickets start with, such as `TKT`."
           },
+          "connection_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The type of the ticket that comes with a new link. Empty for no ticket."
+          },
           "new_status_id": {
             "type": "string",
             "format": "uuid",
             "description": "The status of a new ticket."
           },
+          "reopen_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days during which a reply of the customer opens a closed ticket again."
+          },
           "reopen_status_id": {
             "type": "string",
             "format": "uuid",
             "description": "The status of a ticket that is opened again."
+          },
+          "stage_teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageTeam"
+            },
+            "description": "Who takes over at which stage of a link. At the others, the ticket stays\nwith its team."
           }
         }
       },
@@ -16071,6 +16998,10 @@
           "is_active": {
             "type": "boolean",
             "description": "Whether new tickets can have it."
+          },
+          "is_for_customers": {
+            "type": "boolean",
+            "description": "Whether customers can raise it, and see new tickets of it."
           },
           "moves": {
             "type": "array",
@@ -16293,7 +17224,7 @@
       },
       "TimelineItem": {
         "type": "object",
-        "description": "One line of the timeline: either an entry or a change.",
+        "description": "One line of the timeline: an entry, a change, a step of the link or an alert\nabout it.",
         "required": [
           "key",
           "created_at"
@@ -16305,6 +17236,13 @@
               "null"
             ],
             "description": "Who did it. Empty for RouteDesk itself, or if their account is gone."
+          },
+          "alert": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Headline of an alert about the link."
           },
           "change": {
             "oneOf": [
@@ -16336,6 +17274,48 @@
           "key": {
             "type": "string",
             "description": "Unique within the timeline."
+          },
+          "step": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TimelineStep",
+                "description": "A step that the link took."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TimelineStep": {
+        "type": "object",
+        "description": "A step that the link of the ticket took.",
+        "required": [
+          "to_stage"
+        ],
+        "properties": {
+          "from_stage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Stage",
+                "description": "Stage before. Empty for the first one."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why, or anything worth remembering."
+          },
+          "to_stage": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Stage after."
           }
         }
       },

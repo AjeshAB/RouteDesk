@@ -8,11 +8,13 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { ApiError } from "@/lib/api/api-error";
 import type { TicketOptions } from "@/lib/api/generated";
+import { toNumber } from "@/lib/format/to-number";
 import { useFormState } from "@/lib/use-form-state";
 
+import { ConnectionFields } from "./connection-fields";
 import { useSaveTicketSettings } from "./use-save-ticket-settings";
 
-/** Ticket numbers, and the statuses of new and reopened tickets. */
+/** Ticket numbers, new and reopened tickets, and tickets that follow a link. */
 export function GeneralPanel({ options }: { options: TicketOptions }) {
   const save = useSaveTicketSettings();
   const [values, setValue] = useFormState(options.settings);
@@ -21,7 +23,7 @@ export function GeneralPanel({ options }: { options: TicketOptions }) {
     .map((status) => ({ value: status.id, label: status.name }));
   const error = save.error ? ApiError.from(save.error) : null;
   return (
-    <Panel title="New tickets">
+    <Panel title="How tickets start and go on">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -48,13 +50,31 @@ export function GeneralPanel({ options }: { options: TicketOptions }) {
           />
           <SelectField
             label="Status of a reopened ticket"
-            hint="Used when a customer answers a closed ticket, once they can."
+            hint="Used when a customer answers a closed ticket."
             error={error?.fields.reopen_status_id}
             options={open}
             value={values.reopen_status_id}
             onChange={(id) => setValue("reopen_status_id", id)}
           />
+          <TextField
+            label="Days to answer a closed ticket"
+            hint="Later, customers raise a new ticket. 0 switches it off."
+            type="number"
+            min={0}
+            required
+            error={error?.fields.reopen_days}
+            value={values.reopen_days}
+            onChange={(text) => setValue("reopen_days", toNumber(text) ?? 0)}
+          />
         </div>
+        <h3 className="font-semibold">New connections</h3>
+        <ConnectionFields
+          types={options.types}
+          value={values}
+          errors={error?.fields}
+          onTypeChange={(id) => setValue("connection_type_id", id)}
+          onTeamsChange={(teams) => setValue("stage_teams", teams)}
+        />
         <ErrorAlert error={error} />
         {save.isSuccess && <Alert tone="good">Saved.</Alert>}
         <div className="flex justify-end">

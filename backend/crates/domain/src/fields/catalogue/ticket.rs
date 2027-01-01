@@ -2,6 +2,10 @@
 
 use crate::fields::{Field, FieldGroup};
 
+/// The group of details that are only known once the work is done. A customer who
+/// raises a ticket is not asked for them.
+pub const OUTCOME: &str = "outcome";
+
 /// The fields, by heading.
 pub(super) const GROUPS: &[FieldGroup] = &[
     FieldGroup {
@@ -15,7 +19,7 @@ pub(super) const GROUPS: &[FieldGroup] = &[
         ],
     },
     FieldGroup {
-        key: "outcome",
+        key: OUTCOME,
         label: "Outcome",
         fields: &[
             Field::text("cause", "Cause"),

@@ -1,6 +1,7 @@
 "use client";
 
 import type { SelectOption } from "@/components/ui/select-field";
+import { STAGES } from "@/features/links/link-stage";
 import { useTeams } from "@/features/teams/use-teams";
 import { STATUS_GROUPS } from "@/features/ticket-settings/status-groups";
 import { useTicketOptions } from "@/features/tickets/use-ticket-options";
@@ -45,6 +46,11 @@ export function useFieldChoices(): (
         return named(teams);
       case "status_group":
         return Object.entries(STATUS_GROUPS).map(([value, { label }]) => ({
+          value,
+          label,
+        }));
+      case "link_stage":
+        return Object.entries(STAGES).map(([value, { label }]) => ({
           value,
           label,
         }));

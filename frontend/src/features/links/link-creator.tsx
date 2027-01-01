@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
@@ -40,7 +41,11 @@ function NewLinkForm({ locationId }: { locationId: string }) {
   const router = useRouter();
   const location = useLocation(locationId);
   const create = useCreateLink();
-  const [start, setStart] = useFormState({ kind: "new", live_on: "" });
+  const [start, setStart] = useFormState({
+    kind: "new",
+    live_on: "",
+    hasTicket: true,
+  });
   const isInstalled = start.kind === "installed";
   const error = create.error ? ApiError.from(create.error) : null;
   return (
@@ -65,6 +70,7 @@ function NewLinkForm({ locationId }: { locationId: string }) {
               location_id: locationId,
               is_installed: isInstalled,
               live_on: (isInstalled && start.live_on) || null,
+              raise_ticket: !isInstalled && start.hasTicket,
               link,
             },
             {
@@ -92,6 +98,14 @@ function NewLinkForm({ locationId }: { locationId: string }) {
               />
             )}
           </div>
+          {!isInstalled && (
+            <Checkbox
+              label="Raise a ticket for this connection"
+              description="It follows the link from team to team, and is closed when the link is live."
+              isChecked={start.hasTicket}
+              onChange={(hasTicket) => setStart("hasTicket", hasTicket)}
+            />
+          )}
         </Panel>
       </LinkForm>
     </>

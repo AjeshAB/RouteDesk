@@ -42,7 +42,15 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
   customer: [
     {
       label: "Overview",
-      items: [{ label: "Home", href: "/customer", icon: House }],
+      items: [
+        { label: "Home", href: "/customer", icon: House },
+        {
+          label: "Tickets",
+          href: "/customer/tickets",
+          icon: Ticket,
+          permission: "tickets.view",
+        },
+      ],
     },
     {
       label: "Network",

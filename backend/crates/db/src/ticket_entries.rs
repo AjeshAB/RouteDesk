@@ -3,14 +3,17 @@
 use domain::{
     change_log::EntityType,
     shared::PageRequest,
-    tickets::{TicketEntry, TicketEntryInput, TimelineChange, TimelineItem},
+    tickets::{TicketEntry, TicketEntryInput, TimelineChange, TimelineItem, TimelineStep},
 };
 use sqlx::PgConnection;
 use sqlx::types::JsonValue;
 use uuid::Uuid;
 
+use crate::stored::parse_stored;
+
 /// Lists what people wrote about a ticket and what changed, newest first, and
-/// counts it all.
+/// counts it all. Steps of its link and alerts about that link are part of the
+/// story while the ticket is open.
 pub async fn list_timeline(
     conn: &mut PgConnection,
     ticket_id: Uuid,
@@ -21,16 +24,38 @@ pub async fn list_timeline(
                   items.created_at AS "created_at!", items.entry_id,
                   items.type_id, ticket_entry_types.name AS "type_name?", items.body,
                   items.duration_minutes, items.actor_id, items.edited_at,
-                  items.action, items.changes, count(*) OVER () AS "total!"
+                  items.action, items.changes, items.is_public, items.is_from_customer,
+                  items.from_stage, items.to_stage, items.note, items.alert,
+                  count(*) OVER () AS "total!"
            FROM (
                SELECT 'entry-' || id AS key, id AS entry_id, author_id AS actor_id, created_at,
                       type_id, body, duration_minutes, edited_at,
-                      NULL AS action, NULL::jsonb AS changes, 0::bigint AS line
+                      NULL AS action, NULL::jsonb AS changes, 0::bigint AS line,
+                      is_public, is_from_customer, NULL AS from_stage, NULL AS to_stage,
+                      NULL AS note, NULL AS alert
                FROM ticket_entries WHERE ticket_id = $1
                UNION ALL
                SELECT 'change-' || id, NULL, actor_id, created_at,
-                      NULL, NULL, NULL, NULL, action, changes, id
+                      NULL, NULL, NULL, NULL, action, changes, id,
+                      NULL, NULL, NULL, NULL, NULL, NULL
                FROM change_log WHERE entity_type = $2 AND entity_id = $1
+               UNION ALL
+               SELECT 'step-' || events.id, NULL, actor_id, events.created_at,
+                      NULL, NULL, NULL, NULL, NULL, NULL, events.id,
+                      NULL, NULL, from_stage, to_stage, note, NULL
+               FROM link_stage_events AS events
+               JOIN tickets ON tickets.link_id = events.link_id
+               WHERE tickets.id = $1 AND events.created_at >= tickets.created_at
+                 AND events.created_at <= coalesce(tickets.resolved_at, now())
+               UNION ALL
+               SELECT 'alert-' || alerts.id, NULL, NULL, opened_at,
+                      NULL, NULL, NULL, NULL, NULL, NULL, 0,
+                      NULL, NULL, NULL, NULL, NULL, alerts.subject
+               FROM alerts
+               JOIN tickets ON tickets.link_id = alerts.link_id
+               WHERE tickets.id = $1 AND invoice_id IS NULL
+                 AND opened_at >= tickets.created_at
+                 AND opened_at <= coalesce(tickets.resolved_at, now())
            ) AS items
            LEFT JOIN users ON users.id = items.actor_id
            LEFT JOIN ticket_entry_types ON ticket_entry_types.id = items.type_id
@@ -46,25 +71,39 @@ pub async fn list_timeline(
     let total = rows.first().map_or(0, |row| row.total);
     let items = rows
         .into_iter()
-        .map(|row| TimelineItem {
-            key: row.key,
-            actor_name: row.actor_name,
-            created_at: row.created_at,
-            entry: row.entry_id.map(|id| TicketEntry {
-                id,
-                type_id: row.type_id,
-                type_name: row.type_name,
-                body: row.body.unwrap_or_default(),
-                duration_minutes: row.duration_minutes,
-                author_id: row.actor_id,
-                edited_at: row.edited_at,
-            }),
-            change: row.action.map(|action| TimelineChange {
-                action,
-                changes: row.changes.unwrap_or(JsonValue::Null),
-            }),
+        .map(|row| {
+            let step = match row.to_stage {
+                Some(to) => Some(TimelineStep {
+                    from_stage: row.from_stage.as_deref().map(parse_stored).transpose()?,
+                    to_stage: parse_stored(&to)?,
+                    note: row.note,
+                }),
+                None => None,
+            };
+            Ok(TimelineItem {
+                key: row.key,
+                actor_name: row.actor_name,
+                created_at: row.created_at,
+                entry: row.entry_id.map(|id| TicketEntry {
+                    id,
+                    type_id: row.type_id,
+                    type_name: row.type_name,
+                    body: row.body.unwrap_or_default(),
+                    duration_minutes: row.duration_minutes,
+                    author_id: row.actor_id,
+                    is_public: row.is_public.unwrap_or_default(),
+                    is_from_customer: row.is_from_customer.unwrap_or_default(),
+                    edited_at: row.edited_at,
+                }),
+                change: row.action.map(|action| TimelineChange {
+                    action,
+                    changes: row.changes.unwrap_or(JsonValue::Null),
+                }),
+                step,
+                alert: row.alert,
+            })
         })
-        .collect();
+        .collect::<sqlx::Result<_>>()?;
     Ok((items, total))
 }
 
@@ -72,7 +111,7 @@ pub async fn list_timeline(
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<(TicketEntry, Uuid)>> {
     let row = sqlx::query!(
         r#"SELECT ticket_entries.id, ticket_id, type_id, ticket_entry_types.name AS "type_name?",
-                  body, duration_minutes, author_id, edited_at
+                  body, duration_minutes, author_id, edited_at, is_public, is_from_customer
            FROM ticket_entries
            LEFT JOIN ticket_entry_types ON ticket_entry_types.id = type_id
            WHERE ticket_entries.id = $1"#,
@@ -88,36 +127,43 @@ pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<(Tic
             body: row.body,
             duration_minutes: row.duration_minutes,
             author_id: row.author_id,
+            is_public: row.is_public,
+            is_from_customer: row.is_from_customer,
             edited_at: row.edited_at,
         };
         (entry, row.ticket_id)
     }))
 }
 
-/// Stores a new entry.
+/// Stores a new entry. The caller says whether the customer wrote it.
 pub async fn insert(
     conn: &mut PgConnection,
     id: Uuid,
     ticket_id: Uuid,
     author_id: Uuid,
+    is_from_customer: bool,
     input: &TicketEntryInput,
 ) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO ticket_entries (id, ticket_id, type_id, body, duration_minutes, author_id)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO ticket_entries
+             (id, ticket_id, type_id, body, duration_minutes, author_id, is_public,
+              is_from_customer)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         id,
         ticket_id,
         input.type_id,
         input.body,
         input.duration_minutes,
-        author_id
+        author_id,
+        input.is_public,
+        is_from_customer
     )
     .execute(conn)
     .await?;
     Ok(())
 }
 
-/// Stores a corrected entry.
+/// Stores a corrected entry. Who sees it stays as it was.
 pub async fn update(
     conn: &mut PgConnection,
     id: Uuid,

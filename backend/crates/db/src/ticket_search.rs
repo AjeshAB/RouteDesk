@@ -130,6 +130,9 @@ fn column(property: TicketProperty) -> &'static str {
         TicketProperty::Location => "locations.name",
         TicketProperty::Link => "links.code",
         TicketProperty::Isp => "isps.name",
+        TicketProperty::LinkStage => "links.stage",
+        TicketProperty::IsForCustomer => "tickets.is_for_customer::text",
+        TicketProperty::AwaitsReply => "tickets.awaits_reply::text",
         TicketProperty::CreatedBy => "creators.full_name",
         TicketProperty::CreatedAt => "tickets.created_at",
         TicketProperty::UpdatedAt => "tickets.updated_at",
@@ -215,6 +218,16 @@ fn push_conditions(query: &mut QueryBuilder<Postgres>, filter: &TicketFilter) {
             )
             .push_bind(search.clone())
             .push(")) > 0");
+    }
+    let place = &filter.place;
+    for (column, id) in [
+        ("tickets.project_id", place.project_id),
+        ("tickets.location_id", place.location_id),
+        ("tickets.link_id", place.link_id),
+    ] {
+        if let Some(id) = id {
+            query.push(" AND ").push(column).push(" = ").push_bind(id);
+        }
     }
     if let Some(day) = filter.done_since {
         query.push(" AND (tickets.resolved_at IS NULL OR ");

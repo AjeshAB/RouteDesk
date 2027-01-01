@@ -44,7 +44,8 @@ pub async fn change_ticket_status(
     db::tickets::set_status(&mut tx, id, status.id, &details).await?;
     if let Some(note) = change.note {
         let entry = TicketEntryInput::note(note);
-        db::ticket_entries::insert(&mut tx, Uuid::now_v7(), id, actor.user_id, &entry).await?;
+        db::ticket_entries::insert(&mut tx, Uuid::now_v7(), id, actor.user_id, false, &entry)
+            .await?;
     }
     let after = load_ticket(&mut tx, actor, id).await?;
     record_ticket_change(&mut tx, actor, Some(&before), Some(&after)).await?;

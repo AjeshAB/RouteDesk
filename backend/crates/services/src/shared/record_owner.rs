@@ -12,8 +12,8 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::{
-    ServiceResult, isps::load_isp, links::load_link, locations::load_location,
-    projects::load_project, tickets::load_ticket,
+    ServiceResult, customer_tickets::load_customer_ticket, isps::load_isp, links::load_link,
+    locations::load_location, projects::load_project, tickets::load_ticket,
 };
 
 /// What someone wants to do with them.
@@ -23,6 +23,8 @@ pub(crate) enum OwnerAccess {
     View,
     /// Add, change or remove one.
     Edit,
+    /// Add something new. Customers may do this with their tickets.
+    Add,
 }
 
 /// Checks that the person may see or change the record that they belong to, and
@@ -42,13 +44,20 @@ pub(crate) async fn require_owner(
     };
     actor.require(match access {
         OwnerAccess::View => view,
-        OwnerAccess::Edit => edit,
+        // Their own way to add to a ticket is to answer in it.
+        OwnerAccess::Add if actor.is_customer() && owner.kind == RecordOwnerKind::Ticket => {
+            tickets::CREATE
+        }
+        OwnerAccess::Add | OwnerAccess::Edit => edit,
     })?;
     match owner.kind {
         RecordOwnerKind::Project => drop(load_project(conn, actor, owner.id).await?),
         RecordOwnerKind::Location => drop(load_location(conn, actor, owner.id).await?),
         RecordOwnerKind::Isp => drop(load_isp(conn, owner.id).await?),
         RecordOwnerKind::Link => drop(load_link(conn, actor, owner.id).await?),
+        RecordOwnerKind::Ticket if actor.is_customer() => {
+            drop(load_customer_ticket(conn, actor, owner.id).await?);
+        }
         RecordOwnerKind::Ticket => drop(load_ticket(conn, actor, owner.id).await?),
     }
     Ok(())

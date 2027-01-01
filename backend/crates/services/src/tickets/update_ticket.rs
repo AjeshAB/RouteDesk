@@ -49,6 +49,10 @@ pub(super) async fn revise_ticket(
     check_required_details(status, &fields, &input.details)?;
 
     db::tickets::update(&mut tx, id, &input).await?;
+    if before.project_id.is_some() && input.project_id != before.project_id {
+        // The next customer must not read what was written for the last one.
+        db::tickets::hide_from_customers(&mut tx, id).await?;
+    }
     if input.team_id != before.team_id {
         db::ticket_assignees::keep_team_members(&mut tx, id).await?;
     }

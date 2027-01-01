@@ -29,6 +29,10 @@ impl TicketValue {
         }
     }
 
+    fn yes_or_no(is_yes: bool) -> Self {
+        Self::text(if is_yes { "Yes" } else { "No" })
+    }
+
     /// Reads what a ticket has in a field.
     pub fn of(ticket: &Ticket, field: &TicketField) -> Self {
         let optional = |text: &Option<String>| Self::text(text.clone().unwrap_or_default());
@@ -58,6 +62,11 @@ impl TicketValue {
             TicketProperty::Location => optional(&ticket.location_name),
             TicketProperty::Link => optional(&ticket.link_code),
             TicketProperty::Isp => optional(&ticket.isp_name),
+            TicketProperty::LinkStage => ticket
+                .link_stage
+                .map_or(Self::Empty, |stage| Self::text(stage.label())),
+            TicketProperty::IsForCustomer => Self::yes_or_no(ticket.is_for_customer),
+            TicketProperty::AwaitsReply => Self::yes_or_no(ticket.awaits_reply),
             TicketProperty::CreatedBy => optional(&ticket.created_by_name),
             TicketProperty::CreatedAt => Self::Moment(ticket.created_at),
             TicketProperty::UpdatedAt => Self::Moment(ticket.updated_at),
@@ -70,7 +79,7 @@ impl TicketValue {
             return Self::Empty;
         };
         if let Some(is_yes) = value.as_bool() {
-            return Self::text(if is_yes { "Yes" } else { "No" });
+            return Self::yes_or_no(is_yes);
         }
         if let Some(number) = value.as_f64() {
             return Self::Number(number);

@@ -64,6 +64,21 @@ impl Stage {
         }
     }
 
+    /// Its name on screen.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Requested => "Requested",
+            Self::Feasibility => "Feasibility check",
+            Self::Ordered => "Waiting for approval",
+            Self::Installation => "Installation",
+            Self::NocCheck => "Network check",
+            Self::Live => "Live",
+            Self::Blocked => "Blocked",
+            Self::NotFeasible => "Not feasible",
+            Self::Terminated => "Terminated",
+        }
+    }
+
     /// How far along the way to a working link this is. `None` for stages that
     /// are not on it.
     pub fn step_to_live(self) -> Option<usize> {

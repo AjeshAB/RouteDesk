@@ -9,6 +9,7 @@ const NO_VALUE: Record<string, string> = {
   tags: "No tags",
   project: "No project",
   isp: "No ISP",
+  link_stage: "No link",
 };
 
 /** The heading of a group. An empty `value` stands for tickets without one. */

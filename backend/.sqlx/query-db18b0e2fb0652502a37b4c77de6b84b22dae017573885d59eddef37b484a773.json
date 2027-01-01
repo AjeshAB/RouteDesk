@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM ticket_stage_teams",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "db18b0e2fb0652502a37b4c77de6b84b22dae017573885d59eddef37b484a773"
+}

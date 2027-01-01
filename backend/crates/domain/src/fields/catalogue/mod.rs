@@ -12,7 +12,7 @@ mod isp;
 mod link;
 mod location;
 mod project;
-mod ticket;
+pub mod ticket;
 
 use super::FieldGroup;
 use crate::shared::stored_enum;
