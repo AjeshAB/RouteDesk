@@ -11,5 +11,7 @@ next-env.d.ts
 coverage/
 .DS_Store
 
-# Uploaded files during development.
+# Uploaded files during development, and backups of a self-hosted site.
 backend/files/
+self-host/files-backup/
+self-host/*.dump

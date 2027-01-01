@@ -1,0 +1,51 @@
+# Builds the Docker images and starts them as the self-hosting guide says. It
+# takes longer than the other checks, so it runs only when it could break.
+name: Self-hosting
+
+on:
+  pull_request:
+    paths: &paths
+      - ".github/workflows/self-hosting.yml"
+      - "self-host/**"
+      - "**/Dockerfile"
+      - "**/.dockerignore"
+      - "**/Cargo.toml"
+      - "backend/Cargo.lock"
+      - "backend/crates/common/src/config/**"
+      - "frontend/package-lock.json"
+      - "frontend/next.config.ts"
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-hosting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: self-host
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fill in the settings
+        run: |
+          sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" \
+              -e "s/^SECRETS_KEY=.*/SECRETS_KEY=$(openssl rand -hex 32)/" .env.example > .env
+      - run: docker compose up -d --build
+      - name: Create an Admin
+        run: docker compose exec -T api create_admin admin@example.com "Test Admin" > /dev/null
+      - name: Open the website and the API
+        run: |
+          curl -fsSk --retry 20 --retry-delay 2 --retry-all-errors https://localhost/login -o /dev/null
+          curl -fsSk https://localhost/api/health
+      - name: See whether the monitoring program runs
+        run: docker compose logs worker | grep "monitoring is running"
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 50

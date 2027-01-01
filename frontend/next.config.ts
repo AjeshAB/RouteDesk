@@ -4,6 +4,9 @@ const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8080";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Docker image needs only the files that are really used. `npm start` does
+  // not work with such a build, so it has to be asked for.
+  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   experimental: {
     // Without this, uploads above 10 MB are cut off on their way to the API. A
     // little more than the API accepts, so that the API can explain its limit.
