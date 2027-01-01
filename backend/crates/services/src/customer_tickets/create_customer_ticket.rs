@@ -9,9 +9,10 @@ use domain::{
 };
 use uuid::Uuid;
 
-use super::shared::{load_asked_fields, load_customer_ticket, require_customer};
+use super::shared::{load_asked_fields, load_customer_ticket};
 use crate::{
     AppContext, ServiceResult,
+    shared::require_customer,
     ticket_settings::load_options,
     tickets::{active_team, resolve_place, settle_ticket},
 };

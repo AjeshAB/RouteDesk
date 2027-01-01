@@ -22,6 +22,7 @@ pub mod contacts;
 pub mod countries;
 pub mod custom_fields;
 pub mod customer_tickets;
+pub mod dashboard;
 pub mod equipment;
 pub mod failed_logins;
 pub mod field_settings;

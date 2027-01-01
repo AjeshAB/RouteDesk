@@ -131,6 +131,15 @@ flowchart LR
 - The live view, the counts, the reports and the totals by project, location or ISP all choose their links with the SQL function `find_monitored_links`, and add up checks with `link_figures`. A new filter is added there once. The uptime of a project is the average of its links.
 - Customers see the figures of their own links. Like everywhere, the service passes `actor.limited_to()` to the query.
 
+## Customer dashboard
+
+- Two endpoints feed it, because they differ in cost. `/dashboard` has the sites and links as they are now and is asked every 10 seconds. `/dashboard/performance` adds up a month and is asked every 5 minutes. Both are for customers only, and take the customer's id to every query.
+- A **site** is down only if none of its links works. With one down and another one working it is weak, and the page says "On backup".
+- **Quality** is the share of the monitored time in which a link was neither down nor weak. Best and worst are ranked by it, then by lost pings and latency (`domain/src/dashboard/ranking.rs`).
+- The **forecast** compares the last 7 days of a link with the 21 days before. `domain/src/dashboard/outlook.rs` holds the limits. These are plain rules and no AI service, so nothing leaves the server and the page can say why a link is named.
+- **The map** is drawn from two files in `frontend/public/map`, so no map service learns where customers are. A site without a position is put in the middle of its city, if that is one of the 7,000 in the file. `frontend/scripts/map/build-map.sh` makes the files from Natural Earth. They show borders as India sees them.
+- `/demo` shows the same components with data from `frontend/src/features/demo`. It never asks the API for anything.
+
 ## Search
 
 - `GET /api/search` looks through every kind of record at once. A match has every word that was typed, in any of its facts, so "jio kochi" finds the Jio link in Kochi.

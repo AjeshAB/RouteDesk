@@ -36,7 +36,7 @@ pub struct LinkMonitor {
 }
 
 /// Picks the address to ping: the one that was set, or the first static one.
-fn pinged_address(own: Option<&str>, static_ipv4: Option<&str>) -> Option<IpAddr> {
+pub(crate) fn pinged_address(own: Option<&str>, static_ipv4: Option<&str>) -> Option<IpAddr> {
     match own {
         Some(own) => own.parse().ok(),
         None => first_static_address(static_ipv4?),

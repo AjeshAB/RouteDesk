@@ -7,8 +7,11 @@ use domain::{
     tickets::CustomerTicket,
 };
 
-use super::{CustomerTicketFilter, shared::require_customer};
-use crate::{AppContext, ServiceResult, shared::hide_from_customer};
+use super::CustomerTicketFilter;
+use crate::{
+    AppContext, ServiceResult,
+    shared::{hide_from_customer, require_customer},
+};
 
 /// Lists the tickets that this customer sees, newest first.
 pub async fn list_customer_tickets(

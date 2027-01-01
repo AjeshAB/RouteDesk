@@ -6,8 +6,11 @@ use domain::{
     tickets::CustomerTicketType,
 };
 
-use super::shared::{keys_not_asked, require_customer};
-use crate::{AppContext, ServiceResult, shared::load_fields};
+use super::shared::keys_not_asked;
+use crate::{
+    AppContext, ServiceResult,
+    shared::{load_fields, require_customer},
+};
 
 /// Lists the types that customers can choose, in order.
 pub async fn list_customer_ticket_types(

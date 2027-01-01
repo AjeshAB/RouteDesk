@@ -1574,6 +1574,64 @@
         }
       }
     },
+    "/api/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "The customer's sites and links as they are now.",
+        "operationId": "get_dashboard",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDashboard"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/performance": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "How the customer's links and sites did in the last 30 days, and what to expect.",
+        "operationId": "get_performance",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerPerformance"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/devices": {
       "get": {
         "tags": [
@@ -10230,6 +10288,69 @@
           }
         }
       },
+      "CustomerDashboard": {
+        "type": "object",
+        "description": "Everything on the dashboard that changes from minute to minute.",
+        "required": [
+          "summary",
+          "sites"
+        ],
+        "properties": {
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardSite"
+            },
+            "description": "The customer's sites, by project and name."
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MonitorSummary",
+            "description": "How many links there are of each status."
+          }
+        }
+      },
+      "CustomerPerformance": {
+        "type": "object",
+        "description": "Everything on the dashboard that looks back.",
+        "required": [
+          "links",
+          "sites",
+          "link_ranking",
+          "site_ranking",
+          "insights"
+        ],
+        "properties": {
+          "insights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Insight"
+            },
+            "description": "Where links are heading, what needs attention first."
+          },
+          "link_ranking": {
+            "$ref": "#/components/schemas/Ranking",
+            "description": "Which links did best and worst."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkPerformance"
+            },
+            "description": "Every link that was checked."
+          },
+          "site_ranking": {
+            "$ref": "#/components/schemas/Ranking",
+            "description": "Which sites did best and worst."
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitePerformance"
+            },
+            "description": "Every site with such a link."
+          }
+        }
+      },
       "CustomerReply": {
         "type": "object",
         "description": "A message between the customer and staff.",
@@ -10561,6 +10682,181 @@
           "day",
           "month"
         ]
+      },
+      "DashboardLink": {
+        "type": "object",
+        "description": "A link with its latest check.",
+        "required": [
+          "id",
+          "code",
+          "isp_name",
+          "status"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Static IP address that is pinged."
+          },
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Average latency in the latest check. Empty if nothing was answered."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as K-0001."
+          },
+          "download_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Speed that was ordered."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The link."
+          },
+          "isp_name": {
+            "type": "string",
+            "description": "Name of the provider."
+          },
+          "last_replied_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it last answered."
+          },
+          "loss_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Share of lost pings in the latest check, in percent."
+          },
+          "role_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its role at the site, such as Primary."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MonitoringStatus",
+            "description": "Where it stands."
+          },
+          "status_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Since when. Empty if it is not monitored or was not checked yet."
+          },
+          "upload_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Speed that was ordered."
+          }
+        }
+      },
+      "DashboardSite": {
+        "type": "object",
+        "description": "A site on the map.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "project_name",
+          "country_code",
+          "status",
+          "links"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street and house."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as L-0001."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country, such as IN."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The location."
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Where it is, if somebody entered it."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardLink"
+            },
+            "description": "Its links, without those that ended."
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Where it is, if somebody entered it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of its project."
+          },
+          "region_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the state."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MonitoringStatus",
+            "description": "Where the site as a whole stands."
+          }
+        }
       },
       "Details": {
         "type": "object",
@@ -11190,6 +11486,66 @@
             "format": "int32",
             "description": "Number of the row in the spreadsheet.",
             "minimum": 0
+          }
+        }
+      },
+      "Insight": {
+        "type": "object",
+        "description": "What is worth knowing about the future of a link.",
+        "required": [
+          "link_id",
+          "outlook",
+          "outages"
+        ],
+        "properties": {
+          "before": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "This figure in the three weeks before. Empty for a steady link."
+          },
+          "expected_down_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Seconds it will be down in the next week if it goes on like this. Only\nfor links at risk because of their downtime."
+          },
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The link."
+          },
+          "now": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "This figure in the last week. Empty for a steady link."
+          },
+          "outages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Times it was down in the last week."
+          },
+          "outlook": {
+            "$ref": "#/components/schemas/Outlook",
+            "description": "What is likely to happen."
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OutlookReason",
+                "description": "What it follows from. Empty for a steady link."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -11999,6 +12355,36 @@
             "description": "Upload speed of the plan, in Mbps."
           }
         }
+      },
+      "LinkPerformance": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LinkTotals",
+            "description": "Its other figures."
+          },
+          {
+            "type": "object",
+            "required": [
+              "link_id"
+            ],
+            "properties": {
+              "link_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The link."
+              },
+              "quality_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "format": "double",
+                "description": "Share of the time in which it was neither down nor weak, in percent."
+              }
+            }
+          }
+        ],
+        "description": "Figures of a link."
       },
       "LinkReportRow": {
         "allOf": [
@@ -13183,6 +13569,24 @@
             "description": "The project."
           }
         }
+      },
+      "Outlook": {
+        "type": "string",
+        "description": "What is likely to happen with a link.",
+        "enum": [
+          "at_risk",
+          "improving",
+          "steady"
+        ]
+      },
+      "OutlookReason": {
+        "type": "string",
+        "description": "The figure that changed.",
+        "enum": [
+          "downtime",
+          "loss",
+          "latency"
+        ]
       },
       "OutsideWindow": {
         "type": "string",
@@ -15374,6 +15778,32 @@
           "closed"
         ]
       },
+      "Ranking": {
+        "type": "object",
+        "description": "The ids of the best and the worst. Nothing is on both sides.",
+        "required": [
+          "best",
+          "worst"
+        ],
+        "properties": {
+          "best": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The best first."
+          },
+          "worst": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The worst first. Leaves out what had no trouble at all."
+          }
+        }
+      },
       "RateInput": {
         "type": "object",
         "description": "One tax in a new set.",
@@ -16529,6 +16959,36 @@
             "description": "The tags."
           }
         }
+      },
+      "SitePerformance": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LinkTotals",
+            "description": "Its other figures."
+          },
+          {
+            "type": "object",
+            "required": [
+              "location_id"
+            ],
+            "properties": {
+              "location_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The location."
+              },
+              "quality_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "format": "double",
+                "description": "Share of the time in which its links were neither down nor weak."
+              }
+            }
+          }
+        ],
+        "description": "Figures of a site: those of its links together."
       },
       "Situation": {
         "type": "string",

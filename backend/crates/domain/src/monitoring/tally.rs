@@ -45,6 +45,22 @@ impl Tally {
         }
     }
 
+    /// What is left without `other`, which must be a part of this. The fastest and
+    /// slowest answer stay, because nobody knows which part they came from.
+    #[must_use]
+    pub fn without(self, other: Self) -> Self {
+        Self {
+            checks: self.checks - other.checks,
+            failed_checks: self.failed_checks - other.failed_checks,
+            sent: self.sent - other.sent,
+            received: self.received - other.received,
+            latency_sum_ms: self.latency_sum_ms - other.latency_sum_ms,
+            jitter_sum_ms: self.jitter_sum_ms - other.jitter_sum_ms,
+            jitter_checks: self.jitter_checks - other.jitter_checks,
+            ..self
+        }
+    }
+
     /// Average latency.
     pub fn avg_ms(&self) -> Option<f64> {
         ratio(self.latency_sum_ms, self.received)

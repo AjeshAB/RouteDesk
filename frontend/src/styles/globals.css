@@ -43,6 +43,10 @@
   --color-good-mark: light-dark(#0f9d58, #2fbf71);
   --color-warn-mark: light-dark(#f2a600, #f5b52e);
   --color-bad-mark: light-dark(#d92d20, #f0564a);
+  /* Signs on these marks. */
+  --color-on-good-mark: light-dark(#ffffff, #03241a);
+  --color-on-warn-mark: light-dark(#2b1a00, #2b1a00);
+  --color-on-bad-mark: light-dark(#ffffff, #2d0806);
 
   /* More colours to tell statuses of tickets apart. They mean nothing. */
   --color-tag-purple: light-dark(#5b2fa0, #cdb4fb);
@@ -98,4 +102,38 @@
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
+}
+
+/*
+ * The map library brings its own look, which would stay light in dark mode. Not
+ * in a layer, because its rules are in none and would win.
+ */
+.site-map.leaflet-container {
+  background: var(--color-well);
+  font: inherit;
+}
+
+.site-map.leaflet-container .leaflet-bar a {
+  background: var(--color-panel);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.site-map.leaflet-container .leaflet-bar a.leaflet-disabled {
+  color: var(--color-ink-muted);
+}
+
+.site-map.leaflet-container .leaflet-control-attribution {
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+
+.site-map.leaflet-container .leaflet-tooltip {
+  background: var(--color-panel);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.site-map.leaflet-container .leaflet-tooltip-top::before {
+  border-top-color: var(--color-panel);
 }
