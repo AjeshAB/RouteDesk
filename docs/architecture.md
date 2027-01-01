@@ -59,7 +59,7 @@ flowchart TD
 
 **Import from Excel.** A project page offers a template with a column for every shown field, so own fields and new choices are in it by themselves. Each row is a location and one of its links. `domain/src/site_imports/plan.rs` turns the rows into records by the rules of the forms and lists every mistake. Both the preview and the import use it, and the import saves everything or nothing. The browser sends the file again to import it, so no file is kept. Passwords are left out on purpose: a spreadsheet is no place for them.
 
-**Files.** A file belongs to a project, location, ISP or link, and whoever may see or edit that record may see or edit its files. On top of that, each file is for customers, for staff, or only for people who see costs. The database holds the name and details, and a private S3-compatible bucket holds the content, under the file's id. `integrations/src/files` has the `FileStore` trait with a bucket, a folder for development and a memory store for tests. Content always passes through the API, which checks permission each time. `domain/src/files/format.rs` lists the accepted formats and compares the content with the name, so a web page cannot pose as a photo.
+**Files.** A file belongs to a project, location, ISP, link, ISP payment or expense, and whoever may see or edit that record may see or edit its files. On top of that, each file is for customers, for staff, or only for people who see costs. The database holds the name and details, and a private S3-compatible bucket holds the content, under the file's id. `integrations/src/files` has the `FileStore` trait with a bucket, a folder for development and a memory store for tests. Content always passes through the API, which checks permission each time. `domain/src/files/format.rs` lists the accepted formats and compares the content with the name, so a web page cannot pose as a photo.
 
 Storage cannot take part in a database transaction, so `file_removals` notes what has to go: each upload before it starts, and each file that was deleted, also together with its record. `api/src/file_timer.rs` removes that content every 10 minutes and tries again if the storage is away.
 
@@ -84,6 +84,17 @@ flowchart LR
 - Issuing copies names, addresses and rates into the invoice and takes the next number in the same transaction, so a failure leaves no gap. Numbers start again with each financial year.
 - An issued invoice never changes. A credit note takes back all or part of it, and can release the periods to be invoiced again.
 - Whether an invoice is paid or overdue is worked out when it is read, never stored.
+
+## ISP payments, expenses and reports
+
+- **What is due to an ISP is worked out, never stored.** `domain/src/isp_payments/cost.rs` goes through the charges on the ISP's side and leaves out the days that were settled. So a changed cost or a rejected payment shows at once. The list, the alerts and the report all use it.
+- Before a link is live only its first period is due, because many ISPs want it in advance. Nothing is due after the link is terminated, or if it was not feasible.
+- A **payment** has one line for each charge and period, so one bill can cover many links. Days and amounts can differ from what was expected, and the next period follows the days that were entered. The database refuses a second payment for the same charge and day.
+- A payment is *paid*, *waived* (there was nothing to pay, with a reason) or *rejected*. A rejected one stays in the list and releases its days. It cannot be changed any more.
+- A **refund** belongs to one line of a payment, and all refunds of a line together are never more than what was paid for it.
+- **Expenses** of the office and of locations share a table and screens, but have separate permissions. Services take the permission from the kind of the expense.
+- Files of payments and expenses are always for staff only, whatever the request says. `list_options.meaning` marks the file types for ISP invoices and payment proofs, so that they can be renamed.
+- A **report** is a list of entries: invoice lines, credit notes, ISP payments, what is still due to ISPs, refunds and expenses. `domain/src/reports` chooses the day of each entry and adds them up before tax. The screen and the Excel file use the same entries.
 
 ## Tickets
 

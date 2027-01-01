@@ -34,6 +34,8 @@ pub async fn create_file(
         if actor.is_customer() {
             // They could not see it themselves otherwise.
             input.audience = FileAudience::Customer;
+        } else if owner.kind.is_internal() {
+            input.audience = FileAudience::Staff;
         }
         load_choice(&mut conn, "type_id", ListKey::FileType, input.type_id).await?;
         db::file_removals::plan(&mut conn, id).await?;

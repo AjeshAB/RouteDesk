@@ -8,11 +8,13 @@ mod contacts;
 mod customer_tickets;
 mod dashboard;
 mod devices;
+mod expenses;
 mod fields;
 mod files;
 mod health;
 mod history;
 mod invoices;
+mod isp_payments;
 mod isps;
 mod link_credentials;
 mod link_equipment;
@@ -23,6 +25,7 @@ mod modules;
 mod monitoring;
 mod projects;
 mod reference;
+mod reports;
 mod role_sets;
 mod roles;
 mod saved_replies;
@@ -62,10 +65,12 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(billing_profiles::router())
         .merge(charges::router())
         .merge(contacts::router())
+        .merge(expenses::router())
         .merge(fields::router())
         .merge(files::router())
         .merge(history::router())
         .merge(invoices::router())
+        .merge(isp_payments::router())
         .merge(isps::router())
         .merge(link_credentials::router())
         .merge(link_equipment::router())
@@ -75,6 +80,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(monitoring::router())
         .merge(projects::router())
         .merge(reference::router())
+        .merge(reports::router())
         .merge(saved_replies::router())
         .merge(search::router())
         .merge(sellers::router())

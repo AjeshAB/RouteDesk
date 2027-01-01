@@ -40,13 +40,12 @@ pub async fn find(
     let Some(row) = row else { return Ok(None) };
 
     // A CHECK constraint makes sure that exactly one of these is filled in.
-    let owner = RecordOwner::from_columns(
-        row.project_id,
-        row.location_id,
-        row.isp_id,
-        row.link_id,
-        None,
-    )
+    let owner = RecordOwner::from_columns([
+        (RecordOwnerKind::Project, row.project_id),
+        (RecordOwnerKind::Location, row.location_id),
+        (RecordOwnerKind::Isp, row.isp_id),
+        (RecordOwnerKind::Link, row.link_id),
+    ])
     .ok_or_else(|| sqlx::Error::Decode("contact without an owner".into()))?;
 
     let contact = Contact {

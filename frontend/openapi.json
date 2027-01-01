@@ -1806,6 +1806,381 @@
         }
       }
     },
+    "/api/expenses": {
+      "get": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Lists expenses of one kind, newest first.",
+        "operationId": "list_expenses",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Which kind of expenses.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExpenseKind"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a description, name, reference, location or project.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type_id",
+            "in": "query",
+            "description": "Only this type.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only for this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "description": "Only for this location.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Only from this day on.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Only until this day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Expense"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Adds an expense.",
+        "operationId": "create_expense",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expenses/summary": {
+      "get": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Adds up expenses of one kind.",
+        "operationId": "summarise_expenses",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Which kind of expenses.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExpenseKind"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a description, name, reference, location or project.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type_id",
+            "in": "query",
+            "description": "Only this type.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only for this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "description": "Only for this location.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Only from this day on.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Only until this day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseSummary"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expenses/{id}": {
+      "get": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Loads an expense.",
+        "operationId": "get_expense",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Changes an expense.",
+        "operationId": "update_expense",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Removes an expense with its files.",
+        "operationId": "delete_expense",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/fields": {
       "get": {
         "tags": [
@@ -2585,6 +2960,675 @@
               }
             }
           },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-dues": {
+      "get": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Lists what ISPs have to be paid, the earliest first.",
+        "operationId": "list_isp_dues",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Words in the name of the ISP, project, location, link or charge.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "link_id",
+            "in": "query",
+            "description": "Only this link.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type_id",
+            "in": "query",
+            "description": "Only this type of charge.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "How many days ahead to look, up to 400. -1 lists only what is late. 30 if left\nout.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspDuesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-dues/waive": {
+      "post": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Notes that there is nothing to pay for some periods. They leave the list of\nwhat is due.",
+        "operationId": "waive_isp_dues",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspWaiverInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-payments": {
+      "get": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Lists payments to ISPs, newest first.",
+        "operationId": "list_isp_payments",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a reference, bill number, ISP, project, location or link code.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only with this status.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IspPaymentStatus"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only to this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only for this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "link_id",
+            "in": "query",
+            "description": "Only for this link.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type_id",
+            "in": "query",
+            "description": "Only for this type of charge.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Only from this day on.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Only until this day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "is_bill_missing",
+            "in": "query",
+            "description": "Only those without the ISP's invoice as a file.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_IspPayment"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Records a payment to an ISP.",
+        "operationId": "create_isp_payment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspPaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspPaymentDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-payments/{id}": {
+      "get": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Loads a payment with what it was for and its refunds.",
+        "operationId": "get_isp_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspPaymentDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Corrects a payment. The ISP and the charges stay.",
+        "operationId": "update_isp_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspPaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspPaymentDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-payments/{id}/refunds": {
+      "post": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Adds a refund for one line of a payment.",
+        "operationId": "create_isp_refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIspRefundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspRefund"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-payments/{id}/reject": {
+      "post": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Notes that a payment does not count, so that what it was for is due again.",
+        "operationId": "reject_isp_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspRejectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspPaymentDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-refunds": {
+      "get": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Lists refunds from ISPs, newest request first.",
+        "operationId": "list_isp_refunds",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a reason, reference, ISP, project, location or link code.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only with this status.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IspRefundStatus"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only from this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_IspRefund"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isp-refunds/{id}": {
+      "put": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Changes a refund, such as one that arrived.",
+        "operationId": "update_isp_refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspRefundInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IspRefund"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "isp-payments"
+        ],
+        "summary": "Removes a refund that was entered by mistake.",
+        "operationId": "delete_isp_refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
           "4XX": {
             "content": {
               "application/json": {
@@ -5077,6 +6121,291 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingPlan"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/finance": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Adds up income and costs before tax.",
+        "operationId": "get_report",
+        "parameters": [
+          {
+            "name": "basis",
+            "in": "query",
+            "description": "Which day decides whether something is in the report.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateBasis"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "description": "What the sums are for.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportGrouping"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/finance/entries": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Lists what is behind the sums of a report, newest first.",
+        "operationId": "list_report_entries",
+        "parameters": [
+          {
+            "name": "basis",
+            "in": "query",
+            "description": "Which day decides whether something is in the report.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateBasis"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ReportEntry"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/finance/export": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Downloads a report as a spreadsheet, with its sums and every entry.",
+        "operationId": "export_report",
+        "parameters": [
+          {
+            "name": "basis",
+            "in": "query",
+            "description": "Which day decides whether something is in the report.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateBasis"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "description": "What the sums are for.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportGrouping"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
                 }
               }
             }
@@ -9952,6 +11281,25 @@
           }
         }
       },
+      "CreateIspRefundRequest": {
+        "type": "object",
+        "description": "The line and what is asked back for it.",
+        "required": [
+          "line_id",
+          "refund"
+        ],
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Line of the payment."
+          },
+          "refund": {
+            "$ref": "#/components/schemas/IspRefundInput",
+            "description": "The refund."
+          }
+        }
+      },
       "CreateRoleRequest": {
         "type": "object",
         "description": "Details of a new role.",
@@ -10858,6 +12206,16 @@
           }
         }
       },
+      "DateBasis": {
+        "type": "string",
+        "description": "The day that decides whether an entry is in the range.",
+        "enum": [
+          "due",
+          "paid",
+          "activation",
+          "commencement"
+        ]
+      },
       "Details": {
         "type": "object",
         "description": "Field keys and their values. Holds only what was filled in.\n\nValues are strings, numbers or booleans, as described by [`RecordFields`].",
@@ -10976,8 +12334,23 @@
           "price",
           "cost",
           "invoice",
+          "isp_payment",
+          "expense",
           "seller",
           "tax_category"
+        ]
+      },
+      "EntryKind": {
+        "type": "string",
+        "description": "Where an entry comes from.",
+        "enum": [
+          "invoice",
+          "credit_note",
+          "isp_payment",
+          "isp_due",
+          "isp_refund",
+          "location_expense",
+          "office_expense"
         ]
       },
       "Equipment": {
@@ -11062,6 +12435,241 @@
           "message": {
             "type": "string",
             "description": "Plain message for people."
+          }
+        }
+      },
+      "Expense": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExpenseInput",
+            "description": "What a person entered."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type_name",
+              "file_count",
+              "created_at"
+            ],
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was entered."
+              },
+              "created_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Who entered it."
+              },
+              "file_count": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Number of files, such as screenshots and bills."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Expense id."
+              },
+              "location_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the location."
+              },
+              "project_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Project of the location."
+              },
+              "project_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of that project."
+              },
+              "type_name": {
+                "type": "string",
+                "description": "Name of its type."
+              }
+            }
+          }
+        ],
+        "description": "Money that was spent."
+      },
+      "ExpenseInput": {
+        "type": "object",
+        "description": "What a person enters for an expense.",
+        "required": [
+          "kind",
+          "type_id",
+          "spent_on",
+          "description",
+          "currency",
+          "amount",
+          "method"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount with tax, in hundredths (paise)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Three-letter currency code."
+          },
+          "description": {
+            "type": "string",
+            "description": "What it was for, in words."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExpenseKind",
+            "description": "What it is for. Cannot be changed later."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location. Required for that kind, and only used there."
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "description": "How it was paid."
+          },
+          "paid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who received the money."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Transaction or bill number."
+          },
+          "spent_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day on which the money was spent."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its type, from the list for its kind."
+          }
+        }
+      },
+      "ExpenseKind": {
+        "type": "string",
+        "description": "What an expense is for. Each kind has its own types and permissions.",
+        "enum": [
+          "office",
+          "location"
+        ]
+      },
+      "ExpenseSummary": {
+        "type": "object",
+        "description": "Sums above a list of expenses.",
+        "required": [
+          "totals",
+          "types"
+        ],
+        "properties": {
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseTotal"
+            },
+            "description": "Sums for each currency."
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseTypeTotal"
+            },
+            "description": "The list split by type, largest first."
+          }
+        }
+      },
+      "ExpenseTotal": {
+        "type": "object",
+        "description": "Expenses in one currency, in hundredths (paise). All filters count, but the\nthree fixed spans of time leave out the days that were chosen.",
+        "required": [
+          "currency",
+          "listed",
+          "this_month",
+          "last_month",
+          "this_year"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "last_month": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The month before."
+          },
+          "listed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Everything in the list."
+          },
+          "this_month": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Since the first of this month."
+          },
+          "this_year": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Since the start of the financial year."
+          }
+        }
+      },
+      "ExpenseTypeTotal": {
+        "type": "object",
+        "description": "Expenses of one type in one currency.",
+        "required": [
+          "type_id",
+          "type_name",
+          "currency",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sum in hundredths (paise)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The type."
+          },
+          "type_name": {
+            "type": "string",
+            "description": "Its name."
           }
         }
       },
@@ -11904,6 +13512,227 @@
           }
         }
       },
+      "IspDue": {
+        "type": "object",
+        "description": "A period of a charge that an ISP was not paid for yet.",
+        "required": [
+          "charge_id",
+          "project_id",
+          "project_name",
+          "starts_on",
+          "type_id",
+          "description",
+          "period_start",
+          "period_end",
+          "due_on",
+          "is_overdue",
+          "is_first",
+          "currency",
+          "net",
+          "tax"
+        ],
+        "properties": {
+          "charge_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The charge."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for, in words."
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day by which to pay."
+          },
+          "is_first": {
+            "type": "boolean",
+            "description": "Whether nothing was ever paid for this charge."
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "description": "Whether that day has passed."
+          },
+          "isp_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who is paid. Empty for costs of a whole location or project."
+          },
+          "isp_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of who is paid."
+          },
+          "link_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of the link."
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Link it is for."
+          },
+          "live_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day on which the link went live."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Location it is for."
+          },
+          "location_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the location."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Expected amount before tax, in hundredths (paise)."
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day that is paid for."
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "description": "First day that is paid for."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Project it is for."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of the project."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First day of the charge."
+          },
+          "tax": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Expected tax."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "What it is for, from the list of charge types."
+          }
+        }
+      },
+      "IspDueTotal": {
+        "type": "object",
+        "description": "What is due in one currency, with tax.",
+        "required": [
+          "currency",
+          "overdue",
+          "overdue_count",
+          "coming",
+          "coming_count"
+        ],
+        "properties": {
+          "coming": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount that falls due from today on."
+          },
+          "coming_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of periods that it is for."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount that should have been paid already, in hundredths (paise)."
+          },
+          "overdue_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of periods that it is for."
+          }
+        }
+      },
+      "IspDuesResponse": {
+        "type": "object",
+        "description": "One page of what is due, with the sums of all pages.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "totals"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IspDue"
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IspDueTotal"
+            },
+            "description": "What they come to, for each currency."
+          }
+        }
+      },
       "IspInput": {
         "type": "object",
         "description": "What a person enters for an ISP. Only the name is required.",
@@ -11923,6 +13752,494 @@
           "name": {
             "type": "string",
             "description": "Unique name."
+          }
+        }
+      },
+      "IspPayment": {
+        "type": "object",
+        "description": "A payment in a list.",
+        "required": [
+          "id",
+          "status",
+          "summary",
+          "places",
+          "line_count",
+          "paid_on",
+          "currency",
+          "net",
+          "tax",
+          "withheld",
+          "refunded",
+          "has_bill",
+          "created_at"
+        ],
+        "properties": {
+          "bill_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Number of the ISP's invoice."
+          },
+          "billed_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date of the ISP's invoice."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was entered."
+          },
+          "created_by_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who entered it."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "has_bill": {
+            "type": "boolean",
+            "description": "Whether the ISP's invoice was added as a file."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Payment id."
+          },
+          "isp_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who was paid."
+          },
+          "isp_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of who was paid."
+          },
+          "line_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of lines."
+          },
+          "method": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod",
+                "description": "How it was paid."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Before tax, in hundredths (paise)."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Internal note."
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day on which it was paid, or settled without a payment."
+          },
+          "places": {
+            "type": "string",
+            "description": "Projects and locations it was for."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it was waived or rejected."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Transaction or cheque number."
+          },
+          "refunded": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Money that came back."
+          },
+          "status": {
+            "$ref": "#/components/schemas/IspPaymentStatus",
+            "description": "Whether it counts."
+          },
+          "summary": {
+            "type": "string",
+            "description": "What it was for, in a few words."
+          },
+          "tax": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Tax."
+          },
+          "withheld": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Income tax that we held back (TDS). The ISP received this much less."
+          }
+        }
+      },
+      "IspPaymentDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IspPayment",
+            "description": "The row in the list."
+          },
+          {
+            "type": "object",
+            "required": [
+              "lines",
+              "refunds"
+            ],
+            "properties": {
+              "lines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IspPaymentLine"
+                },
+                "description": "What it was for."
+              },
+              "refunds": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IspRefund"
+                },
+                "description": "Refunds, oldest first."
+              }
+            }
+          }
+        ],
+        "description": "A payment with everything about it."
+      },
+      "IspPaymentInput": {
+        "type": "object",
+        "description": "What a person enters for a payment.",
+        "required": [
+          "isp_id",
+          "paid_on",
+          "method",
+          "lines"
+        ],
+        "properties": {
+          "bill_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Number of the ISP's invoice."
+          },
+          "billed_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date of the ISP's invoice."
+          },
+          "isp_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Who was paid."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IspPaymentLineInput"
+            },
+            "description": "What it was for. When a payment is changed, these are its lines in the same\norder."
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "description": "How it was paid."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Internal note."
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day on which it was paid."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Transaction or cheque number."
+          },
+          "withheld": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Income tax that we held back (TDS), in hundredths."
+          }
+        }
+      },
+      "IspPaymentLine": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IspPaymentLineInput",
+            "description": "What was paid."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "description",
+              "project_id",
+              "place",
+              "due_on"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "What it was for, in words."
+              },
+              "due_on": {
+                "type": "string",
+                "format": "date",
+                "description": "Day by which it had to be paid."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Line id."
+              },
+              "link_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Link."
+              },
+              "place": {
+                "type": "string",
+                "description": "Project, location and link."
+              },
+              "project_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Project."
+              }
+            }
+          }
+        ],
+        "description": "One charge and period that was paid."
+      },
+      "IspPaymentLineInput": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaidPeriod",
+            "description": "What it settles."
+          },
+          {
+            "type": "object",
+            "required": [
+              "net",
+              "tax"
+            ],
+            "properties": {
+              "net": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Before tax, in hundredths (paise)."
+              },
+              "tax": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Tax."
+              }
+            }
+          }
+        ],
+        "description": "What a person enters for one charge."
+      },
+      "IspPaymentStatus": {
+        "type": "string",
+        "description": "Whether a payment counts.",
+        "enum": [
+          "paid",
+          "waived",
+          "rejected"
+        ]
+      },
+      "IspRefund": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IspRefundInput",
+            "description": "What a person entered."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "payment_id",
+              "line_id",
+              "place",
+              "description",
+              "currency",
+              "created_at"
+            ],
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was entered."
+              },
+              "currency": {
+                "type": "string",
+                "description": "Currency code."
+              },
+              "description": {
+                "type": "string",
+                "description": "What was paid for."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Refund id."
+              },
+              "isp_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the ISP."
+              },
+              "line_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The line of that payment."
+              },
+              "payment_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The payment it belongs to."
+              },
+              "place": {
+                "type": "string",
+                "description": "Project, location and link."
+              }
+            }
+          }
+        ],
+        "description": "A refund for one line of a payment."
+      },
+      "IspRefundInput": {
+        "type": "object",
+        "description": "What a person enters for a refund.",
+        "required": [
+          "status",
+          "requested_on",
+          "amount",
+          "reason"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount with tax, in hundredths (paise)."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the ISP should pay it back."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Transaction number."
+          },
+          "requested_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day on which the ISP was asked."
+          },
+          "settled_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day on which the money arrived or the ISP refused."
+          },
+          "status": {
+            "$ref": "#/components/schemas/IspRefundStatus",
+            "description": "Where it stands."
+          }
+        }
+      },
+      "IspRefundStatus": {
+        "type": "string",
+        "description": "Where a refund stands.",
+        "enum": [
+          "requested",
+          "received",
+          "refused"
+        ]
+      },
+      "IspRejectionInput": {
+        "type": "object",
+        "description": "Why a payment does not count.",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "The reason."
+          }
+        }
+      },
+      "IspWaiverInput": {
+        "type": "object",
+        "description": "What a person enters if there is nothing to pay.",
+        "required": [
+          "reason",
+          "periods"
+        ],
+        "properties": {
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaidPeriod"
+            },
+            "description": "What needs no payment."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why, such as \"Paid before we used RouteDesk\"."
           }
         }
       },
@@ -12593,7 +14910,17 @@
           "connection_type",
           "equipment_type",
           "charge_type",
-          "file_type"
+          "file_type",
+          "office_expense_type",
+          "location_expense_type"
+        ]
+      },
+      "ListMeaning": {
+        "type": "string",
+        "description": "What the program itself knows about a choice, whatever people call it.",
+        "enum": [
+          "isp_bill",
+          "payment_proof"
         ]
       },
       "ListOption": {
@@ -12628,6 +14955,17 @@
           "list": {
             "$ref": "#/components/schemas/ListKey",
             "description": "The list it belongs to."
+          },
+          "meaning": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ListMeaning",
+                "description": "What the program uses it for, if anything."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "position": {
             "type": "integer",
@@ -13870,6 +16208,107 @@
           }
         }
       },
+      "Page_Expense": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ExpenseInput",
+                  "description": "What a person entered."
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "type_name",
+                    "file_count",
+                    "created_at"
+                  ],
+                  "properties": {
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When it was entered."
+                    },
+                    "created_by_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Who entered it."
+                    },
+                    "file_count": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Number of files, such as screenshots and bills."
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Expense id."
+                    },
+                    "location_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Name of the location."
+                    },
+                    "project_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "description": "Project of the location."
+                    },
+                    "project_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Name of that project."
+                    },
+                    "type_name": {
+                      "type": "string",
+                      "description": "Name of its type."
+                    }
+                  }
+                }
+              ],
+              "description": "Money that was spent."
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
       "Page_HistoryEntry": {
         "type": "object",
         "description": "One page of a list.",
@@ -14060,6 +16499,284 @@
                   "description": "With tax."
                 }
               }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_IspPayment": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A payment in a list.",
+              "required": [
+                "id",
+                "status",
+                "summary",
+                "places",
+                "line_count",
+                "paid_on",
+                "currency",
+                "net",
+                "tax",
+                "withheld",
+                "refunded",
+                "has_bill",
+                "created_at"
+              ],
+              "properties": {
+                "bill_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Number of the ISP's invoice."
+                },
+                "billed_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "Date of the ISP's invoice."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was entered."
+                },
+                "created_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who entered it."
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Currency code."
+                },
+                "has_bill": {
+                  "type": "boolean",
+                  "description": "Whether the ISP's invoice was added as a file."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Payment id."
+                },
+                "isp_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Who was paid."
+                },
+                "isp_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of who was paid."
+                },
+                "line_count": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Number of lines."
+                },
+                "method": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PaymentMethod",
+                      "description": "How it was paid."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "net": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Before tax, in hundredths (paise)."
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Internal note."
+                },
+                "paid_on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Day on which it was paid, or settled without a payment."
+                },
+                "places": {
+                  "type": "string",
+                  "description": "Projects and locations it was for."
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it was waived or rejected."
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Transaction or cheque number."
+                },
+                "refunded": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Money that came back."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/IspPaymentStatus",
+                  "description": "Whether it counts."
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What it was for, in a few words."
+                },
+                "tax": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Tax."
+                },
+                "withheld": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Income tax that we held back (TDS). The ISP received this much less."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_IspRefund": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/IspRefundInput",
+                  "description": "What a person entered."
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "payment_id",
+                    "line_id",
+                    "place",
+                    "description",
+                    "currency",
+                    "created_at"
+                  ],
+                  "properties": {
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When it was entered."
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "Currency code."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "What was paid for."
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Refund id."
+                    },
+                    "isp_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Name of the ISP."
+                    },
+                    "line_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The line of that payment."
+                    },
+                    "payment_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The payment it belongs to."
+                    },
+                    "place": {
+                      "type": "string",
+                      "description": "Project, location and link."
+                    }
+                  }
+                }
+              ],
+              "description": "A refund for one line of a payment."
             },
             "description": "Rows on this page."
           },
@@ -14903,6 +17620,171 @@
           }
         }
       },
+      "Page_ReportEntry": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Income or a cost.",
+              "required": [
+                "kind",
+                "description",
+                "due_on",
+                "currency",
+                "net",
+                "tax"
+              ],
+              "properties": {
+                "activated_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "Day on which the link went live."
+                },
+                "commenced_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "First day of the price or cost."
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Currency code."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What it is for."
+                },
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Day by which it has to be paid."
+                },
+                "isp_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "ISP of the link, or who was paid."
+                },
+                "isp_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the ISP."
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/EntryKind",
+                  "description": "Where it comes from."
+                },
+                "link_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code of the link."
+                },
+                "location_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Location."
+                },
+                "location_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the location."
+                },
+                "net": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Before tax, in hundredths (paise). Negative for a credit note or a refund.\nFor expenses the whole amount, because their tax is not recorded."
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Number of the invoice or bill."
+                },
+                "paid_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "Day on which it was paid in full."
+                },
+                "project_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Project."
+                },
+                "project_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the project."
+                },
+                "record_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The invoice, payment or expense. Empty for what is only due."
+                },
+                "tax": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Tax."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
       "Page_Ticket": {
         "type": "object",
         "description": "One page of a list.",
@@ -15411,6 +18293,32 @@
             "type": "integer",
             "format": "int64",
             "description": "Rows across all pages."
+          }
+        }
+      },
+      "PaidPeriod": {
+        "type": "object",
+        "description": "A stretch of time of one charge.",
+        "required": [
+          "charge_id",
+          "period_start",
+          "period_end"
+        ],
+        "properties": {
+          "charge_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The charge."
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day."
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "description": "First day."
           }
         }
       },
@@ -16062,7 +18970,9 @@
           "location",
           "isp",
           "link",
-          "ticket"
+          "ticket",
+          "isp_payment",
+          "expense"
         ]
       },
       "Region": {
@@ -16083,6 +18993,205 @@
           }
         }
       },
+      "ReportEntry": {
+        "type": "object",
+        "description": "Income or a cost.",
+        "required": [
+          "kind",
+          "description",
+          "due_on",
+          "currency",
+          "net",
+          "tax"
+        ],
+        "properties": {
+          "activated_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day on which the link went live."
+          },
+          "commenced_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "First day of the price or cost."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for."
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day by which it has to be paid."
+          },
+          "isp_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "ISP of the link, or who was paid."
+          },
+          "isp_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the ISP."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntryKind",
+            "description": "Where it comes from."
+          },
+          "link_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of the link."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Location."
+          },
+          "location_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the location."
+          },
+          "net": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Before tax, in hundredths (paise). Negative for a credit note or a refund.\nFor expenses the whole amount, because their tax is not recorded."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Number of the invoice or bill."
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day on which it was paid in full."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Project."
+          },
+          "project_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the project."
+          },
+          "record_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The invoice, payment or expense. Empty for what is only due."
+          },
+          "tax": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Tax."
+          }
+        }
+      },
+      "ReportGroup": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ReportSums",
+            "description": "Its sums."
+          },
+          {
+            "type": "object",
+            "required": [
+              "key",
+              "label"
+            ],
+            "properties": {
+              "context": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Its project, for a location."
+              },
+              "key": {
+                "type": "string",
+                "description": "The same for every report: an id or a month such as \"2027-01\". Empty for\nentries that belong to none."
+              },
+              "label": {
+                "type": "string",
+                "description": "What it is called."
+              }
+            }
+          }
+        ],
+        "description": "The sums of one project, location, ISP or month."
+      },
+      "ReportGrouping": {
+        "type": "string",
+        "description": "What a report is added up by.",
+        "enum": [
+          "project",
+          "location",
+          "isp",
+          "month"
+        ]
+      },
+      "ReportResponse": {
+        "type": "object",
+        "description": "The sums of a report.",
+        "required": [
+          "totals",
+          "groups"
+        ],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroup"
+            },
+            "description": "The same split into groups."
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportSums"
+            },
+            "description": "Everything, for each currency."
+          }
+        }
+      },
       "ReportSort": {
         "type": "string",
         "description": "What a report puts first.",
@@ -16092,6 +19201,43 @@
           "latency",
           "loss"
         ]
+      },
+      "ReportSums": {
+        "type": "object",
+        "description": "Income and costs before tax in one currency, in hundredths (paise).",
+        "required": [
+          "currency",
+          "income",
+          "isp_costs",
+          "expenses",
+          "margin"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Currency code."
+          },
+          "expenses": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Expenses of locations and the office."
+          },
+          "income": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Invoices less credit notes."
+          },
+          "isp_costs": {
+            "type": "integer",
+            "format": "int64",
+            "description": "What ISPs cost, less refunds."
+          },
+          "margin": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Income less all costs."
+          }
+        }
       },
       "RequiredFrom": {
         "type": "string",
@@ -16659,6 +19805,8 @@
           "isp",
           "ticket",
           "invoice",
+          "isp_payment",
+          "expense",
           "contact",
           "ticket_entry",
           "file",
@@ -16681,6 +19829,8 @@
           "isp",
           "ticket",
           "invoice",
+          "isp_payment",
+          "expense",
           "user",
           "team",
           "role"

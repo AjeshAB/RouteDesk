@@ -2,7 +2,9 @@
 
 use domain::{
     change_log::EntityType,
+    expenses::ExpenseKind,
     monitoring::{AnalyticsRange, GroupBy, GroupSort, LiveSort, ReportSort},
+    reports::{DateBasis, ReportGrouping},
 };
 use utoipa::OpenApi;
 
@@ -14,7 +16,7 @@ use utoipa::OpenApi;
         description = "Signed-in endpoints use the session cookie set by the login endpoint."
     ),
     // Only used in query strings, where the router does not find them by itself.
-    components(schemas(AnalyticsRange, EntityType, GroupBy, GroupSort, LiveSort, ReportSort))
+    components(schemas(AnalyticsRange, DateBasis, EntityType, ExpenseKind, GroupBy, GroupSort, LiveSort, ReportGrouping, ReportSort))
 )]
 pub struct ApiInfo;
 

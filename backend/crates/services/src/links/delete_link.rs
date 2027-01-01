@@ -27,7 +27,7 @@ pub async fn delete_link(ctx: &AppContext, actor: &Actor, id: Uuid) -> ServiceRe
             DomainError::Conflict(
                 "This link is on an invoice. Terminate it instead, which keeps its records."
                     .to_owned(),
-            )),("tickets_link_fkey", DomainError::Conflict("This link has tickets. Terminate it instead, which keeps its records.".to_owned())),],
+            )),("isp_payment_lines_charge_fkey", DomainError::Conflict("An ISP payment was recorded for this link. Terminate it instead, which keeps its records.".to_owned())),("tickets_link_fkey", DomainError::Conflict("This link has tickets. Terminate it instead, which keeps its records.".to_owned())),],
         )
     })?;
     record_change(

@@ -10,6 +10,7 @@ import type { RecordOwner, StoredFile } from "@/lib/api/generated";
 
 import { FileDialog } from "./file-dialog";
 import { FileRow } from "./file-row";
+import { isStaffOnly } from "./is-staff-only";
 import { UploadDialog } from "./upload-dialog";
 import { useFiles } from "./use-files";
 
@@ -55,7 +56,11 @@ export function FilesPanel({
         <UploadDialog owner={owner} onClose={() => setIsAdding(false)} />
       )}
       {editing && (
-        <FileDialog file={editing} onClose={() => setEditing(null)} />
+        <FileDialog
+          file={editing}
+          isStaffOnly={isStaffOnly(owner.kind)}
+          onClose={() => setEditing(null)}
+        />
       )}
     </Panel>
   );

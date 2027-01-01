@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE isp_payment_lines SET holds_period = FALSE WHERE payment_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca96a253a5121f0e42d6961a5cc1e900c9c133fd3929d3310a8a691380d0566d"
+}

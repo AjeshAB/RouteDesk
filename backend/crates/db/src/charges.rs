@@ -82,21 +82,30 @@ impl TryFrom<ChargeRow> for Charge {
 
 /// Lists the charges of a project, location or link, oldest first.
 pub async fn list(conn: &mut PgConnection, owner: ChargeOwner) -> sqlx::Result<Vec<Charge>> {
-    select(conn, None, Some(owner), None).await
+    select(conn, None, Some(owner), None, None).await
 }
 
 /// Loads one charge.
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Charge>> {
-    Ok(select(conn, Some(id), None, None).await?.pop())
+    Ok(select(conn, Some(&[id]), None, None, None).await?.pop())
 }
 
-/// Loads one charge, those of one owner, or everything that the customer of a
-/// project pays for.
+/// Loads what ISPs cost, or only the costs with these ids.
+pub(crate) async fn list_costs(
+    conn: &mut PgConnection,
+    ids: Option<&[Uuid]>,
+) -> sqlx::Result<Vec<Charge>> {
+    select(conn, ids, None, None, Some(ChargeSide::Isp)).await
+}
+
+/// Loads charges by their ids, those of one owner, everything that the customer of
+/// a project pays for, or one side.
 async fn select(
     conn: &mut PgConnection,
-    id: Option<Uuid>,
+    ids: Option<&[Uuid]>,
     owner: Option<ChargeOwner>,
     billed_project_id: Option<Uuid>,
+    side: Option<ChargeSide>,
 ) -> sqlx::Result<Vec<Charge>> {
     let owner_id = |kind| owner.and_then(|owner| owner.id_if(kind));
     sqlx::query_as!(
@@ -107,25 +116,30 @@ async fn select(
                   charges.description, charges.currency, charges.amount, charges.quantity,
                   charges.discount_bp, charges.unit, charges.price_every, charges.bill_every,
                   charges.timing, charges.starts_on, charges.ends_on,
-                  (SELECT max(period_end) FROM invoice_lines
-                   WHERE charge_id = charges.id AND holds_period) AS billed_until
+                  greatest(
+                      (SELECT max(period_end) FROM invoice_lines
+                       WHERE charge_id = charges.id AND holds_period),
+                      (SELECT max(period_end) FROM isp_payment_lines
+                       WHERE charge_id = charges.id AND holds_period)) AS billed_until
            FROM charges
            JOIN list_options AS types ON types.id = charges.type_id
            LEFT JOIN tax_categories ON tax_categories.id = charges.tax_category_id
            LEFT JOIN links ON links.id = charges.link_id
            LEFT JOIN locations ON locations.id = coalesce(charges.location_id, links.location_id)
-           WHERE ($1::uuid IS NULL OR charges.id = $1)
+           WHERE ($1::uuid[] IS NULL OR charges.id = ANY ($1))
              AND ($2::uuid IS NULL OR charges.project_id = $2)
              AND ($3::uuid IS NULL OR charges.location_id = $3)
              AND ($4::uuid IS NULL OR charges.link_id = $4)
              AND ($5::uuid IS NULL OR (charges.side = 'customer'
                   AND $5 = coalesce(charges.project_id, locations.project_id)))
+             AND ($6::text IS NULL OR charges.side = $6)
            ORDER BY charges.created_at, charges.id"#,
-        id,
+        ids,
         owner_id(ChargeOwnerKind::Project),
         owner_id(ChargeOwnerKind::Location),
         owner_id(ChargeOwnerKind::Link),
-        billed_project_id
+        billed_project_id,
+        side.map(ChargeSide::as_str)
     )
     .fetch_all(conn)
     .await?
@@ -140,7 +154,7 @@ pub async fn list_billable(
     conn: &mut PgConnection,
     project_id: Uuid,
 ) -> sqlx::Result<Vec<BillableCharge>> {
-    let charges = select(&mut *conn, None, None, Some(project_id)).await?;
+    let charges = select(&mut *conn, None, None, Some(project_id), None).await?;
     let places = sqlx::query!(
         r#"SELECT charges.id,
                   coalesce(locations.billing_profile_id, defaults.id) AS billing_profile_id,
@@ -293,7 +307,7 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &ChargeInput) -> s
     Ok(())
 }
 
-/// Removes a charge. Fails if it is on an invoice.
+/// Removes a charge. Fails if it is on an invoice or a payment.
 pub async fn delete(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
     sqlx::query!("DELETE FROM charges WHERE id = $1", id)
         .execute(conn)

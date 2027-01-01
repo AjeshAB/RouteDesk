@@ -1,0 +1,268 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT charges.id, charges.project_id, charges.location_id, charges.link_id,\n                  charges.side, charges.type_id, types.label AS type_name,\n                  charges.tax_category_id, tax_categories.name AS \"tax_category_name?\",\n                  charges.description, charges.currency, charges.amount, charges.quantity,\n                  charges.discount_bp, charges.unit, charges.price_every, charges.bill_every,\n                  charges.timing, charges.starts_on, charges.ends_on,\n                  greatest(\n                      (SELECT max(period_end) FROM invoice_lines\n                       WHERE charge_id = charges.id AND holds_period),\n                      (SELECT max(period_end) FROM isp_payment_lines\n                       WHERE charge_id = charges.id AND holds_period)) AS billed_until\n           FROM charges\n           JOIN list_options AS types ON types.id = charges.type_id\n           LEFT JOIN tax_categories ON tax_categories.id = charges.tax_category_id\n           LEFT JOIN links ON links.id = charges.link_id\n           LEFT JOIN locations ON locations.id = coalesce(charges.location_id, links.location_id)\n           WHERE ($1::uuid[] IS NULL OR charges.id = ANY ($1))\n             AND ($2::uuid IS NULL OR charges.project_id = $2)\n             AND ($3::uuid IS NULL OR charges.location_id = $3)\n             AND ($4::uuid IS NULL OR charges.link_id = $4)\n             AND ($5::uuid IS NULL OR (charges.side = 'customer'\n                  AND $5 = coalesce(charges.project_id, locations.project_id)))\n             AND ($6::text IS NULL OR charges.side = $6)\n           ORDER BY charges.created_at, charges.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "link_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "link_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "side",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "side"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "tax_category_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "tax_category_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "tax_category_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "discount_bp",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "discount_bp"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "unit",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "unit"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "price_every",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "price_every"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "bill_every",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "bill_every"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "timing",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "timing"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "starts_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "starts_on"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "ends_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "ends_on"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "billed_until",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "470b9f3ef4f1c9e8bb377d2d316ce383356f45a9ed892e80ba2402b28f6a2f77"
+}

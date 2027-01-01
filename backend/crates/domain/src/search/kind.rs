@@ -22,6 +22,10 @@ stored_enum! {
         Ticket = "ticket",
         /// An invoice or a credit note.
         Invoice = "invoice",
+        /// A payment to an ISP.
+        IspPayment = "isp_payment",
+        /// An expense of the office or for a location.
+        Expense = "expense",
         /// A person to call.
         Contact = "contact",
         /// A note, call or reply on a ticket.
@@ -47,7 +51,7 @@ stored_enum! {
 
 impl SearchKind {
     /// Every kind, in the order people see them.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 18] = [
         Self::Project,
         Self::Location,
         Self::Link,
@@ -61,6 +65,8 @@ impl SearchKind {
         Self::TicketEntry,
         Self::BillingProfile,
         Self::Charge,
+        Self::IspPayment,
+        Self::Expense,
         Self::User,
         Self::Team,
         Self::Role,
@@ -75,6 +81,8 @@ impl SearchKind {
             Self::Isp => &[SearchPage::Isp],
             Self::Ticket | Self::TicketEntry => &[SearchPage::Ticket],
             Self::Invoice => &[SearchPage::Invoice],
+            Self::IspPayment => &[SearchPage::IspPayment],
+            Self::Expense => &[SearchPage::Expense],
             Self::Contact => &[
                 SearchPage::Project,
                 SearchPage::Location,
@@ -87,6 +95,8 @@ impl SearchKind {
                 SearchPage::Link,
                 SearchPage::Isp,
                 SearchPage::Ticket,
+                SearchPage::IspPayment,
+                SearchPage::Expense,
             ],
             Self::Charge => &[SearchPage::Project, SearchPage::Location, SearchPage::Link],
             Self::User => &[SearchPage::User],

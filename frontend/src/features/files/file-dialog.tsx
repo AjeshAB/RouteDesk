@@ -12,9 +12,12 @@ import { useUpdateFile } from "./use-update-file";
 /** Changes the name, type, audience or note of a file. */
 export function FileDialog({
   file,
+  isStaffOnly,
   onClose,
 }: {
   file: StoredFile;
+  /** Nobody else can see files of this record. */
+  isStaffOnly: boolean;
   onClose: () => void;
 }) {
   const update = useUpdateFile(file.id);
@@ -44,6 +47,7 @@ export function FileDialog({
       <AboutFileFields
         value={values}
         errors={error?.fields}
+        isStaffOnly={isStaffOnly}
         onChange={(name, value) =>
           setValue(name, value as FileInput[typeof name])
         }

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE isp_payments\n         SET paid_on = $2, method = $3, reference = $4, bill_number = $5, billed_on = $6,\n             withheld = $7, note = $8\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e1370465370fd954af6f2a026e57dc77d302502f3eea40542aefcf66af312b0c"
+}

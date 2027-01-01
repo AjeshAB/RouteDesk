@@ -16,8 +16,12 @@ pub enum RecordOwnerKind {
     Isp,
     /// A link.
     Link,
-    /// A ticket, which has files but no contacts.
+    /// A ticket. Like those below, it has files but no contacts.
     Ticket,
+    /// A payment to an ISP.
+    IspPayment,
+    /// An expense.
+    Expense,
 }
 
 /// The record that a contact or a file belongs to.
@@ -29,6 +33,18 @@ pub struct RecordOwner {
     pub id: Uuid,
 }
 
+impl RecordOwnerKind {
+    /// Whether such a record has people to call.
+    pub fn has_contacts(self) -> bool {
+        !matches!(self, Self::Ticket | Self::IspPayment | Self::Expense)
+    }
+
+    /// Whether its files are for staff alone, whatever somebody chooses.
+    pub fn is_internal(self) -> bool {
+        matches!(self, Self::IspPayment | Self::Expense)
+    }
+}
+
 impl RecordOwner {
     /// The id if the owner is of the given kind. Each kind has its own column.
     pub fn id_if(self, kind: RecordOwnerKind) -> Option<Uuid> {
@@ -37,20 +53,10 @@ impl RecordOwner {
 
     /// Finds the owner among the columns of a row, of which one is filled in.
     pub fn from_columns(
-        project_id: Option<Uuid>,
-        location_id: Option<Uuid>,
-        isp_id: Option<Uuid>,
-        link_id: Option<Uuid>,
-        ticket_id: Option<Uuid>,
+        columns: impl IntoIterator<Item = (RecordOwnerKind, Option<Uuid>)>,
     ) -> Option<Self> {
-        [
-            (RecordOwnerKind::Project, project_id),
-            (RecordOwnerKind::Location, location_id),
-            (RecordOwnerKind::Isp, isp_id),
-            (RecordOwnerKind::Link, link_id),
-            (RecordOwnerKind::Ticket, ticket_id),
-        ]
-        .into_iter()
-        .find_map(|(kind, id)| Some(Self { kind, id: id? }))
+        columns
+            .into_iter()
+            .find_map(|(kind, id)| Some(Self { kind, id: id? }))
     }
 }

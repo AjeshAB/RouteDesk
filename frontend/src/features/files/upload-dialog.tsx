@@ -11,6 +11,7 @@ import { useFormState } from "@/lib/use-form-state";
 
 import { AboutFileFields } from "./about-file-fields";
 import { ACCEPTED_ENDINGS } from "./accepted-files";
+import { isStaffOnly } from "./is-staff-only";
 import { useUploadFiles } from "./use-upload-files";
 
 /** Adds one or more files to a record. */
@@ -76,6 +77,7 @@ export function UploadDialog({
       <AboutFileFields
         value={about}
         errors={error?.fields}
+        isStaffOnly={isStaffOnly(owner.kind)}
         onChange={setAbout}
       />
     </FormDialog>

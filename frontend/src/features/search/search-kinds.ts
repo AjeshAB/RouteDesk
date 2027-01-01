@@ -3,6 +3,7 @@ import {
   Cable,
   FileText,
   FolderKanban,
+  HandCoins,
   HardDrive,
   IndianRupee,
   KeyRound,
@@ -15,6 +16,7 @@ import {
   Ticket,
   UserRound,
   UsersRound,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,6 +32,8 @@ export const SEARCH_KINDS: Record<
   link: { label: "Links", icon: Cable },
   ticket: { label: "Tickets", icon: Ticket },
   invoice: { label: "Invoices", icon: ReceiptText },
+  isp_payment: { label: "ISP payments", icon: HandCoins },
+  expense: { label: "Expenses", icon: Wallet },
   contact: { label: "Contacts", icon: Phone },
   isp: { label: "ISPs", icon: RadioTower },
   equipment: { label: "Equipment", icon: HardDrive },
