@@ -30,7 +30,8 @@ export interface NavigationItem {
 
 /** Entries under one heading. */
 export interface NavigationGroup {
-  label: string;
+  /** Left out for the first group, whose entries need no heading. */
+  label?: string;
   items: NavigationItem[];
 }
 
@@ -41,7 +42,6 @@ export interface NavigationGroup {
 const NAVIGATION: Record<Portal, NavigationGroup[]> = {
   customer: [
     {
-      label: "Overview",
       items: [
         { label: "Home", href: "/customer", icon: House },
         {
@@ -67,8 +67,13 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           icon: Cable,
           permission: "links.view",
         },
+      ],
+    },
+    {
+      label: "Monitoring",
+      items: [
         {
-          label: "Live monitoring",
+          label: "Live view",
           href: "/customer/monitoring",
           icon: Activity,
           permission: "monitoring.view",
@@ -95,7 +100,6 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
   ],
   operations: [
     {
-      label: "Overview",
       items: [
         { label: "Home", href: "/operations", icon: House },
         {
@@ -122,7 +126,7 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           permission: "locations.view",
         },
         {
-          label: "ISP links",
+          label: "Links",
           href: "/operations/links",
           icon: Cable,
           permission: "links.view",
@@ -133,8 +137,13 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           icon: RadioTower,
           permission: "isps.view",
         },
+      ],
+    },
+    {
+      label: "Monitoring",
+      items: [
         {
-          label: "Live monitoring",
+          label: "Live view",
           href: "/operations/monitoring",
           icon: Activity,
           permission: "monitoring.view",
@@ -180,7 +189,7 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           permission: "roles.view",
         },
         {
-          label: "Logged-in devices",
+          label: "Devices",
           href: "/operations/devices",
           icon: MonitorSmartphone,
           permission: "devices.view",

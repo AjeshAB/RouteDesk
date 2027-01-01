@@ -16,7 +16,7 @@ export function AlertBell() {
       <Bell size={18} aria-hidden />
       Alerts
       {unread > 0 && (
-        <span className="bg-bad rounded-full px-2 text-sm font-semibold text-white">
+        <span className="bg-bad text-on-bad rounded-full px-2 text-sm font-semibold">
           {unread}
           <span className="sr-only"> new</span>
         </span>

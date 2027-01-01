@@ -23,7 +23,7 @@ export function SellerCard({
       <div className="min-w-0">
         <p className="flex items-center gap-2 font-semibold">
           {seller.legal_name}
-          {seller.is_default && <Badge tone="brand">Default</Badge>}
+          {seller.is_default && <Badge tone="info">Default</Badge>}
         </p>
         <p className="text-ink-muted text-sm">
           {[seller.tax_number ?? "No tax number", seller.city]

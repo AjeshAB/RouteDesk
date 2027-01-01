@@ -103,3 +103,9 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **When a ticket changes to another customer, its replies and files become internal.** They were meant for the first customer.
 
 **Timeline entries start as internal.** A note that goes to the customer by mistake does more harm than a reply that has to be sent again.
+
+**Light and dark colours side by side, with CSS `light-dark()`.** Each colour name holds both values in one line of `globals.css`, so neither can be forgotten and components need no `dark:` classes. The build rewrites it for browsers that do not know it yet.
+
+**Screen preferences in cookies, not in the browser's storage.** The server reads a cookie before it draws the page, so a dark page never flashes white first. Nothing has to be stored with the account.
+
+**Blue for neutral states, although the product is emerald.** "Planned" in emerald would look the same as "Active" in green.

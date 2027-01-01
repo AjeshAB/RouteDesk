@@ -34,6 +34,7 @@ A platform for managing internet connections across many customer sites: live li
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
 - A history of who changed what
+- Light and dark mode, which follow the device or each person's own choice, and a menu that folds to its icons
 
 Emails are not sent yet. They are written to the API's log, including password reset links. See [Connecting a mail server](backend/README.md#connecting-a-mail-server).
 
@@ -76,7 +77,7 @@ The tax settings that come with RouteDesk are a starting point, not advice. Let 
 ## Monitor your first link
 
 1. Fill in the static IPv4 address of a link, and move the link to **Live**. Nothing else is needed.
-2. Keep the monitoring program running. Within a minute the link shows up under **Live monitoring**.
+2. Keep the monitoring program running. Within a minute the link shows up under **Live view** in the menu.
 3. If it stays "Down" although it works, its router probably does not answer pings. Allow them there, or enter another address under **Uptime and pings > Settings** on the link, such as the gateway.
 4. Under **Alerts**, choose who is told when a link is down. To begin with, staff are told on screen only.
 

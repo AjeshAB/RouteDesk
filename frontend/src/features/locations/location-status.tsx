@@ -8,7 +8,7 @@ export const LOCATION_STATUSES: { value: LocationStatus; label: string }[] = [
   { value: "closed", label: "Closed" },
 ];
 
-const TONES = { planned: "brand", active: "good", closed: "neutral" } as const;
+const TONES = { planned: "info", active: "good", closed: "neutral" } as const;
 
 /** Shows the status of a location. */
 export function LocationStatusBadge({ status }: { status: LocationStatus }) {

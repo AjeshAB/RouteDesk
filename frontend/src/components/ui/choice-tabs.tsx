@@ -29,7 +29,7 @@ export function ChoiceTabs<Value extends string>({
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className="text-ink-soft hover:bg-well aria-pressed:bg-ink min-h-9 rounded-[10px] px-3 font-medium aria-pressed:text-white"
+          className="text-ink-soft hover:bg-well aria-pressed:bg-brand-soft aria-pressed:text-brand-dark min-h-9 rounded-[10px] px-3 font-medium"
         >
           {option.label}
         </button>

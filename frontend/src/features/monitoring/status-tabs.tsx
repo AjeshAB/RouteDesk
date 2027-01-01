@@ -35,7 +35,7 @@ export function StatusTabs({ summary, value, onChange }: StatusTabsProps) {
             type="button"
             aria-pressed={isChosen}
             onClick={() => onChange(isChosen ? "" : status)}
-            className="rounded-panel border-line bg-panel hover:bg-well aria-pressed:border-ink aria-pressed:ring-ink flex flex-col items-start border px-4 py-3 text-left aria-pressed:ring-1"
+            className="rounded-panel border-line bg-panel hover:bg-well aria-pressed:border-brand aria-pressed:ring-brand flex flex-col items-start border px-4 py-3 text-left aria-pressed:ring-1"
           >
             <span className="flex items-center gap-2 font-medium">
               <span
