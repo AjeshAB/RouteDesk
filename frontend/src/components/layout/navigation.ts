@@ -146,8 +146,13 @@ const NAVIGATION: Record<Portal, NavigationArea[]> = {
       label: "Home",
       icon: House,
       items: [
-        { label: "Overview", href: "/operations", icon: LayoutDashboard },
-        { label: "Alerts", href: "/operations/alerts", icon: BellRing },
+        // Alerts open from the bell in the top bar, so they have no entry here.
+        {
+          label: "Overview",
+          href: "/operations",
+          icon: LayoutDashboard,
+          alsoHolds: ["/operations/alerts"],
+        },
       ],
     },
     {
