@@ -12,6 +12,7 @@ mod isp;
 mod link;
 mod location;
 mod project;
+mod ticket;
 
 use super::FieldGroup;
 use crate::shared::stored_enum;
@@ -31,18 +32,21 @@ stored_enum! {
         Link = "link",
         /// A device on a link.
         Equipment = "equipment",
+        /// A ticket.
+        Ticket = "ticket",
     }
 }
 
 impl RecordKind {
     /// Every kind.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Project,
         Self::BillingProfile,
         Self::Location,
         Self::Isp,
         Self::Link,
         Self::Equipment,
+        Self::Ticket,
     ];
 
     /// The groups of fields, in the order people see them.
@@ -54,6 +58,7 @@ impl RecordKind {
             Self::Isp => isp::GROUPS,
             Self::Link => link::GROUPS,
             Self::Equipment => equipment::GROUPS,
+            Self::Ticket => ticket::GROUPS,
         }
     }
 }

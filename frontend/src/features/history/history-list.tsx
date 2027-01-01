@@ -5,10 +5,11 @@ import { useState } from "react";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
-import { useAllFields } from "@/features/fields/use-record-fields";
+import { useFieldLabels } from "@/features/fields/use-field-labels";
 import type { EntityType } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 
+import { ChangeList } from "./change-list";
 import { describeAction, describeChanges } from "./describe-change";
 import { useHistory } from "./use-history";
 
@@ -22,12 +23,7 @@ export interface HistoryPanelProps {
 export function HistoryList({ entityType, id }: HistoryPanelProps) {
   const [page, setPage] = useState(1);
   const history = useHistory(entityType, id, page);
-  const labels = Object.fromEntries(
-    (useAllFields().data ?? [])
-      .flatMap((record) => record.groups)
-      .flatMap((group) => group.fields)
-      .map((field) => [field.key, field.label]),
-  );
+  const labels = useFieldLabels();
   return (
     <>
       <ErrorAlert error={history.error} />
@@ -50,14 +46,7 @@ export function HistoryList({ entityType, id }: HistoryPanelProps) {
                     {formatDateTime(entry.created_at)}
                   </span>
                 </p>
-                <ul className="text-ink-soft text-sm">
-                  {describeChanges(entry.changes, labels).map((change) => (
-                    <li key={change.label} className="break-words">
-                      {change.label}: {change.from && `${change.from} → `}
-                      {change.to}
-                    </li>
-                  ))}
-                </ul>
+                <ChangeList changes={describeChanges(entry.changes, labels)} />
               </li>
             ))}
           </ol>

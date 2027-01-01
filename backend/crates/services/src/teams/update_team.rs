@@ -44,6 +44,10 @@ pub async fn update_team(
         .into());
     }
 
+    if before.is_active && !input.is_active {
+        require_no_tickets(&mut tx, id).await?;
+    }
+
     db::teams::update(&mut tx, id, &input)
         .await
         .map_err(explain_name_taken)?;
@@ -67,6 +71,27 @@ pub async fn update_team(
     .await?;
     tx.commit().await?;
     Ok(after)
+}
+
+/// Checks that no ticket waits for the team, now or in future.
+async fn require_no_tickets(conn: &mut PgConnection, team_id: Uuid) -> ServiceResult<()> {
+    let waiting = db::tickets::count_unresolved_of_team(conn, team_id).await?;
+    if waiting > 0 {
+        return Err(DomainError::Conflict(format!(
+            "This team still has {waiting} tickets that are not done. Pass them to another \
+             team first."
+        ))
+        .into());
+    }
+    let types = db::ticket_types::names_by_default_team(conn, team_id).await?;
+    if !types.is_empty() {
+        return Err(DomainError::Conflict(format!(
+            "New tickets of these types go to this team: {}. Choose another team for them first.",
+            types.join(", ")
+        ))
+        .into());
+    }
+    Ok(())
 }
 
 /// Checks that the actor may change the access of everyone in the team.

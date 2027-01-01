@@ -71,6 +71,14 @@ impl Details {
         self.0.contains_key(key)
     }
 
+    /// Puts other details on top of these. An empty one removes what was there,
+    /// once the result is [`checked`](Self::checked).
+    #[must_use]
+    pub fn merged(mut self, other: Self) -> Self {
+        self.0.extend(other.0);
+        self
+    }
+
     /// Removes what customers must not see.
     pub fn hide_internal(&mut self, fields: &RecordFields) {
         self.0

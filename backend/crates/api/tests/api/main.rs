@@ -31,4 +31,6 @@ mod site_imports;
 mod support;
 mod tax_categories;
 mod teams;
+mod ticket_settings;
+mod tickets;
 mod users;

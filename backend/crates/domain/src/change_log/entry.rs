@@ -30,6 +30,10 @@ pub enum EntityType {
     Isp,
     /// A link, with its contacts, equipment and logins.
     Link,
+    /// A ticket, with its files.
+    Ticket,
+    /// A status, type, priority or other setting of the helpdesk.
+    TicketSetting,
     /// A choice in an editable list.
     ListOption,
     /// A field of a form.
@@ -64,6 +68,8 @@ impl EntityType {
             Self::Location => "location",
             Self::Isp => "isp",
             Self::Link => "link",
+            Self::Ticket => "ticket",
+            Self::TicketSetting => "ticket_setting",
             Self::ListOption => "list_option",
             Self::Field => "field",
             Self::AlertRule => "alert_rule",

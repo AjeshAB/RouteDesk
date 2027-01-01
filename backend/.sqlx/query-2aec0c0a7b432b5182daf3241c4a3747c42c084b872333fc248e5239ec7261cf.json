@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_entries\n         SET type_id = $2, body = $3, duration_minutes = $4, edited_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2aec0c0a7b432b5182daf3241c4a3747c42c084b872333fc248e5239ec7261cf"
+}

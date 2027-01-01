@@ -7,13 +7,22 @@ export interface Fact {
 }
 
 /** Facts about a record, side by side. Leaves out those without a value. */
-export function FactList({ facts }: { facts: Fact[] }) {
+export function FactList({
+  facts,
+  isNarrow = false,
+}: {
+  facts: Fact[];
+  /** For a side column, where the facts stand below each other. */
+  isNarrow?: boolean;
+}) {
   const known = facts.filter(
     ({ value }) => value !== null && value !== undefined && value !== "",
   );
   if (known.length === 0) return null;
   return (
-    <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+    <dl
+      className={`grid gap-x-6 gap-y-4 ${isNarrow ? "" : "sm:grid-cols-2 xl:grid-cols-3"}`}
+    >
       {known.map(({ label, value }) => (
         <div key={label} className="min-w-0">
           <dt className="text-ink-muted text-sm">{label}</dt>

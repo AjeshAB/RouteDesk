@@ -32,6 +32,8 @@ pub mod sellers;
 pub mod site_imports;
 pub mod tax_categories;
 pub mod teams;
+pub mod ticket_settings;
+pub mod tickets;
 pub mod users;
 
 pub use context::AppContext;

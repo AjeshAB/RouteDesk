@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_entry_types\n         SET name = $2, position = $3, has_duration = $4, is_active = $5\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1af29dc54ab442f629ae2c56c9e2ed9db8539a6968240fac8a41b1063ca30936"
+}

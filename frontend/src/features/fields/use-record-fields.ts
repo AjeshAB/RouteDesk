@@ -18,13 +18,19 @@ export function useAllFields() {
 }
 
 /** The details that forms and pages of one kind of record show, by heading. */
-export function useRecordFields(record: RecordKind): RecordFieldGroup[] {
+export function useRecordFields(
+  record: RecordKind,
+  /** Keys that this one record is not asked for. */
+  hiddenKeys: string[] = [],
+): RecordFieldGroup[] {
   const fields = useAllFields();
   const groups = fields.data?.find((item) => item.record === record)?.groups;
   return (groups ?? [])
     .map((group) => ({
       ...group,
-      fields: group.fields.filter((field) => field.rule.is_shown),
+      fields: group.fields.filter(
+        (field) => field.rule.is_shown && !hiddenKeys.includes(field.key),
+      ),
     }))
     .filter((group) => group.fields.length > 0);
 }

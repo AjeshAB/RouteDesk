@@ -1,0 +1,304 @@
+//! The `tickets` table.
+
+use chrono::{DateTime, Utc};
+use domain::{
+    fields::Details,
+    shared::PageRequest,
+    tickets::{Ticket, TicketFilter, TicketInput, TicketPerson},
+};
+use sqlx::{PgConnection, types::Json};
+use uuid::Uuid;
+
+use crate::stored::parse_stored;
+
+/// A `tickets` row with the names of what it refers to.
+struct TicketRow {
+    id: Uuid,
+    code: String,
+    subject: String,
+    description: Option<String>,
+    type_id: Uuid,
+    type_name: String,
+    type_icon: String,
+    status_id: Uuid,
+    status_name: String,
+    status_colour: String,
+    status_group: String,
+    priority_id: Uuid,
+    priority_name: String,
+    priority_colour: String,
+    team_id: Option<Uuid>,
+    team_name: Option<String>,
+    project_id: Option<Uuid>,
+    project_name: Option<String>,
+    location_id: Option<Uuid>,
+    location_name: Option<String>,
+    link_id: Option<Uuid>,
+    link_code: Option<String>,
+    isp_name: Option<String>,
+    assignees: Json<Vec<TicketPerson>>,
+    details: Json<Details>,
+    created_by_name: Option<String>,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+    resolved_at: Option<DateTime<Utc>>,
+    total: i64,
+}
+
+impl TryFrom<TicketRow> for Ticket {
+    type Error = sqlx::Error;
+
+    fn try_from(row: TicketRow) -> Result<Self, Self::Error> {
+        Ok(Self {
+            id: row.id,
+            code: row.code,
+            subject: row.subject,
+            description: row.description,
+            type_id: row.type_id,
+            type_name: row.type_name,
+            type_icon: parse_stored(&row.type_icon)?,
+            status_id: row.status_id,
+            status_name: row.status_name,
+            status_colour: parse_stored(&row.status_colour)?,
+            status_group: parse_stored(&row.status_group)?,
+            priority_id: row.priority_id,
+            priority_name: row.priority_name,
+            priority_colour: parse_stored(&row.priority_colour)?,
+            team_id: row.team_id,
+            team_name: row.team_name,
+            project_id: row.project_id,
+            project_name: row.project_name,
+            location_id: row.location_id,
+            location_name: row.location_name,
+            link_id: row.link_id,
+            link_code: row.link_code,
+            isp_name: row.isp_name,
+            assignees: row.assignees.0,
+            details: row.details.0,
+            created_by_name: row.created_by_name,
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+            resolved_at: row.resolved_at,
+        })
+    }
+}
+
+/// Lists tickets, newest first, and counts how many there are on all pages.
+pub async fn list(
+    conn: &mut PgConnection,
+    filter: &TicketFilter,
+    page: PageRequest,
+) -> sqlx::Result<(Vec<Ticket>, i64)> {
+    let rows = select(conn, None, filter, page).await?;
+    let total = rows.first().map_or(0, |row| row.total);
+    let tickets = rows
+        .into_iter()
+        .map(Ticket::try_from)
+        .collect::<Result<_, _>>()?;
+    Ok((tickets, total))
+}
+
+/// Loads one ticket.
+pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Ticket>> {
+    let page = PageRequest::new(None, None);
+    select(conn, Some(id), &TicketFilter::default(), page)
+        .await?
+        .pop()
+        .map(Ticket::try_from)
+        .transpose()
+}
+
+/// Loads tickets that match.
+async fn select(
+    conn: &mut PgConnection,
+    id: Option<Uuid>,
+    filter: &TicketFilter,
+    page: PageRequest,
+) -> sqlx::Result<Vec<TicketRow>> {
+    sqlx::query_as!(
+        TicketRow,
+        r#"SELECT tickets.id, tickets.code, tickets.subject, tickets.description,
+                  tickets.type_id, types.name AS type_name, types.icon AS type_icon,
+                  tickets.status_id, statuses.name AS status_name,
+                  statuses.colour AS status_colour, statuses.status_group,
+                  tickets.priority_id, priorities.name AS priority_name,
+                  priorities.colour AS priority_colour,
+                  tickets.team_id, teams.name AS "team_name?",
+                  tickets.project_id, projects.name AS "project_name?",
+                  tickets.location_id, locations.name AS "location_name?",
+                  tickets.link_id, links.code AS "link_code?", isps.name AS "isp_name?",
+                  (SELECT coalesce(json_agg(
+                              json_build_object('id', users.id, 'full_name', users.full_name)
+                              ORDER BY lower(users.full_name), users.id), '[]')
+                   FROM ticket_assignees
+                   JOIN users ON users.id = ticket_assignees.user_id
+                   WHERE ticket_assignees.ticket_id = tickets.id)
+                      AS "assignees!: Json<Vec<TicketPerson>>",
+                  tickets.details AS "details: Json<Details>",
+                  creators.full_name AS "created_by_name?",
+                  tickets.created_at, tickets.updated_at, tickets.resolved_at,
+                  count(*) OVER () AS "total!"
+           FROM tickets
+           JOIN ticket_types AS types ON types.id = tickets.type_id
+           JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id
+           JOIN ticket_priorities AS priorities ON priorities.id = tickets.priority_id
+           LEFT JOIN teams ON teams.id = tickets.team_id
+           LEFT JOIN projects ON projects.id = tickets.project_id
+           LEFT JOIN locations ON locations.id = tickets.location_id
+           LEFT JOIN links ON links.id = tickets.link_id
+           LEFT JOIN isps ON isps.id = links.isp_id
+           LEFT JOIN users AS creators ON creators.id = tickets.created_by
+           WHERE ($1::uuid IS NULL OR tickets.id = $1)
+             AND ($2::text IS NULL OR strpos(
+                  lower(concat_ws(' ', tickets.code, tickets.subject, projects.name,
+                                  locations.name, links.code, links.circuit_id)), lower($2)) > 0)
+             AND ($3::boolean IS NULL OR (tickets.resolved_at IS NOT NULL) = $3)
+             AND ($4::uuid IS NULL OR tickets.status_id = $4)
+             AND ($5::uuid IS NULL OR tickets.type_id = $5)
+             AND ($6::uuid IS NULL OR tickets.priority_id = $6)
+             AND ($7::uuid IS NULL OR tickets.team_id = $7)
+             AND ($8::uuid IS NULL OR EXISTS (
+                  SELECT 1 FROM ticket_assignees
+                  WHERE ticket_id = tickets.id AND user_id = $8))
+           ORDER BY tickets.created_at DESC, tickets.id DESC
+           LIMIT $9 OFFSET $10"#,
+        id,
+        filter.search,
+        filter.is_resolved,
+        filter.status_id,
+        filter.type_id,
+        filter.priority_id,
+        filter.team_id,
+        filter.assignee_id,
+        page.limit(),
+        page.offset()
+    )
+    .fetch_all(conn)
+    .await
+}
+
+/// Makes others who change this ticket wait until this transaction ends.
+pub async fn lock(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!("SELECT id FROM tickets WHERE id = $1 FOR UPDATE", id)
+        .fetch_optional(conn)
+        .await?;
+    Ok(())
+}
+
+/// Counts the tickets of a team that are not done.
+pub async fn count_unresolved_of_team(conn: &mut PgConnection, team_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query_scalar!(
+        r#"SELECT count(*) AS "count!" FROM tickets
+           WHERE team_id = $1 AND resolved_at IS NULL"#,
+        team_id
+    )
+    .fetch_one(conn)
+    .await
+}
+
+/// Whether any ticket has this status.
+pub async fn has_status(conn: &mut PgConnection, status_id: Uuid) -> sqlx::Result<bool> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM tickets WHERE status_id = $1) AS "exists!""#,
+        status_id
+    )
+    .fetch_one(conn)
+    .await
+}
+
+/// Stores a new ticket, whose code continues the numbering.
+pub async fn insert(
+    conn: &mut PgConnection,
+    id: Uuid,
+    input: &TicketInput,
+    status_id: Uuid,
+    created_by: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO tickets
+             (id, code, subject, description, type_id, status_id, priority_id, team_id,
+              project_id, location_id, link_id, details, created_by)
+         SELECT $1, code_prefix || '-' || nextval('ticket_numbers'),
+                $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+         FROM ticket_settings",
+        id,
+        input.subject,
+        input.description,
+        input.type_id,
+        status_id,
+        input.priority_id,
+        input.team_id,
+        input.project_id,
+        input.location_id,
+        input.link_id,
+        Json(&input.details) as _,
+        created_by
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Stores a changed ticket.
+pub async fn update(conn: &mut PgConnection, id: Uuid, input: &TicketInput) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets
+         SET subject = $2, description = $3, type_id = $4, priority_id = $5, team_id = $6,
+             project_id = $7, location_id = $8, link_id = $9, details = $10, updated_at = now()
+         WHERE id = $1",
+        id,
+        input.subject,
+        input.description,
+        input.type_id,
+        input.priority_id,
+        input.team_id,
+        input.project_id,
+        input.location_id,
+        input.link_id,
+        Json(&input.details) as _
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Stores a new status together with the details that came with it. A ticket
+/// that stays resolved keeps the time at which it was done.
+pub async fn set_status(
+    conn: &mut PgConnection,
+    id: Uuid,
+    status_id: Uuid,
+    details: &Details,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets
+         SET status_id = $2, details = $3, updated_at = now(),
+             resolved_at = CASE ticket_statuses.status_group
+                 WHEN 'resolved' THEN coalesce(tickets.resolved_at, now())
+             END
+         FROM ticket_statuses
+         WHERE tickets.id = $1 AND ticket_statuses.id = $2",
+        id,
+        status_id,
+        Json(details) as _
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Notes that something happened to a ticket outside its own row.
+pub async fn touch(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!("UPDATE tickets SET updated_at = now() WHERE id = $1", id)
+        .execute(conn)
+        .await?;
+    Ok(())
+}
+
+/// Removes a ticket with its timeline and files.
+pub async fn delete(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!("DELETE FROM tickets WHERE id = $1", id)
+        .execute(conn)
+        .await?;
+    Ok(())
+}

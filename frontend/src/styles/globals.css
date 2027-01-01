@@ -28,6 +28,14 @@
   --color-bad: #a81e18;
   --color-bad-soft: #fbdedb;
 
+  /* More colours to tell statuses of tickets apart. They mean nothing. */
+  --color-tag-purple: #5b2fa0;
+  --color-tag-purple-soft: #e9e0f9;
+  --color-tag-teal: #0b5e63;
+  --color-tag-teal-soft: #d3eff0;
+  --color-tag-pink: #97235f;
+  --color-tag-pink-soft: #fadfec;
+
   --radius-panel: 20px;
   --radius-control: 14px;
 }

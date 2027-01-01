@@ -1,4 +1,5 @@
-//! The optional details of projects, locations, ISPs, links and equipment.
+//! The optional details of projects, locations, ISPs, links, equipment
+//! and tickets.
 //!
 //! There are well over a hundred of them and hardly any rule depends on their
 //! values. So they are described as data in the [`catalogue`] and stored

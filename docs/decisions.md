@@ -57,3 +57,13 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Teams give roles, they have no permissions of their own.** A second place for permissions would make it hard to see what a person may do. A role that comes from a team is looked up, not copied, so leaving the team takes it away at once. That is the difference to a role set.
 
 **Teams are switched off, not deleted.** Tickets will name the team that worked on them.
+
+**Statuses of tickets are data, their groups are code.** People can name and add statuses as they like. Rules such as "is this ticket done?" need something that stays the same, so they look at the group.
+
+**Ticket settings are switched off, not deleted.** Old tickets keep the status, type and priority they had.
+
+**The ticket timeline is put together when it is read.** Copying each change into a second table would risk two versions of the same story. The change log is written in the same transaction as the change, so nothing is missing.
+
+**A ticket keeps its number when the prefix changes.** People have it in emails and on paper.
+
+**Employees take tickets, leads hand them out.** Nobody gets work from a colleague without their lead knowing, and a free ticket does not have to wait for a lead.

@@ -8,4 +8,5 @@ export const RECORD_NAMES: Record<RecordKind, string> = {
   link: "ISP links",
   equipment: "Equipment",
   isp: "ISPs",
+  ticket: "Tickets",
 };

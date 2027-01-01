@@ -82,6 +82,17 @@ flowchart LR
 - An issued invoice never changes. A credit note takes back all or part of it, and can release the periods to be invoiced again.
 - Whether an invoice is paid or overdue is worked out when it is read, never stored.
 
+## Tickets
+
+- A **ticket** is a piece of work for a **team** and, within it, for any number of people. It can be about a link, a location or a project. The more exact place decides the others, so a ticket about a link always shows the right customer.
+- **Statuses, types, priorities and timeline entries are data**, edited under Ticket settings. Each status belongs to one of three groups: *open*, *paused* or *resolved*. Code only asks for the group and never for a name, so that every status can be renamed.
+- A **type** brings a default team and priority. It can limit which statuses are used, which can follow which, and which details are asked for. `domain/src/tickets/ticket_type.rs` holds the rule, and `next-statuses.ts` in the frontend mirrors it to offer the right buttons.
+- A **status** can insist on a note or on details, such as the cause before a ticket is closed.
+- **The timeline** joins two sources when it is read: `ticket_entries`, which people write, and the change log, which every service writes anyway. Only the author can correct an entry, and the change log keeps the old text.
+- **Who can assign:** leads within their own team, Admins everywhere. Everyone else with `tickets.edit` can take a free ticket or step back from one. A ticket that moves to another team leaves behind the people who are not in it.
+- Changing the status names the status that the person saw. If a colleague was faster, the request is refused instead of undoing their change.
+- For now only staff can use tickets. Every service checks this with `actor.require_staff()`.
+
 ## Login and sessions
 
 1. The login endpoint checks the password (Argon2id) and creates a session with a random 256-bit secret.
