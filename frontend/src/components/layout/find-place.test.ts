@@ -69,3 +69,9 @@ test("a page that is not in the person's menu has no place", () => {
   expect(few.map(({ label }) => label)).toEqual(["Home", "Tickets"]);
   expect(at("/operations/links/1", few)).toBeUndefined();
 });
+
+test("alerts open from the top bar and have no entry of their own", () => {
+  expect(at("/operations/alerts")).toBe("Home / Overview");
+  const home = all.find(({ label }) => label === "Home");
+  expect(home?.items.map(({ label }) => label)).toEqual(["Overview"]);
+});

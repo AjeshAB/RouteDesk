@@ -138,6 +138,15 @@
     animation: fade-in 200ms ease-out;
   }
 
+  /* A side panel slides in from the right edge and its shade fades in. */
+  .side-panel-motion[open] {
+    animation: slide-in-right 220ms var(--ease-soft);
+  }
+
+  .side-panel-motion[open]::backdrop {
+    animation: fade-in 200ms ease-out;
+  }
+
   /* A menu or list below a button grows out of it. */
   .popup-motion:popover-open {
     animation: drop-in 140ms var(--ease-soft);
@@ -223,6 +232,13 @@
     from {
       opacity: 0;
       transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
     }
   }
 

@@ -31,7 +31,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Tax rates, service codes and your own companies as settings, so another country needs no new code
 - Importing locations and links from Excel, with a check that lists every mistake before anything is saved
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
-- Alerts for late installations, ending contracts and warranties, unpaid invoices and ISP payments that are due, with rules for the company, a project, a location or a link
+- Alerts for late installations, ending contracts and warranties, unpaid invoices and ISP payments that are due, with rules for the company, a project, a location or a link. They open from the bell in the top bar, in a panel on the right
 - Reports by email, every day, week or month: the tickets of a team, what happened to tickets, unpaid customer invoices, ISP payments that are due and ISP invoices that are missing. You choose the time and who gets them, and see each one before you switch it on
 - Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
 - Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
