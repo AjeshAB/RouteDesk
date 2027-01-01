@@ -76,6 +76,11 @@ impl Details {
         self.0.get(key).and_then(Value::as_f64)
     }
 
+    /// The value of a detail, if it is filled in.
+    pub fn get(&self, key: &str) -> Option<&Value> {
+        self.0.get(key)
+    }
+
     /// Puts other details on top of these. An empty one removes what was there,
     /// once the result is [`checked`](Self::checked).
     #[must_use]

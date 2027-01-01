@@ -5475,6 +5475,38 @@
         }
       }
     },
+    "/api/ticket-fields": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists what tickets can be filtered, sorted and grouped by.",
+        "operationId": "list_ticket_fields",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketField"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ticket-options": {
       "get": {
         "tags": [
@@ -5488,6 +5520,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TicketOptions"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-people": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists everyone who can work on tickets.",
+        "operationId": "list_ticket_people",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketCandidate"
+                  }
                 }
               }
             }
@@ -5721,6 +5785,38 @@
         }
       }
     },
+    "/api/ticket-tags": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists every tag that a ticket has.",
+        "operationId": "list_ticket_tags",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ticket-types": {
       "post": {
         "tags": [
@@ -5810,111 +5906,22 @@
         }
       }
     },
-    "/api/tickets": {
+    "/api/ticket-views": {
       "get": {
         "tags": [
-          "tickets"
+          "ticket_views"
         ],
-        "summary": "Lists tickets, newest first.",
-        "operationId": "list_tickets",
-        "parameters": [
-          {
-            "name": "search",
-            "in": "query",
-            "description": "Part of a code, subject, project, location, link code or circuit.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "is_resolved",
-            "in": "query",
-            "description": "Only tickets that are done, or only those that are not.",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "status_id",
-            "in": "query",
-            "description": "Only tickets with this status.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "type_id",
-            "in": "query",
-            "description": "Only tickets of this type.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "priority_id",
-            "in": "query",
-            "description": "Only tickets with this priority.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "team_id",
-            "in": "query",
-            "description": "Only tickets of this team.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "assignee_id",
-            "in": "query",
-            "description": "Only tickets that this person works on.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "Page number, starting at 1.",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 0
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "description": "Rows per page, up to 100.",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 0
-            }
-          }
-        ],
+        "summary": "Lists the shared views and one's own.",
+        "operationId": "list_ticket_views",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_Ticket"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketView"
+                  }
                 }
               }
             }
@@ -5930,6 +5937,167 @@
           }
         }
       },
+      "post": {
+        "tags": [
+          "ticket_views"
+        ],
+        "summary": "Saves a new view.",
+        "operationId": "create_ticket_view",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketViewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketView"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-views/{id}": {
+      "put": {
+        "tags": [
+          "ticket_views"
+        ],
+        "summary": "Changes a saved view.",
+        "operationId": "update_ticket_view",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketViewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketView"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ticket_views"
+        ],
+        "summary": "Removes a saved view.",
+        "operationId": "delete_ticket_view",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-views/{id}/pin": {
+      "put": {
+        "tags": [
+          "ticket_views"
+        ],
+        "summary": "Puts a view in one's own sidebar or takes it out.",
+        "operationId": "pin_ticket_view",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinTicketViewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets": {
       "post": {
         "tags": [
           "tickets"
@@ -5952,6 +6120,171 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/changes": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Changes several tickets in the same way.",
+        "description": "Those that cannot change are named in the answer, and the others change all\nthe same.",
+        "operationId": "change_tickets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketsChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketsChanged"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/export": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Downloads tickets as a spreadsheet.",
+        "operationId": "export_tickets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportTicketsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/groups": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Counts the tickets of each group and lists the first of them.",
+        "operationId": "group_tickets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupTicketsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketGroup"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/search": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists tickets that match.",
+        "operationId": "search_tickets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchTicketsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Ticket"
                 }
               }
             }
@@ -6229,6 +6562,56 @@
         }
       }
     },
+    "/api/tickets/{id}/merge": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Merges a ticket into another one, which is returned.",
+        "operationId": "merge_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeTicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tickets/{id}/status": {
       "post": {
         "tags": [
@@ -6252,6 +6635,56 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/tags": {
+      "put": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Replaces the tags of a ticket.",
+        "operationId": "set_ticket_tags",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTicketTagsRequest"
               }
             }
           },
@@ -8352,6 +8785,7 @@
           "link",
           "ticket",
           "ticket_setting",
+          "ticket_view",
           "list_option",
           "field",
           "alert_rule",
@@ -8445,6 +8879,32 @@
           "message": {
             "type": "string",
             "description": "Plain message for people."
+          }
+        }
+      },
+      "ExportTicketsRequest": {
+        "type": "object",
+        "description": "Which tickets and columns the file has.",
+        "required": [
+          "query",
+          "columns"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the columns after the number and the subject."
+          },
+          "query": {
+            "$ref": "#/components/schemas/TicketQuery",
+            "description": "Filters and order."
+          },
+          "utc_offset_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minutes that the reader's clock is ahead of UTC, for the times in the file."
           }
         }
       },
@@ -8551,6 +9011,47 @@
           "email": {
             "type": "string",
             "description": "Login name."
+          }
+        }
+      },
+      "GroupTicketsRequest": {
+        "type": "object",
+        "description": "Which tickets to put into groups, and how.",
+        "required": [
+          "query",
+          "group_by"
+        ],
+        "properties": {
+          "done_within_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Leaves out what was done more than so many days ago.",
+            "minimum": 0
+          },
+          "group_by": {
+            "type": "string",
+            "description": "Key of the field that gives the groups."
+          },
+          "per_group": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Tickets to load for each group, up to 100.",
+            "minimum": 0
+          },
+          "query": {
+            "$ref": "#/components/schemas/TicketQuery",
+            "description": "Filters and order."
+          },
+          "utc_offset_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minutes that the reader's clock is ahead of UTC. Decides what \"today\" is."
           }
         }
       },
@@ -10114,6 +10615,20 @@
           }
         }
       },
+      "MergeTicketRequest": {
+        "type": "object",
+        "description": "Where a repeated ticket goes.",
+        "required": [
+          "into_id"
+        ],
+        "properties": {
+          "into_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ticket that goes on."
+          }
+        }
+      },
       "ModuleGroup": {
         "type": "string",
         "description": "Heading a module is listed under.",
@@ -11623,6 +12138,7 @@
                 "priority_name",
                 "priority_colour",
                 "assignees",
+                "tags",
                 "details",
                 "created_at",
                 "updated_at"
@@ -11704,6 +12220,21 @@
                   ],
                   "description": "Name of that location."
                 },
+                "merged_into_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code of that ticket."
+                },
+                "merged_into_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The ticket that goes on in place of this one, if it was merged."
+                },
                 "priority_colour": {
                   "$ref": "#/components/schemas/TicketColour",
                   "description": "Colour of that priority."
@@ -11760,6 +12291,13 @@
                 "subject": {
                   "type": "string",
                   "description": "What it is about, in one line."
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Free labels."
                 },
                 "team_id": {
                   "type": [
@@ -12163,6 +12701,19 @@
           "cash",
           "other"
         ]
+      },
+      "PinTicketViewRequest": {
+        "type": "object",
+        "description": "Whether a view is in one's own sidebar.",
+        "required": [
+          "is_pinned"
+        ],
+        "properties": {
+          "is_pinned": {
+            "type": "boolean",
+            "description": "Whether it is."
+          }
+        }
       },
       "PlaceRule": {
         "type": "string",
@@ -12837,6 +13388,42 @@
           "existing"
         ]
       },
+      "SearchTicketsRequest": {
+        "type": "object",
+        "description": "Which tickets to list. Sent as a body, because filters are too long for an\naddress.",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Page number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Rows per page, up to 100.",
+            "minimum": 0
+          },
+          "query": {
+            "$ref": "#/components/schemas/TicketQuery",
+            "description": "Filters and order."
+          },
+          "utc_offset_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minutes that the reader's clock is ahead of UTC. Decides what \"today\" is."
+          }
+        }
+      },
       "Seller": {
         "allOf": [
           {
@@ -13015,6 +13602,22 @@
             ],
             "format": "float",
             "description": "Fastest answer."
+          }
+        }
+      },
+      "SetTicketTagsRequest": {
+        "type": "object",
+        "description": "Every tag of a ticket from now on.",
+        "required": [
+          "tags"
+        ],
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The tags."
           }
         }
       },
@@ -13635,6 +14238,7 @@
           "priority_name",
           "priority_colour",
           "assignees",
+          "tags",
           "details",
           "created_at",
           "updated_at"
@@ -13716,6 +14320,21 @@
             ],
             "description": "Name of that location."
           },
+          "merged_into_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of that ticket."
+          },
+          "merged_into_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The ticket that goes on in place of this one, if it was merged."
+          },
           "priority_colour": {
             "$ref": "#/components/schemas/TicketColour",
             "description": "Colour of that priority."
@@ -13772,6 +14391,13 @@
           "subject": {
             "type": "string",
             "description": "What it is about, in one line."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Free labels."
           },
           "team_id": {
             "type": [
@@ -13833,6 +14459,198 @@
           }
         }
       },
+      "TicketChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Moves to another status.",
+            "required": [
+              "status_id",
+              "kind"
+            ],
+            "properties": {
+              "details": {
+                "$ref": "#/components/schemas/Details",
+                "description": "Details that the status insists on."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "status"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why, if the status insists on it."
+              },
+              "status_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The new status."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Gets another priority.",
+            "required": [
+              "priority_id",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "priority"
+                ]
+              },
+              "priority_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The new priority."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Gets another type.",
+            "required": [
+              "type_id",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "type"
+                ]
+              },
+              "type_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The new type."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Goes to another team.",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "team"
+                ]
+              },
+              "team_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "The new team. Empty for none."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Gets other people.",
+            "required": [
+              "user_ids",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "assignees"
+                ]
+              },
+              "user_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Everyone who works on it from now on."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Gets tags on top of those it has.",
+            "required": [
+              "tags",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "add_tags"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The tags."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Loses tags.",
+            "required": [
+              "tags",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "remove_tags"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The tags."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Gets other optional details. An empty value removes one.",
+            "required": [
+              "details",
+              "kind"
+            ],
+            "properties": {
+              "details": {
+                "$ref": "#/components/schemas/Details",
+                "description": "The details."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "details"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "What changes."
+      },
       "TicketColour": {
         "type": "string",
         "description": "A colour to tell statuses and priorities apart. The screens decide on the\nexact shade, so that text on it stays readable.",
@@ -13846,6 +14664,31 @@
           "red",
           "pink"
         ]
+      },
+      "TicketCondition": {
+        "type": "object",
+        "description": "One condition. A ticket has to meet all of them.",
+        "required": [
+          "field",
+          "operator"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Key of a [`TicketField`](super::TicketField)."
+          },
+          "operator": {
+            "$ref": "#/components/schemas/TicketOperator",
+            "description": "The comparison."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What to compare with, as text: ids, numbers or days. `me` stands for\nwhoever looks, `mine` for their teams and `today` for the current day."
+          }
+        }
       },
       "TicketEntry": {
         "type": "object",
@@ -13985,6 +14828,81 @@
           }
         }
       },
+      "TicketField": {
+        "type": "object",
+        "description": "Something about tickets that lists can work with.",
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "options",
+          "is_shown",
+          "can_sort",
+          "can_group"
+        ],
+        "properties": {
+          "can_group": {
+            "type": "boolean",
+            "description": "Whether tickets can be grouped by it, also as columns of the board."
+          },
+          "can_sort": {
+            "type": "boolean",
+            "description": "Whether tickets can be sorted by it."
+          },
+          "is_shown": {
+            "type": "boolean",
+            "description": "Whether it is offered. A hidden detail still works in older views."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable name, as used in filters and views."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldType",
+            "description": "What it holds."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values of a detail with choices. Empty for everything else."
+          }
+        }
+      },
+      "TicketGroup": {
+        "type": "object",
+        "description": "The tickets of one column of the board, or under one heading of the list.",
+        "required": [
+          "total",
+          "tickets"
+        ],
+        "properties": {
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            },
+            "description": "The first of them."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many there are."
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What they have in common: an id, a name or a choice. Empty for tickets\nwhere the field is empty."
+          }
+        }
+      },
       "TicketIcon": {
         "type": "string",
         "description": "A picture that stands for a type.",
@@ -14066,6 +14984,37 @@
             "description": "Kind of work."
           }
         }
+      },
+      "TicketLayout": {
+        "type": "string",
+        "description": "How tickets are laid out.",
+        "enum": [
+          "list",
+          "board"
+        ]
+      },
+      "TicketOperator": {
+        "type": "string",
+        "description": "How a field is compared. Which ones fit depends on the kind of field.",
+        "enum": [
+          "is_any_of",
+          "is_none_of",
+          "is",
+          "is_not",
+          "contains",
+          "not_contains",
+          "at_least",
+          "at_most",
+          "before",
+          "after",
+          "between",
+          "last_days",
+          "next_days",
+          "is_yes",
+          "is_no",
+          "is_empty",
+          "is_filled"
+        ]
       },
       "TicketOptions": {
         "type": "object",
@@ -14182,6 +15131,63 @@
           }
         }
       },
+      "TicketProblem": {
+        "type": "object",
+        "description": "Why a ticket stayed as it was.",
+        "required": [
+          "ticket_id",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its code. Empty if it does not exist any more."
+          },
+          "message": {
+            "type": "string",
+            "description": "The reason, in words for people."
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ticket."
+          }
+        }
+      },
+      "TicketQuery": {
+        "type": "object",
+        "description": "Filters and order of a list. This is also what a saved view keeps.",
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketCondition"
+            },
+            "description": "What a ticket has to meet, all of it."
+          },
+          "search": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Part of a code, subject, project, location, link code or circuit."
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TicketSort",
+                "description": "The order. Empty for the newest first."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "TicketSettings": {
         "allOf": [
           {
@@ -14226,6 +15232,24 @@
             "type": "string",
             "format": "uuid",
             "description": "The status of a ticket that is opened again."
+          }
+        }
+      },
+      "TicketSort": {
+        "type": "object",
+        "description": "The order of a list.",
+        "required": [
+          "field",
+          "is_descending"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Key of a [`TicketField`]."
+          },
+          "is_descending": {
+            "type": "boolean",
+            "description": "Whether the largest or latest comes first."
           }
         }
       },
@@ -14405,6 +15429,182 @@
               "format": "uuid"
             },
             "description": "The statuses it uses. Empty for all."
+          }
+        }
+      },
+      "TicketView": {
+        "type": "object",
+        "description": "A saved view.",
+        "required": [
+          "id",
+          "name",
+          "is_shared",
+          "is_pinned",
+          "settings"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "View id."
+          },
+          "is_pinned": {
+            "type": "boolean",
+            "description": "Whether the person who asks keeps it in the sidebar."
+          },
+          "is_shared": {
+            "type": "boolean",
+            "description": "Whether all staff see it. Otherwise only its owner does."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who made it. Empty for views that came with RouteDesk."
+          },
+          "owner_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their name."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/TicketViewSettings",
+            "description": "What it shows."
+          }
+        }
+      },
+      "TicketViewInput": {
+        "type": "object",
+        "description": "What a person enters for a view.",
+        "required": [
+          "name",
+          "is_shared",
+          "settings"
+        ],
+        "properties": {
+          "is_shared": {
+            "type": "boolean",
+            "description": "Whether all staff see it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/TicketViewSettings",
+            "description": "What it shows."
+          }
+        }
+      },
+      "TicketViewSettings": {
+        "type": "object",
+        "description": "Everything that a view keeps.",
+        "required": [
+          "layout",
+          "query"
+        ],
+        "properties": {
+          "board_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Key of the field that gives the board its columns. Empty for the status."
+          },
+          "card_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the fields that each card shows, in order."
+          },
+          "column_order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Values of the board's columns that were put in another order. The others\nfollow. An empty text stands for tickets without a value."
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the fields that the list shows, in order."
+          },
+          "group_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Key of the field that the list is grouped by. Empty for no groups."
+          },
+          "hidden_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Values of the board's columns that are not shown."
+          },
+          "layout": {
+            "$ref": "#/components/schemas/TicketLayout",
+            "description": "List or board."
+          },
+          "query": {
+            "$ref": "#/components/schemas/TicketQuery",
+            "description": "Filters and order."
+          }
+        }
+      },
+      "TicketsChange": {
+        "type": "object",
+        "description": "A wish to change several tickets in the same way.",
+        "required": [
+          "ticket_ids",
+          "change"
+        ],
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/TicketChange",
+            "description": "What changes."
+          },
+          "ticket_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The tickets."
+          }
+        }
+      },
+      "TicketsChanged": {
+        "type": "object",
+        "description": "What came of it. Each ticket either changes or has a problem.",
+        "required": [
+          "changed_count",
+          "problems"
+        ],
+        "properties": {
+          "changed_count": {
+            "type": "integer",
+            "description": "How many tickets changed.",
+            "minimum": 0
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketProblem"
+            },
+            "description": "Those that did not."
           }
         }
       },

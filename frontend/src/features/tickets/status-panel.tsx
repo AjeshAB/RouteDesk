@@ -5,11 +5,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Panel } from "@/components/ui/panel";
-import { isFilled } from "@/features/fields/is-filled";
 import { useRecordFields } from "@/features/fields/use-record-fields";
 import type { Ticket, TicketOptions, TicketStatus } from "@/lib/api/generated";
 
 import { ColourBadge } from "./colour-badge";
+import { missingDetails } from "./missing-details";
 import { nextStatuses } from "./next-statuses";
 import { StatusDialog } from "./status-dialog";
 import { useChangeTicketStatus } from "./use-change-ticket-status";
@@ -25,15 +25,9 @@ export function StatusPanel({ ticket, options, canEdit }: StatusPanelProps) {
   const change = useChangeTicketStatus(ticket.id);
   const [asking, setAsking] = useState<TicketStatus | null>(null);
   const type = options.types.find((item) => item.id === ticket.type_id);
-  const fields = useRecordFields("ticket", type?.hidden_fields).flatMap(
-    (group) => group.fields,
-  );
+  const fields = useRecordFields("ticket").flatMap((group) => group.fields);
   const missingFor = (status: TicketStatus) =>
-    fields.filter(
-      (field) =>
-        status.required_fields?.includes(field.key) &&
-        !isFilled(field, ticket.details),
-    );
+    missingDetails(ticket, type, status, fields);
 
   function choose(status: TicketStatus) {
     change.reset();

@@ -35,6 +35,7 @@ pub async fn list_history(
         EntityType::Isp => isps::VIEW,
         EntityType::Link => links::VIEW,
         EntityType::Ticket => tickets::VIEW,
+        EntityType::TicketView => tickets::SHARE_VIEWS,
         EntityType::TicketSetting => tickets::CONFIGURE,
         EntityType::Price => charges::VIEW,
         EntityType::Cost => charges::VIEW_COSTS,

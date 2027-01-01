@@ -1129,7 +1129,7 @@ export type EffectiveAlertRule = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
 
 /**
  * A router, modem, SIM card or other device.
@@ -1192,6 +1192,24 @@ export type ErrorBody = {
 };
 
 /**
+ * Which tickets and columns the file has.
+ */
+export type ExportTicketsRequest = {
+    /**
+     * Keys of the columns after the number and the subject.
+     */
+    columns: Array<string>;
+    /**
+     * Filters and order.
+     */
+    query: TicketQuery;
+    /**
+     * Minutes that the reader's clock is ahead of UTC, for the times in the file.
+     */
+    utc_offset_minutes?: number;
+};
+
+/**
  * Whether a detail is shown, and from when it is required.
  */
 export type FieldRule = {
@@ -1248,6 +1266,32 @@ export type ForgotPasswordRequest = {
      * Login name.
      */
     email: string;
+};
+
+/**
+ * Which tickets to put into groups, and how.
+ */
+export type GroupTicketsRequest = {
+    /**
+     * Leaves out what was done more than so many days ago.
+     */
+    done_within_days?: number | null;
+    /**
+     * Key of the field that gives the groups.
+     */
+    group_by: string;
+    /**
+     * Tickets to load for each group, up to 100.
+     */
+    per_group?: number | null;
+    /**
+     * Filters and order.
+     */
+    query: TicketQuery;
+    /**
+     * Minutes that the reader's clock is ahead of UTC. Decides what "today" is.
+     */
+    utc_offset_minutes?: number;
 };
 
 /**
@@ -2238,6 +2282,16 @@ export type Measurement = {
 };
 
 /**
+ * Where a repeated ticket goes.
+ */
+export type MergeTicketRequest = {
+    /**
+     * The ticket that goes on.
+     */
+    into_id: string;
+};
+
+/**
  * Heading a module is listed under.
  */
 export type ModuleGroup = 'overview' | 'network' | 'work' | 'finance' | 'administration';
@@ -3223,6 +3277,14 @@ export type PageTicket = {
          */
         location_name?: string | null;
         /**
+         * Code of that ticket.
+         */
+        merged_into_code?: string | null;
+        /**
+         * The ticket that goes on in place of this one, if it was merged.
+         */
+        merged_into_id?: string | null;
+        /**
          * Colour of that priority.
          */
         priority_colour: TicketColour;
@@ -3266,6 +3328,10 @@ export type PageTicket = {
          * What it is about, in one line.
          */
         subject: string;
+        /**
+         * Free labels.
+         */
+        tags: Array<string>;
         /**
          * The team that works on it.
          */
@@ -3501,6 +3567,16 @@ export type PaymentInput = {
  * How the customer paid.
  */
 export type PaymentMethod = 'bank_transfer' | 'upi' | 'cheque' | 'card' | 'cash' | 'other';
+
+/**
+ * Whether a view is in one's own sidebar.
+ */
+export type PinTicketViewRequest = {
+    /**
+     * Whether it is.
+     */
+    is_pinned: boolean;
+};
 
 /**
  * Whose state decides about the tax.
@@ -3966,6 +4042,29 @@ export type RoleSummary = {
 export type RowLocation = 'new' | 'same_file' | 'existing';
 
 /**
+ * Which tickets to list. Sent as a body, because filters are too long for an
+ * address.
+ */
+export type SearchTicketsRequest = {
+    /**
+     * Page number, starting at 1.
+     */
+    page?: number | null;
+    /**
+     * Rows per page, up to 100.
+     */
+    page_size?: number | null;
+    /**
+     * Filters and order.
+     */
+    query: TicketQuery;
+    /**
+     * Minutes that the reader's clock is ahead of UTC. Decides what "today" is.
+     */
+    utc_offset_minutes?: number;
+};
+
+/**
  * A registration under which we send invoices.
  */
 export type Seller = SellerInput & {
@@ -4073,6 +4172,16 @@ export type SeriesPoint = {
      * Fastest answer.
      */
     min_ms?: number | null;
+};
+
+/**
+ * Every tag of a ticket from now on.
+ */
+export type SetTicketTagsRequest = {
+    /**
+     * The tags.
+     */
+    tags: Array<string>;
 };
 
 /**
@@ -4532,6 +4641,14 @@ export type Ticket = {
      */
     location_name?: string | null;
     /**
+     * Code of that ticket.
+     */
+    merged_into_code?: string | null;
+    /**
+     * The ticket that goes on in place of this one, if it was merged.
+     */
+    merged_into_id?: string | null;
+    /**
      * Colour of that priority.
      */
     priority_colour: TicketColour;
@@ -4575,6 +4692,10 @@ export type Ticket = {
      * What it is about, in one line.
      */
     subject: string;
+    /**
+     * Free labels.
+     */
+    tags: Array<string>;
     /**
      * The team that works on it.
      */
@@ -4620,10 +4741,90 @@ export type TicketCandidate = {
 };
 
 /**
+ * What changes.
+ */
+export type TicketChange = {
+    /**
+     * Details that the status insists on.
+     */
+    details?: Details;
+    kind: 'status';
+    /**
+     * Why, if the status insists on it.
+     */
+    note?: string | null;
+    /**
+     * The new status.
+     */
+    status_id: string;
+} | {
+    kind: 'priority';
+    /**
+     * The new priority.
+     */
+    priority_id: string;
+} | {
+    kind: 'type';
+    /**
+     * The new type.
+     */
+    type_id: string;
+} | {
+    kind: 'team';
+    /**
+     * The new team. Empty for none.
+     */
+    team_id?: string | null;
+} | {
+    kind: 'assignees';
+    /**
+     * Everyone who works on it from now on.
+     */
+    user_ids: Array<string>;
+} | {
+    kind: 'add_tags';
+    /**
+     * The tags.
+     */
+    tags: Array<string>;
+} | {
+    kind: 'remove_tags';
+    /**
+     * The tags.
+     */
+    tags: Array<string>;
+} | {
+    /**
+     * The details.
+     */
+    details: Details;
+    kind: 'details';
+};
+
+/**
  * A colour to tell statuses and priorities apart. The screens decide on the
  * exact shade, so that text on it stays readable.
  */
 export type TicketColour = 'grey' | 'blue' | 'purple' | 'teal' | 'green' | 'amber' | 'red' | 'pink';
+
+/**
+ * One condition. A ticket has to meet all of them.
+ */
+export type TicketCondition = {
+    /**
+     * Key of a [`TicketField`](super::TicketField).
+     */
+    field: string;
+    /**
+     * The comparison.
+     */
+    operator: TicketOperator;
+    /**
+     * What to compare with, as text: ids, numbers or days. `me` stands for
+     * whoever looks, `mine` for their teams and `today` for the current day.
+     */
+    values?: Array<string>;
+};
 
 /**
  * Something that a person wrote in the timeline. Only staff see it.
@@ -4710,6 +4911,59 @@ export type TicketEntryTypeInput = {
 };
 
 /**
+ * Something about tickets that lists can work with.
+ */
+export type TicketField = {
+    /**
+     * Whether tickets can be grouped by it, also as columns of the board.
+     */
+    can_group: boolean;
+    /**
+     * Whether tickets can be sorted by it.
+     */
+    can_sort: boolean;
+    /**
+     * Whether it is offered. A hidden detail still works in older views.
+     */
+    is_shown: boolean;
+    /**
+     * Stable name, as used in filters and views.
+     */
+    key: string;
+    /**
+     * What it holds.
+     */
+    kind: FieldType;
+    /**
+     * Name shown to people.
+     */
+    label: string;
+    /**
+     * The possible values of a detail with choices. Empty for everything else.
+     */
+    options: Array<string>;
+};
+
+/**
+ * The tickets of one column of the board, or under one heading of the list.
+ */
+export type TicketGroup = {
+    /**
+     * The first of them.
+     */
+    tickets: Array<Ticket>;
+    /**
+     * How many there are.
+     */
+    total: number;
+    /**
+     * What they have in common: an id, a name or a choice. Empty for tickets
+     * where the field is empty.
+     */
+    value?: string | null;
+};
+
+/**
  * A picture that stands for a type.
  */
 export type TicketIcon = 'cable' | 'unplug' | 'receipt' | 'message' | 'wrench' | 'shield' | 'truck' | 'map_pin';
@@ -4756,6 +5010,16 @@ export type TicketInput = {
      */
     type_id: string;
 };
+
+/**
+ * How tickets are laid out.
+ */
+export type TicketLayout = 'list' | 'board';
+
+/**
+ * How a field is compared. Which ones fit depends on the kind of field.
+ */
+export type TicketOperator = 'is_any_of' | 'is_none_of' | 'is' | 'is_not' | 'contains' | 'not_contains' | 'at_least' | 'at_most' | 'before' | 'after' | 'between' | 'last_days' | 'next_days' | 'is_yes' | 'is_no' | 'is_empty' | 'is_filled';
 
 /**
  * The lists that shape tickets, including what is switched off, in order.
@@ -4830,6 +5094,39 @@ export type TicketPriorityInput = {
 };
 
 /**
+ * Why a ticket stayed as it was.
+ */
+export type TicketProblem = {
+    /**
+     * Its code. Empty if it does not exist any more.
+     */
+    code?: string | null;
+    /**
+     * The reason, in words for people.
+     */
+    message: string;
+    /**
+     * The ticket.
+     */
+    ticket_id: string;
+};
+
+/**
+ * Filters and order of a list. This is also what a saved view keeps.
+ */
+export type TicketQuery = {
+    /**
+     * What a ticket has to meet, all of it.
+     */
+    conditions?: Array<TicketCondition>;
+    /**
+     * Part of a code, subject, project, location, link code or circuit.
+     */
+    search?: string | null;
+    sort?: TicketSort | null;
+};
+
+/**
  * Settings that apply to every ticket.
  */
 export type TicketSettings = TicketSettingsInput & {
@@ -4855,6 +5152,20 @@ export type TicketSettingsInput = {
      * The status of a ticket that is opened again.
      */
     reopen_status_id: string;
+};
+
+/**
+ * The order of a list.
+ */
+export type TicketSort = {
+    /**
+     * Key of a [`TicketField`].
+     */
+    field: string;
+    /**
+     * Whether the largest or latest comes first.
+     */
+    is_descending: boolean;
 };
 
 /**
@@ -4968,6 +5279,125 @@ export type TicketTypeInput = {
      * The statuses it uses. Empty for all.
      */
     status_ids?: Array<string>;
+};
+
+/**
+ * A saved view.
+ */
+export type TicketView = {
+    /**
+     * View id.
+     */
+    id: string;
+    /**
+     * Whether the person who asks keeps it in the sidebar.
+     */
+    is_pinned: boolean;
+    /**
+     * Whether all staff see it. Otherwise only its owner does.
+     */
+    is_shared: boolean;
+    /**
+     * Its name.
+     */
+    name: string;
+    /**
+     * Who made it. Empty for views that came with RouteDesk.
+     */
+    owner_id?: string | null;
+    /**
+     * Their name.
+     */
+    owner_name?: string | null;
+    /**
+     * What it shows.
+     */
+    settings: TicketViewSettings;
+};
+
+/**
+ * What a person enters for a view.
+ */
+export type TicketViewInput = {
+    /**
+     * Whether all staff see it.
+     */
+    is_shared: boolean;
+    /**
+     * Its name.
+     */
+    name: string;
+    /**
+     * What it shows.
+     */
+    settings: TicketViewSettings;
+};
+
+/**
+ * Everything that a view keeps.
+ */
+export type TicketViewSettings = {
+    /**
+     * Key of the field that gives the board its columns. Empty for the status.
+     */
+    board_by?: string | null;
+    /**
+     * Keys of the fields that each card shows, in order.
+     */
+    card_fields?: Array<string>;
+    /**
+     * Values of the board's columns that were put in another order. The others
+     * follow. An empty text stands for tickets without a value.
+     */
+    column_order?: Array<string>;
+    /**
+     * Keys of the fields that the list shows, in order.
+     */
+    columns?: Array<string>;
+    /**
+     * Key of the field that the list is grouped by. Empty for no groups.
+     */
+    group_by?: string | null;
+    /**
+     * Values of the board's columns that are not shown.
+     */
+    hidden_columns?: Array<string>;
+    /**
+     * List or board.
+     */
+    layout: TicketLayout;
+    /**
+     * Filters and order.
+     */
+    query: TicketQuery;
+};
+
+/**
+ * A wish to change several tickets in the same way.
+ */
+export type TicketsChange = {
+    /**
+     * What changes.
+     */
+    change: TicketChange;
+    /**
+     * The tickets.
+     */
+    ticket_ids: Array<string>;
+};
+
+/**
+ * What came of it. Each ticket either changes or has a problem.
+ */
+export type TicketsChanged = {
+    /**
+     * How many tickets changed.
+     */
+    changed_count: number;
+    /**
+     * Those that did not.
+     */
+    problems: Array<TicketProblem>;
 };
 
 /**
@@ -7960,6 +8390,25 @@ export type UpdateTicketEntryTypeResponses = {
 
 export type UpdateTicketEntryTypeResponse = UpdateTicketEntryTypeResponses[keyof UpdateTicketEntryTypeResponses];
 
+export type ListTicketFieldsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-fields';
+};
+
+export type ListTicketFieldsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketFieldsError = ListTicketFieldsErrors[keyof ListTicketFieldsErrors];
+
+export type ListTicketFieldsResponses = {
+    200: Array<TicketField>;
+};
+
+export type ListTicketFieldsResponse = ListTicketFieldsResponses[keyof ListTicketFieldsResponses];
+
 export type GetTicketOptionsData = {
     body?: never;
     path?: never;
@@ -7978,6 +8427,25 @@ export type GetTicketOptionsResponses = {
 };
 
 export type GetTicketOptionsResponse = GetTicketOptionsResponses[keyof GetTicketOptionsResponses];
+
+export type ListTicketPeopleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-people';
+};
+
+export type ListTicketPeopleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketPeopleError = ListTicketPeopleErrors[keyof ListTicketPeopleErrors];
+
+export type ListTicketPeopleResponses = {
+    200: Array<TicketCandidate>;
+};
+
+export type ListTicketPeopleResponse = ListTicketPeopleResponses[keyof ListTicketPeopleResponses];
 
 export type CreateTicketPriorityData = {
     body: TicketPriorityInput;
@@ -8078,6 +8546,25 @@ export type UpdateTicketStatusResponses = {
 
 export type UpdateTicketStatusResponse = UpdateTicketStatusResponses[keyof UpdateTicketStatusResponses];
 
+export type ListTicketTagsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-tags';
+};
+
+export type ListTicketTagsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketTagsError = ListTicketTagsErrors[keyof ListTicketTagsErrors];
+
+export type ListTicketTagsResponses = {
+    200: Array<string>;
+};
+
+export type ListTicketTagsResponse = ListTicketTagsResponses[keyof ListTicketTagsResponses];
+
 export type CreateTicketTypeData = {
     body: TicketTypeInput;
     path?: never;
@@ -8118,61 +8605,106 @@ export type UpdateTicketTypeResponses = {
 
 export type UpdateTicketTypeResponse = UpdateTicketTypeResponses[keyof UpdateTicketTypeResponses];
 
-export type ListTicketsData = {
+export type ListTicketViewsData = {
     body?: never;
     path?: never;
-    query?: {
-        /**
-         * Part of a code, subject, project, location, link code or circuit.
-         */
-        search?: string;
-        /**
-         * Only tickets that are done, or only those that are not.
-         */
-        is_resolved?: boolean;
-        /**
-         * Only tickets with this status.
-         */
-        status_id?: string;
-        /**
-         * Only tickets of this type.
-         */
-        type_id?: string;
-        /**
-         * Only tickets with this priority.
-         */
-        priority_id?: string;
-        /**
-         * Only tickets of this team.
-         */
-        team_id?: string;
-        /**
-         * Only tickets that this person works on.
-         */
-        assignee_id?: string;
-        /**
-         * Page number, starting at 1.
-         */
-        page?: number;
-        /**
-         * Rows per page, up to 100.
-         */
-        page_size?: number;
-    };
-    url: '/api/tickets';
+    query?: never;
+    url: '/api/ticket-views';
 };
 
-export type ListTicketsErrors = {
+export type ListTicketViewsErrors = {
     '4XX': ErrorBody;
 };
 
-export type ListTicketsError = ListTicketsErrors[keyof ListTicketsErrors];
+export type ListTicketViewsError = ListTicketViewsErrors[keyof ListTicketViewsErrors];
 
-export type ListTicketsResponses = {
-    200: PageTicket;
+export type ListTicketViewsResponses = {
+    200: Array<TicketView>;
 };
 
-export type ListTicketsResponse = ListTicketsResponses[keyof ListTicketsResponses];
+export type ListTicketViewsResponse = ListTicketViewsResponses[keyof ListTicketViewsResponses];
+
+export type CreateTicketViewData = {
+    body: TicketViewInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-views';
+};
+
+export type CreateTicketViewErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketViewError = CreateTicketViewErrors[keyof CreateTicketViewErrors];
+
+export type CreateTicketViewResponses = {
+    201: TicketView;
+};
+
+export type CreateTicketViewResponse = CreateTicketViewResponses[keyof CreateTicketViewResponses];
+
+export type DeleteTicketViewData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-views/{id}';
+};
+
+export type DeleteTicketViewErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteTicketViewError = DeleteTicketViewErrors[keyof DeleteTicketViewErrors];
+
+export type DeleteTicketViewResponses = {
+    204: void;
+};
+
+export type DeleteTicketViewResponse = DeleteTicketViewResponses[keyof DeleteTicketViewResponses];
+
+export type UpdateTicketViewData = {
+    body: TicketViewInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-views/{id}';
+};
+
+export type UpdateTicketViewErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketViewError = UpdateTicketViewErrors[keyof UpdateTicketViewErrors];
+
+export type UpdateTicketViewResponses = {
+    200: TicketView;
+};
+
+export type UpdateTicketViewResponse = UpdateTicketViewResponses[keyof UpdateTicketViewResponses];
+
+export type PinTicketViewData = {
+    body: PinTicketViewRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-views/{id}/pin';
+};
+
+export type PinTicketViewErrors = {
+    '4XX': ErrorBody;
+};
+
+export type PinTicketViewError = PinTicketViewErrors[keyof PinTicketViewErrors];
+
+export type PinTicketViewResponses = {
+    204: void;
+};
+
+export type PinTicketViewResponse = PinTicketViewResponses[keyof PinTicketViewResponses];
 
 export type CreateTicketData = {
     body: TicketInput;
@@ -8192,6 +8724,82 @@ export type CreateTicketResponses = {
 };
 
 export type CreateTicketResponse = CreateTicketResponses[keyof CreateTicketResponses];
+
+export type ChangeTicketsData = {
+    body: TicketsChange;
+    path?: never;
+    query?: never;
+    url: '/api/tickets/changes';
+};
+
+export type ChangeTicketsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ChangeTicketsError = ChangeTicketsErrors[keyof ChangeTicketsErrors];
+
+export type ChangeTicketsResponses = {
+    200: TicketsChanged;
+};
+
+export type ChangeTicketsResponse = ChangeTicketsResponses[keyof ChangeTicketsResponses];
+
+export type ExportTicketsData = {
+    body: ExportTicketsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/tickets/export';
+};
+
+export type ExportTicketsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ExportTicketsError = ExportTicketsErrors[keyof ExportTicketsErrors];
+
+export type ExportTicketsResponses = {
+    200: Array<number>;
+};
+
+export type ExportTicketsResponse = ExportTicketsResponses[keyof ExportTicketsResponses];
+
+export type GroupTicketsData = {
+    body: GroupTicketsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/tickets/groups';
+};
+
+export type GroupTicketsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GroupTicketsError = GroupTicketsErrors[keyof GroupTicketsErrors];
+
+export type GroupTicketsResponses = {
+    200: Array<TicketGroup>;
+};
+
+export type GroupTicketsResponse = GroupTicketsResponses[keyof GroupTicketsResponses];
+
+export type SearchTicketsData = {
+    body: SearchTicketsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/tickets/search';
+};
+
+export type SearchTicketsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SearchTicketsError = SearchTicketsErrors[keyof SearchTicketsErrors];
+
+export type SearchTicketsResponses = {
+    200: PageTicket;
+};
+
+export type SearchTicketsResponse = SearchTicketsResponses[keyof SearchTicketsResponses];
 
 export type DeleteTicketData = {
     body?: never;
@@ -8319,6 +8927,27 @@ export type AddTicketEntryResponses = {
 
 export type AddTicketEntryResponse = AddTicketEntryResponses[keyof AddTicketEntryResponses];
 
+export type MergeTicketData = {
+    body: MergeTicketRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/merge';
+};
+
+export type MergeTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type MergeTicketError = MergeTicketErrors[keyof MergeTicketErrors];
+
+export type MergeTicketResponses = {
+    200: Ticket;
+};
+
+export type MergeTicketResponse = MergeTicketResponses[keyof MergeTicketResponses];
+
 export type ChangeTicketStatusData = {
     body: StatusChange;
     path: {
@@ -8339,6 +8968,27 @@ export type ChangeTicketStatusResponses = {
 };
 
 export type ChangeTicketStatusResponse = ChangeTicketStatusResponses[keyof ChangeTicketStatusResponses];
+
+export type SetTicketTagsData = {
+    body: SetTicketTagsRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/tags';
+};
+
+export type SetTicketTagsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetTicketTagsError = SetTicketTagsErrors[keyof SetTicketTagsErrors];
+
+export type SetTicketTagsResponses = {
+    200: Ticket;
+};
+
+export type SetTicketTagsResponse = SetTicketTagsResponses[keyof SetTicketTagsResponses];
 
 export type ListTicketTimelineData = {
     body?: never;

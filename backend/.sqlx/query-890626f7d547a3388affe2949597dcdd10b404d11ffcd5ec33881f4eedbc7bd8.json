@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tickets SET merged_into_id = $2 WHERE id = $1 OR merged_into_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "890626f7d547a3388affe2949597dcdd10b404d11ffcd5ec33881f4eedbc7bd8"
+}

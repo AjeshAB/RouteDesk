@@ -78,6 +78,16 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &TeamInput) -> sql
     Ok(())
 }
 
+/// Lists the ids of the teams that a person is in.
+pub async fn ids_of_user(conn: &mut PgConnection, user_id: Uuid) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT team_id FROM team_members WHERE user_id = $1",
+        user_id
+    )
+    .fetch_all(conn)
+    .await
+}
+
 /// Lists the people in a team, leads first.
 pub async fn list_members(conn: &mut PgConnection, team_id: Uuid) -> sqlx::Result<Vec<TeamMember>> {
     let rows = sqlx::query!(

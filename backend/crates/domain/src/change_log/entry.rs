@@ -34,6 +34,8 @@ pub enum EntityType {
     Ticket,
     /// A status, type, priority or other setting of the helpdesk.
     TicketSetting,
+    /// A saved view of tickets.
+    TicketView,
     /// A choice in an editable list.
     ListOption,
     /// A field of a form.
@@ -70,6 +72,7 @@ impl EntityType {
             Self::Link => "link",
             Self::Ticket => "ticket",
             Self::TicketSetting => "ticket_setting",
+            Self::TicketView => "ticket_view",
             Self::ListOption => "list_option",
             Self::Field => "field",
             Self::AlertRule => "alert_rule",

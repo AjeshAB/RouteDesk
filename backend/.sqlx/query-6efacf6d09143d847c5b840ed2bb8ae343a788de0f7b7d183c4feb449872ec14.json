@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_entries SET ticket_id = $2 WHERE ticket_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6efacf6d09143d847c5b840ed2bb8ae343a788de0f7b7d183c4feb449872ec14"
+}

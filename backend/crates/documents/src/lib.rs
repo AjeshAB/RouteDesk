@@ -8,7 +8,9 @@ mod format;
 mod invoice;
 mod pdf;
 mod site_import;
+mod ticket_export;
 
 pub use error::DocumentError;
 pub use invoice::invoice_pdf;
 pub use site_import::{read_site_import, site_import_template};
+pub use ticket_export::ticket_export;

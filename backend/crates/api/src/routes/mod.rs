@@ -28,6 +28,7 @@ mod site_imports;
 mod tax_categories;
 mod teams;
 mod ticket_settings;
+mod ticket_views;
 mod tickets;
 mod users;
 
@@ -35,6 +36,9 @@ use utoipa::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{openapi::ApiInfo, state::AppState};
+
+/// Content type of Excel files.
+const XLSX: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /// Collects every endpoint under `/api`.
 pub fn router() -> OpenApiRouter<AppState> {
@@ -67,6 +71,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(tax_categories::router())
         .merge(teams::router())
         .merge(ticket_settings::router())
+        .merge(ticket_views::router())
         .merge(tickets::router())
         .merge(users::router());
     OpenApiRouter::with_openapi(ApiInfo::openapi()).nest("/api", features)

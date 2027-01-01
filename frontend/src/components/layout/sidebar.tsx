@@ -3,9 +3,10 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/current-user-provider";
+import { PinnedViews } from "@/features/ticket-views/pinned-views";
 import { classNames } from "@/lib/class-names";
 
 import { Logo } from "./logo";
@@ -53,16 +54,20 @@ export function Sidebar() {
               {group.label}
             </span>
             {group.items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isCurrent(item.href) ? "page" : undefined}
-                onClick={() => setIsOpen(false)}
-                className="rounded-control text-ink-soft hover:bg-well aria-[current=page]:bg-ink flex min-h-11 items-center gap-3 px-3 font-medium aria-[current=page]:text-white"
-              >
-                <item.icon size={18} aria-hidden />
-                {item.label}
-              </Link>
+              <Fragment key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  onClick={() => setIsOpen(false)}
+                  className="rounded-control text-ink-soft hover:bg-well aria-[current=page]:bg-ink flex min-h-11 items-center gap-3 px-3 font-medium aria-[current=page]:text-white"
+                >
+                  <item.icon size={18} aria-hidden />
+                  {item.label}
+                </Link>
+                {item.href === "/operations/tickets" && (
+                  <PinnedViews onOpen={() => setIsOpen(false)} />
+                )}
+              </Fragment>
             ))}
           </div>
         ))}

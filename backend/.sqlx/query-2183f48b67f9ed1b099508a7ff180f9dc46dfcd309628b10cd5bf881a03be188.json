@@ -1,0 +1,96 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ticket_views.id, name, owner_id, users.full_name AS \"owner_name?\", is_shared,\n                  settings AS \"settings: Json<TicketViewSettings>\",\n                  EXISTS (SELECT 1 FROM ticket_view_pins\n                          WHERE view_id = ticket_views.id AND user_id = $1) AS \"is_pinned!\"\n           FROM ticket_views\n           LEFT JOIN users ON users.id = owner_id\n           WHERE (is_shared OR owner_id = $1) AND ($2::uuid IS NULL OR ticket_views.id = $2)\n           ORDER BY is_shared DESC, CASE WHEN is_shared THEN position END, lower(name),\n                    ticket_views.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_views",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_views",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_views",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "owner_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "is_shared",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ticket_views",
+            "name": "is_shared"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "settings: Json<TicketViewSettings>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "ticket_views",
+            "name": "settings"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_pinned!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "2183f48b67f9ed1b099508a7ff180f9dc46dfcd309628b10cd5bf881a03be188"
+}

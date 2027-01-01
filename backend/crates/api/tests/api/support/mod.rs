@@ -15,4 +15,6 @@ pub use records::{
 };
 pub use test_app::{PASSWORD, TestApp};
 pub use test_client::TestClient;
-pub use tickets::{add_ticket, status_change, ticket_details, ticket_option};
+pub use tickets::{
+    add_ticket, condition, join, search, status_change, ticket_details, ticket_option,
+};
