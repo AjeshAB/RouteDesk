@@ -1,5 +1,7 @@
 import {
+  Activity,
   Cable,
+  ChartNoAxesColumn,
   FolderKanban,
   House,
   MapPin,
@@ -57,6 +59,18 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           icon: Cable,
           permission: "links.view",
         },
+        {
+          label: "Live monitoring",
+          href: "/customer/monitoring",
+          icon: Activity,
+          permission: "monitoring.view",
+        },
+        {
+          label: "Uptime report",
+          href: "/customer/uptime",
+          icon: ChartNoAxesColumn,
+          permission: "monitoring.view",
+        },
       ],
     },
     {
@@ -110,6 +124,18 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           href: "/operations/isps",
           icon: RadioTower,
           permission: "isps.view",
+        },
+        {
+          label: "Live monitoring",
+          href: "/operations/monitoring",
+          icon: Activity,
+          permission: "monitoring.view",
+        },
+        {
+          label: "Uptime report",
+          href: "/operations/uptime",
+          icon: ChartNoAxesColumn,
+          permission: "monitoring.view",
         },
       ],
     },

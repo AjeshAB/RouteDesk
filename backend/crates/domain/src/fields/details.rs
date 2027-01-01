@@ -71,6 +71,11 @@ impl Details {
         self.0.contains_key(key)
     }
 
+    /// The value of a number. `None` if it is not filled in.
+    pub fn number(&self, key: &str) -> Option<f64> {
+        self.0.get(key).and_then(Value::as_f64)
+    }
+
     /// Puts other details on top of these. An empty one removes what was there,
     /// once the result is [`checked`](Self::checked).
     #[must_use]

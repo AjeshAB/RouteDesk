@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT is_on AS \"is_on!\", own_address AS \"own_address?\", static_ipv4 AS \"static_ipv4?\",\n                  status AS \"status!\", status_since AS \"status_since?\",\n                  last_checked_at AS \"last_checked_at?\", last_replied_at AS \"last_replied_at?\"\n           FROM link_monitoring WHERE link_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_on!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "is_on"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "own_address?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "own_address"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "static_ipv4?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "static_ipv4"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status_since?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status_since"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_checked_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "last_checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_replied_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "last_replied_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "8acabd012c03d618d62acb6d5041d6530881957c86eb67122b9449fd60a4a4e2"
+}

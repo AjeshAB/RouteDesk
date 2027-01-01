@@ -18,6 +18,7 @@ mod links;
 mod lists;
 mod locations;
 mod modules;
+mod monitoring;
 mod projects;
 mod reference;
 mod role_sets;
@@ -58,6 +59,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(links::router())
         .merge(lists::router())
         .merge(locations::router())
+        .merge(monitoring::router())
         .merge(projects::router())
         .merge(reference::router())
         .merge(sellers::router())

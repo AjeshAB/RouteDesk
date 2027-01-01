@@ -364,6 +364,11 @@ export type AlertsResponse = {
 };
 
 /**
+ * A time that analytics can cover, up to now.
+ */
+export type AnalyticsRange = 'day' | 'week' | 'month' | 'quarter' | 'year';
+
+/**
  * A file. The route sets how large it can be with `DefaultBodyLimit`.
  */
 export type ApiFile = Blob | File;
@@ -1277,6 +1282,24 @@ export type HistoryEntry = {
 };
 
 /**
+ * Average figures for an hour of the day, which show when a link is busy.
+ */
+export type HourOfDay = {
+    /**
+     * Average latency.
+     */
+    avg_ms?: number | null;
+    /**
+     * The hour where the link is, from 0 to 23.
+     */
+    hour: number;
+    /**
+     * Share of lost pings, in percent.
+     */
+    loss_percent: number;
+};
+
+/**
  * How many records an import adds.
  */
 export type ImportCounts = {
@@ -1601,6 +1624,31 @@ export type IspInput = {
 };
 
 /**
+ * When a link counts as weak or down.
+ *
+ * They come from the alert rules, also from those that are switched off, so
+ * that the status on screen and the alerts never disagree.
+ */
+export type Limits = {
+    /**
+     * Failed checks in a row until a link is down.
+     */
+    down_after: number;
+    /**
+     * Slowest average answer that is still fine.
+     */
+    latency_ms?: number | null;
+    /**
+     * Loss from which a check is bad, in percent.
+     */
+    loss_percent?: number | null;
+    /**
+     * Bad checks in a row until a link is weak, and good ones until it is not.
+     */
+    weak_after: number;
+};
+
+/**
  * A tax on a line, copied from the rates of that day.
  */
 export type LineTax = {
@@ -1705,6 +1753,67 @@ export type Link = {
 };
 
 /**
+ * Everything about the past of one link.
+ */
+export type LinkAnalytics = {
+    /**
+     * Start of the range.
+     */
+    from: string;
+    /**
+     * By hour of the day.
+     */
+    hours: Array<HourOfDay>;
+    /**
+     * Minutes that each point covers.
+     */
+    minutes_per_point: number;
+    /**
+     * Latency that 95 of 100 checks stayed below. Empty if single checks of a
+     * part of the range were removed already.
+     */
+    p95_ms?: number | null;
+    /**
+     * Changes between up, weak and down, oldest first.
+     */
+    periods: Array<StatusPeriod>;
+    /**
+     * Points for the charts, oldest first. Times without checks have none.
+     */
+    points: Array<SeriesPoint>;
+    /**
+     * Uptime that the ISP promised, in percent.
+     */
+    promised_uptime_percent?: number | null;
+    /**
+     * Time zone of the location, for the hours of the day.
+     */
+    time_zone: string;
+    /**
+     * End of the range.
+     */
+    to: string;
+    /**
+     * Figures for the whole range.
+     */
+    totals: LinkTotals;
+};
+
+/**
+ * One check in the ping log.
+ */
+export type LinkCheck = Measurement & {
+    /**
+     * Address that was pinged.
+     */
+    address: string;
+    /**
+     * When it was made.
+     */
+    checked_at: string;
+};
+
+/**
  * Details of a link. Only the ISP is required.
  */
 export type LinkInput = {
@@ -1739,6 +1848,36 @@ export type LinkInput = {
 };
 
 /**
+ * A link with its figures, for comparing links.
+ */
+export type LinkReportRow = LinkTotals & {
+    /**
+     * Readable code.
+     */
+    code: string;
+    /**
+     * Name of the provider.
+     */
+    isp_name: string;
+    /**
+     * Link id.
+     */
+    link_id: string;
+    /**
+     * Name of the location.
+     */
+    location_name: string;
+    /**
+     * Name of the project.
+     */
+    project_name: string;
+    /**
+     * Its role at the location.
+     */
+    role_name?: string | null;
+};
+
+/**
  * The way of a link so far, and where it can go from here.
  */
 export type LinkStagesResponse = {
@@ -1754,6 +1893,78 @@ export type LinkStagesResponse = {
      * Stage now.
      */
     stage: Stage;
+};
+
+/**
+ * Where a monitored link stands.
+ */
+export type LinkStatus = 'up' | 'weak' | 'down';
+
+/**
+ * Figures of a link over a range of time.
+ */
+export type LinkTotals = {
+    /**
+     * Average latency.
+     */
+    avg_ms?: number | null;
+    /**
+     * Checks made.
+     */
+    checks: number;
+    /**
+     * Seconds in which the link was down.
+     */
+    down_seconds: number;
+    /**
+     * Checks in which no ping was answered.
+     */
+    failed_checks: number;
+    /**
+     * Average jitter.
+     */
+    jitter_ms?: number | null;
+    /**
+     * The longest of them, in seconds.
+     */
+    longest_outage_seconds: number;
+    /**
+     * Share of lost pings, in percent.
+     */
+    loss_percent?: number | null;
+    /**
+     * Slowest answer.
+     */
+    max_ms?: number | null;
+    /**
+     * Fastest answer.
+     */
+    min_ms?: number | null;
+    /**
+     * Seconds that were monitored.
+     */
+    monitored_seconds: number;
+    /**
+     * Times it was down.
+     */
+    outages: number;
+    /**
+     * Pings answered.
+     */
+    received: number;
+    /**
+     * Pings sent.
+     */
+    sent: number;
+    /**
+     * Share of the monitored time in which the link was not down, in percent.
+     * Empty if it was never monitored.
+     */
+    uptime_percent?: number | null;
+    /**
+     * Seconds in which it was weak.
+     */
+    weak_seconds: number;
 };
 
 /**
@@ -1989,6 +2200,44 @@ export type LoginRequest = {
 };
 
 /**
+ * Every ping of one check, with what follows from them.
+ */
+export type Measurement = {
+    /**
+     * Average time of the answers: the latency.
+     */
+    avg_ms?: number | null;
+    /**
+     * Average difference between one answer and the next.
+     */
+    jitter_ms?: number | null;
+    /**
+     * Share of lost pings, in percent.
+     */
+    loss_percent: number;
+    /**
+     * Slowest answer.
+     */
+    max_ms?: number | null;
+    /**
+     * Fastest answer.
+     */
+    min_ms?: number | null;
+    /**
+     * Pings answered.
+     */
+    received: number;
+    /**
+     * Milliseconds until each ping was answered, in order. Empty for a lost one.
+     */
+    round_trips: Array<number | null>;
+    /**
+     * Pings sent.
+     */
+    sent: number;
+};
+
+/**
  * Heading a module is listed under.
  */
 export type ModuleGroup = 'overview' | 'network' | 'work' | 'finance' | 'administration';
@@ -2019,6 +2268,157 @@ export type ModuleResponse = {
      */
     label: string;
 };
+
+/**
+ * What people can set about the monitoring of a link.
+ */
+export type MonitorInput = {
+    /**
+     * Address to ping. Empty for the first static IP address of the link.
+     */
+    address?: string | null;
+    /**
+     * Whether it is checked at all.
+     */
+    is_on: boolean;
+};
+
+/**
+ * How many links there are of each status.
+ */
+export type MonitorSummary = {
+    /**
+     * Links that do not answer.
+     */
+    down: number;
+    /**
+     * Whether checks have stopped although there are links to check, for
+     * example because the monitoring program is not running.
+     */
+    is_stopped: boolean;
+    /**
+     * Latest check of any of them.
+     */
+    last_checked_at?: string | null;
+    /**
+     * Links that are not checked.
+     */
+    unmonitored: number;
+    /**
+     * Links that work.
+     */
+    up: number;
+    /**
+     * Links that will be checked soon for the first time.
+     */
+    waiting: number;
+    /**
+     * Links that work badly.
+     */
+    weak: number;
+};
+
+/**
+ * A link with its latest check.
+ */
+export type MonitoredLink = {
+    /**
+     * Address that is pinged. Empty if none is known.
+     */
+    address?: string | null;
+    /**
+     * Readable code, such as K-0001.
+     */
+    code: string;
+    /**
+     * Name of the provider.
+     */
+    isp_name: string;
+    /**
+     * When it was last checked.
+     */
+    last_checked_at?: string | null;
+    /**
+     * When it last answered.
+     */
+    last_replied_at?: string | null;
+    /**
+     * Link id.
+     */
+    link_id: string;
+    /**
+     * The location.
+     */
+    location_id: string;
+    /**
+     * Name of the location.
+     */
+    location_name: string;
+    /**
+     * The project.
+     */
+    project_id: string;
+    /**
+     * Name of the project.
+     */
+    project_name: string;
+    /**
+     * The latest checks, oldest first.
+     */
+    recent: Array<RecentCheck>;
+    /**
+     * Its role at the location, such as Primary.
+     */
+    role_name?: string | null;
+    /**
+     * Where it stands.
+     */
+    status: MonitoringStatus;
+    /**
+     * Since when. Empty if it is not monitored or was not checked yet.
+     */
+    status_since?: string | null;
+};
+
+/**
+ * How a link is monitored.
+ */
+export type MonitoringDetails = {
+    /**
+     * Address that is pinged. Empty if none is known.
+     */
+    address?: string | null;
+    /**
+     * Whether the link is live. Others are not checked.
+     */
+    is_live: boolean;
+    /**
+     * When it was last checked.
+     */
+    last_checked_at?: string | null;
+    /**
+     * When it last answered.
+     */
+    last_replied_at?: string | null;
+    /**
+     * When it counts as weak or down.
+     */
+    limits: Limits;
+    /**
+     * What is set.
+     */
+    settings: MonitorInput;
+    status?: LinkStatus | null;
+    /**
+     * Since when.
+     */
+    status_since?: string | null;
+};
+
+/**
+ * Status of any link, as lists show it.
+ */
+export type MonitoringStatus = 'down' | 'weak' | 'up' | 'waiting' | 'unmonitored';
 
 /**
  * Repeating charges in one currency, as an average month.
@@ -2442,6 +2842,84 @@ export type PageLink = {
 /**
  * One page of a list.
  */
+export type PageLinkCheck = {
+    /**
+     * One check in the ping log.
+     */
+    items: Array<Measurement & {
+        /**
+         * Address that was pinged.
+         */
+        address: string;
+        /**
+         * When it was made.
+         */
+        checked_at: string;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageLinkReportRow = {
+    /**
+     * A link with its figures, for comparing links.
+     */
+    items: Array<LinkTotals & {
+        /**
+         * Readable code.
+         */
+        code: string;
+        /**
+         * Name of the provider.
+         */
+        isp_name: string;
+        /**
+         * Link id.
+         */
+        link_id: string;
+        /**
+         * Name of the location.
+         */
+        location_name: string;
+        /**
+         * Name of the project.
+         */
+        project_name: string;
+        /**
+         * Its role at the location.
+         */
+        role_name?: string | null;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
 export type PageLocation = {
     /**
      * Rows on this page.
@@ -2539,6 +3017,85 @@ export type PageLocation = {
          * Name of that kind.
          */
         type_name?: string | null;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageMonitoredLink = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Address that is pinged. Empty if none is known.
+         */
+        address?: string | null;
+        /**
+         * Readable code, such as K-0001.
+         */
+        code: string;
+        /**
+         * Name of the provider.
+         */
+        isp_name: string;
+        /**
+         * When it was last checked.
+         */
+        last_checked_at?: string | null;
+        /**
+         * When it last answered.
+         */
+        last_replied_at?: string | null;
+        /**
+         * Link id.
+         */
+        link_id: string;
+        /**
+         * The location.
+         */
+        location_id: string;
+        /**
+         * Name of the location.
+         */
+        location_name: string;
+        /**
+         * The project.
+         */
+        project_id: string;
+        /**
+         * Name of the project.
+         */
+        project_name: string;
+        /**
+         * The latest checks, oldest first.
+         */
+        recent: Array<RecentCheck>;
+        /**
+         * Its role at the location, such as Primary.
+         */
+        role_name?: string | null;
+        /**
+         * Where it stands.
+         */
+        status: MonitoringStatus;
+        /**
+         * Since when. Empty if it is not monitored or was not checked yet.
+         */
+        status_since?: string | null;
     }>;
     /**
      * This page's number, starting at 1.
@@ -3113,6 +3670,24 @@ export type RateSetInput = {
 };
 
 /**
+ * A recent check in short, for the small bar next to a link.
+ */
+export type RecentCheck = {
+    /**
+     * Average time of the answers. Empty if there were none.
+     */
+    avg_ms?: number | null;
+    /**
+     * When it was made.
+     */
+    checked_at: string;
+    /**
+     * Share of lost pings, in percent.
+     */
+    loss_percent: number;
+};
+
+/**
  * Somebody who can be chosen.
  */
 export type RecipientOption = {
@@ -3247,6 +3822,11 @@ export type Region = {
      */
     name: string;
 };
+
+/**
+ * What a report puts first.
+ */
+export type ReportSort = 'uptime' | 'outages' | 'latency' | 'loss';
 
 /**
  * From when a detail has to be filled in.
@@ -3462,6 +4042,40 @@ export type SellerInput = {
 };
 
 /**
+ * One point in the charts.
+ */
+export type SeriesPoint = {
+    /**
+     * Start of the time it covers.
+     */
+    at: string;
+    /**
+     * Average latency. Empty if no ping was answered.
+     */
+    avg_ms?: number | null;
+    /**
+     * Checks in it.
+     */
+    checks: number;
+    /**
+     * Average jitter.
+     */
+    jitter_ms?: number | null;
+    /**
+     * Share of lost pings, in percent.
+     */
+    loss_percent: number;
+    /**
+     * Slowest answer.
+     */
+    max_ms?: number | null;
+    /**
+     * Fastest answer.
+     */
+    min_ms?: number | null;
+};
+
+/**
  * How the place of supply relates to the seller.
  */
 export type Situation = 'same_region' | 'same_territory' | 'other_region' | 'zero_rated';
@@ -3577,6 +4191,28 @@ export type StatusMove = {
      * The status after.
      */
     to: string;
+};
+
+/**
+ * A time in which a link had one status.
+ */
+export type StatusPeriod = {
+    /**
+     * When it ended. Empty while it lasts.
+     */
+    ended_at?: string | null;
+    /**
+     * How long it lasted, until the latest check if it still does.
+     */
+    seconds: number;
+    /**
+     * When it began, which can be before the range.
+     */
+    started_at: string;
+    /**
+     * The status.
+     */
+    status: LinkStatus;
 };
 
 /**
@@ -5934,6 +6570,66 @@ export type UpdateLinkResponses = {
 
 export type UpdateLinkResponse = UpdateLinkResponses[keyof UpdateLinkResponses];
 
+export type GetLinkAnalyticsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query: {
+        /**
+         * How far to look back.
+         */
+        range: AnalyticsRange;
+    };
+    url: '/api/links/{id}/analytics';
+};
+
+export type GetLinkAnalyticsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetLinkAnalyticsError = GetLinkAnalyticsErrors[keyof GetLinkAnalyticsErrors];
+
+export type GetLinkAnalyticsResponses = {
+    200: LinkAnalytics;
+};
+
+export type GetLinkAnalyticsResponse = GetLinkAnalyticsResponses[keyof GetLinkAnalyticsResponses];
+
+export type ListLinkChecksData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * Only checks in which a ping was lost.
+         */
+        only_losses?: boolean;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/links/{id}/checks';
+};
+
+export type ListLinkChecksErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListLinkChecksError = ListLinkChecksErrors[keyof ListLinkChecksErrors];
+
+export type ListLinkChecksResponses = {
+    200: PageLinkCheck;
+};
+
+export type ListLinkChecksResponse = ListLinkChecksResponses[keyof ListLinkChecksResponses];
+
 export type ListCredentialsData = {
     body?: never;
     path: {
@@ -6017,6 +6713,69 @@ export type CreateEquipmentResponses = {
 };
 
 export type CreateEquipmentResponse = CreateEquipmentResponses[keyof CreateEquipmentResponses];
+
+export type GetLinkMonitoringData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/monitoring';
+};
+
+export type GetLinkMonitoringErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetLinkMonitoringError = GetLinkMonitoringErrors[keyof GetLinkMonitoringErrors];
+
+export type GetLinkMonitoringResponses = {
+    200: MonitoringDetails;
+};
+
+export type GetLinkMonitoringResponse = GetLinkMonitoringResponses[keyof GetLinkMonitoringResponses];
+
+export type SetLinkMonitorData = {
+    body: MonitorInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/monitoring';
+};
+
+export type SetLinkMonitorErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetLinkMonitorError = SetLinkMonitorErrors[keyof SetLinkMonitorErrors];
+
+export type SetLinkMonitorResponses = {
+    200: MonitoringDetails;
+};
+
+export type SetLinkMonitorResponse = SetLinkMonitorResponses[keyof SetLinkMonitorResponses];
+
+export type PingLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/ping';
+};
+
+export type PingLinkErrors = {
+    '4XX': ErrorBody;
+};
+
+export type PingLinkError = PingLinkErrors[keyof PingLinkErrors];
+
+export type PingLinkResponses = {
+    200: LinkCheck;
+};
+
+export type PingLinkResponse = PingLinkResponses[keyof PingLinkResponses];
 
 export type ListLinkStagesData = {
     body?: never;
@@ -6259,6 +7018,109 @@ export type ListModulesResponses = {
 };
 
 export type ListModulesResponse = ListModulesResponses[keyof ListModulesResponses];
+
+export type ListMonitoredLinksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a code, circuit, IP address, location, project or ISP.
+         */
+        search?: string;
+        /**
+         * Only links with this status.
+         */
+        status?: MonitoringStatus;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Only links at this location.
+         */
+        location_id?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/monitoring/links';
+};
+
+export type ListMonitoredLinksErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListMonitoredLinksError = ListMonitoredLinksErrors[keyof ListMonitoredLinksErrors];
+
+export type ListMonitoredLinksResponses = {
+    200: PageMonitoredLink;
+};
+
+export type ListMonitoredLinksResponse = ListMonitoredLinksResponses[keyof ListMonitoredLinksResponses];
+
+export type ListUptimeReportData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * How far to look back.
+         */
+        range: AnalyticsRange;
+        /**
+         * What comes first.
+         */
+        sort: ReportSort;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/monitoring/report';
+};
+
+export type ListUptimeReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListUptimeReportError = ListUptimeReportErrors[keyof ListUptimeReportErrors];
+
+export type ListUptimeReportResponses = {
+    200: PageLinkReportRow;
+};
+
+export type ListUptimeReportResponse = ListUptimeReportResponses[keyof ListUptimeReportResponses];
+
+export type GetMonitorSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/monitoring/summary';
+};
+
+export type GetMonitorSummaryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetMonitorSummaryError = GetMonitorSummaryErrors[keyof GetMonitorSummaryErrors];
+
+export type GetMonitorSummaryResponses = {
+    200: MonitorSummary;
+};
+
+export type GetMonitorSummaryResponse = GetMonitorSummaryResponses[keyof GetMonitorSummaryResponses];
 
 export type DeletePaymentData = {
     body?: never;

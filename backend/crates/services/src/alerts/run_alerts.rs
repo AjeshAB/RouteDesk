@@ -2,9 +2,10 @@
 
 use std::collections::BTreeSet;
 
+use chrono::Utc;
 use domain::alerts::{
-    AlertEvent, AlertFact, AlertPause, AlertRecipients, AlertRule, NextStep, OpenAlert,
-    closest_rule, next_step,
+    AlertEvent, AlertPause, AlertRecipients, AlertRule, NewAlert, NextStep, OpenAlert,
+    closest_rule, live_alerts, next_step,
 };
 use sqlx::PgConnection;
 
@@ -31,42 +32,36 @@ pub async fn run_alerts(ctx: &AppContext) -> ServiceResult<()> {
     Ok(())
 }
 
-/// Compares the dates in the records with the alerts that are open.
+/// Compares the dates in the records and the status of links with the alerts that
+/// are open.
 async fn raise_and_close(conn: &mut PgConnection, rules: &[AlertRule]) -> ServiceResult<()> {
     let mut facts = db::alert_facts::late_installations(conn).await?;
     facts.extend(db::alert_facts::ending_dates(conn).await?);
     facts.extend(db::alert_facts::open_invoices(conn).await?);
 
-    let mut true_keys = Vec::new();
-    for fact in &facts {
-        if let Some(key) = raise(conn, rules, fact).await? {
-            true_keys.push(key);
+    let mut alerts: Vec<NewAlert> = facts
+        .iter()
+        .filter_map(|fact| {
+            let rule = closest_rule(rules, fact.event, fact.target)?;
+            fact.apply(&rule.rule)
+        })
+        .collect();
+    let links = db::live_links::list(conn).await?;
+    alerts.extend(live_alerts(&links, rules, Utc::now()));
+
+    for alert in &alerts {
+        if let Some(project_id) = alert.target.project_id {
+            db::alerts::open(conn, project_id, alert).await?;
         }
     }
-    // Other events are opened and closed by those who notice them.
+    let true_keys: Vec<_> = alerts.into_iter().map(|alert| alert.key).collect();
+    // Events that nothing reports yet have no alerts to close.
     let checked_here: Vec<_> = AlertEvent::ALL
         .into_iter()
         .filter(|event| event.info().waits_for.is_none())
         .collect();
     db::alerts::close_others(conn, &checked_here, &true_keys).await?;
     Ok(())
-}
-
-/// Raises the alert for a date, if a rule asks for it, and returns its key.
-async fn raise(
-    conn: &mut PgConnection,
-    rules: &[AlertRule],
-    fact: &AlertFact,
-) -> ServiceResult<Option<String>> {
-    let rule = closest_rule(rules, fact.event, fact.target);
-    let (Some(rule), Some(project_id)) = (rule, fact.target.project_id) else {
-        return Ok(None);
-    };
-    let Some(alert) = fact.apply(&rule.rule) else {
-        return Ok(None);
-    };
-    db::alerts::open(conn, fact, project_id, &alert).await?;
-    Ok(Some(alert.key))
 }
 
 /// Tells people about an open alert, if it is time.

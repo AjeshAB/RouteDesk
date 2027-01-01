@@ -1,7 +1,7 @@
 //! The `alerts` table, and the people who see an alert on screen.
 
 use domain::{
-    alerts::{Alert, AlertEvent, AlertFact, AlertTarget, NewAlert, OpenAlert},
+    alerts::{Alert, AlertEvent, AlertTarget, NewAlert, OpenAlert},
     shared::PageRequest,
 };
 use sqlx::PgConnection;
@@ -21,25 +21,20 @@ pub async fn try_lock(conn: &mut PgConnection) -> sqlx::Result<bool> {
 
 /// Raises an alert, unless it was raised before. One that is true again is
 /// opened again, without telling everybody anew.
-pub async fn open(
-    conn: &mut PgConnection,
-    fact: &AlertFact,
-    project_id: Uuid,
-    alert: &NewAlert,
-) -> sqlx::Result<()> {
+pub async fn open(conn: &mut PgConnection, project_id: Uuid, alert: &NewAlert) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO alerts (id, event, key, project_id, location_id, link_id, invoice_id,
                              time_zone, subject, message)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (key) DO UPDATE SET closed_at = NULL WHERE alerts.closed_at IS NOT NULL",
         Uuid::now_v7(),
-        fact.event.as_str(),
+        alert.event.as_str(),
         alert.key,
         project_id,
-        fact.target.location_id,
-        fact.target.link_id,
-        fact.invoice_id,
-        fact.time_zone,
+        alert.target.location_id,
+        alert.target.link_id,
+        alert.invoice_id,
+        alert.time_zone,
         alert.subject,
         alert.message
     )

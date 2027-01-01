@@ -1,6 +1,6 @@
 # RouteDesk backend
 
-The API, in Rust with Axum and PostgreSQL. See [docs/architecture.md](../docs/architecture.md) for how it works and [AGENTS.md](../AGENTS.md) for the rules of the code.
+The API and the monitoring program, in Rust with Axum and PostgreSQL. See [docs/architecture.md](../docs/architecture.md) for how it works and [AGENTS.md](../AGENTS.md) for the rules of the code.
 
 ## Set up
 
@@ -19,6 +19,7 @@ cargo run
 | Command | What it does |
 | --- | --- |
 | `cargo run` | Starts the API on port 8080 and applies new migrations |
+| `cargo run --bin worker` | Starts the monitoring program, which pings the links |
 | `cargo run --bin create_admin -- <email> <name>` | Creates an Admin |
 | `cargo run --bin export_openapi` | Prints the description of the API |
 | `cargo test --workspace` | Runs all tests. Needs the database, and gives each test its own copy |
@@ -37,7 +38,7 @@ crates/
     src/access/        modules, permissions and the signed-in person
     src/fields/        the optional details of every kind of record
   db/                  SQL, one file per record type
-  integrations/        email and file storage
+  integrations/        email, file storage and pings
   documents/           PDF files and the fonts for them
   services/            use cases, one file each
   api/
@@ -69,6 +70,23 @@ Files are kept in a bucket if `FILES_BUCKET` is set, and otherwise in the folder
 3. Fill in the `FILES_*` settings. Leave `FILES_ENDPOINT` empty for Amazon S3.
 4. Start the API. It writes, reads and deletes a small test object, and the log says "the bucket for files is ready" or what is wrong.
 
+## Monitoring links
+
+`cargo run --bin worker` pings each live link with a static IP address once a minute. It needs only `DATABASE_URL`, and like the API it applies new migrations. Run it next to the API and let the system restart it, for example with systemd. A second copy does no harm: only one of them checks at a time.
+
+**Where to run it.** On a server with a reliable connection. Uptime is measured from there, so it says whether a link can be reached from that server. Links without a static IP address cannot be reached this way.
+
+**Permission to ping.** The program stops at once with an error if the system does not let it send pings. On Linux, do one of these. The API needs the same for "Ping now".
+
+- Allow pings for every program: put `net.ipv4.ping_group_range = 0 2147483647` in `/etc/sysctl.d/60-ping.conf` and run `sudo sysctl --system`. Many distributions have this already.
+- Or allow it for one program: `sudo setcap cap_net_raw+ep target/release/worker`. Repeat this after each build.
+
+The firewall has to let ICMP echo requests out and the answers in.
+
+**When our own connection fails.** If a link does not answer, the program also pings the addresses in `MONITOR_REFERENCE_ADDRESSES`. If none of them answers, the server itself is offline, and the check is thrown away instead of showing every link as down.
+
+**How much it stores.** About 1,440 rows per link and day. Single checks are deleted after 30 days. Sums for each half hour and all outages are kept.
+
 ## Connecting a mail server
 
 Emails go through the `Mailer` trait in `crates/integrations/src/mail`. `LogMailer` writes them to the log. To send them for real:
@@ -82,6 +100,10 @@ Emails go through the `Mailer` trait in `crates/integrations/src/mail`. `LogMail
 **`setting DATABASE_URL is missing`**: copy `.env.example` to `.env`, and run commands from the `backend` folder.
 
 **`setting SECRETS_KEY is missing`**: run `openssl rand -hex 32` and put the result after `SECRETS_KEY=` in `.env`. Keep the same key afterwards. Passwords stored with another key cannot be read.
+
+**The worker stops with "pings are not allowed" or "permission denied"**: see [Monitoring links](#monitoring-links).
+
+**Every link is down**: the firewall of the server probably blocks pings. Try `ping 1.1.1.1` and the address of a link from there.
 
 **A changed query does not compile with "no cached data"**: start the database, or run the `prepare` command above.
 

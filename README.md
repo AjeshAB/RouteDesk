@@ -24,6 +24,8 @@ A platform for managing internet connections across many customer sites: live li
 - Importing locations and links from Excel, with a check that lists every mistake before anything is saved
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
 - Alerts for late installations, ending contracts and warranties, and unpaid invoices, with rules for the company, a project, a location or a link
+- Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
+- An uptime report that puts the worst links first, and alerts for links and locations that are down or weak
 - Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
@@ -50,6 +52,10 @@ cargo run
 cd frontend
 npm install
 npm run dev
+
+# 4. Monitoring, which pings the links (in a third terminal)
+cd backend
+cargo run --bin worker
 ```
 
 Open <http://localhost:3000> and log in with the temporary password. The API creates and updates the database tables by itself.
@@ -63,11 +69,18 @@ Open <http://localhost:3000> and log in with the temporary password. The API cre
 
 The tax settings that come with RouteDesk are a starting point, not advice. Let your accountant confirm the rates, the service codes and the state rule before the first real invoice.
 
+## Monitor your first link
+
+1. Fill in the static IPv4 address of a link, and move the link to **Live**. Nothing else is needed.
+2. Keep the monitoring program running. Within a minute the link shows up under **Live monitoring**.
+3. If it stays "Down" although it works, its router probably does not answer pings. Allow them there, or enter another address under **Uptime and pings > Settings** on the link, such as the gateway.
+4. Under **Alerts**, choose who is told when a link is down. To begin with, staff are told on screen only.
+
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| [`backend/`](backend/README.md) | API in Rust with Axum, and the database migrations |
+| [`backend/`](backend/README.md) | API and monitoring program in Rust, and the database migrations |
 | [`frontend/`](frontend/README.md) | Website in Next.js and TypeScript |
 | [`docs/architecture.md`](docs/architecture.md) | How the parts fit together, login and permissions |
 | [`docs/decisions.md`](docs/decisions.md) | Technical choices and their reasons |
@@ -80,4 +93,5 @@ The tax settings that come with RouteDesk are a starting point, not advice. Let 
 - Put a reverse proxy in front of the frontend, and do not expose the API or the frontend server directly. `TRUSTED_PROXY_HOPS` in [`backend/.env.example`](backend/.env.example) explains why.
 - Give the live site its own `SECRETS_KEY`, and keep a copy somewhere safe, apart from the database backups. Without it the stored Wi-Fi and router passwords cannot be read again.
 - Create a private bucket for uploaded files in Amazon S3 or any storage that works like it, and fill in the `FILES_*` settings. See [Keeping uploaded files](backend/README.md#keeping-uploaded-files). Back it up together with the database.
+- Run the monitoring program on a server that is always on, and let it restart by itself. See [Monitoring links](backend/README.md#monitoring-links).
 - Connect a mail server. Until then, anyone who can read the API's log can use the reset links in it.

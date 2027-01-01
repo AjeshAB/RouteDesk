@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO link_monitors (link_id, is_on, address) VALUES ($1, $2, $3::text::inet)\n         ON CONFLICT (link_id) DO UPDATE SET is_on = $2, address = $3::text::inet",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6211c799e11e29a39729e43f33571740961a63515de53fd50658f4b884a40dcb"
+}

@@ -22,6 +22,7 @@ mod links;
 mod lists;
 mod locations;
 mod modules;
+mod monitoring;
 mod password_reset;
 mod projects;
 mod role_sets;

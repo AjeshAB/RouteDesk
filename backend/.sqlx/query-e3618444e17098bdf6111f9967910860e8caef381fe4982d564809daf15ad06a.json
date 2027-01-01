@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE link_status_periods AS period\n         SET ended_at = greatest(started_at, monitor.last_checked_at)\n         FROM link_monitors AS monitor\n         WHERE monitor.link_id = period.link_id AND period.link_id = $1\n           AND period.ended_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e3618444e17098bdf6111f9967910860e8caef381fe4982d564809daf15ad06a"
+}

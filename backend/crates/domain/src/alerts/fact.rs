@@ -3,7 +3,7 @@
 use chrono::NaiveDate;
 use uuid::Uuid;
 
-use super::{AlertEvent, AlertRuleInput, AlertTarget, wording};
+use super::{AlertEvent, AlertRuleInput, AlertTarget};
 
 /// Values for the placeholders of a message. Empty where they do not apply.
 #[derive(Debug, Clone, Default)]
@@ -20,6 +20,22 @@ pub struct AlertWords {
     pub what: String,
     /// Money, with its currency.
     pub amount: String,
+}
+
+impl AlertWords {
+    /// The value of a placeholder that does not depend on the time.
+    pub(super) fn get(&self, name: &str) -> String {
+        let value = match name {
+            "project" => &self.project,
+            "location" => &self.location,
+            "link" => &self.link,
+            "isp" => &self.isp,
+            "what" => &self.what,
+            "amount" => &self.amount,
+            _ => return String::new(),
+        };
+        value.clone()
+    }
 }
 
 /// A date that somebody may have to be told about.
@@ -46,6 +62,14 @@ pub struct AlertFact {
 /// An alert that is due.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewAlert {
+    /// What happened.
+    pub event: AlertEvent,
+    /// What it is about.
+    pub target: AlertTarget,
+    /// The invoice, if it is about one.
+    pub invoice_id: Option<Uuid>,
+    /// Where it is, which decides what time it is.
+    pub time_zone: String,
     /// The same for every run that finds it.
     pub key: String,
     /// Title of the message.
@@ -70,32 +94,24 @@ impl AlertFact {
             // A message of its own for every day on the lists.
             _ => format!("{}:{}", self.key, conditions.day_reached(days_left)?),
         };
-        let info = self.event.info();
-        let fill_in = |own: &Option<String>, standard| {
-            wording::fill_in(own.as_deref().unwrap_or(standard), |name| {
-                self.word(name, days_left)
-            })
-        };
+        let (subject, message) = rule.wording(self.event, |name| self.word(name, days_left));
         Some(NewAlert {
+            event: self.event,
+            target: self.target,
+            invoice_id: self.invoice_id,
+            time_zone: self.time_zone.clone(),
             key,
-            subject: fill_in(&rule.subject, info.default_subject),
-            message: fill_in(&rule.message, info.default_message),
+            subject,
+            message,
         })
     }
 
     /// The value of a placeholder.
     fn word(&self, name: &str, days_left: i64) -> String {
-        let words = &self.words;
         match name {
-            "project" => words.project.clone(),
-            "location" => words.location.clone(),
-            "link" => words.link.clone(),
-            "isp" => words.isp.clone(),
-            "what" => words.what.clone(),
-            "amount" => words.amount.clone(),
             "date" => self.date.format("%-d %b %Y").to_string(),
             "when" => describe_distance(days_left),
-            _ => String::new(),
+            _ => self.words.get(name),
         }
     }
 }

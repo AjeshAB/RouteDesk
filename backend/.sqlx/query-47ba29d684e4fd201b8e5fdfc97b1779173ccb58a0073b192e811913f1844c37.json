@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE link_monitors\n         SET status = NULL, status_since = NULL, streak_result = NULL, streak_count = 0,\n             streak_since = NULL\n         WHERE link_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "47ba29d684e4fd201b8e5fdfc97b1779173ccb58a0073b192e811913f1844c37"
+}

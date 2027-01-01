@@ -1,4 +1,4 @@
-//! The settings shared by all backend programs.
+//! The settings of the API and its command line tools.
 
 use std::net::{Ipv4Addr, SocketAddr};
 
@@ -8,7 +8,7 @@ use super::{
 };
 use crate::security::SecretBox;
 
-/// Every setting the backend uses. `backend/.env.example` explains each one.
+/// Every setting the API uses. `backend/.env.example` explains each one.
 #[derive(Clone)]
 pub struct AppConfig {
     /// PostgreSQL connection string.
