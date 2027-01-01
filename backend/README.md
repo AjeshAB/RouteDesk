@@ -38,6 +38,7 @@ crates/
     src/fields/        the optional details of every kind of record
   db/                  SQL, one file per record type
   integrations/        email
+  documents/           PDF files and the fonts for them
   services/            use cases, one file each
   api/
     src/routes/        one folder per feature, one file per endpoint

@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import type { BillingProfile } from "@/lib/api/generated";
@@ -20,7 +21,10 @@ export function BillingProfileCard({
   return (
     <li className="border-line flex flex-wrap items-start justify-between gap-3 border-t pt-3">
       <div className="min-w-0">
-        <p className="font-semibold">{profile.legal_name}</p>
+        <p className="flex items-center gap-2 font-semibold">
+          {profile.legal_name}
+          {profile.rules.is_default && <Badge tone="brand">Default</Badge>}
+        </p>
         <p className="text-ink-muted text-sm">
           {[profile.tax_number, profile.city, profile.currency]
             .filter(Boolean)
@@ -41,7 +45,7 @@ export function BillingProfileCard({
             name={profile.legal_name}
             removal={removal}
           >
-            A profile that a location uses cannot be deleted.
+            A profile that a location or an invoice uses cannot be deleted.
           </DeleteButton>
         </div>
       )}

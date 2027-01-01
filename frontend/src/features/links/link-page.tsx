@@ -8,6 +8,7 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
+import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
 import { HistoryPanel } from "@/features/history/history-panel";
@@ -66,6 +67,7 @@ export function LinkPage({ id }: { id: string }) {
       <LinkFacts link={link} />
       {/* Customers never get passwords through the portal. */}
       {isStaff && <CredentialsPanel linkId={id} canEdit={canEdit} />}
+      <ChargesPanel owner={{ kind: "link", id }} />
       <EquipmentPanel linkId={id} canEdit={canEdit} />
       <ContactsPanel owner={{ kind: "link", id }} canEdit={canEdit} />
       <DetailsView record="link" details={link.details} />

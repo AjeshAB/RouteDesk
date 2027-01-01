@@ -1,3 +1,5 @@
+import { formatPercent } from "@/lib/format/percent";
+
 /** One field that changed, ready to read. */
 export interface FieldChange {
   label: string;
@@ -19,18 +21,36 @@ export function describeAction(action: string): string {
   return ACTIONS[action] ?? action;
 }
 
+/** Fields that hold an amount in hundredths of the currency. */
+const AMOUNTS = new Set([
+  "amount",
+  "withheld",
+  "net",
+  "tax",
+  "total",
+  "paid",
+  "credited",
+  "open",
+]);
+
 /** Writes an old or new value. */
-function describeValue(value: unknown): string {
+function describeValue(key: string, value: unknown): string {
   if (value === null || value === undefined) return "";
+  if (typeof value === "number") {
+    if (AMOUNTS.has(key)) return (value / 100).toFixed(2);
+    if (key.endsWith("_bp")) return formatPercent(value);
+  }
   if (typeof value === "boolean") return value ? "yes" : "no";
   if (Array.isArray(value)) return value.join(", ");
-  return String(value);
+  const text = String(value);
+  // Stored choices such as "bank_transfer".
+  return /^[a-z]+(_[a-z]+)+$/.test(text) ? text.replaceAll("_", " ") : text;
 }
 
 /** Turns `live_on` into "Live on", for fields that are not in the catalogue. */
 function humanise(key: string): string {
   const words = key
-    .replace(/_name$/, "")
+    .replace(/_(name|bp)$/, "")
     .replaceAll("_", " ")
     .replace(/\bisp\b/, "ISP")
     .replace(/\bid\b/, "ID")
@@ -56,8 +76,8 @@ export function describeChanges(
     const { from, to } = change as { from?: unknown; to?: unknown };
     return {
       label: owner + (labels[key] ?? humanise(key)),
-      from: describeValue(from),
-      to: describeValue(to) || "removed",
+      from: describeValue(key, from),
+      to: describeValue(key, to) || "removed",
     };
   });
 }

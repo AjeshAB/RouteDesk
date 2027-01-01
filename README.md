@@ -15,7 +15,10 @@ A platform for managing internet connections across many customer sites: live li
 - Everything about a link from the first request to its end: about 65 optional details, equipment, contacts and a stage that moves from request to live
 - Wi-Fi, router and portal passwords, encrypted, with a record of everyone who looked at one
 - ISPs with their support contacts, and a settings page for the lists that forms offer
-- A customer portal where customers see their own locations and links, without internal notes or passwords
+- Prices and ISP costs on a link, location or project, with the margin per month: once, monthly, every 3 months, yearly or any other period, with discounts
+- Invoices that are made on the day they are due, with GST, numbers without gaps, PDF download, credit notes and payments
+- Tax rates, service codes and your own companies as settings, so another country needs no new code
+- A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
 - A history of who changed what
 
@@ -43,6 +46,15 @@ npm run dev
 ```
 
 Open <http://localhost:3000> and log in with the temporary password. The API creates and updates the database tables by itself.
+
+## Send your first invoice
+
+1. Under **Settings**, add your company with its state and GST number. Without a GST number, invoices have no tax.
+2. On the project, add a billing profile with the customer's address. Fill in the state of each location, because it decides between CGST + SGST and IGST.
+3. On a link, add what the customer pays. **Upcoming invoices** on the project shows what will be invoiced and says if something is missing.
+4. The API creates drafts at start-up and then every hour. Open one under **Invoices** and issue it. To skip this step for a customer, tick "Issue invoices without asking" on the billing profile.
+
+The tax settings that come with RouteDesk are a starting point, not advice. Let your accountant confirm the rates, the service codes and the state rule before the first real invoice.
 
 ## Where things are
 

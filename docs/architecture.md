@@ -18,6 +18,7 @@ A Cargo workspace. Each crate may only use the ones below it:
 | --- | --- |
 | `api` | HTTP: routes, cookies, error format, API description |
 | `services` | Use cases: permission checks, rules, transactions |
+| `documents` | PDF files, drawn without outside services |
 | `db` | SQL, one file per record type |
 | `integrations` | Outside systems behind traits. Today: email |
 | `domain` | Rules and record types, without SQL or HTTP |
@@ -49,6 +50,28 @@ flowchart TD
 **Stages.** A link moves from *requested* through *feasibility check*, *waiting for approval*, *installation* and *network check* to *live*. `domain/src/links/stage.rs` lists every step and the permission it needs, so the person who asks for a link is not the one who approves its order. A link that works already can start as live.
 
 **Stored passwords.** Each is encrypted with AES-256-GCM, using the key in `SECRETS_KEY`, and tied to its own record so that it cannot be swapped with another. They live in a table of their own, never appear in lists or the history, and are sent only when someone with permission asks for one. That is recorded. Wi-Fi passwords have a separate permission, because more people need them.
+
+## Prices, tax and invoices
+
+```mermaid
+flowchart LR
+    Charge[Prices] --> Plan[What is due]
+    Profile[Billing profile: rules of the customer] --> Plan
+    Seller[Our company] --> Plan
+    Tax[Tax category and its rates] --> Plan
+    Plan --> Draft --> Invoice[Issued invoice] --> Payments
+    Invoice --> Credit[Credit notes]
+```
+
+- A **charge** belongs to a link, a location or a project. Its side says who pays: the customer pays us, or we pay the ISP. The two sides have separate permissions and separate histories. Customers see neither.
+- Money is stored in whole hundredths (paise), rates in hundredths of a percent.
+- `domain/src/invoices/plan.rs` works out what is due. It stores nothing, so the preview and the real run cannot differ. Repeating charges of a link run from the day it goes live to the day it is terminated.
+- A **tax category** holds sets of rates. Each set starts on a day and has taxes for four situations: same state, same union territory, another state, and no tax (special economic zone or abroad). The names and rates are data.
+- An invoice has one place of supply. Sites in two states give two invoices.
+- The API runs the billing at start-up and every hour (`api/src/billing_timer.rs`). Running it more often, or in several copies, is harmless: each project is locked while it is billed, and the database refuses two lines for the same charge and day.
+- Issuing copies names, addresses and rates into the invoice and takes the next number in the same transaction, so a failure leaves no gap. Numbers start again with each financial year.
+- An issued invoice never changes. A credit note takes back all or part of it, and can release the periods to be invoiced again.
+- Whether an invoice is paid or overdue is worked out when it is read, never stored.
 
 ## Login and sessions
 

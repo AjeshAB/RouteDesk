@@ -5,6 +5,7 @@ import {
   MapPin,
   MonitorSmartphone,
   RadioTower,
+  ReceiptText,
   Settings,
   ShieldCheck,
   Users,
@@ -56,6 +57,17 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
         },
       ],
     },
+    {
+      label: "Billing",
+      items: [
+        {
+          label: "Invoices",
+          href: "/customer/invoices",
+          icon: ReceiptText,
+          permission: "customer_invoices.view",
+        },
+      ],
+    },
   ],
   operations: [
     {
@@ -88,6 +100,17 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           href: "/operations/isps",
           icon: RadioTower,
           permission: "isps.view",
+        },
+      ],
+    },
+    {
+      label: "Finance",
+      items: [
+        {
+          label: "Invoices",
+          href: "/operations/invoices",
+          icon: ReceiptText,
+          permission: "customer_invoices.view",
         },
       ],
     },
