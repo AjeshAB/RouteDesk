@@ -28,6 +28,7 @@ Open <http://localhost:3000>. If the API is not on `http://127.0.0.1:8080`, copy
 ```
 src/
   app/                  pages only
+    (public)/           landing page, contact page and policies
     (auth)/             login and passwords
     (operations)/       operations portal
     (customer)/         customer portal
@@ -37,6 +38,7 @@ src/
   lib/api/generated/    API client. Generated, do not edit
   lib/auth/             who is signed in and what they may do
   features/demo/        sample data for the page /demo
+  features/public-site/ the public website, its animations and policies
   styles/globals.css    colours, corners and type
 ```
 

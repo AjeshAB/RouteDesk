@@ -12,6 +12,7 @@ pub mod alerts;
 pub mod auth;
 pub mod billing_profiles;
 pub mod charges;
+pub mod contact_requests;
 pub mod contacts;
 pub mod customer_tickets;
 pub mod dashboard;

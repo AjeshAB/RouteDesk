@@ -18,6 +18,7 @@
 //!   and its clock
 //! - [`email_reports`]: lists that go out by email every day, week or month
 //! - [`dashboard`]: what customers see first
+//! - [`contact_requests`]: messages from the contact form of the public website
 //! - [`search`]: one search over all of these records
 //! - [`change_log`]: what is recorded when something changes
 //! - [`shared`]: validation, paging and the common error type
@@ -26,6 +27,7 @@ pub mod access;
 pub mod alerts;
 pub mod change_log;
 pub mod charges;
+pub mod contact_requests;
 pub mod contacts;
 pub mod dashboard;
 pub mod email_reports;

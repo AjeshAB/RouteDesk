@@ -9,6 +9,9 @@
  */
 @theme {
   --font-sans: "Figtree Variable", system-ui, sans-serif;
+  /* The public website, which stands apart from the portals. */
+  --font-site: "IBM Plex Sans", system-ui, sans-serif;
+  --font-code: "IBM Plex Mono", ui-monospace, monospace;
 
   --color-ground: light-dark(#f4f8f6, #0a110e);
   --color-panel: light-dark(#ffffff, #111a16);
@@ -55,6 +58,16 @@
   --color-tag-teal-soft: light-dark(#d3eff0, #0e3a3d);
   --color-tag-pink: light-dark(#97235f, #f7a8cf);
   --color-tag-pink-soft: light-dark(#fadfec, #4b1a34);
+
+  /* A panel that stays dark in both themes, for code and the insights of the
+     public website. "accent" is emerald that reads well on it. */
+  --color-night: light-dark(#0c1512, #050a08);
+  --color-night-raised: light-dark(#17231e, #0f1a15);
+  --color-night-line: light-dark(#2a3a33, #22322b);
+  --color-on-night: light-dark(#e4f3ec, #d5ece1);
+  --color-on-night-muted: light-dark(#a9bdb4, #94aaa0);
+  --color-night-accent: light-dark(#34d399, #34d399);
+  --color-night-warn: light-dark(#f5b52e, #f5b52e);
 
   /* Laid over the page behind a dialog. */
   --color-shade: light-dark(#0c151266, #000000a6);
