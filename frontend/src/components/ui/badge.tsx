@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-type Tone = "neutral" | "brand" | "good" | "warn" | "bad";
+type Tone = "neutral" | "info" | "good" | "warn" | "bad";
 
 const TONES: Record<Tone, string> = {
   neutral: "bg-well text-ink-soft",
-  brand: "bg-brand-soft text-brand-dark",
+  info: "bg-info-soft text-info",
   good: "bg-good-soft text-good",
   warn: "bg-warn-soft text-warn",
   bad: "bg-bad-soft text-bad",

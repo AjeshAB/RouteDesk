@@ -43,7 +43,7 @@ export function Dialog({
         onClose();
       }}
       className={classNames(
-        "rounded-panel border-line bg-panel text-ink backdrop:bg-ink/40 m-auto border p-6",
+        "rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto border p-6",
         placement === "top"
           ? "mt-[8vh] w-[min(44rem,calc(100vw-2rem))]"
           : "w-[min(34rem,calc(100vw-2rem))]",

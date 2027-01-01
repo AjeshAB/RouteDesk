@@ -6,9 +6,9 @@ import { classNames } from "@/lib/class-names";
 type Look = "primary" | "secondary" | "danger" | "quiet";
 
 const LOOKS: Record<Look, string> = {
-  primary: "bg-ink text-white hover:bg-ink-soft",
+  primary: "bg-brand text-on-brand hover:bg-brand-dark",
   secondary: "border border-line bg-panel text-ink hover:bg-well",
-  danger: "bg-bad text-white hover:opacity-90",
+  danger: "bg-bad text-on-bad hover:opacity-90",
   quiet: "text-ink-soft hover:bg-well",
 };
 

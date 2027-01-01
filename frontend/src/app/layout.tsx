@@ -4,6 +4,9 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { ThemeProvider } from "@/features/theme/theme-provider";
+import { getTheme } from "@/features/theme/theme.server";
+
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -12,11 +15,18 @@ export const metadata: Metadata = {
 };
 
 /** The outermost frame of every page. */
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const theme = await getTheme();
   return (
-    <html lang="en">
+    <html lang="en" data-theme={theme}>
       <body>
-        <Providers>{children}</Providers>
+        <ThemeProvider initial={theme}>
+          <Providers>{children}</Providers>
+        </ThemeProvider>
       </body>
     </html>
   );

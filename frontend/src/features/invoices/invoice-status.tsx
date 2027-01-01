@@ -9,7 +9,7 @@ export const STATUSES: Record<
   { label: string; tone: ComponentProps<typeof Badge>["tone"] }
 > = {
   draft: { label: "Draft", tone: "neutral" },
-  unpaid: { label: "Not paid", tone: "brand" },
+  unpaid: { label: "Not paid", tone: "info" },
   part_paid: { label: "Partly paid", tone: "warn" },
   overdue: { label: "Overdue", tone: "bad" },
   paid: { label: "Paid", tone: "good" },

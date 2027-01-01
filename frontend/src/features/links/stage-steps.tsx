@@ -21,7 +21,7 @@ export function StageSteps({ stage }: { stage: Stage }) {
             className={classNames(
               "rounded-control flex min-h-11 items-center gap-2 px-3 text-sm font-medium",
               isDone && "bg-good-soft text-good",
-              isCurrent && "bg-ink text-white",
+              isCurrent && "bg-brand text-on-brand",
               !isDone && !isCurrent && "bg-well text-ink-muted",
             )}
           >

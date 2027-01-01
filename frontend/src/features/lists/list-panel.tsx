@@ -42,7 +42,7 @@ export function ListPanel({
             className="border-line flex min-h-12 flex-wrap items-center gap-2 border-t"
           >
             <span className="flex-1">{option.label}</span>
-            {option.is_single && <Badge tone="brand">One per location</Badge>}
+            {option.is_single && <Badge tone="info">One per location</Badge>}
             {!option.is_active && <Badge>Hidden</Badge>}
             {canEdit && (
               <Button
