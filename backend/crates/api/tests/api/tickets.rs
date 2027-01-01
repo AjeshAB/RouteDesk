@@ -5,8 +5,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::support::{
-    TestApp, TestClient, add_link, add_location, add_project, add_ticket, id_of, status_change,
-    ticket_details, ticket_option,
+    TestApp, TestClient, add_link, add_location, add_project, add_ticket, condition, id_of, join,
+    search, status_change, ticket_details, ticket_option,
 };
 
 /// What staff who work on tickets have.
@@ -18,20 +18,6 @@ const LEAD: [&str; 4] = [
     "tickets.edit",
     "tickets.assign",
 ];
-
-/// Puts a person in a team. Teams have tests of their own.
-async fn join(app: &TestApp, team_id: &Value, email: &str, position: &str) -> Uuid {
-    sqlx::query_scalar(
-        "INSERT INTO team_members (team_id, user_id, position)
-         SELECT $1, id, $3 FROM users WHERE email = $2 RETURNING user_id",
-    )
-    .bind(team_id.as_str().unwrap().parse::<Uuid>().unwrap())
-    .bind(email)
-    .bind(position)
-    .fetch_one(&app.pool)
-    .await
-    .unwrap()
-}
 
 async fn assign(client: &mut TestClient, ticket: Uuid, users: &[Uuid], status: u16) -> Value {
     let path = format!("/api/tickets/{ticket}/assignees");
@@ -59,7 +45,7 @@ async fn a_ticket_takes_its_place_from_the_link(pool: PgPool) {
     assert_eq!(ticket["location_name"], "Kochi");
     assert_eq!(ticket["project_name"], "Acme");
 
-    let found = admin.get("/api/tickets?search=acme").await.expect(200);
+    let found = search(&mut admin, json!({ "search": "acme" })).await;
     assert_eq!(found["total"], 1);
     for path in [
         format!("/api/links/{link}"),
@@ -106,10 +92,8 @@ async fn statuses_insist_on_notes_and_details(pool: PgPool) {
     let close = status_change(&mut admin, "Open", "Closed").await;
     let path = format!("/api/tickets/{request}/status");
     admin.post(&path, close).await.expect(200);
-    let open = admin
-        .get("/api/tickets?is_resolved=false")
-        .await
-        .expect(200);
+    let done = condition("status_group", "is_any_of", &["resolved"]);
+    let open = search(&mut admin, json!({ "conditions": [done] })).await;
     assert_eq!(open["total"], 1);
 }
 
@@ -171,8 +155,9 @@ async fn leads_assign_and_employees_take_free_tickets(pool: PgPool) {
     let path = format!("/api/tickets/{id}/candidates");
     let candidates = lead.get(&path).await.expect(200);
     assert_eq!(candidates.as_array().unwrap().len(), 2);
-    let mine = format!("/api/tickets?assignee_id={worker}");
-    assert_eq!(employee.get(&mine).await.expect(200)["total"], 1);
+    let mine = condition("assignees", "is_any_of", &["me"]);
+    let found = search(&mut employee, json!({ "conditions": [mine] })).await;
+    assert_eq!(found["total"], 1);
 
     // The sales team gets it, without the people of the first team.
     let mut body = ticket_details(&mut employee, "Link down", "No signal").await;
@@ -224,7 +209,10 @@ async fn tickets_need_their_permissions(pool: PgPool) {
     let mut customer = app.customer_of("c@example.com", &[project]).await;
     for client in [&mut stranger, &mut customer] {
         for read in [
-            "/api/tickets".to_owned(),
+            "/api/ticket-fields".to_owned(),
+            "/api/ticket-tags".to_owned(),
+            "/api/ticket-people".to_owned(),
+            "/api/ticket-views".to_owned(),
             "/api/ticket-options".to_owned(),
             path.clone(),
             format!("{path}/timeline"),
@@ -232,6 +220,11 @@ async fn tickets_need_their_permissions(pool: PgPool) {
             format!("/api/files?owner_kind=ticket&owner_id={id}"),
         ] {
             client.get(&read).await.expect(403);
+        }
+        let query = json!({ "query": {}, "group_by": "status", "columns": [] });
+        for read in ["search", "groups", "export"] {
+            let path = format!("/api/tickets/{read}");
+            client.post(&path, query.clone()).await.expect(403);
         }
     }
     for client in [&mut reader, &mut stranger, &mut customer] {
@@ -244,5 +237,14 @@ async fn tickets_need_their_permissions(pool: PgPool) {
         let note = json!({ "body": "Hello" });
         client.post(&entries, note).await.expect(403);
         assign(client, id, &[], 403).await;
+        let tags = json!({ "tags": ["VIP"] });
+        client.put(&format!("{path}/tags"), tags).await.expect(403);
+        let merge = json!({ "into_id": id });
+        client
+            .post(&format!("{path}/merge"), merge)
+            .await
+            .expect(403);
+        let many = json!({ "ticket_ids": [id], "change": { "kind": "team", "team_id": null } });
+        client.post("/api/tickets/changes", many).await.expect(403);
     }
 }

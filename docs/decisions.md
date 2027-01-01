@@ -67,3 +67,15 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **A ticket keeps its number when the prefix changes.** People have it in emails and on paper.
 
 **Employees take tickets, leads hand them out.** Nobody gets work from a colleague without their lead knowing, and a free ticket does not have to wait for a lead.
+
+**Ticket filters are the one query that is put together at run time.** Everything else is checked by SQLx when it compiles. With any field, comparison and order, that would take thousands of fixed queries. So one file builds the text from a fixed list of fields, and has tests for each kind of field.
+
+**Searching tickets is a POST.** A set of filters is a small document. In an address it would be hard to read, and limited in length.
+
+**The browser sends its distance to UTC with a search.** "Today" and "the last 7 days" mean the days of the person who looks, not those of the server.
+
+**Changing many tickets is not all or nothing.** Unlike an import, each ticket stands for itself. Forty of them should not wait for one that lacks a cause.
+
+**Closed tickets leave the board after 14 days.** Otherwise the last column would grow for ever. The list still has them.
+
+**Cards have a "Move to" list besides dragging.** It works with a keyboard, a screen reader and on a phone, where dragging across columns is hard.

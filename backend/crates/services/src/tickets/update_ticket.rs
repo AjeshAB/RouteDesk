@@ -21,9 +21,22 @@ pub async fn update_ticket(
     id: Uuid,
     input: TicketInput,
 ) -> ServiceResult<Ticket> {
+    revise_ticket(ctx, actor, id, |current| *current = input).await
+}
+
+/// Changes part of what a ticket says, starting from what it says now, while
+/// nobody else can change it.
+pub(super) async fn revise_ticket(
+    ctx: &AppContext,
+    actor: &Actor,
+    id: Uuid,
+    revise: impl FnOnce(&mut TicketInput),
+) -> ServiceResult<Ticket> {
     actor.require(tickets::EDIT)?;
     let mut tx = ctx.pool.begin().await?;
     let before = load_ticket_to_change(&mut tx, actor, id).await?;
+    let mut input = before.to_input();
+    revise(&mut input);
     let options = load_options(&mut tx).await?;
     let input = check_input(&mut tx, actor, &options, input, Some(&before)).await?;
     let status = options

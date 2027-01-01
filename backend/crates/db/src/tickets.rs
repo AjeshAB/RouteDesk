@@ -3,8 +3,7 @@
 use chrono::{DateTime, Utc};
 use domain::{
     fields::Details,
-    shared::PageRequest,
-    tickets::{Ticket, TicketFilter, TicketInput, TicketPerson},
+    tickets::{Ticket, TicketInput, TicketPerson},
 };
 use sqlx::{PgConnection, types::Json};
 use uuid::Uuid;
@@ -42,7 +41,9 @@ struct TicketRow {
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
     resolved_at: Option<DateTime<Utc>>,
-    total: i64,
+    tags: Vec<String>,
+    merged_into_id: Option<Uuid>,
+    merged_into_code: Option<String>,
 }
 
 impl TryFrom<TicketRow> for Ticket {
@@ -79,43 +80,21 @@ impl TryFrom<TicketRow> for Ticket {
             created_at: row.created_at,
             updated_at: row.updated_at,
             resolved_at: row.resolved_at,
+            tags: row.tags,
+            merged_into_id: row.merged_into_id,
+            merged_into_code: row.merged_into_code,
         })
     }
 }
 
-/// Lists tickets, newest first, and counts how many there are on all pages.
-pub async fn list(
-    conn: &mut PgConnection,
-    filter: &TicketFilter,
-    page: PageRequest,
-) -> sqlx::Result<(Vec<Ticket>, i64)> {
-    let rows = select(conn, None, filter, page).await?;
-    let total = rows.first().map_or(0, |row| row.total);
-    let tickets = rows
-        .into_iter()
-        .map(Ticket::try_from)
-        .collect::<Result<_, _>>()?;
-    Ok((tickets, total))
-}
-
 /// Loads one ticket.
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Ticket>> {
-    let page = PageRequest::new(None, None);
-    select(conn, Some(id), &TicketFilter::default(), page)
-        .await?
-        .pop()
-        .map(Ticket::try_from)
-        .transpose()
+    Ok(find_many(conn, &[id]).await?.pop())
 }
 
-/// Loads tickets that match.
-async fn select(
-    conn: &mut PgConnection,
-    id: Option<Uuid>,
-    filter: &TicketFilter,
-    page: PageRequest,
-) -> sqlx::Result<Vec<TicketRow>> {
-    sqlx::query_as!(
+/// Loads tickets in the order of their ids. Those that are gone are left out.
+pub async fn find_many(conn: &mut PgConnection, ids: &[Uuid]) -> sqlx::Result<Vec<Ticket>> {
+    let rows = sqlx::query_as!(
         TicketRow,
         r#"SELECT tickets.id, tickets.code, tickets.subject, tickets.description,
                   tickets.type_id, types.name AS type_name, types.icon AS type_icon,
@@ -137,7 +116,8 @@ async fn select(
                   tickets.details AS "details: Json<Details>",
                   creators.full_name AS "created_by_name?",
                   tickets.created_at, tickets.updated_at, tickets.resolved_at,
-                  count(*) OVER () AS "total!"
+                  tickets.tags, tickets.merged_into_id,
+                  targets.code AS "merged_into_code?"
            FROM tickets
            JOIN ticket_types AS types ON types.id = tickets.type_id
            JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id
@@ -148,33 +128,14 @@ async fn select(
            LEFT JOIN links ON links.id = tickets.link_id
            LEFT JOIN isps ON isps.id = links.isp_id
            LEFT JOIN users AS creators ON creators.id = tickets.created_by
-           WHERE ($1::uuid IS NULL OR tickets.id = $1)
-             AND ($2::text IS NULL OR strpos(
-                  lower(concat_ws(' ', tickets.code, tickets.subject, projects.name,
-                                  locations.name, links.code, links.circuit_id)), lower($2)) > 0)
-             AND ($3::boolean IS NULL OR (tickets.resolved_at IS NOT NULL) = $3)
-             AND ($4::uuid IS NULL OR tickets.status_id = $4)
-             AND ($5::uuid IS NULL OR tickets.type_id = $5)
-             AND ($6::uuid IS NULL OR tickets.priority_id = $6)
-             AND ($7::uuid IS NULL OR tickets.team_id = $7)
-             AND ($8::uuid IS NULL OR EXISTS (
-                  SELECT 1 FROM ticket_assignees
-                  WHERE ticket_id = tickets.id AND user_id = $8))
-           ORDER BY tickets.created_at DESC, tickets.id DESC
-           LIMIT $9 OFFSET $10"#,
-        id,
-        filter.search,
-        filter.is_resolved,
-        filter.status_id,
-        filter.type_id,
-        filter.priority_id,
-        filter.team_id,
-        filter.assignee_id,
-        page.limit(),
-        page.offset()
+           LEFT JOIN tickets AS targets ON targets.id = tickets.merged_into_id
+           WHERE tickets.id = ANY ($1)
+           ORDER BY array_position($1, tickets.id)"#,
+        ids
     )
     .fetch_all(conn)
-    .await
+    .await?;
+    rows.into_iter().map(Ticket::try_from).collect()
 }
 
 /// Makes others who change this ticket wait until this transaction ends.
@@ -263,7 +224,8 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &TicketInput) -> s
 }
 
 /// Stores a new status together with the details that came with it. A ticket
-/// that stays resolved keeps the time at which it was done.
+/// that stays resolved keeps the time at which it was done, and the ticket that
+/// it was merged into.
 pub async fn set_status(
     conn: &mut PgConnection,
     id: Uuid,
@@ -275,12 +237,65 @@ pub async fn set_status(
          SET status_id = $2, details = $3, updated_at = now(),
              resolved_at = CASE ticket_statuses.status_group
                  WHEN 'resolved' THEN coalesce(tickets.resolved_at, now())
+             END,
+             merged_into_id = CASE ticket_statuses.status_group
+                 WHEN 'resolved' THEN tickets.merged_into_id
              END
          FROM ticket_statuses
          WHERE tickets.id = $1 AND ticket_statuses.id = $2",
         id,
         status_id,
         Json(details) as _
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Replaces the tags of a ticket.
+pub async fn set_tags(conn: &mut PgConnection, id: Uuid, tags: &[String]) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets SET tags = $2, updated_at = now() WHERE id = $1",
+        id,
+        tags
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Lists every tag that a ticket has, by name.
+pub async fn list_tags(conn: &mut PgConnection) -> sqlx::Result<Vec<String>> {
+    sqlx::query_scalar!(
+        r#"SELECT tag AS "tag!"
+           FROM (SELECT DISTINCT unnest(tags) AS tag FROM tickets) AS used
+           ORDER BY lower(tag), tag"#
+    )
+    .fetch_all(conn)
+    .await
+}
+
+/// Notes that one ticket goes on as another, with everything that was merged
+/// into the first one before. Its notes and files move along.
+pub async fn merge(conn: &mut PgConnection, id: Uuid, into_id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets SET merged_into_id = $2 WHERE id = $1 OR merged_into_id = $1",
+        id,
+        into_id
+    )
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query!(
+        "UPDATE ticket_entries SET ticket_id = $2 WHERE ticket_id = $1",
+        id,
+        into_id
+    )
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query!(
+        "UPDATE files SET ticket_id = $2 WHERE ticket_id = $1",
+        id,
+        into_id
     )
     .execute(conn)
     .await?;

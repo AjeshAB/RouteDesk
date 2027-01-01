@@ -33,6 +33,7 @@ pub mod site_imports;
 pub mod tax_categories;
 pub mod teams;
 pub mod ticket_settings;
+pub mod ticket_views;
 pub mod tickets;
 pub mod users;
 
