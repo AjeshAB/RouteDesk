@@ -18,6 +18,7 @@ A platform for managing internet connections across many customer sites: live li
 - Prices and ISP costs on a link, location or project, with the margin per month: once, monthly, every 3 months, yearly or any other period, with discounts
 - Invoices that are made on the day they are due, with GST, numbers without gaps, PDF download, credit notes and payments
 - Tax rates, service codes and your own companies as settings, so another country needs no new code
+- Importing locations and links from Excel, with a check that lists every mistake before anything is saved
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
 - Alerts for late installations, ending contracts and warranties, and unpaid invoices, with rules for the company, a project, a location or a link
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords

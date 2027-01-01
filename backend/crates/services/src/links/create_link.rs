@@ -5,9 +5,9 @@ use db::link_stages::NewStageEvent;
 use domain::{
     access::{Actor, catalogue::links},
     change_log::{ChangeAction, Changes, EntityType},
-    links::{Link, NewLink, Stage},
-    shared::DomainError,
+    links::{Link, NewLink, Stage, check_live_on},
 };
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::shared::{check_input, explain_isp_gone, load_link, require_role_free};
@@ -19,28 +19,38 @@ use crate::{AppContext, ServiceResult, locations::load_location, shared::record_
 /// existing sites can be entered without walking through the installation.
 pub async fn create_link(ctx: &AppContext, actor: &Actor, new: NewLink) -> ServiceResult<Link> {
     actor.require(links::CREATE)?;
+    let mut tx = ctx.pool.begin().await?;
+    let created = add_link(&mut tx, actor, new).await?;
+    tx.commit().await?;
+    Ok(created)
+}
+
+/// Adds a link as part of a larger change. The caller checks the permission and
+/// owns the transaction.
+pub(crate) async fn add_link(
+    conn: &mut PgConnection,
+    actor: &Actor,
+    new: NewLink,
+) -> ServiceResult<Link> {
     let today = Utc::now().date_naive();
-    if new.live_on.is_some_and(|day| day > today) {
-        return Err(DomainError::field("live_on", "This day is in the future.").into());
-    }
+    check_live_on(new.live_on, today)?;
     let (stage, live_on, note) = if new.is_installed {
         (Stage::Live, new.live_on, Some("Already installed"))
     } else {
         (Stage::Requested, None, None)
     };
 
-    let mut tx = ctx.pool.begin().await?;
-    load_location(&mut tx, actor, new.location_id).await?;
-    db::locations::lock(&mut tx, new.location_id).await?;
-    let input = check_input(&mut tx, new.link).await?;
-    require_role_free(&mut tx, new.location_id, input.role_id, None).await?;
+    load_location(conn, actor, new.location_id).await?;
+    db::locations::lock(conn, new.location_id).await?;
+    let input = check_input(conn, new.link).await?;
+    require_role_free(conn, new.location_id, input.role_id, None).await?;
 
     let id = Uuid::now_v7();
-    db::links::insert(&mut tx, id, new.location_id, stage, live_on, &input)
+    db::links::insert(conn, id, new.location_id, stage, live_on, &input)
         .await
         .map_err(explain_isp_gone)?;
     db::link_stages::insert(
-        &mut tx,
+        conn,
         NewStageEvent {
             link_id: id,
             from: None,
@@ -51,15 +61,14 @@ pub async fn create_link(ctx: &AppContext, actor: &Actor, new: NewLink) -> Servi
         },
     )
     .await?;
-    let created = load_link(&mut tx, actor, id).await?;
+    let created = load_link(conn, actor, id).await?;
     record_change(
-        &mut tx,
+        conn,
         actor,
         (EntityType::Link, id),
         ChangeAction::Created,
         Changes::between(None, Some(&created)),
     )
     .await?;
-    tx.commit().await?;
     Ok(created)
 }

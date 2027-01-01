@@ -22,6 +22,18 @@ pub enum LocationStatus {
 }
 
 impl LocationStatus {
+    /// Every status, in order.
+    pub const ALL: [Self; 3] = [Self::Planned, Self::Active, Self::Closed];
+
+    /// Name shown to people.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Planned => "Planned",
+            Self::Active => "Active",
+            Self::Closed => "Closed",
+        }
+    }
+
     /// The stored form.
     pub fn as_str(self) -> &'static str {
         match self {
@@ -36,7 +48,7 @@ impl FromStr for LocationStatus {
     type Err = String;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        [Self::Planned, Self::Active, Self::Closed]
+        Self::ALL
             .into_iter()
             .find(|status| status.as_str() == value)
             .ok_or_else(|| format!("unknown location status {value:?}"))

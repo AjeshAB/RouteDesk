@@ -1,4 +1,4 @@
-//! PDF documents, drawn from data that the services loaded.
+//! Files: PDF documents and spreadsheets, made and read from data that the services loaded.
 //!
 //! Everything is drawn by this program itself, without a browser or an outside
 //! service, so customer data stays on our own server. The fonts are in `fonts`.
@@ -7,6 +7,8 @@ mod error;
 mod format;
 mod invoice;
 mod pdf;
+mod site_import;
 
 pub use error::DocumentError;
 pub use invoice::invoice_pdf;
+pub use site_import::{read_site_import, site_import_template};

@@ -22,6 +22,7 @@ mod reference;
 mod role_sets;
 mod roles;
 mod sellers;
+mod site_imports;
 mod tax_categories;
 mod users;
 
@@ -55,6 +56,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(projects::router())
         .merge(reference::router())
         .merge(sellers::router())
+        .merge(site_imports::router())
         .merge(tax_categories::router())
         .merge(users::router());
     OpenApiRouter::with_openapi(ApiInfo::openapi()).nest("/api", features)

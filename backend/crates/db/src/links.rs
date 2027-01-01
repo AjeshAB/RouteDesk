@@ -157,11 +157,7 @@ pub async fn is_role_taken(
     role_id: Uuid,
     except_link_id: Option<Uuid>,
 ) -> sqlx::Result<bool> {
-    let ends: Vec<String> = Stage::ALL
-        .into_iter()
-        .filter(|stage| stage.is_end())
-        .map(|stage| stage.as_str().to_owned())
-        .collect();
+    let ends = Stage::end_keys();
     sqlx::query_scalar!(
         r#"SELECT EXISTS (
                SELECT 1 FROM links

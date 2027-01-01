@@ -7,6 +7,7 @@ mod list_locations;
 mod shared;
 mod update_location;
 
+pub(crate) use create_location::add_location;
 pub use create_location::create_location;
 pub use delete_location::delete_location;
 pub use get_location::get_location;

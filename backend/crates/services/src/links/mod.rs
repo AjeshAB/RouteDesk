@@ -9,6 +9,7 @@ mod move_link;
 mod shared;
 mod update_link;
 
+pub(crate) use create_link::add_link;
 pub use create_link::create_link;
 pub use delete_link::delete_link;
 pub use get_link::get_link;

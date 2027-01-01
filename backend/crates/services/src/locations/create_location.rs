@@ -5,6 +5,7 @@ use domain::{
     change_log::{ChangeAction, Changes, EntityType},
     locations::{Location, NewLocation},
 };
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::shared::{check_input, explain_failed_write, load_location};
@@ -18,21 +19,32 @@ pub async fn create_location(
 ) -> ServiceResult<Location> {
     actor.require(locations::CREATE)?;
     let mut tx = ctx.pool.begin().await?;
-    load_project(&mut tx, actor, new.project_id).await?;
-    let input = check_input(&mut tx, new.location).await?;
+    let created = add_location(&mut tx, actor, new).await?;
+    tx.commit().await?;
+    Ok(created)
+}
+
+/// Adds a location as part of a larger change. The caller checks the permission
+/// and owns the transaction.
+pub(crate) async fn add_location(
+    conn: &mut PgConnection,
+    actor: &Actor,
+    new: NewLocation,
+) -> ServiceResult<Location> {
+    load_project(conn, actor, new.project_id).await?;
+    let input = check_input(conn, new.location).await?;
     let id = Uuid::now_v7();
-    db::locations::insert(&mut tx, id, new.project_id, &input)
+    db::locations::insert(conn, id, new.project_id, &input)
         .await
         .map_err(explain_failed_write)?;
-    let created = load_location(&mut tx, actor, id).await?;
+    let created = load_location(conn, actor, id).await?;
     record_change(
-        &mut tx,
+        conn,
         actor,
         (EntityType::Location, id),
         ChangeAction::Created,
         Changes::between(None, Some(&created)),
     )
     .await?;
-    tx.commit().await?;
     Ok(created)
 }

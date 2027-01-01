@@ -22,6 +22,11 @@ const MAX_LONG_TEXT: usize = 4000;
 pub struct Details(BTreeMap<String, Value>);
 
 impl Details {
+    /// Details that still have to be [`checked`](Self::checked).
+    pub fn from_values(values: BTreeMap<String, Value>) -> Self {
+        Self(values)
+    }
+
     /// Checks every value against its field and drops the empty ones.
     ///
     /// Problems with values are added to `validator`, so a form can show them

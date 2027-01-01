@@ -2,16 +2,15 @@
 
 use axum::{
     Router,
+    extract::DefaultBodyLimit,
     http::{HeaderValue, StatusCode, header},
     middleware::from_fn_with_state,
 };
-use tower_http::{
-    limit::RequestBodyLimitLayer, set_header::SetResponseHeaderLayer, trace::TraceLayer,
-};
+use tower_http::{set_header::SetResponseHeaderLayer, trace::TraceLayer};
 
 use crate::{error::ApiError, middleware::check_origin, routes, state::AppState};
 
-/// Plenty for JSON. File uploads will need their own limit.
+/// Plenty for JSON. Routes that take files set their own limit.
 const MAX_BODY_BYTES: usize = 256 * 1024;
 
 /// Builds the API with all endpoints and general checks.
@@ -26,7 +25,7 @@ pub fn build_router(state: AppState) -> Router {
             )
         })
         .layer(from_fn_with_state(state.clone(), check_origin))
-        .layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
+        .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         // Answers are personal, so no browser or proxy may keep them.
         .layer(SetResponseHeaderLayer::overriding(
             header::CACHE_CONTROL,

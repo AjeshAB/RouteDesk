@@ -364,6 +364,11 @@ export type AlertsResponse = {
 };
 
 /**
+ * A file. The route sets how large it can be with `DefaultBodyLimit`.
+ */
+export type ApiFile = Blob | File;
+
+/**
  * Which portals an action makes sense in.
  */
 export type Audience = 'both' | 'operations' | 'customer';
@@ -1245,6 +1250,86 @@ export type HistoryEntry = {
      * Line number.
      */
     id: number;
+};
+
+/**
+ * How many records an import adds.
+ */
+export type ImportCounts = {
+    /**
+     * New links.
+     */
+    links: number;
+    /**
+     * New locations.
+     */
+    locations: number;
+};
+
+/**
+ * The outcome of checking a file. Nothing is saved.
+ */
+export type ImportPreview = {
+    /**
+     * What would be added.
+     */
+    counts: ImportCounts;
+    /**
+     * Headers of columns that RouteDesk does not know and leaves out.
+     */
+    ignored_columns: Array<string>;
+    /**
+     * How many mistakes there are in total.
+     */
+    problem_count: number;
+    /**
+     * The first mistakes. The file can be imported only if there are none.
+     */
+    problems: Array<ImportProblem>;
+    /**
+     * What each row without mistakes does.
+     */
+    rows: Array<ImportRow>;
+};
+
+/**
+ * A mistake in a cell.
+ */
+export type ImportProblem = {
+    /**
+     * Header of the column.
+     */
+    column: string;
+    /**
+     * What is wrong and what to do.
+     */
+    message: string;
+    /**
+     * Number of the row in the spreadsheet.
+     */
+    row: number;
+};
+
+/**
+ * What one row does.
+ */
+export type ImportRow = {
+    /**
+     * The link that it adds, such as "Jio (Primary)".
+     */
+    link?: string | null;
+    /**
+     * Where that location comes from.
+     */
+    location: RowLocation;
+    /**
+     * Name of the location.
+     */
+    location_name: string;
+    /**
+     * Number of the row in the spreadsheet.
+     */
+    row: number;
 };
 
 /**
@@ -3071,6 +3156,11 @@ export type RoleSummary = {
      */
     portal: Portal;
 };
+
+/**
+ * Where the location of a row comes from.
+ */
+export type RowLocation = 'new' | 'same_file' | 'existing';
 
 /**
  * A registration under which we send invoices.
@@ -5248,6 +5338,69 @@ export type CreateDueInvoicesResponses = {
 };
 
 export type CreateDueInvoicesResponse = CreateDueInvoicesResponses[keyof CreateDueInvoicesResponses];
+
+export type ImportSitesData = {
+    body: ApiFile;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}/site-import';
+};
+
+export type ImportSitesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ImportSitesError = ImportSitesErrors[keyof ImportSitesErrors];
+
+export type ImportSitesResponses = {
+    201: ImportCounts;
+};
+
+export type ImportSitesResponse = ImportSitesResponses[keyof ImportSitesResponses];
+
+export type PreviewImportData = {
+    body: ApiFile;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}/site-import/preview';
+};
+
+export type PreviewImportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type PreviewImportError = PreviewImportErrors[keyof PreviewImportErrors];
+
+export type PreviewImportResponses = {
+    200: ImportPreview;
+};
+
+export type PreviewImportResponse = PreviewImportResponses[keyof PreviewImportResponses];
+
+export type GetImportTemplateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}/site-import/template';
+};
+
+export type GetImportTemplateErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetImportTemplateError = GetImportTemplateErrors[keyof GetImportTemplateErrors];
+
+export type GetImportTemplateResponses = {
+    200: Array<number>;
+};
+
+export type GetImportTemplateResponse = GetImportTemplateResponses[keyof GetImportTemplateResponses];
 
 export type PreviewInvoicesData = {
     body?: never;

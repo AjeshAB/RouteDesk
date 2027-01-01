@@ -50,6 +50,28 @@ impl TestClient {
 
     /// Sends a request. Pass `Value::Null` for no body.
     pub async fn send(&mut self, method: &str, path: &str, body: Value) -> TestResponse {
+        let (body, content_type) = if body.is_null() {
+            (Body::empty(), None)
+        } else {
+            (Body::from(body.to_string()), Some("application/json"))
+        };
+        self.send_body(method, path, body, content_type).await
+    }
+
+    /// Sends a file as the whole body.
+    pub async fn post_file(&mut self, path: &str, file: Vec<u8>) -> TestResponse {
+        let content_type = Some("application/octet-stream");
+        self.send_body("POST", path, Body::from(file), content_type)
+            .await
+    }
+
+    async fn send_body(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: Body,
+        content_type: Option<&str>,
+    ) -> TestResponse {
         let mut request = Request::builder()
             .method(method)
             .uri(path)
@@ -58,12 +80,9 @@ impl TestClient {
         if let Some(cookie) = &self.cookie {
             request = request.header(header::COOKIE, cookie);
         }
-        let body = if body.is_null() {
-            Body::empty()
-        } else {
-            request = request.header(header::CONTENT_TYPE, "application/json");
-            Body::from(body.to_string())
-        };
+        if let Some(content_type) = content_type {
+            request = request.header(header::CONTENT_TYPE, content_type);
+        }
 
         let response = self
             .router

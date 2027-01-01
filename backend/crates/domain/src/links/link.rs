@@ -106,6 +106,14 @@ pub struct LinkInput {
     pub details: Details,
 }
 
+/// Checks the day a link went live. It cannot be in the future.
+pub fn check_live_on(live_on: Option<NaiveDate>, today: NaiveDate) -> Result<(), DomainError> {
+    if live_on.is_some_and(|day| day > today) {
+        return Err(DomainError::field("live_on", "This day is in the future."));
+    }
+    Ok(())
+}
+
 impl LinkInput {
     /// Cleans and checks the input. `fields` are those of this kind of record.
     pub fn checked(self, fields: &RecordFields) -> Result<Self, DomainError> {

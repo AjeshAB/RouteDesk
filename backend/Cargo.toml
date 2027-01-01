@@ -21,11 +21,13 @@ aes-gcm = "0.11"
 argon2 = "0.6"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["macros"] }
+calamine = { version = "0.41", features = ["chrono"] }
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
 getrandom = "0.4"
 hex = "0.4"
 krilla = { version = "0.8", default-features = false, features = ["simple-text"] }
+rust_xlsxwriter = { version = "0.109", features = ["chrono"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
@@ -33,13 +35,14 @@ sqlx = { version = "0.9", default-features = false, features = ["macros", "migra
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
 tower = { version = "0.5", features = ["util"] }
-tower-http = { version = "0.7", features = ["trace", "limit", "set-header"] }
+tower-http = { version = "0.7", features = ["trace", "set-header"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 ttf-parser = "0.25"
 utoipa = { version = "6", features = ["axum_extras", "chrono", "uuid"] }
 utoipa-axum = "0.3"
 uuid = { version = "1", features = ["v7", "serde"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -10,6 +10,7 @@
 //! - [`charges`], [`tax`], [`sellers`], [`invoices`]: prices and billing
 //! - [`fields`]: the optional details of those records
 //! - [`lists`], [`places`]: choices offered on screen
+//! - [`site_imports`]: reading locations and links from a spreadsheet
 //! - [`change_log`]: what is recorded when something changes
 //! - [`shared`]: validation, paging and the common error type
 
@@ -30,5 +31,6 @@ pub mod roles;
 pub mod sellers;
 pub mod sessions;
 pub mod shared;
+pub mod site_imports;
 pub mod tax;
 pub mod users;

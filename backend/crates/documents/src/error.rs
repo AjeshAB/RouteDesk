@@ -8,6 +8,6 @@ pub enum DocumentError {
     #[error("a font could not be read")]
     Font,
     /// The file could not be written.
-    #[error("the PDF could not be written: {0}")]
+    #[error("the file could not be written: {0}")]
     Write(String),
 }

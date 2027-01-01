@@ -18,7 +18,7 @@ A Cargo workspace. Each crate may only use the ones below it:
 | --- | --- |
 | `api` | HTTP: routes, cookies, error format, API description |
 | `services` | Use cases: permission checks, rules, transactions |
-| `documents` | PDF files, drawn without outside services |
+| `documents` | PDF files and spreadsheets, without outside services |
 | `db` | SQL, one file per record type |
 | `integrations` | Outside systems behind traits. Today: email |
 | `domain` | Rules and record types, without SQL or HTTP |
@@ -52,6 +52,8 @@ flowchart TD
 **Stored passwords.** Each is encrypted with AES-256-GCM, using the key in `SECRETS_KEY`, and tied to its own record so that it cannot be swapped with another. They live in a table of their own, never appear in lists or the history, and are sent only when someone with permission asks for one. That is recorded. Wi-Fi passwords have a separate permission, because more people need them.
 
 **Fields without code.** Under Settings > Form fields, an administrator hides or requires a detail, or adds one. Hidden details keep their values. Custom ones are stored next to the others under `extra_<id>`. Code never reads the catalogue directly: `services/src/shared/fields.rs` loads `RecordFields`, which is the catalogue with these settings applied. A link cannot move on to a stage while a detail that is required there is missing.
+
+**Import from Excel.** A project page offers a template with a column for every shown field, so own fields and new choices are in it by themselves. Each row is a location and one of its links. `domain/src/site_imports/plan.rs` turns the rows into records by the rules of the forms and lists every mistake. Both the preview and the import use it, and the import saves everything or nothing. The browser sends the file again to import it, so no file is kept. Passwords are left out on purpose: a spreadsheet is no place for them.
 
 ## Prices, tax and invoices
 
