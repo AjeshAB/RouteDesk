@@ -2,8 +2,11 @@
 
 mod get_link_analytics;
 mod get_link_monitoring;
+mod get_monitor_filters;
 mod get_monitor_summary;
+mod link_filter_query;
 mod list_link_checks;
+mod list_link_groups;
 mod list_monitored_links;
 mod list_uptime_report;
 mod ping_link;
@@ -18,6 +21,8 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(list_monitored_links::list_monitored_links))
         .routes(routes!(get_monitor_summary::get_monitor_summary))
+        .routes(routes!(get_monitor_filters::get_monitor_filters))
+        .routes(routes!(list_link_groups::list_link_groups))
         .routes(routes!(list_uptime_report::list_uptime_report))
         .routes(routes!(
             get_link_monitoring::get_link_monitoring,

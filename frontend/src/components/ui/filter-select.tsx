@@ -11,6 +11,7 @@ interface FilterSelectProps {
   options: SelectOption[];
   value: string;
   onChange: (value: string) => void;
+  className?: string;
 }
 
 /** A drop-down list above a table that narrows it down. */
@@ -20,11 +21,12 @@ export function FilterSelect({
   options,
   value,
   onChange,
+  className = "sm:max-w-52",
 }: FilterSelectProps) {
   return (
     <Select
       aria-label={label}
-      className="sm:max-w-52"
+      className={className}
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >

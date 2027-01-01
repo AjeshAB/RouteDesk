@@ -7,7 +7,9 @@
 mod address;
 mod analytics;
 mod limits;
+mod link_group;
 mod measurement;
+mod monitor_filter;
 mod monitor_input;
 mod monitored_link;
 mod range;
@@ -22,10 +24,14 @@ pub use analytics::{
     StatusPeriod,
 };
 pub use limits::Limits;
+pub use link_group::{GroupBy, GroupSort, LinkGroup};
 pub use measurement::Measurement;
+pub use monitor_filter::{
+    FilterChoice, LiveSort, LocationChoice, MonitorFilter, MonitorFilterChoices,
+};
 pub use monitor_input::MonitorInput;
 pub use monitored_link::{
-    MonitorFilter, MonitorSummary, MonitorTarget, MonitoredLink, MonitoringDetails, RecentCheck,
+    MonitorSummary, MonitorTarget, MonitoredLink, MonitoringDetails, RecentCheck,
 };
 pub use range::AnalyticsRange;
 pub use state::{MonitorState, StateChange, Streak};

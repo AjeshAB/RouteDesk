@@ -1259,6 +1259,20 @@ export type FileInput = {
 };
 
 /**
+ * One entry of a filter.
+ */
+export type FilterChoice = {
+    /**
+     * What to show.
+     */
+    label: string;
+    /**
+     * What to filter by.
+     */
+    value: string;
+};
+
+/**
  * Whose password was forgotten.
  */
 export type ForgotPasswordRequest = {
@@ -1267,6 +1281,16 @@ export type ForgotPasswordRequest = {
      */
     email: string;
 };
+
+/**
+ * What links are grouped by.
+ */
+export type GroupBy = 'project' | 'location' | 'isp';
+
+/**
+ * Which group comes first.
+ */
+export type GroupSort = 'problems' | 'uptime' | 'outages' | 'latency' | 'loss' | 'name';
 
 /**
  * Which tickets to put into groups, and how.
@@ -1858,6 +1882,48 @@ export type LinkCheck = Measurement & {
 };
 
 /**
+ * Links that belong together: how many work now, and how well they did.
+ */
+export type LinkGroup = LinkTotals & {
+    /**
+     * Links that do not answer.
+     */
+    down: number;
+    /**
+     * The project, location or provider.
+     */
+    id: string;
+    /**
+     * Locations that the links are at.
+     */
+    locations: number;
+    /**
+     * Its name.
+     */
+    name: string;
+    /**
+     * Project of a location. Empty for other groups.
+     */
+    project_name?: string | null;
+    /**
+     * Links that are not checked.
+     */
+    unmonitored: number;
+    /**
+     * Links that work.
+     */
+    up: number;
+    /**
+     * Links that will be checked soon for the first time.
+     */
+    waiting: number;
+    /**
+     * Links that work badly.
+     */
+    weak: number;
+};
+
+/**
  * Details of a link. Only the ISP is required.
  */
 export type LinkInput = {
@@ -2069,6 +2135,11 @@ export type ListOptionInput = {
 };
 
 /**
+ * What the live view puts first.
+ */
+export type LiveSort = 'problems' | 'duration' | 'latency' | 'loss' | 'name';
+
+/**
  * A site.
  */
 export type Location = {
@@ -2164,6 +2235,24 @@ export type Location = {
      * Name of that kind.
      */
     type_name?: string | null;
+};
+
+/**
+ * A location to filter by.
+ */
+export type LocationChoice = {
+    /**
+     * The location.
+     */
+    id: string;
+    /**
+     * Its name, which is only unique within the project.
+     */
+    name: string;
+    /**
+     * Its project.
+     */
+    project_id: string;
 };
 
 /**
@@ -2321,6 +2410,37 @@ export type ModuleResponse = {
      * Name shown to people.
      */
     label: string;
+};
+
+/**
+ * What the links that a person can see may be filtered by. Lists only what at
+ * least one of them has, sorted by name.
+ */
+export type MonitorFilterChoices = {
+    /**
+     * Connection types.
+     */
+    connection_types: Array<FilterChoice>;
+    /**
+     * Providers.
+     */
+    isps: Array<FilterChoice>;
+    /**
+     * Locations of all projects.
+     */
+    locations: Array<LocationChoice>;
+    /**
+     * Projects.
+     */
+    projects: Array<FilterChoice>;
+    /**
+     * States, with values such as IN-KL.
+     */
+    regions: Array<FilterChoice>;
+    /**
+     * Roles at the location.
+     */
+    roles: Array<FilterChoice>;
 };
 
 /**
@@ -2909,6 +3029,65 @@ export type PageLinkCheck = {
          * When it was made.
          */
         checked_at: string;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageLinkGroup = {
+    /**
+     * Links that belong together: how many work now, and how well they did.
+     */
+    items: Array<LinkTotals & {
+        /**
+         * Links that do not answer.
+         */
+        down: number;
+        /**
+         * The project, location or provider.
+         */
+        id: string;
+        /**
+         * Locations that the links are at.
+         */
+        locations: number;
+        /**
+         * Its name.
+         */
+        name: string;
+        /**
+         * Project of a location. Empty for other groups.
+         */
+        project_name?: string | null;
+        /**
+         * Links that are not checked.
+         */
+        unmonitored: number;
+        /**
+         * Links that work.
+         */
+        up: number;
+        /**
+         * Links that will be checked soon for the first time.
+         */
+        waiting: number;
+        /**
+         * Links that work badly.
+         */
+        weak: number;
     }>;
     /**
      * This page's number, starting at 1.
@@ -7449,18 +7628,33 @@ export type ListModulesResponses = {
 
 export type ListModulesResponse = ListModulesResponses[keyof ListModulesResponses];
 
-export type ListMonitoredLinksData = {
+export type GetMonitorFiltersData = {
     body?: never;
     path?: never;
-    query?: {
+    query?: never;
+    url: '/api/monitoring/filters';
+};
+
+export type GetMonitorFiltersErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetMonitorFiltersError = GetMonitorFiltersErrors[keyof GetMonitorFiltersErrors];
+
+export type GetMonitorFiltersResponses = {
+    200: MonitorFilterChoices;
+};
+
+export type GetMonitorFiltersResponse = GetMonitorFiltersResponses[keyof GetMonitorFiltersResponses];
+
+export type ListLinkGroupsData = {
+    body?: never;
+    path?: never;
+    query: {
         /**
-         * Part of a code, circuit, IP address, location, project or ISP.
+         * Part of a code, circuit, IP address, location, city, project or ISP.
          */
         search?: string;
-        /**
-         * Only links with this status.
-         */
-        status?: MonitoringStatus;
         /**
          * Only links of this project.
          */
@@ -7469,6 +7663,102 @@ export type ListMonitoredLinksData = {
          * Only links at this location.
          */
         location_id?: string;
+        /**
+         * Only links of this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only links with this role.
+         */
+        role_id?: string;
+        /**
+         * Only links of this connection type.
+         */
+        connection_type_id?: string;
+        /**
+         * Only links in this state, as country and state code: IN-KL.
+         */
+        region?: string;
+        /**
+         * What links are grouped by.
+         */
+        by: GroupBy;
+        /**
+         * How far the figures look back.
+         */
+        range: AnalyticsRange;
+        /**
+         * What comes first.
+         */
+        sort: GroupSort;
+        /**
+         * Only groups that have a link with this status.
+         */
+        status?: MonitoringStatus;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/monitoring/groups';
+};
+
+export type ListLinkGroupsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListLinkGroupsError = ListLinkGroupsErrors[keyof ListLinkGroupsErrors];
+
+export type ListLinkGroupsResponses = {
+    200: PageLinkGroup;
+};
+
+export type ListLinkGroupsResponse = ListLinkGroupsResponses[keyof ListLinkGroupsResponses];
+
+export type ListMonitoredLinksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a code, circuit, IP address, location, city, project or ISP.
+         */
+        search?: string;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Only links at this location.
+         */
+        location_id?: string;
+        /**
+         * Only links of this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only links with this role.
+         */
+        role_id?: string;
+        /**
+         * Only links of this connection type.
+         */
+        connection_type_id?: string;
+        /**
+         * Only links in this state, as country and state code: IN-KL.
+         */
+        region?: string;
+        /**
+         * Only links with this status.
+         */
+        status?: MonitoringStatus;
+        /**
+         * What comes first. Problems if left out.
+         */
+        sort?: LiveSort;
         /**
          * Page number, starting at 1.
          */
@@ -7498,6 +7788,34 @@ export type ListUptimeReportData = {
     path?: never;
     query: {
         /**
+         * Part of a code, circuit, IP address, location, city, project or ISP.
+         */
+        search?: string;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Only links at this location.
+         */
+        location_id?: string;
+        /**
+         * Only links of this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only links with this role.
+         */
+        role_id?: string;
+        /**
+         * Only links of this connection type.
+         */
+        connection_type_id?: string;
+        /**
+         * Only links in this state, as country and state code: IN-KL.
+         */
+        region?: string;
+        /**
          * How far to look back.
          */
         range: AnalyticsRange;
@@ -7505,10 +7823,6 @@ export type ListUptimeReportData = {
          * What comes first.
          */
         sort: ReportSort;
-        /**
-         * Only links of this project.
-         */
-        project_id?: string;
         /**
          * Page number, starting at 1.
          */
@@ -7536,7 +7850,36 @@ export type ListUptimeReportResponse = ListUptimeReportResponses[keyof ListUptim
 export type GetMonitorSummaryData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Part of a code, circuit, IP address, location, city, project or ISP.
+         */
+        search?: string;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Only links at this location.
+         */
+        location_id?: string;
+        /**
+         * Only links of this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only links with this role.
+         */
+        role_id?: string;
+        /**
+         * Only links of this connection type.
+         */
+        connection_type_id?: string;
+        /**
+         * Only links in this state, as country and state code: IN-KL.
+         */
+        region?: string;
+    };
     url: '/api/monitoring/summary';
 };
 
