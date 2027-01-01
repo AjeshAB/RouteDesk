@@ -9,7 +9,10 @@ interface SearchInputProps {
   onChange: (value: string) => void;
 }
 
-/** A search box for a list. */
+/**
+ * A search box for a list. Put it in a row (`flex`): it grows to fill the row,
+ * and in a column it would grow tall instead.
+ */
 export function SearchInput({ label, value, onChange }: SearchInputProps) {
   return (
     <div className="relative min-w-0 flex-1 basis-64">
