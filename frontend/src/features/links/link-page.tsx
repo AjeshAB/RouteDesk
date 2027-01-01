@@ -3,16 +3,18 @@
 import { useRouter } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
-import { DeleteButton } from "@/components/ui/delete-button";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionTabs } from "@/components/ui/section-tabs";
+import { SideBySide } from "@/components/ui/side-by-side";
 import { AlertRulesPanel } from "@/features/alerts/alert-rules-panel";
 import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import { ChargesPanel } from "@/features/charges/charges-panel";
-import { ContactsPanel } from "@/features/contacts/contacts-panel";
+import { useCanSeeCharges } from "@/features/charges/use-can-see-charges";
+import { contactsAndFiles } from "@/features/contacts/contacts-and-files";
 import { DetailsView } from "@/features/fields/details-view";
-import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { LinkPaymentsPanel } from "@/features/isp-payments/link-payments-panel";
 import { CredentialsPanel } from "@/features/link-credentials/credentials-panel";
@@ -34,6 +36,10 @@ export function LinkPage({ id }: { id: string }) {
   const removal = useDeleteLink(id);
   const canEdit = useCan("links.edit");
   const canDelete = useCan("links.delete");
+  const canSeeTickets = useCan("tickets.view");
+  const canSeeCharges = useCanSeeCharges();
+  const canSeePayments = useCan("isp_payments.view");
+  const canSeeAlerts = useCan("alerts.view");
 
   if (!link) return error ? <ErrorAlert error={error} /> : <Loading />;
   const name = [link.isp_name, link.role_name].filter(Boolean).join(", ");
@@ -47,19 +53,20 @@ export function LinkPage({ id }: { id: string }) {
             <span className="self-center">
               <StageBadge stage={link.stage} />
             </span>
-            {canDelete && (
-              <DeleteButton
-                noun="link"
-                name={link.code}
-                removal={removal}
-                onDeleted={() =>
-                  router.push(`/operations/locations/${link.location_id}`)
+            <MoreMenu
+              label="More for this link"
+              deletion={
+                canDelete && {
+                  noun: "link",
+                  name: link.code,
+                  removal,
+                  onDeleted: () =>
+                    router.push(`/operations/locations/${link.location_id}`),
+                  children:
+                    "Its equipment, passwords, contacts and files are removed too. To keep them for later, terminate the link instead.",
                 }
-              >
-                Its equipment, passwords, contacts and files are removed too. To
-                keep them for later, terminate the link instead.
-              </DeleteButton>
-            )}
+              }
+            />
             {canEdit && (
               <ButtonLink look="primary" href={`/operations/links/${id}/edit`}>
                 Edit
@@ -68,20 +75,72 @@ export function LinkPage({ id }: { id: string }) {
           </>
         }
       />
-      <StagePanel linkId={id} />
-      <LinkMonitoringPanel linkId={id} />
-      <PlaceTickets place={{ kind: "link", id }} />
-      <LinkFacts link={link} />
-      {/* Customers never get passwords through the portal. */}
-      {isStaff && <CredentialsPanel linkId={id} canEdit={canEdit} />}
-      <ChargesPanel owner={{ kind: "link", id }} />
-      <LinkPaymentsPanel linkId={id} />
-      <EquipmentPanel linkId={id} canEdit={canEdit} />
-      <ContactsPanel owner={{ kind: "link", id }} canEdit={canEdit} />
-      <FilesPanel owner={{ kind: "link", id }} canEdit={canEdit} />
-      <DetailsView record="link" details={link.details} />
-      <AlertRulesPanel owner={{ kind: "link", id }} />
-      <HistoryPanel entityType="link" id={id} />
+      <SectionTabs
+        label="Parts of this link"
+        sections={[
+          {
+            key: "overview",
+            label: "Overview",
+            content: (
+              <>
+                <StagePanel linkId={id} />
+                <SideBySide>
+                  <LinkFacts link={link} />
+                  <LinkMonitoringPanel linkId={id} />
+                </SideBySide>
+              </>
+            ),
+          },
+          {
+            key: "details",
+            label: "Details",
+            // Customers see only what is filled in, which can be nothing.
+            isHidden: !isStaff && Object.keys(link.details ?? {}).length === 0,
+            content: <DetailsView record="link" details={link.details} />,
+          },
+          {
+            key: "equipment",
+            label: isStaff ? "Equipment and logins" : "Equipment",
+            content: (
+              <>
+                <EquipmentPanel linkId={id} canEdit={canEdit} />
+                {/* Customers never get passwords through the portal. */}
+                {isStaff && <CredentialsPanel linkId={id} canEdit={canEdit} />}
+              </>
+            ),
+          },
+          {
+            key: "tickets",
+            label: "Tickets",
+            isHidden: !canSeeTickets,
+            content: <PlaceTickets place={{ kind: "link", id }} />,
+          },
+          {
+            key: "billing",
+            label: "Costs",
+            isHidden: !canSeeCharges && !canSeePayments,
+            content: (
+              <>
+                <ChargesPanel owner={{ kind: "link", id }} />
+                <LinkPaymentsPanel linkId={id} />
+              </>
+            ),
+          },
+          contactsAndFiles({ owner: { kind: "link", id }, canEdit }),
+          {
+            key: "alerts",
+            label: "Alerts",
+            isHidden: !canSeeAlerts,
+            content: <AlertRulesPanel owner={{ kind: "link", id }} />,
+          },
+          {
+            key: "history",
+            label: "History",
+            isHidden: !isStaff,
+            content: <HistoryPanel entityType="link" id={id} />,
+          },
+        ]}
+      />
     </>
   );
 }

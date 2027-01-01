@@ -50,19 +50,14 @@ export function TeamMembersPanel({ team }: { team: Team }) {
             className="max-w-40"
             disabled={setMember.isPending}
             value={member.position}
-            onChange={(event) =>
+            onChange={(position) =>
               setMember.mutate({
                 userId: member.user_id,
-                position: event.target.value as TeamPosition,
+                position: position as TeamPosition,
               })
             }
-          >
-            {POSITION_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
+            options={POSITION_OPTIONS}
+          />
         ) : (
           <Badge tone={member.position === "lead" ? "info" : "neutral"}>
             {POSITION_LABELS[member.position]}

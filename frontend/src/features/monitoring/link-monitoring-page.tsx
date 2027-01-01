@@ -8,12 +8,13 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { SectionTabs, type Section } from "@/components/ui/section-tabs";
 import { useCan } from "@/features/auth/current-user-provider";
 import { usePortalPath } from "@/features/auth/use-portal-path";
 import { useLink } from "@/features/links/use-link";
 import type { AnalyticsRange } from "@/lib/api/generated";
 
-import { LinkAnalyticsView } from "./link-analytics-view";
+import { LinkAnalyticsView, type AnalyticsPart } from "./link-analytics-view";
 import { MonitorDialog } from "./monitor-dialog";
 import { MonitoringFacts } from "./monitoring-facts";
 import { PingButton } from "./ping-button";
@@ -35,6 +36,26 @@ export function LinkMonitoringPage({ id }: { id: string }) {
     return problem ? <ErrorAlert error={problem} /> : <Loading />;
   }
   const { isp_name, role_name, code, location_name } = link.data;
+  const part = (key: AnalyticsPart, label: string): Section => ({
+    key,
+    label,
+    content: (
+      <>
+        <ChoiceTabs
+          label="Time"
+          options={RANGES}
+          value={range}
+          onChange={setRange}
+        />
+        <LinkAnalyticsView
+          linkId={id}
+          range={range}
+          limits={monitoring.limits}
+          part={key}
+        />
+      </>
+    ),
+  });
   return (
     <>
       <PageHeader
@@ -53,14 +74,19 @@ export function LinkMonitoringPage({ id }: { id: string }) {
       <Panel title="Right now">
         <MonitoringFacts monitoring={monitoring} />
       </Panel>
-      <ChoiceTabs
-        label="Time"
-        options={RANGES}
-        value={range}
-        onChange={setRange}
+      <SectionTabs
+        label="Figures of this link"
+        sections={[
+          part("availability", "Uptime and outages"),
+          part("charts", "Latency and loss"),
+          part("hours", "Busiest hours"),
+          {
+            key: "pings",
+            label: "Ping log",
+            content: <PingLog linkId={id} />,
+          },
+        ]}
       />
-      <LinkAnalyticsView linkId={id} range={range} limits={monitoring.limits} />
-      <PingLog linkId={id} />
       {isEditing && (
         <MonitorDialog
           linkId={id}

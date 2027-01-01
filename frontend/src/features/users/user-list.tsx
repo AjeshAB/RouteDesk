@@ -117,25 +117,24 @@ export function UserList() {
           aria-label="Role"
           className="sm:max-w-52"
           value={roleId}
-          onChange={(event) => filter(setRoleId)(event.target.value)}
-        >
-          <option value="">All roles</option>
-          {roles.data?.map((role) => (
-            <option key={role.id} value={role.id}>
-              {role.name}
-            </option>
-          ))}
-        </Select>
+          onChange={filter(setRoleId)}
+          emptyLabel="All roles"
+          options={(roles.data ?? []).map((role) => ({
+            value: role.id,
+            label: role.name,
+          }))}
+        />
         <Select
           aria-label="Status"
           className="sm:max-w-44"
           value={status}
-          onChange={(event) => filter(setStatus)(event.target.value)}
-        >
-          <option value="">Any status</option>
-          <option value="active">Active</option>
-          <option value="deactivated">Deactivated</option>
-        </Select>
+          onChange={filter(setStatus)}
+          emptyLabel="Any status"
+          options={[
+            { value: "active", label: "Active" },
+            { value: "deactivated", label: "Deactivated" },
+          ]}
+        />
       </div>
       {users.isPending && <Loading />}
       <ErrorAlert error={users.error} />

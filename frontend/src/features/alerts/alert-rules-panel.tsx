@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -18,10 +17,8 @@ import { useAlertPauses } from "./use-alert-pauses";
 import { useAlertRules } from "./use-alert-rules";
 
 /**
- * Who is told about what for a record, and its pauses.
- *
- * The company's list is open. On other pages it is folded up, because most
- * records follow the rules further up.
+ * Who is told about what for a record, and its pauses. Most records follow the
+ * rules further up.
  */
 export function AlertRulesPanel({ owner }: { owner: AlertOwner }) {
   const canView = useCan("alerts.view");
@@ -42,7 +39,9 @@ function AlertRules({ owner }: { owner: AlertOwner }) {
       description={
         isCompany
           ? "A project, location or link can have rules of its own, which then count instead."
-          : undefined
+          : own?.length
+            ? `${plural(own.length, "own rule")}. The others come from further up.`
+            : "All rules come from further up. A rule that you edit here becomes an own one."
       }
       actions={
         canEdit && (
@@ -56,27 +55,11 @@ function AlertRules({ owner }: { owner: AlertOwner }) {
       ))}
       {rules.isPending && <Loading />}
       {rules.data && (
-        <details open={isCompany || undefined} className="group">
-          <summary className="flex min-h-11 items-center gap-3 font-medium">
-            <ChevronDown
-              size={18}
-              aria-hidden
-              className="text-ink-muted shrink-0 -rotate-90 transition-transform group-open:rotate-0"
-            />
-            {isCompany || !own?.length
-              ? "Who is told about what"
-              : `Who is told about what (${plural(own.length, "own rule")})`}
-          </summary>
-          <ul>
-            {rules.data.map((rule) => (
-              <AlertRuleRow
-                key={rule.event.event}
-                owner={owner}
-                current={rule}
-              />
-            ))}
-          </ul>
-        </details>
+        <ul>
+          {rules.data.map((rule) => (
+            <AlertRuleRow key={rule.event.event} owner={owner} current={rule} />
+          ))}
+        </ul>
       )}
       {isPausing && (
         <AlertPauseDialog owner={owner} onClose={() => setIsPausing(false)} />

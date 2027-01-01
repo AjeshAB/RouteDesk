@@ -1,11 +1,11 @@
 "use client";
 
-import { Pin, PinOff } from "lucide-react";
+import { Copy, Pencil, Pin, PinOff } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { DeleteButton } from "@/components/ui/delete-button";
 import { ErrorAlert } from "@/components/ui/error-alert";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import type { TicketView } from "@/lib/api/generated";
 
@@ -40,7 +40,6 @@ export function ViewActions({
   const removal = useDeleteTicketView(view.id);
   const [dialog, setDialog] = useState<"new" | "edit" | null>(null);
   const canChange = view.is_shared ? canShare : view.owner_id === me;
-  const PinIcon = view.is_pinned ? PinOff : Pin;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -64,29 +63,41 @@ export function ViewActions({
             <Button onClick={() => onOpen(view.id)}>Undo changes</Button>
           </>
         )}
-        <Button onClick={() => setDialog("new")}>Save as new view</Button>
-        <Button
-          isBusy={pin.isPending}
-          onClick={() => pin.mutate(!view.is_pinned)}
-        >
-          <PinIcon size={16} aria-hidden />
-          {view.is_pinned ? "Take out of menu" : "Pin to menu"}
-        </Button>
-        {canChange && (
-          <>
-            <Button onClick={() => setDialog("edit")}>Rename or share</Button>
-            <DeleteButton
-              noun="view"
-              name={view.name}
-              removal={removal}
-              onDeleted={onDeleted}
-            >
-              {view.is_shared
+        <MoreMenu
+          label="More for this view"
+          items={[
+            {
+              label: "Save as new view",
+              icon: Copy,
+              onSelect: () => setDialog("new"),
+            },
+            {
+              label: view.is_pinned ? "Take out of menu" : "Pin to menu",
+              icon: view.is_pinned ? PinOff : Pin,
+              onSelect: () => pin.mutate(!view.is_pinned),
+            },
+            ...(canChange
+              ? [
+                  {
+                    label: "Rename or share",
+                    icon: Pencil,
+                    onSelect: () => setDialog("edit"),
+                  },
+                ]
+              : []),
+          ]}
+          deletion={
+            canChange && {
+              noun: "view",
+              name: view.name,
+              removal,
+              onDeleted,
+              children: view.is_shared
                 ? "It is gone for all staff. The tickets in it stay."
-                : "The tickets in it stay."}
-            </DeleteButton>
-          </>
-        )}
+                : "The tickets in it stay.",
+            }
+          }
+        />
       </div>
       <ErrorAlert error={save.error ?? pin.error} />
       {dialog && (

@@ -9,7 +9,10 @@ interface FormFooterProps {
   error: unknown;
 }
 
-/** The end of a form that fills a page: what went wrong, and the buttons. */
+/**
+ * The end of a form that fills a page: what went wrong, and the buttons. They
+ * stay in view, so that nobody has to scroll to save.
+ */
 export function FormFooter({
   submitLabel,
   cancelHref,
@@ -19,7 +22,7 @@ export function FormFooter({
   return (
     <>
       <ErrorAlert error={error} />
-      <div className="flex justify-end gap-2">
+      <div className="rounded-control border-line bg-panel sticky bottom-3 z-10 flex justify-end gap-2 border p-2 shadow-md">
         <ButtonLink href={cancelHref}>Cancel</ButtonLink>
         <Button type="submit" look="primary" isBusy={isBusy}>
           {submitLabel}

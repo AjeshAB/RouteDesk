@@ -40,6 +40,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
 - A history of who changed what
-- Light and dark mode, which follow the device or each person's own choice, and a menu that folds to its icons
+- Light and dark mode, which follow the device or each person's own choice, and a menu of two bars: the areas as icons, and the pages of the open area, which can be hidden
+- Pages that show one part at a time, such as the costs or the contacts of a link, drop-down lists with a search, and tables that scroll below their headings
 
 Emails need a mail server. Until there is one, they are written to the log of the API. See [Connecting a mail server](../backend/README.md#connecting-a-mail-server).

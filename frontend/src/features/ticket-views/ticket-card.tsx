@@ -1,7 +1,9 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/react";
+import { ChevronDown } from "lucide-react";
 
+import { Menu } from "@/components/ui/menu";
 import { TextLink } from "@/components/ui/text-link";
 import type { Ticket, TicketField } from "@/lib/api/generated";
 
@@ -20,7 +22,7 @@ interface TicketCardProps {
   onMove: (to: string) => void;
 }
 
-/** A ticket on the board, to drag or to move with its list "Move to". */
+/** A ticket on the board, to drag or to move with its menu "Move to". */
 export function TicketCard({
   ticket,
   column,
@@ -63,22 +65,17 @@ export function TicketCard({
         })}
       </dl>
       {canMove && (
-        <select
-          aria-label={`Move ${ticket.code} to`}
-          className="rounded-control text-ink-muted hover:bg-well -mx-1 min-h-9 text-sm"
-          value=""
-          // The prefix tells "No team" apart from no choice at all.
-          onChange={(event) => onMove(event.target.value.slice(3))}
+        <Menu
+          label={`Move ${ticket.code} to`}
+          items={targets.map((target) => ({
+            label: target.label,
+            onSelect: () => onMove(target.value),
+          }))}
+          className="text-ink-muted hover:bg-well -mx-1 inline-flex min-h-9 items-center gap-1.5 self-start rounded-[10px] px-2 text-sm"
         >
-          <option value="" disabled>
-            Move to…
-          </option>
-          {targets.map((target) => (
-            <option key={target.value} value={`to:${target.value}`}>
-              {target.label}
-            </option>
-          ))}
-        </select>
+          Move to
+          <ChevronDown size={14} aria-hidden />
+        </Menu>
       )}
     </li>
   );

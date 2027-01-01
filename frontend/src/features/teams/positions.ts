@@ -1,4 +1,4 @@
-import type { SelectOption } from "@/components/ui/select-field";
+import type { SelectOption } from "@/components/ui/select-option";
 import type { TeamPosition } from "@/lib/api/generated";
 
 /** What a position is called on screen. */

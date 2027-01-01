@@ -48,42 +48,34 @@ export function FilterPanel({
               <Select
                 aria-label={`Field of filter ${index + 1}`}
                 value={condition.field}
-                onChange={(event) => {
-                  const next = fields.find(
-                    ({ key }) => key === event.target.value,
-                  );
+                onChange={(name) => {
+                  const next = fields.find(({ key }) => key === name);
                   if (next) replace(index, startCondition(next));
                 }}
-              >
-                {!field && (
-                  <option value={condition.field}>A hidden field</option>
-                )}
-                {fields.map(({ key, label }) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  ...(field
+                    ? []
+                    : [{ value: condition.field, label: "A hidden field" }]),
+                  ...fields.map(({ key, label }) => ({ value: key, label })),
+                ]}
+              />
               {field && (
                 <>
                   <Select
                     aria-label={`Comparison of filter ${index + 1}`}
                     value={condition.operator}
-                    onChange={(event) =>
+                    onChange={(operator) =>
                       replace(index, {
                         ...condition,
-                        operator: event.target.value as TicketOperator,
+                        operator: operator as TicketOperator,
                         // The values of two lists mean the same.
                         values: field.kind === "choice" ? condition.values : [],
                       })
                     }
-                  >
-                    {operatorsFor(field.kind).map(({ operator, label }) => (
-                      <option key={operator} value={operator}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
+                    options={operatorsFor(field.kind).map(
+                      ({ operator, label }) => ({ value: operator, label }),
+                    )}
+                  />
                   <div className="min-w-0">
                     <FilterValue
                       field={field}

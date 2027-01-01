@@ -1,6 +1,6 @@
 "use client";
 
-import type { SelectOption } from "./select-field";
+import type { SelectOption } from "./select-option";
 
 interface ChoiceTabsProps<Value extends string> {
   /** Says what is chosen, for screen readers. */

@@ -1,3 +1,4 @@
+import { Fold } from "@/components/ui/fold";
 import { FactList } from "@/components/ui/fact-list";
 import { StatTile } from "@/components/ui/stat-tile";
 import type { ExpenseSummary } from "@/lib/api/generated";
@@ -18,7 +19,7 @@ export function ExpenseTotals({
         return (
           <dl
             key={total.currency}
-            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 xl:grid-cols-4"
           >
             <StatTile label="This month" value={money(total.this_month)} />
             <StatTile label="Last month" value={money(total.last_month)} />
@@ -34,8 +35,7 @@ export function ExpenseTotals({
         );
       })}
       {summary.types.length > 1 && (
-        <details>
-          <summary className="cursor-pointer font-medium">By type</summary>
+        <Fold title="By type">
           <div className="pt-3">
             <FactList
               facts={summary.types.map((type) => ({
@@ -47,7 +47,7 @@ export function ExpenseTotals({
               }))}
             />
           </div>
-        </details>
+        </Fold>
       )}
     </>
   );

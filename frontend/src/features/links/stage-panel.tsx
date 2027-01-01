@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
+import { Fold } from "@/components/ui/fold";
 import { Loading } from "@/components/ui/loading";
 import { Panel } from "@/components/ui/panel";
 import type { StageMove } from "@/lib/api/generated";
@@ -36,9 +37,8 @@ export function StagePanel({ linkId }: { linkId: string }) {
           ))}
         </div>
       )}
-      <details>
-        <summary className="text-ink-soft font-medium">Earlier steps</summary>
-        <ol className="mt-3 flex flex-col gap-2">
+      <Fold title="Earlier steps">
+        <ol className="flex flex-col gap-2">
           {data.events.map((event, index) => (
             // Steps are only ever added, and never have an id of their own.
             <li key={data.events.length - index}>
@@ -57,7 +57,7 @@ export function StagePanel({ linkId }: { linkId: string }) {
             </li>
           ))}
         </ol>
-      </details>
+      </Fold>
       {move && (
         <StageDialog
           linkId={linkId}

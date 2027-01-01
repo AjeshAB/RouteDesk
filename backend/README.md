@@ -94,7 +94,7 @@ Without one, `LogMailer` writes every email to the log. [`.env.example`](.env.ex
 - **Sending** needs `SMTP_HOST`, `MAIL_FROM` and usually a user name and password.
 - **Receiving** needs `IMAP_HOST` and the login of the mailbox. Use a mailbox that is only for support, because everything that arrives in it can become a ticket.
 
-Ticket settings > Emails shows whether both work, sends a test, and lists what became of each email.
+Settings > Emails shows whether both work, sends a test, and lists what became of each email.
 
 RouteDesk reads the mailbox every 30 seconds. It deletes nothing, marks nothing as read, and leaves out what was there before it was connected.
 

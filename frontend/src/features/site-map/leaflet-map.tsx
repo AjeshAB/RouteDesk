@@ -114,7 +114,7 @@ export default function LeafletMap({
       role="region"
       aria-label="Map of your sites"
       // "isolate" keeps the map's own layers below menus and dialogs.
-      className="site-map rounded-control isolate h-[26rem] w-full xl:h-[34rem]"
+      className="site-map rounded-control isolate h-[20rem] w-full xl:h-[26rem]"
     />
   );
 }

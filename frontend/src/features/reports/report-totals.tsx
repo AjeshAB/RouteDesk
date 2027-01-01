@@ -19,7 +19,7 @@ export function ReportTotals({ sums }: { sums: ReportSums }) {
     { label: "Margin", amount: sums.margin, note: "Income less all costs" },
   ];
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {tiles.map(({ label, amount, note }) => (
         <StatTile
           key={label}

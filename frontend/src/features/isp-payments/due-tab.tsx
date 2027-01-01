@@ -46,7 +46,7 @@ export function DueTab() {
   return (
     <Panel>
       {dues.data && dues.data.totals.length > 0 && (
-        <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {dues.data.totals.flatMap((total) => [
             <StatTile
               key={`${total.currency} late`}
@@ -86,14 +86,9 @@ export function DueTab() {
           aria-label="Time"
           className="sm:max-w-60"
           value={filters.days}
-          onChange={(event) => setFilters({ days: event.target.value })}
-        >
-          {TIMES.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
+          onChange={(days) => setFilters({ days })}
+          options={TIMES}
+        />
       </div>
       {dues.isPending && <Loading />}
       <ErrorAlert error={dues.error} />

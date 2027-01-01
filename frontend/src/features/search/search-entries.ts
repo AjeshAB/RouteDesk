@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-import type { NavigationGroup } from "@/components/layout/navigation";
+import type { NavigationArea } from "@/components/layout/navigation";
 import type {
   Portal,
   SearchGroup,
@@ -26,13 +26,21 @@ export interface SearchSection {
   entries: SearchEntry[];
 }
 
-/** The pages of the menu whose names have every word of the search. */
-function pageSection(menu: NavigationGroup[], text: string): SearchSection {
+/**
+ * The pages of the menu whose names, together with their area, have every word
+ * of the search. So "settings" finds all settings.
+ */
+function pageSection(menu: NavigationArea[], text: string): SearchSection {
   const words = text.toLowerCase().split(/\s+/);
   const pages = menu
-    .flatMap((group) => group.items)
-    .filter((item) =>
-      words.every((word) => item.label.toLowerCase().includes(word)),
+    .flatMap((area) =>
+      area.items.map(({ label, href }) => ({
+        label: `${area.label} / ${label}`,
+        href,
+      })),
+    )
+    .filter(({ label }) =>
+      words.every((word) => label.toLowerCase().includes(word)),
     );
   return {
     key: "pages",
@@ -52,7 +60,7 @@ function pageSection(menu: NavigationGroup[], text: string): SearchSection {
  */
 export function searchSections(
   portal: Portal,
-  menu: NavigationGroup[],
+  menu: NavigationArea[],
   text: string,
   groups: SearchGroup[],
   only: SearchKind | null,

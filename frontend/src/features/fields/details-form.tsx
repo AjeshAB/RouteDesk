@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-
+import { Fold } from "@/components/ui/fold";
 import { Panel } from "@/components/ui/panel";
 import type { Details, RecordKind } from "@/lib/api/generated";
 
@@ -53,24 +52,14 @@ export function DetailsForm({
               errors[field.key] || field.rule.required_from === "start",
           );
           return (
-            <details
+            <Fold
               key={group.key}
               // Opens by itself if something inside is wrong or has to be filled in.
-              open={needsAttention || undefined}
-              className="group border-line border-t last:border-b"
+              isOpen={needsAttention}
+              className="border-line border-t last:border-b"
+              title={group.label}
+              note={`${countFilled(group.fields, value)} of ${group.fields.length} filled in`}
             >
-              <summary className="flex min-h-12 items-center gap-3 font-medium">
-                <ChevronDown
-                  size={18}
-                  aria-hidden
-                  className="text-ink-muted shrink-0 -rotate-90 transition-transform group-open:rotate-0"
-                />
-                <span className="flex-1">{group.label}</span>
-                <span className="text-ink-muted text-sm font-normal">
-                  {countFilled(group.fields, value)} of {group.fields.length}{" "}
-                  filled in
-                </span>
-              </summary>
               <div className="grid gap-4 pt-2 pb-5 md:grid-cols-2">
                 {group.fields.map((field) => (
                   <DetailInput
@@ -82,7 +71,7 @@ export function DetailsForm({
                   />
                 ))}
               </div>
-            </details>
+            </Fold>
           );
         })}
       </div>

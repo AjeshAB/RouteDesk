@@ -45,24 +45,13 @@ export function TeamPicker({
               <Select
                 {...control}
                 disabled={isDisabled}
+                emptyLabel="Not in this team"
+                options={POSITION_OPTIONS}
                 value={position ?? ""}
-                onChange={(event) =>
-                  onChange(
-                    withPlace(
-                      value,
-                      team.id,
-                      event.target.value as TeamPosition | "",
-                    ),
-                  )
+                onChange={(next) =>
+                  onChange(withPlace(value, team.id, next as TeamPosition | ""))
                 }
-              >
-                <option value="">Not in this team</option>
-                {POSITION_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+              />
             )}
           </Field>
         );

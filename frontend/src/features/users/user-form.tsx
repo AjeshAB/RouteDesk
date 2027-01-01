@@ -1,14 +1,15 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button, buttonLook, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Field } from "@/components/ui/field";
+import { Menu } from "@/components/ui/menu";
 import { Panel } from "@/components/ui/panel";
-import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
 import { applyRoleSet } from "@/features/role-sets/apply-role-set";
 import { useCan } from "@/features/auth/current-user-provider";
@@ -167,24 +168,17 @@ export function UserForm({
         description="Access that does not depend on a team. Staff in a team often need none."
       >
         {!isAccessLocked && roleSets.length > 0 && (
-          <div className="max-w-sm">
-            <Field label="Apply a role set" hint="Ticks all roles in the set.">
-              {(control) => (
-                <Select
-                  {...control}
-                  // Always back to the prompt: this is an action, not a value.
-                  value=""
-                  onChange={(event) => applySet(event.target.value)}
-                >
-                  <option value="">Choose a role set</option>
-                  {roleSets.map((set) => (
-                    <option key={set.id} value={set.id}>
-                      {set.name}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
+          <div>
+            <Menu
+              items={roleSets.map((set) => ({
+                label: set.name,
+                onSelect: () => applySet(set.id),
+              }))}
+              className={buttonLook("secondary")}
+            >
+              Apply a role set
+              <ChevronDown size={16} aria-hidden />
+            </Menu>
           </div>
         )}
         <RolePicker
@@ -215,7 +209,7 @@ export function UserForm({
       )}
 
       <ErrorAlert error={error} />
-      <div className="flex justify-end gap-2">
+      <div className="rounded-control border-line bg-panel sticky bottom-3 z-10 flex justify-end gap-2 border p-2 shadow-md">
         <ButtonLink href="/operations/users">
           {isReadOnly ? "Back to users" : "Cancel"}
         </ButtonLink>

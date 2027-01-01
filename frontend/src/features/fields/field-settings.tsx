@@ -4,11 +4,13 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
+import { Fold } from "@/components/ui/fold";
 import { Loading } from "@/components/ui/loading";
 import { Panel } from "@/components/ui/panel";
 import { SelectField } from "@/components/ui/select-field";
 import { useCan } from "@/features/auth/current-user-provider";
 import type { RecordField, RecordKind } from "@/lib/api/generated";
+import { plural } from "@/lib/format/plural";
 
 import { BuiltInFieldDialog } from "./built-in-field-dialog";
 import { CustomFieldDialog } from "./custom-field-dialog";
@@ -46,21 +48,30 @@ export function FieldSettings() {
           </Button>
         )}
       </div>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        {groups.map((group) => (
-          <Panel key={group.key} title={group.label}>
-            <ul>
-              {group.fields.map((field) => (
-                <FieldRow
-                  key={field.key}
-                  field={field}
-                  onEdit={canEdit ? () => setEditing(field) : undefined}
-                />
-              ))}
-            </ul>
-          </Panel>
-        ))}
-      </div>
+      <Panel>
+        <div>
+          {groups.map((group, index) => (
+            <Fold
+              // Another record starts folded up again.
+              key={`${record}-${group.key}`}
+              className="border-line border-t first:border-t-0"
+              isOpen={index === 0}
+              title={group.label}
+              note={plural(group.fields.length, "field")}
+            >
+              <ul>
+                {group.fields.map((field) => (
+                  <FieldRow
+                    key={field.key}
+                    field={field}
+                    onEdit={canEdit ? () => setEditing(field) : undefined}
+                  />
+                ))}
+              </ul>
+            </Fold>
+          ))}
+        </div>
+      </Panel>
       {editing &&
         (editing === "new" || editing.custom_id ? (
           <CustomFieldDialog

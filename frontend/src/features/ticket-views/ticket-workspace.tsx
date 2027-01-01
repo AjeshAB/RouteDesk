@@ -61,7 +61,17 @@ function OpenView({
 
   return (
     <>
-      <ViewTabs views={views} current={view.id} onOpen={open} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ViewTabs views={views} current={view.id} onOpen={open} />
+        <ViewActions
+          key={view.id}
+          view={view}
+          settings={{ ...settings, query }}
+          isChanged={isChanged}
+          onOpen={open}
+          onDeleted={() => open("")}
+        />
+      </div>{" "}
       <Panel>
         <ViewToolbar
           key={view.id}
@@ -108,14 +118,6 @@ function OpenView({
           />
         )}
       </Panel>
-      <ViewActions
-        key={view.id}
-        view={view}
-        settings={{ ...settings, query }}
-        isChanged={isChanged}
-        onOpen={open}
-        onDeleted={() => open("")}
-      />
     </>
   );
 }

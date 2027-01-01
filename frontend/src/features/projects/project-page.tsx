@@ -3,17 +3,17 @@
 import { useRouter } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
-import { DeleteButton } from "@/components/ui/delete-button";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { AlertRulesPanel } from "@/features/alerts/alert-rules-panel";
 import { useCan } from "@/features/auth/current-user-provider";
 import { BillingProfilesPanel } from "@/features/billing-profiles/billing-profiles-panel";
 import { ChargesPanel } from "@/features/charges/charges-panel";
-import { ContactsPanel } from "@/features/contacts/contacts-panel";
+import { contactsAndFiles } from "@/features/contacts/contacts-and-files";
 import { DetailsView } from "@/features/fields/details-view";
-import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { InvoiceList } from "@/features/invoices/invoice-list";
 import { UpcomingInvoicesPanel } from "@/features/invoices/upcoming-invoices-panel";
@@ -36,6 +36,8 @@ export function ProjectPage({ id }: { id: string }) {
   const canSeeLocations = useCan("locations.view");
   const canSeeInvoices = useCan("customer_invoices.view");
   const canAddLocation = useCan("locations.create");
+  const canSeeTickets = useCan("tickets.view");
+  const canSeeAlerts = useCan("alerts.view");
 
   if (!project) return error ? <ErrorAlert error={error} /> : <Loading />;
   return (
@@ -48,17 +50,19 @@ export function ProjectPage({ id }: { id: string }) {
             <span className="self-center">
               <ProjectStatusBadge status={project.status} />
             </span>
-            {canDelete && (
-              <DeleteButton
-                noun="project"
-                name={project.name}
-                removal={removal}
-                onDeleted={() => router.push("/operations/projects")}
-              >
-                Its contacts, files and billing profiles are removed too. A
-                project that still has locations cannot be deleted.
-              </DeleteButton>
-            )}
+            <MoreMenu
+              label="More for this project"
+              deletion={
+                canDelete && {
+                  noun: "project",
+                  name: project.name,
+                  removal,
+                  onDeleted: () => router.push("/operations/projects"),
+                  children:
+                    "Its contacts, files and billing profiles are removed too. A project that still has locations cannot be deleted.",
+                }
+              }
+            />
             {canEdit && (
               <ButtonLink
                 look="primary"
@@ -70,37 +74,82 @@ export function ProjectPage({ id }: { id: string }) {
           </>
         }
       />
-      <ProjectStatusPanel projectId={id} />
-      {canSeeLocations && (
-        <LocationList
-          title="Locations"
-          projectId={id}
-          actions={
-            <>
-              <ImportButton projectId={id} />
-              {canAddLocation && (
-                <ButtonLink href={`/operations/locations/new?project=${id}`}>
-                  Add location
-                </ButtonLink>
-              )}
-            </>
-          }
-        />
-      )}
-      <PlaceTickets place={{ kind: "project", id }} />
-      <DetailsView record="project" details={project.details} />
-      <ContactsPanel owner={{ kind: "project", id }} canEdit={canEdit} />
-      <FilesPanel owner={{ kind: "project", id }} canEdit={canEdit} />
-      <BillingProfilesPanel projectId={id} canEdit={canEdit} />
-      <ChargesPanel owner={{ kind: "project", id }} />
-      {canSeeInvoices && (
-        <>
-          <UpcomingInvoicesPanel projectId={id} />
-          <InvoiceList title="Invoices" projectId={id} />
-        </>
-      )}
-      <AlertRulesPanel owner={{ kind: "project", id }} />
-      <HistoryPanel entityType="project" id={id} />
+      <SectionTabs
+        label="Parts of this project"
+        sections={[
+          {
+            key: "overview",
+            label: "Overview",
+            content: (
+              <>
+                <ProjectStatusPanel projectId={id} />
+                {canSeeLocations && (
+                  <LocationList
+                    title="Locations"
+                    projectId={id}
+                    actions={
+                      <>
+                        <ImportButton projectId={id} />
+                        {canAddLocation && (
+                          <ButtonLink
+                            href={`/operations/locations/new?project=${id}`}
+                          >
+                            Add location
+                          </ButtonLink>
+                        )}
+                      </>
+                    }
+                  />
+                )}
+              </>
+            ),
+          },
+          {
+            key: "details",
+            label: "Details",
+            content: <DetailsView record="project" details={project.details} />,
+          },
+          {
+            key: "tickets",
+            label: "Tickets",
+            isHidden: !canSeeTickets,
+            content: <PlaceTickets place={{ kind: "project", id }} />,
+          },
+          {
+            key: "billing",
+            label: "Billing",
+            content: (
+              <>
+                <BillingProfilesPanel projectId={id} canEdit={canEdit} />
+                <ChargesPanel owner={{ kind: "project", id }} />
+              </>
+            ),
+          },
+          {
+            key: "invoices",
+            label: "Invoices",
+            isHidden: !canSeeInvoices,
+            content: (
+              <>
+                <InvoiceList title="Invoices" projectId={id} />
+                <UpcomingInvoicesPanel projectId={id} />
+              </>
+            ),
+          },
+          contactsAndFiles({ owner: { kind: "project", id }, canEdit }),
+          {
+            key: "alerts",
+            label: "Alerts",
+            isHidden: !canSeeAlerts,
+            content: <AlertRulesPanel owner={{ kind: "project", id }} />,
+          },
+          {
+            key: "history",
+            label: "History",
+            content: <HistoryPanel entityType="project" id={id} />,
+          },
+        ]}
+      />
     </>
   );
 }

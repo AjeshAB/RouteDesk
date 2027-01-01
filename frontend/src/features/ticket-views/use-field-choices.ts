@@ -1,6 +1,6 @@
 "use client";
 
-import type { SelectOption } from "@/components/ui/select-field";
+import type { SelectOption } from "@/components/ui/select-option";
 import { STAGES } from "@/features/links/link-stage";
 import { useTeams } from "@/features/teams/use-teams";
 import { STATUS_GROUPS } from "@/features/ticket-settings/status-groups";

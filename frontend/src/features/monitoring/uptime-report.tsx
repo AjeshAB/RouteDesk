@@ -43,34 +43,29 @@ export function UptimeReport() {
   };
   return (
     <>
-      <div className="flex flex-wrap gap-3">
-        <ChoiceTabs
-          label="Show"
-          options={VIEWS}
-          value={view}
-          onChange={(view) => setFilters({ view })}
-        />
-        <ChoiceTabs
-          label="Time"
-          options={REPORT_RANGES}
-          value={query.range}
-          onChange={(range) => setFilters({ range })}
-        />
-      </div>
       <Panel>
+        <div className="flex flex-wrap gap-3">
+          <ChoiceTabs
+            label="Show"
+            options={VIEWS}
+            value={view}
+            onChange={(view) => setFilters({ view })}
+          />
+          <ChoiceTabs
+            label="Time"
+            options={REPORT_RANGES}
+            value={query.range}
+            onChange={(range) => setFilters({ range })}
+          />
+        </div>
         <FilterBar filters={filters} onChange={setFilters}>
           <Select
             aria-label="Order"
             className="sm:max-w-64"
             value={filters.sort}
-            onChange={(event) => setFilters({ sort: event.target.value })}
-          >
-            {SORTS.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
+            onChange={(sort) => setFilters({ sort })}
+            options={SORTS}
+          />
         </FilterBar>
         {view === "link" ? (
           <LinkReport query={query} onPage={setPage} />

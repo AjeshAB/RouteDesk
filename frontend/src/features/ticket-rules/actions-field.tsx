@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/select";
 import type { RuleAction } from "@/lib/api/generated";
 
 import { ActionInput } from "./action-input";
-import { ACTION_KINDS, startAction } from "./action-kinds";
+import { ACTION_OPTIONS, startAction } from "./action-kinds";
 
 interface ActionsFieldProps {
   value: RuleAction[];
@@ -31,19 +31,11 @@ export function ActionsField({ value, error, onChange }: ActionsFieldProps) {
             <Select
               aria-label={`Action ${index + 1}`}
               value={action.kind}
-              onChange={(event) =>
-                replace(
-                  index,
-                  startAction(event.target.value as RuleAction["kind"]),
-                )
+              onChange={(kind) =>
+                replace(index, startAction(kind as RuleAction["kind"]))
               }
-            >
-              {Object.entries(ACTION_KINDS).map(([kind, label]) => (
-                <option key={kind} value={kind}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+              options={ACTION_OPTIONS}
+            />
             <div className="min-w-0">
               <ActionInput
                 value={action}

@@ -22,7 +22,7 @@ export function Panel({
   return (
     <section
       className={classNames(
-        "rounded-panel border-line bg-panel flex min-w-0 flex-col gap-4 border p-5",
+        "rounded-panel border-line bg-panel flex min-w-0 flex-col gap-3 border p-4",
         className,
       )}
     >

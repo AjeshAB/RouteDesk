@@ -8,6 +8,7 @@ import { searchSections } from "./search-entries";
 const MENU = [
   {
     label: "Network",
+    icon: House,
     items: [
       { label: "ISP links", href: "/operations/links", icon: House },
       { label: "Locations", href: "/operations/locations", icon: House },
@@ -36,6 +37,13 @@ test("pages come first, and a kind with more matches says so", () => {
   expect(keys).toEqual([
     ["/operations/links"],
     ["link-a", "link-b", "link-more"],
+  ]);
+});
+
+test("pages are found by the name of their area too", () => {
+  const [pages] = searchSections("operations", MENU, "network loc", [], null);
+  expect(pages?.entries).toMatchObject([
+    { label: "Network / Locations", href: "/operations/locations" },
   ]);
 });
 

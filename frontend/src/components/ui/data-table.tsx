@@ -29,7 +29,11 @@ interface DataTableProps<Row> {
   selection?: RowSelection<Row>;
 }
 
-/** A table that scrolls sideways on narrow screens. The first column names the row. */
+/**
+ * A table that scrolls sideways on narrow screens. The first column names the
+ * row. On wide screens a long one scrolls below its headings, so that these, the
+ * filters and the page buttons stay in view.
+ */
 export function DataTable<Row>({
   caption,
   columns,
@@ -44,13 +48,13 @@ export function DataTable<Row>({
   const keys = rows.map(rowKey);
   const ticked = keys.filter((key) => selection?.keys.includes(key));
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto lg:max-h-[max(24rem,calc(100dvh-19rem))] lg:overflow-y-auto">
       <table className="w-full min-w-[44rem] text-left">
         <caption className="sr-only">{caption}</caption>
-        <thead>
+        <thead className="bg-panel sticky top-0 z-[1] shadow-[inset_0_-1px_0_var(--color-line)]">
           <tr className="text-ink-muted text-sm">
             {selection && (
-              <td className="border-line w-10 border-b px-3">
+              <td className="w-10 px-3">
                 <Checkbox
                   label={<span className="sr-only">Select all rows</span>}
                   isChecked={ticked.length === keys.length}
@@ -65,7 +69,7 @@ export function DataTable<Row>({
               <th
                 key={column.header}
                 scope="col"
-                className="border-line border-b px-3 py-2.5 font-medium"
+                className="px-3 py-2 font-medium"
               >
                 {column.header}
               </th>
@@ -102,12 +106,13 @@ export function DataTable<Row>({
                   <th
                     key={column.header}
                     scope="row"
-                    className="px-3 py-3 font-normal"
+                    // On a phone, names would be squeezed into one word a line.
+                    className="px-3 py-2 font-normal max-sm:min-w-44"
                   >
                     {column.render(row)}
                   </th>
                 ) : (
-                  <td key={column.header} className="px-3 py-3">
+                  <td key={column.header} className="px-3 py-2">
                     {column.render(row)}
                   </td>
                 ),

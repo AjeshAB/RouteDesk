@@ -66,26 +66,16 @@ export function NocWall() {
               aria-label="Problems"
               className="sm:max-w-48"
               value={filters.status}
-              onChange={(event) => setFilters({ status: event.target.value })}
-            >
-              {WALL_STATUSES.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+              onChange={(status) => setFilters({ status })}
+              options={WALL_STATUSES}
+            />
             <Select
               aria-label="Order"
               className="sm:max-w-64"
               value={filters.sort || "longest"}
-              onChange={(event) => setFilters({ sort: event.target.value })}
-            >
-              {WALL_SORTS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+              onChange={(sort) => setFilters({ sort })}
+              options={WALL_SORTS}
+            />
           </FilterBar>
         </Panel>
       )}

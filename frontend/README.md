@@ -50,6 +50,12 @@ src/
 
 **Light and dark.** Pages follow the device until someone chooses a theme. The choice is kept in a cookie, so the server sends the right colours at once and the page does not flash.
 
+**The menu.** `components/layout/navigation.ts` lists the areas, which are the icons of the first bar, and the pages of each, which are in the second. Add a new page there. The breadcrumb, the search and the phone menu follow.
+
+**Long pages.** Split them with `SectionTabs`, which shows one part at a time and keeps its name in the address. Use `Fold` for groups of inputs, `SideBySide` for two short panels, and `MoreMenu` for what is rarely done to a record. Tables scroll by themselves.
+
+**Drop-down lists.** Use `SelectField` in forms, `FilterSelect` above tables and `Select` elsewhere, never the `<select>` of the browser. Lists of more than 8 entries get a search box. `Menu` is for actions. All of them open with `usePopup`.
+
 **The map.** `features/site-map` draws it with Leaflet from the files in `public/map`. To use the borders of another viewpoint, run `sh scripts/map/build-map.sh usa`, or one of the others that Natural Earth has, and commit the result.
 
 ## Common problems

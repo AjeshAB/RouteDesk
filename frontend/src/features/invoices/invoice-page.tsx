@@ -8,6 +8,7 @@ import { FactList } from "@/components/ui/fact-list";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { TextLink } from "@/components/ui/text-link";
 import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import { usePortalPath } from "@/features/auth/use-portal-path";
@@ -111,8 +112,23 @@ export function InvoicePage({ id }: { id: string }) {
         <InvoiceLines invoice={invoice} />
         <InvoiceSums invoice={invoice} />
       </Panel>
-      {isPayable && <PaymentsPanel invoice={invoice} canEdit={canEdit} />}
-      <HistoryPanel entityType="invoice" id={id} />
+      <SectionTabs
+        label="Parts of this invoice"
+        sections={[
+          {
+            key: "payments",
+            label: "Payments",
+            isHidden: !isPayable,
+            content: <PaymentsPanel invoice={invoice} canEdit={canEdit} />,
+          },
+          {
+            key: "history",
+            label: "History",
+            isHidden: !isStaff,
+            content: <HistoryPanel entityType="invoice" id={id} />,
+          },
+        ]}
+      />
     </>
   );
 }

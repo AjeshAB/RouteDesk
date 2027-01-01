@@ -2,12 +2,7 @@
 
 import { Field } from "./field";
 import { Select } from "./select";
-
-/** One entry of a drop-down list. */
-export interface SelectOption {
-  value: string;
-  label: string;
-}
+import type { SelectOption } from "./select-option";
 
 interface SelectFieldProps {
   label: string;
@@ -26,29 +21,12 @@ export function SelectField({
   label,
   hint,
   error,
-  options,
-  emptyLabel,
-  required,
   value,
-  onChange,
+  ...select
 }: SelectFieldProps) {
   return (
     <Field label={label} hint={hint} error={error}>
-      {(control) => (
-        <Select
-          {...control}
-          required={required}
-          value={value ?? ""}
-          onChange={(event) => onChange(event.target.value)}
-        >
-          {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      )}
+      {(control) => <Select {...control} {...select} value={value ?? ""} />}
     </Field>
   );
 }

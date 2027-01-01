@@ -10,7 +10,7 @@ export function StageSteps({ stage }: { stage: Stage }) {
   const current = STAGES_TO_LIVE.indexOf(stage);
   if (current < 0) return null;
   return (
-    <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-6">
+    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
       {STAGES_TO_LIVE.map((step, index) => {
         const isDone = index < current || stage === "live";
         const isCurrent = index === current && !isDone;

@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { DeleteButton } from "@/components/ui/delete-button";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { FactList } from "@/components/ui/fact-list";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { TextLink } from "@/components/ui/text-link";
 import { useCan } from "@/features/auth/current-user-provider";
 import { FilesPanel } from "@/features/files/files-panel";
@@ -43,18 +44,19 @@ export function ExpensePage({ id }: { id: string }) {
         description={`${kind === "office" ? "Office" : "Location"} expense of ${amount}`}
         actions={
           <>
-            {may(kind, "delete") && (
-              <DeleteButton
-                noun="expense"
-                name={expense.description}
-                removal={removal}
-                onDeleted={() =>
-                  router.push(`/operations/expenses?kind=${kind}`)
+            <MoreMenu
+              label="More for this expense"
+              deletion={
+                may(kind, "delete") && {
+                  noun: "expense",
+                  name: expense.description,
+                  removal,
+                  onDeleted: () =>
+                    router.push(`/operations/expenses?kind=${kind}`),
+                  children: "Its files are removed too.",
                 }
-              >
-                Its files are removed too.
-              </DeleteButton>
-            )}
+              }
+            />
             {canEdit && (
               <Button look="primary" onClick={() => setIsEditing(true)}>
                 Edit
@@ -90,12 +92,28 @@ export function ExpensePage({ id }: { id: string }) {
           ]}
         />
       </Panel>
-      <FilesPanel
-        owner={{ kind: "expense", id }}
-        canEdit={canEdit}
-        canAdd={canEdit || may(kind, "create")}
+      <SectionTabs
+        label="Parts of this expense"
+        sections={[
+          {
+            key: "files",
+            label: "Files",
+            content: (
+              <FilesPanel
+                owner={{ kind: "expense", id }}
+                canEdit={canEdit}
+                canAdd={canEdit || may(kind, "create")}
+              />
+            ),
+          },
+          {
+            key: "history",
+            label: "History",
+            content: <HistoryPanel entityType="expense" id={id} />,
+          },
+        ]}
       />
-      <HistoryPanel entityType="expense" id={id} />
+
       {isEditing && (
         <ExpenseDialog
           kind={kind}

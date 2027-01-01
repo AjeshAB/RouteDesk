@@ -75,7 +75,7 @@ export function ViewToolbar({
               type="button"
               aria-pressed={layout === name}
               onClick={() => onChange({ layout: name })}
-              className="aria-pressed:bg-brand-soft aria-pressed:text-brand-dark inline-flex min-h-10 items-center gap-2 rounded-xl px-3 font-semibold"
+              className="aria-pressed:bg-brand-soft aria-pressed:text-brand-dark inline-flex min-h-10 items-center gap-2 rounded-xl px-3 font-semibold lg:min-h-8.5"
             >
               <Icon size={16} aria-hidden />
               {label}

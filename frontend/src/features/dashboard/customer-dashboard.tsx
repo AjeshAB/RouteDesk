@@ -2,7 +2,9 @@
 
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
+import { useCan } from "@/features/auth/current-user-provider";
 
+import { CustomerRecentTickets } from "./customer-recent-tickets";
 import { DashboardView } from "./dashboard-view";
 import { useDashboard } from "./use-dashboard";
 import { usePerformance } from "./use-performance";
@@ -11,6 +13,7 @@ import { usePerformance } from "./use-performance";
 export function CustomerDashboard() {
   const dashboard = useDashboard();
   const performance = usePerformance();
+  const canSeeTickets = useCan("tickets.view");
   return (
     <>
       <ErrorAlert error={dashboard.error} />
@@ -20,6 +23,7 @@ export function CustomerDashboard() {
           dashboard={dashboard.data}
           performance={performance.data}
           performanceError={performance.error}
+          tickets={canSeeTickets && <CustomerRecentTickets />}
         />
       )}
     </>

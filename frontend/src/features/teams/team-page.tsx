@@ -8,6 +8,7 @@ import { FactList } from "@/components/ui/fact-list";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { useCan } from "@/features/auth/current-user-provider";
 import { HistoryPanel } from "@/features/history/history-panel";
 
@@ -32,30 +33,52 @@ export function TeamPage({ id }: { id: string }) {
           canEdit && <Button onClick={() => setIsEditing(true)}>Edit</Button>
         }
       />
-      <TeamMembersPanel team={team} />
-      <Panel
-        title="How the team works"
-        description="People have the role of their position while they are in the team, next to their own roles."
-      >
-        <FactList
-          facts={[
-            { label: "Leads get", value: team.lead_role_name ?? "No role" },
-            {
-              label: "Employees get",
-              value: team.employee_role_name ?? "No role",
-            },
-            {
-              label: "New tickets are shared out",
-              value: SHARING[team.sharing ?? "by_hand"].label,
-            },
-            {
-              label: "Status",
-              value: team.is_active ? "In use" : "Switched off",
-            },
-          ]}
-        />
-      </Panel>
-      <HistoryPanel entityType="team" id={id} />
+      <SectionTabs
+        label="Parts of this team"
+        sections={[
+          {
+            key: "people",
+            label: "People",
+            content: <TeamMembersPanel team={team} />,
+          },
+          {
+            key: "about",
+            label: "How it works",
+            content: (
+              <Panel
+                title="How the team works"
+                description="People have the role of their position while they are in the team, next to their own roles."
+              >
+                <FactList
+                  facts={[
+                    {
+                      label: "Leads get",
+                      value: team.lead_role_name ?? "No role",
+                    },
+                    {
+                      label: "Employees get",
+                      value: team.employee_role_name ?? "No role",
+                    },
+                    {
+                      label: "New tickets are shared out",
+                      value: SHARING[team.sharing ?? "by_hand"].label,
+                    },
+                    {
+                      label: "Status",
+                      value: team.is_active ? "In use" : "Switched off",
+                    },
+                  ]}
+                />
+              </Panel>
+            ),
+          },
+          {
+            key: "history",
+            label: "History",
+            content: <HistoryPanel entityType="team" id={id} />,
+          },
+        ]}
+      />
       {isEditing && (
         <TeamDialog team={team} onClose={() => setIsEditing(false)} />
       )}
