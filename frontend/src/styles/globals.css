@@ -28,6 +28,11 @@
   --color-bad: #a81e18;
   --color-bad-soft: #fbdedb;
 
+  /* The same three for small marks in charts, where a dark tone looks black. */
+  --color-good-mark: #0f9d58;
+  --color-warn-mark: #f2a600;
+  --color-bad-mark: #d92d20;
+
   /* More colours to tell statuses of tickets apart. They mean nothing. */
   --color-tag-purple: #5b2fa0;
   --color-tag-purple-soft: #e9e0f9;

@@ -50,6 +50,23 @@ pub struct AlertRuleInput {
 }
 
 impl AlertRuleInput {
+    /// Writes the title and the text of a message, in the rule's own words or the
+    /// standard ones. `value_of` gives the values of the placeholders.
+    pub(super) fn wording(
+        &self,
+        event: AlertEvent,
+        value_of: impl Fn(&str) -> String,
+    ) -> (String, String) {
+        let info = event.info();
+        let fill_in = |own: &Option<String>, standard| {
+            wording::fill_in(own.as_deref().unwrap_or(standard), &value_of)
+        };
+        (
+            fill_in(&self.subject, info.default_subject),
+            fill_in(&self.message, info.default_message),
+        )
+    }
+
     /// Cleans and checks the input.
     pub fn checked(self, event: AlertEvent) -> Result<Self, DomainError> {
         let is_lasting = event.info().is_lasting;

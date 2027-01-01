@@ -231,3 +231,14 @@ pub async fn delete(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
         .await?;
     Ok(())
 }
+
+/// The time zone that a location is in.
+pub async fn time_zone(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<String> {
+    sqlx::query_scalar!(
+        "SELECT countries.time_zone FROM locations
+         JOIN countries ON countries.code = locations.country_code WHERE locations.id = $1",
+        id
+    )
+    .fetch_one(conn)
+    .await
+}

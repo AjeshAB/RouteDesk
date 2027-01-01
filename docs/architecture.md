@@ -5,6 +5,8 @@ flowchart LR
     Browser -->|pages and /api| Next[Frontend: Next.js]
     Next -->|/api passed on| API[API: Axum]
     API --> DB[(PostgreSQL)]
+    Worker[Monitoring: worker] --> DB
+    Worker -->|pings| Links[ISP links]
     API --> Bucket[(File storage)]
     API -.->|today: written to the log| Mail[Mail server]
 ```
@@ -18,14 +20,15 @@ A Cargo workspace. Each crate may only use the ones below it:
 | Crate | Job |
 | --- | --- |
 | `api` | HTTP: routes, cookies, error format, API description |
+| `worker` | The monitoring program: pings links on a timer |
 | `services` | Use cases: permission checks, rules, transactions |
 | `documents` | PDF files and spreadsheets, without outside services |
 | `db` | SQL, one file per record type |
-| `integrations` | Outside systems behind traits. Today: email and file storage |
+| `integrations` | Outside systems behind traits. Today: email, file storage and pings |
 | `domain` | Rules and record types, without SQL or HTTP |
 | `common` | Settings, password hashing, encryption, random secrets |
 
-The monitoring worker will be another program next to `api` that uses the same `services`.
+`api` and `worker` are two programs that use the same `services`. They share nothing but the database.
 
 ## Projects, locations and links
 
@@ -98,6 +101,27 @@ flowchart LR
 - Changing the status names the status that the person saw. If a colleague was faster, the request is refused instead of undoing their change.
 - For now only staff can use tickets. Every service checks this with `actor.require_staff()`.
 
+## Monitoring
+
+```mermaid
+flowchart LR
+    Worker -->|10 pings a minute| Link
+    Worker --> Checks[link_checks: every ping, 30 days]
+    Worker --> Slots[link_check_slots: half hours, for good]
+    Worker --> Periods[link_status_periods: up, weak, down]
+    Worker --> State[link_monitors: status now]
+    State --> Alerts
+```
+
+- A link is checked if it is live, has an address and is not switched off. The address is its first static IPv4 address, or another one that someone entered. The view `link_monitoring` decides this in one place.
+- A **check** is 10 pings, half a second apart. It is *failed* if nothing came back, *bad* if it was too slow or lost too much, and otherwise *good*. `domain/src/monitoring/state.rs` turns checks into a status.
+- A link is **down** after several failed checks in a row, counted from the first of them. One answer ends it. **Weak** needs several bad checks, and as many good ones to end, so that the status does not flicker.
+- How many checks and which limits comes from the closest alert rules. Where those set no limit, what the ISP promised on the link counts.
+- **Uptime** is the time not down, divided by the time that was monitored. Time in which nobody checked, such as after the worker stopped, counts for neither side. So does a check in which the server itself was offline.
+- Figures over a day come from the single checks, and longer ones from the half hours. They are half hours because Indian time is not a whole number of hours from UTC.
+- `api` opens and closes alerts from the status, with the timer that handles all other alerts.
+- Customers see the figures of their own links. Like everywhere, the service passes `actor.limited_to()` to the query.
+
 ## Login and sessions
 
 1. The login endpoint checks the password (Argon2id) and creates a session with a random 256-bit secret.
@@ -148,5 +172,5 @@ flowchart LR
 - `domain/src/alerts/event.rs` lists what can happen. Each event has a rule of the company. A project, location or link can have its own, which replaces it as a whole.
 - `services/src/alerts/run_alerts.rs` compares dates with the rules, opens what is new, closes what is no longer true, and decides with `next_step` whether to tell people, remind them or wait for the time window. An alert has a key, so running this again does not repeat it.
 - Emails are first stored together with the alert and then sent, so none is lost while the mail server is away.
-- Events of live links have rules already. Live monitoring only has to open and close alerts for them. The rest of the way is the same.
+- Alerts about live links come from their monitoring status instead of a date (`domain/src/alerts/live_alerts.rs`). The rest of the way is the same.
 - Customers are reached through the contacts of their own project, never through a role, because a role would reach all customers.

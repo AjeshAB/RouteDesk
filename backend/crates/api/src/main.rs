@@ -8,6 +8,7 @@ use domain::sessions::SessionPolicy;
 use integrations::{
     files::{BucketStore, FileStore, FileStoreError, FolderStore},
     mail::LogMailer,
+    ping::IcmpPinger,
 };
 use services::AppContext;
 use tracing_subscriber::EnvFilter;
@@ -28,6 +29,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             pool: db::connect(&config.database_url).await?,
             mailer: Arc::new(LogMailer),
             files: open_file_store(&config.file_storage)?,
+            pinger: Arc::new(IcmpPinger::default()),
             app_origin: config.app_origin.clone(),
             secret_box: config.secret_box.clone(),
             session_policy: SessionPolicy::new(config.session_idle_hours, config.session_max_days),

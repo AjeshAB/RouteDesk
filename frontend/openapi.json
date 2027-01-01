@@ -2690,6 +2690,126 @@
         }
       }
     },
+    "/api/links/{id}/analytics": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Returns uptime, outages, latency, packet loss and jitter of a link.",
+        "operationId": "get_link_analytics",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "description": "How far to look back.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AnalyticsRange"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkAnalytics"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}/checks": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Lists the checks of a link with every ping, newest first.",
+        "operationId": "list_link_checks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "only_losses",
+            "in": "query",
+            "description": "Only checks in which a ping was lost.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_LinkCheck"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/links/{id}/credentials": {
       "get": {
         "tags": [
@@ -2856,6 +2976,134 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Equipment"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}/monitoring": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Says how a link is monitored and where it stands.",
+        "operationId": "get_link_monitoring",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Switches the monitoring of a link on or off, or changes the address it pings.",
+        "operationId": "set_link_monitor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDetails"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}/ping": {
+      "post": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Pings a link now and returns every answer. Takes about 5 seconds.",
+        "operationId": "ping_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkCheck"
                 }
               }
             }
@@ -3332,6 +3580,207 @@
                   "items": {
                     "$ref": "#/components/schemas/ModuleResponse"
                   }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/links": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Lists links with their live status, those with problems first.",
+        "operationId": "list_monitored_links",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a code, circuit, IP address, location, project or ISP.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only links with this status.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MonitoringStatus"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only links of this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "description": "Only links at this location.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MonitoredLink"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/report": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Compares links over a range of time, the worst first.",
+        "operationId": "list_uptime_report",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "description": "How far to look back.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AnalyticsRange"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "What comes first.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportSort"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only links of this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_LinkReportRow"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/summary": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Counts links by status.",
+        "operationId": "get_monitor_summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorSummary"
                 }
               }
             }
@@ -7181,6 +7630,17 @@
           }
         }
       },
+      "AnalyticsRange": {
+        "type": "string",
+        "description": "A time that analytics can cover, up to now.",
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "quarter",
+          "year"
+        ]
+      },
       "ApiFile": {
         "type": "string",
         "format": "binary",
@@ -8640,6 +9100,34 @@
           }
         }
       },
+      "HourOfDay": {
+        "type": "object",
+        "description": "Average figures for an hour of the day, which show when a link is busy.",
+        "required": [
+          "hour",
+          "loss_percent"
+        ],
+        "properties": {
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Average latency."
+          },
+          "hour": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The hour where the link is, from 0 to 23."
+          },
+          "loss_percent": {
+            "type": "number",
+            "format": "double",
+            "description": "Share of lost pings, in percent."
+          }
+        }
+      },
       "ImportCounts": {
         "type": "object",
         "description": "How many records an import adds.",
@@ -9137,6 +9625,44 @@
           }
         }
       },
+      "Limits": {
+        "type": "object",
+        "description": "When a link counts as weak or down.\n\nThey come from the alert rules, also from those that are switched off, so\nthat the status on screen and the alerts never disagree.",
+        "required": [
+          "down_after",
+          "weak_after"
+        ],
+        "properties": {
+          "down_after": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Failed checks in a row until a link is down.",
+            "minimum": 0
+          },
+          "latency_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Slowest average answer that is still fine."
+          },
+          "loss_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Loss from which a check is bad, in percent."
+          },
+          "weak_after": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Bad checks in a row until a link is weak, and good ones until it is not.",
+            "minimum": 0
+          }
+        }
+      },
       "LineTax": {
         "type": "object",
         "description": "A tax on a line, copied from the rates of that day.",
@@ -9299,6 +9825,109 @@
           }
         }
       },
+      "LinkAnalytics": {
+        "type": "object",
+        "description": "Everything about the past of one link.",
+        "required": [
+          "from",
+          "to",
+          "time_zone",
+          "minutes_per_point",
+          "totals",
+          "points",
+          "hours",
+          "periods"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the range."
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HourOfDay"
+            },
+            "description": "By hour of the day."
+          },
+          "minutes_per_point": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minutes that each point covers."
+          },
+          "p95_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Latency that 95 of 100 checks stayed below. Empty if single checks of a\npart of the range were removed already."
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusPeriod"
+            },
+            "description": "Changes between up, weak and down, oldest first."
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "description": "Points for the charts, oldest first. Times without checks have none."
+          },
+          "promised_uptime_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Uptime that the ISP promised, in percent."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "Time zone of the location, for the hours of the day."
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the range."
+          },
+          "totals": {
+            "$ref": "#/components/schemas/LinkTotals",
+            "description": "Figures for the whole range."
+          }
+        }
+      },
+      "LinkCheck": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Measurement",
+            "description": "Its pings."
+          },
+          {
+            "type": "object",
+            "required": [
+              "checked_at",
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "string",
+                "description": "Address that was pinged."
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was made."
+              }
+            }
+          }
+        ],
+        "description": "One check in the ping log."
+      },
       "LinkInput": {
         "type": "object",
         "description": "Details of a link. Only the ISP is required.",
@@ -9356,6 +9985,55 @@
           }
         }
       },
+      "LinkReportRow": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LinkTotals",
+            "description": "Its figures."
+          },
+          {
+            "type": "object",
+            "required": [
+              "link_id",
+              "code",
+              "isp_name",
+              "location_name",
+              "project_name"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Readable code."
+              },
+              "isp_name": {
+                "type": "string",
+                "description": "Name of the provider."
+              },
+              "link_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Link id."
+              },
+              "location_name": {
+                "type": "string",
+                "description": "Name of the location."
+              },
+              "project_name": {
+                "type": "string",
+                "description": "Name of the project."
+              },
+              "role_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Its role at the location."
+              }
+            }
+          }
+        ],
+        "description": "A link with its figures, for comparing links."
+      },
       "LinkStagesResponse": {
         "type": "object",
         "description": "The way of a link so far, and where it can go from here.",
@@ -9382,6 +10060,125 @@
           "stage": {
             "$ref": "#/components/schemas/Stage",
             "description": "Stage now."
+          }
+        }
+      },
+      "LinkStatus": {
+        "type": "string",
+        "description": "Where a monitored link stands.",
+        "enum": [
+          "up",
+          "weak",
+          "down"
+        ]
+      },
+      "LinkTotals": {
+        "type": "object",
+        "description": "Figures of a link over a range of time.",
+        "required": [
+          "monitored_seconds",
+          "down_seconds",
+          "weak_seconds",
+          "outages",
+          "longest_outage_seconds",
+          "checks",
+          "failed_checks",
+          "sent",
+          "received"
+        ],
+        "properties": {
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Average latency."
+          },
+          "checks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Checks made."
+          },
+          "down_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds in which the link was down."
+          },
+          "failed_checks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Checks in which no ping was answered."
+          },
+          "jitter_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Average jitter."
+          },
+          "longest_outage_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The longest of them, in seconds."
+          },
+          "loss_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Share of lost pings, in percent."
+          },
+          "max_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Slowest answer."
+          },
+          "min_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Fastest answer."
+          },
+          "monitored_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds that were monitored."
+          },
+          "outages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Times it was down."
+          },
+          "received": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Pings answered."
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Pings sent."
+          },
+          "uptime_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Share of the monitored time in which the link was not down, in percent.\nEmpty if it was never monitored."
+          },
+          "weak_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds in which it was weak."
           }
         }
       },
@@ -9746,6 +10543,78 @@
           }
         }
       },
+      "Measurement": {
+        "type": "object",
+        "description": "Every ping of one check, with what follows from them.",
+        "required": [
+          "round_trips",
+          "sent",
+          "received",
+          "loss_percent"
+        ],
+        "properties": {
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Average time of the answers: the latency."
+          },
+          "jitter_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Average difference between one answer and the next."
+          },
+          "loss_percent": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of lost pings, in percent."
+          },
+          "max_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Slowest answer."
+          },
+          "min_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Fastest answer."
+          },
+          "received": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pings answered.",
+            "minimum": 0
+          },
+          "round_trips": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "float"
+            },
+            "description": "Milliseconds until each ping was answered, in order. Empty for a lost one."
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pings sent.",
+            "minimum": 0
+          }
+        }
+      },
       "MergeTicketRequest": {
         "type": "object",
         "description": "Where a repeated ticket goes.",
@@ -9806,6 +10675,250 @@
             "description": "Name shown to people."
           }
         }
+      },
+      "MonitorInput": {
+        "type": "object",
+        "description": "What people can set about the monitoring of a link.",
+        "required": [
+          "is_on"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Address to ping. Empty for the first static IP address of the link."
+          },
+          "is_on": {
+            "type": "boolean",
+            "description": "Whether it is checked at all."
+          }
+        }
+      },
+      "MonitorSummary": {
+        "type": "object",
+        "description": "How many links there are of each status.",
+        "required": [
+          "down",
+          "weak",
+          "up",
+          "waiting",
+          "unmonitored",
+          "is_stopped"
+        ],
+        "properties": {
+          "down": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that do not answer."
+          },
+          "is_stopped": {
+            "type": "boolean",
+            "description": "Whether checks have stopped although there are links to check, for\nexample because the monitoring program is not running."
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Latest check of any of them."
+          },
+          "unmonitored": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that are not checked."
+          },
+          "up": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that work."
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that will be checked soon for the first time."
+          },
+          "weak": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that work badly."
+          }
+        }
+      },
+      "MonitoredLink": {
+        "type": "object",
+        "description": "A link with its latest check.",
+        "required": [
+          "link_id",
+          "code",
+          "isp_name",
+          "project_id",
+          "project_name",
+          "location_id",
+          "location_name",
+          "status",
+          "recent"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Address that is pinged. Empty if none is known."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as K-0001."
+          },
+          "isp_name": {
+            "type": "string",
+            "description": "Name of the provider."
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was last checked."
+          },
+          "last_replied_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it last answered."
+          },
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Link id."
+          },
+          "location_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The location."
+          },
+          "location_name": {
+            "type": "string",
+            "description": "Name of the location."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The project."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of the project."
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentCheck"
+            },
+            "description": "The latest checks, oldest first."
+          },
+          "role_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its role at the location, such as Primary."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MonitoringStatus",
+            "description": "Where it stands."
+          },
+          "status_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Since when. Empty if it is not monitored or was not checked yet."
+          }
+        }
+      },
+      "MonitoringDetails": {
+        "type": "object",
+        "description": "How a link is monitored.",
+        "required": [
+          "settings",
+          "is_live",
+          "limits"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Address that is pinged. Empty if none is known."
+          },
+          "is_live": {
+            "type": "boolean",
+            "description": "Whether the link is live. Others are not checked."
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was last checked."
+          },
+          "last_replied_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it last answered."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits",
+            "description": "When it counts as weak or down."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/MonitorInput",
+            "description": "What is set."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LinkStatus",
+                "description": "Where it stands. Empty before the first check."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Since when."
+          }
+        }
+      },
+      "MonitoringStatus": {
+        "type": "string",
+        "description": "Status of any link, as lists show it.",
+        "enum": [
+          "down",
+          "weak",
+          "up",
+          "waiting",
+          "unmonitored"
+        ]
       },
       "MonthlyTotal": {
         "type": "object",
@@ -10447,6 +11560,148 @@
           }
         }
       },
+      "Page_LinkCheck": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Measurement",
+                  "description": "Its pings."
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "checked_at",
+                    "address"
+                  ],
+                  "properties": {
+                    "address": {
+                      "type": "string",
+                      "description": "Address that was pinged."
+                    },
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When it was made."
+                    }
+                  }
+                }
+              ],
+              "description": "One check in the ping log."
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_LinkReportRow": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/LinkTotals",
+                  "description": "Its figures."
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "link_id",
+                    "code",
+                    "isp_name",
+                    "location_name",
+                    "project_name"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "Readable code."
+                    },
+                    "isp_name": {
+                      "type": "string",
+                      "description": "Name of the provider."
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Link id."
+                    },
+                    "location_name": {
+                      "type": "string",
+                      "description": "Name of the location."
+                    },
+                    "project_name": {
+                      "type": "string",
+                      "description": "Name of the project."
+                    },
+                    "role_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Its role at the location."
+                    }
+                  }
+                }
+              ],
+              "description": "A link with its figures, for comparing links."
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
       "Page_Location": {
         "type": "object",
         "description": "One page of a list.",
@@ -10614,6 +11869,136 @@
                     "null"
                   ],
                   "description": "Name of that kind."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_MonitoredLink": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A link with its latest check.",
+              "required": [
+                "link_id",
+                "code",
+                "isp_name",
+                "project_id",
+                "project_name",
+                "location_id",
+                "location_name",
+                "status",
+                "recent"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Address that is pinged. Empty if none is known."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Readable code, such as K-0001."
+                },
+                "isp_name": {
+                  "type": "string",
+                  "description": "Name of the provider."
+                },
+                "last_checked_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When it was last checked."
+                },
+                "last_replied_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When it last answered."
+                },
+                "link_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Link id."
+                },
+                "location_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The location."
+                },
+                "location_name": {
+                  "type": "string",
+                  "description": "Name of the location."
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The project."
+                },
+                "project_name": {
+                  "type": "string",
+                  "description": "Name of the project."
+                },
+                "recent": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentCheck"
+                  },
+                  "description": "The latest checks, oldest first."
+                },
+                "role_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Its role at the location, such as Primary."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/MonitoringStatus",
+                  "description": "Where it stands."
+                },
+                "status_since": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Since when. Empty if it is not monitored or was not checked yet."
                 }
               }
             },
@@ -11566,6 +12951,34 @@
           }
         }
       },
+      "RecentCheck": {
+        "type": "object",
+        "description": "A recent check in short, for the small bar next to a link.",
+        "required": [
+          "checked_at",
+          "loss_percent"
+        ],
+        "properties": {
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Average time of the answers. Empty if there were none."
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was made."
+          },
+          "loss_percent": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of lost pings, in percent."
+          }
+        }
+      },
       "RecipientOption": {
         "type": "object",
         "description": "Somebody who can be chosen.",
@@ -11770,6 +13183,16 @@
             "description": "Name."
           }
         }
+      },
+      "ReportSort": {
+        "type": "string",
+        "description": "What a report puts first.",
+        "enum": [
+          "uptime",
+          "outages",
+          "latency",
+          "loss"
+        ]
       },
       "RequiredFrom": {
         "type": "string",
@@ -12124,6 +13547,64 @@
           }
         }
       },
+      "SeriesPoint": {
+        "type": "object",
+        "description": "One point in the charts.",
+        "required": [
+          "at",
+          "checks",
+          "loss_percent"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the time it covers."
+          },
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Average latency. Empty if no ping was answered."
+          },
+          "checks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Checks in it."
+          },
+          "jitter_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Average jitter."
+          },
+          "loss_percent": {
+            "type": "number",
+            "format": "double",
+            "description": "Share of lost pings, in percent."
+          },
+          "max_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Slowest answer."
+          },
+          "min_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "description": "Fastest answer."
+          }
+        }
+      },
       "SetTicketTagsRequest": {
         "type": "object",
         "description": "Every tag of a ticket from now on.",
@@ -12328,6 +13809,39 @@
             "type": "string",
             "format": "uuid",
             "description": "The status after."
+          }
+        }
+      },
+      "StatusPeriod": {
+        "type": "object",
+        "description": "A time in which a link had one status.",
+        "required": [
+          "status",
+          "started_at",
+          "seconds"
+        ],
+        "properties": {
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it ended. Empty while it lasts."
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How long it lasted, until the latest check if it still does."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it began, which can be before the range."
+          },
+          "status": {
+            "$ref": "#/components/schemas/LinkStatus",
+            "description": "The status."
           }
         }
       },

@@ -61,8 +61,6 @@ macro_rules! place {
     };
 }
 
-const MONITORING: Option<&str> = Some("live monitoring");
-
 impl AlertEvent {
     /// Every event, in the order people see them.
     pub const ALL: [Self; 10] = [
@@ -86,42 +84,42 @@ impl AlertEvent {
                 Self::LinkDown => (
                     "Link down",
                     "A link stopped answering.",
-                    MONITORING,
+                    None,
                     true,
                     &[On::Checks],
                 ),
                 Self::LinkUp => (
                     "Link back up",
                     "A link that was down works again.",
-                    MONITORING,
+                    None,
                     false,
                     &[],
                 ),
                 Self::SiteDown => (
                     "Location down",
-                    "None of a location's links works.",
-                    MONITORING,
+                    "None of a location's monitored links answers.",
+                    None,
                     true,
                     &[On::Minutes],
                 ),
                 Self::OnBackup => (
                     "Location on backup",
                     "The primary link is down and another one has taken over.",
-                    MONITORING,
+                    None,
                     true,
                     &[On::Minutes],
                 ),
                 Self::LinkWeak => (
                     "Weak link",
                     "A link is slow to answer or loses packets.",
-                    MONITORING,
+                    None,
                     true,
                     &[On::LatencyMs, On::LossPercent, On::Checks],
                 ),
                 Self::LinkUnstable => (
                     "Link keeps dropping",
                     "A link went down several times in a short while.",
-                    MONITORING,
+                    None,
                     true,
                     &[On::Drops, On::Minutes],
                 ),
@@ -172,27 +170,33 @@ impl AlertEvent {
         match self {
             Self::LinkDown => (
                 "Link down: {isp} at {location}",
-                concat!("The link is down.", place!()),
+                concat!("The link stopped answering on {date}.", place!()),
             ),
             Self::LinkUp => (
                 "Link back up: {isp} at {location}",
-                concat!("The link works again.", place!()),
+                concat!("The link works again. It was down for {what}.", place!()),
             ),
             Self::SiteDown => (
                 "Location down: {location}",
-                "None of the links works.\n\nProject: {project}\nLocation: {location}",
+                "None of the monitored links has answered since {date}.\n\nProject: {project}\nLocation: {location}",
             ),
             Self::OnBackup => (
                 "On backup: {location}",
-                concat!("The primary link is down. The location runs on:", place!()),
+                concat!(
+                    "The primary link has been down since {date}. The location runs on:",
+                    place!()
+                ),
             ),
             Self::LinkWeak => (
                 "Weak link: {isp} at {location}",
-                concat!("The link is slow or loses packets.", place!()),
+                concat!(
+                    "The link has been slow or losing packets since {date}: {what}.",
+                    place!()
+                ),
             ),
             Self::LinkUnstable => (
                 "Link keeps dropping: {isp} at {location}",
-                concat!("The link went down several times.", place!()),
+                concat!("The link went down {what}.", place!()),
             ),
             Self::InstallationLate => (
                 "Installation is late: {isp} at {location}",

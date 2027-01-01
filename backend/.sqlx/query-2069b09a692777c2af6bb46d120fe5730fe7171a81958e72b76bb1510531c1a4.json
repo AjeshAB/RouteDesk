@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT date_bin(make_interval(mins => $3), checked_at, TIMESTAMPTZ '2000-01-01 00:00Z')\n                      AS \"at!\",\n                  count(*) AS \"checks!\",\n                  count(*) FILTER (WHERE received = 0) AS \"failed_checks!\",\n                  sum(sent) AS \"sent!\", sum(received) AS \"received!\",\n                  coalesce(sum(avg_ms::double precision * received), 0) AS \"latency_sum_ms!\",\n                  min(min_ms) AS min_ms, max(max_ms) AS max_ms,\n                  coalesce(sum(jitter_ms::double precision), 0) AS \"jitter_sum_ms!\",\n                  count(jitter_ms) AS \"jitter_checks!\"\n           FROM link_checks WHERE link_id = $1 AND checked_at >= $2\n           GROUP BY 1 ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "failed_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "sent!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "received!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "latency_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "min_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "max_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "jitter_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "jitter_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "2069b09a692777c2af6bb46d120fe5730fe7171a81958e72b76bb1510531c1a4"
+}

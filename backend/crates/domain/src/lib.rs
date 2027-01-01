@@ -27,6 +27,7 @@ pub mod isps;
 pub mod links;
 pub mod lists;
 pub mod locations;
+pub mod monitoring;
 pub mod places;
 pub mod projects;
 pub mod roles;

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO link_monitors (link_id) SELECT id FROM links WHERE id = $1\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "589c5289b3c1829e38e0d307b60cc669c18472eaa6aafd67d3dd9c425781f2d5"
+}

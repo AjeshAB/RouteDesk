@@ -1,6 +1,9 @@
 //! The description of the API that the frontend's client is generated from.
 
-use domain::change_log::EntityType;
+use domain::{
+    change_log::EntityType,
+    monitoring::{AnalyticsRange, ReportSort},
+};
 use utoipa::OpenApi;
 
 /// General information. The endpoints are added by the router.
@@ -10,8 +13,8 @@ use utoipa::OpenApi;
         title = "RouteDesk API",
         description = "Signed-in endpoints use the session cookie set by the login endpoint."
     ),
-    // Only used in a query string, where the router does not find it by itself.
-    components(schemas(EntityType))
+    // Only used in query strings, where the router does not find them by itself.
+    components(schemas(AnalyticsRange, EntityType, ReportSort))
 )]
 pub struct ApiInfo;
 

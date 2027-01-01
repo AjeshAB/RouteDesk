@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT date_bin(make_interval(mins => $3), slot_start,\n                           TIMESTAMP '2000-01-01 00:00' AT TIME ZONE $4) AS \"key!\",\n                  sum(checks) AS \"checks!\", sum(failed_checks) AS \"failed_checks!\",\n                  sum(sent) AS \"sent!\", sum(received) AS \"received!\",\n                  sum(latency_sum_ms) AS \"latency_sum_ms!\", min(min_ms) AS min_ms,\n                  max(max_ms) AS max_ms, sum(jitter_sum_ms) AS \"jitter_sum_ms!\",\n                  sum(jitter_checks) AS \"jitter_checks!\"\n           FROM link_check_slots WHERE link_id = $1 AND slot_start >= $2\n           GROUP BY 1 ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "failed_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "sent!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "received!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "latency_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "min_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "max_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "jitter_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "jitter_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "49858d6f3bfc2b62f26fa5bf6e2b13e755047812c02989811464f2dd52ca6ad4"
+}

@@ -1,6 +1,6 @@
 [package]
 name = "integrations"
-description = "Connections to outside systems. Today: email and file storage."
+description = "Connections to outside systems. Today: email, file storage and pings."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,8 +10,14 @@ publish.workspace = true
 async-trait.workspace = true
 common.workspace = true
 object_store.workspace = true
+surge-ping.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 tracing.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+# Only to name the kind of socket when decoding a packet.
+socket2.workspace = true
