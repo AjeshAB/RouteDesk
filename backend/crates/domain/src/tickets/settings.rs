@@ -42,6 +42,15 @@ pub struct TicketSettingsInput {
     pub reopen_days: i32,
     /// The type of the ticket that comes with a new link. Empty for no ticket.
     pub connection_type_id: Option<Uuid>,
+    /// The type of the ticket that monitoring raises for a link that is down.
+    /// Empty for no ticket.
+    #[serde(default)]
+    pub link_down_type_id: Option<Uuid>,
+    /// Minutes that a link is down before it gets a ticket.
+    #[serde(default)]
+    pub link_down_minutes: i32,
+    /// Share of a time target after which a ticket counts as due soon, in percent.
+    pub warn_percent: i32,
     /// Who takes over at which stage of a link. At the others, the ticket stays
     /// with its team.
     #[serde(default)]
@@ -98,6 +107,23 @@ impl TicketSettingsInput {
                     .connection_type_id
                     .is_none_or(|id| types.iter().any(|item| item.id == id)),
                 "Choose one of the options.",
+            )
+            .check(
+                "link_down_type_id",
+                input
+                    .link_down_type_id
+                    .is_none_or(|id| types.iter().any(|item| item.id == id)),
+                "Choose one of the options.",
+            )
+            .check(
+                "link_down_minutes",
+                (0..=1440).contains(&input.link_down_minutes),
+                "Enter a number of minutes up to 1440.",
+            )
+            .check(
+                "warn_percent",
+                (10..=99).contains(&input.warn_percent),
+                "Enter a number from 10 to 99.",
             )
             .check(
                 "stage_teams",

@@ -10,17 +10,25 @@ import { useFieldChoices } from "./use-field-choices";
 interface FilterValueProps {
   field: TicketField;
   condition: Required<TicketCondition>;
+  /** Whether somebody looks at the result, who can be "me". */
+  hasReader: boolean;
   onChange: (values: string[]) => void;
 }
 
 /** Choices that stand for whoever looks. */
 const PERSONAL: Record<string, { value: string; label: string }[]> = {
   assignees: [{ value: "me", label: "Me" }],
+  followers: [{ value: "me", label: "Me" }],
   team: [{ value: "mine", label: "My teams" }],
 };
 
 /** The inputs for what a filter compares with. */
-export function FilterValue({ field, condition, onChange }: FilterValueProps) {
+export function FilterValue({
+  field,
+  condition,
+  hasReader,
+  onChange,
+}: FilterValueProps) {
   const choicesOf = useFieldChoices();
   const { operator, values } = condition;
   const takes = operatorsFor(field.kind).find(
@@ -32,7 +40,10 @@ export function FilterValue({ field, condition, onChange }: FilterValueProps) {
       <MultiSelect
         label={`Values for ${field.label}`}
         placeholder="Choose"
-        options={[...(PERSONAL[field.key] ?? []), ...choicesOf(field)]}
+        options={[
+          ...((hasReader && PERSONAL[field.key]) || []),
+          ...choicesOf(field),
+        ]}
         value={values}
         onChange={onChange}
       />

@@ -33,6 +33,8 @@ stored_enum! {
         Team = "team",
         /// The people who work on it.
         Assignees = "assignees",
+        /// The people who follow it.
+        Followers = "followers",
         /// The tags.
         Tags = "tags",
         /// Name of the project.
@@ -45,6 +47,12 @@ stored_enum! {
         Isp = "isp",
         /// Where the link stands.
         LinkStage = "link_stage",
+        /// Whether the location has another link that works.
+        OtherLinkWorks = "other_link_works",
+        /// Whether it is on time, due soon or late.
+        TimeState = "time_state",
+        /// The next time that somebody waits for.
+        DueAt = "due_at",
         /// Whether the customer sees it.
         IsForCustomer = "is_for_customer",
         /// Whether the customer waits for an answer.
@@ -62,7 +70,7 @@ stored_enum! {
 
 impl TicketProperty {
     /// Every property, in the order in which people see them.
-    const ALL: [Self; 21] = [
+    const ALL: [Self; 25] = [
         Self::Code,
         Self::Subject,
         Self::Description,
@@ -72,12 +80,16 @@ impl TicketProperty {
         Self::Priority,
         Self::Team,
         Self::Assignees,
+        Self::Followers,
         Self::Tags,
         Self::Project,
         Self::Location,
         Self::Link,
         Self::Isp,
         Self::LinkStage,
+        Self::OtherLinkWorks,
+        Self::TimeState,
+        Self::DueAt,
         Self::IsForCustomer,
         Self::AwaitsReply,
         Self::CreatedBy,
@@ -98,12 +110,16 @@ impl TicketProperty {
             Self::Priority => "Priority",
             Self::Team => "Team",
             Self::Assignees => "Assigned to",
+            Self::Followers => "Followed by",
             Self::Tags => "Tags",
             Self::Project => "Project",
             Self::Location => "Location",
             Self::Link => "Link",
             Self::Isp => "ISP",
             Self::LinkStage => "Step of the link",
+            Self::OtherLinkWorks => "Another link there works",
+            Self::TimeState => "Time",
+            Self::DueAt => "Due",
             Self::IsForCustomer => "Shown to the customer",
             Self::AwaitsReply => "Customer waits for an answer",
             Self::CreatedBy => "Raised by",
@@ -122,10 +138,12 @@ impl TicketProperty {
             | Self::Priority
             | Self::Team
             | Self::Assignees
+            | Self::Followers
             | Self::Tags
+            | Self::TimeState
             | Self::LinkStage => FieldType::Choice,
-            Self::IsForCustomer | Self::AwaitsReply => FieldType::YesNo,
-            Self::CreatedAt | Self::UpdatedAt | Self::ResolvedAt => FieldType::Date,
+            Self::IsForCustomer | Self::AwaitsReply | Self::OtherLinkWorks => FieldType::YesNo,
+            Self::CreatedAt | Self::UpdatedAt | Self::ResolvedAt | Self::DueAt => FieldType::Date,
             Self::Description => FieldType::LongText,
             _ => FieldType::Text,
         }
@@ -166,7 +184,10 @@ pub struct TicketField {
 impl TicketField {
     fn property(property: TicketProperty) -> Self {
         let kind = property.kind();
-        let has_many = matches!(property, TicketProperty::Assignees | TicketProperty::Tags);
+        let has_many = matches!(
+            property,
+            TicketProperty::Assignees | TicketProperty::Followers | TicketProperty::Tags
+        );
         Self {
             key: property.as_str().to_owned(),
             label: property.label().to_owned(),
@@ -174,7 +195,8 @@ impl TicketField {
             options: Vec::new(),
             is_shown: true,
             can_sort: kind != FieldType::LongText && !has_many,
-            can_group: matches!(kind, FieldType::Choice | FieldType::YesNo)
+            can_group: property != TicketProperty::Followers
+                && matches!(kind, FieldType::Choice | FieldType::YesNo)
                 || matches!(property, TicketProperty::Project | TicketProperty::Isp),
             source: TicketFieldSource::Property(property),
         }
@@ -207,6 +229,11 @@ impl TicketFields {
                 .chain(details.iter().map(TicketField::detail))
                 .collect(),
         )
+    }
+
+    /// Finds an optional detail by the key that tickets store it under.
+    pub fn find_detail(&self, key: &str) -> Option<&TicketField> {
+        self.find(&format!("{DETAIL_PREFIX}{key}"))
     }
 
     /// Finds a field by its key.

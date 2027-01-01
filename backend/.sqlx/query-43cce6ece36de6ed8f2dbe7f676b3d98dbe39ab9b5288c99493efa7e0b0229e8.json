@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_rules SET name = $2, is_active = $3, trigger = $4, settings = $5\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "43cce6ece36de6ed8f2dbe7f676b3d98dbe39ab9b5288c99493efa7e0b0229e8"
+}

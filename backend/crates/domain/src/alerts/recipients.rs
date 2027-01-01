@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::AlertEventInfo;
 use crate::{
     shared::{Validator, tidy_required},
     users::{looks_like_email, normalise_email},
@@ -27,6 +28,13 @@ pub struct AlertRecipients {
     pub invoice_emails: bool,
     /// Any other addresses.
     pub emails: Vec<String>,
+    /// For tickets: the people who work on it, or the leads of its team while
+    /// nobody does.
+    pub ticket_assignees: bool,
+    /// For tickets: the people who follow it.
+    pub ticket_followers: bool,
+    /// For tickets: the leads of its team.
+    pub ticket_leads: bool,
 }
 
 impl AlertRecipients {
@@ -61,6 +69,29 @@ impl AlertRecipients {
                 by_email || !self.has_outsiders(),
                 "Contacts and other addresses can only get email. Switch email on.",
             );
+        self
+    }
+
+    /// Takes off what the event cannot use, and keeps internal matters inside:
+    /// customers are never told what happens to a ticket by an alert.
+    pub(super) fn fit_to(
+        mut self,
+        event: &AlertEventInfo,
+        field: &'static str,
+        validator: &mut Validator,
+    ) -> Self {
+        for choice in [
+            &mut self.ticket_assignees,
+            &mut self.ticket_followers,
+            &mut self.ticket_leads,
+        ] {
+            *choice &= event.is_about_tickets;
+        }
+        validator.check(
+            field,
+            !event.is_about_tickets || self.contact_purposes.is_empty(),
+            "Alerts about tickets are for staff. Customers read replies in the ticket.",
+        );
         self
     }
 }

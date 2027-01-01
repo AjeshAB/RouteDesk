@@ -9,8 +9,9 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { useRoles } from "@/features/roles/use-roles";
 import { ApiError } from "@/lib/api/api-error";
-import type { Team, TeamInput } from "@/lib/api/generated";
+import type { Team, TeamInput, TeamSharing } from "@/lib/api/generated";
 
+import { SharingFields } from "./sharing-fields";
 import { useSaveTeam } from "./use-save-team";
 
 interface TeamDialogProps {
@@ -19,16 +20,19 @@ interface TeamDialogProps {
   onClose: () => void;
 }
 
-/** Name of a team, and the roles that it gives to its people. */
+/** Name of a team, the roles that it gives, and how it shares out tickets. */
 export function TeamDialog({ team, onClose }: TeamDialogProps) {
   const roles = useRoles();
   const save = useSaveTeam(team?.id);
-  const [input, setInput] = useState<TeamInput>({
+  const [input, setInput] = useState<TeamInput & Required<TeamSharing>>({
     name: team?.name ?? "",
     description: team?.description ?? "",
     lead_role_id: team?.lead_role_id ?? null,
     employee_role_id: team?.employee_role_id ?? null,
     is_active: team?.is_active ?? true,
+    sharing: team?.sharing ?? "by_hand",
+    shares_with_leads: team?.shares_with_leads ?? false,
+    skips_away: team?.skips_away ?? true,
   });
   const change = (part: Partial<TeamInput>) => setInput({ ...input, ...part });
   const fields = save.error ? ApiError.from(save.error).fields : {};
@@ -80,6 +84,7 @@ export function TeamDialog({ team, onClose }: TeamDialogProps) {
         error={fields.employee_role_id}
         onChange={(id) => change({ employee_role_id: id || null })}
       />
+      <SharingFields value={input} onChange={change} />
       {team && (
         <Checkbox
           label="In use"

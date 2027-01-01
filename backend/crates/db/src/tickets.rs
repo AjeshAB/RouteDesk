@@ -3,7 +3,7 @@
 use chrono::{DateTime, Utc};
 use domain::{
     fields::Details,
-    tickets::{Ticket, TicketInput, TicketPerson},
+    tickets::{Ticket, TicketInput, TicketPerson, TicketTimes},
 };
 use sqlx::{PgConnection, types::Json};
 use uuid::Uuid;
@@ -34,12 +34,15 @@ struct TicketRow {
     location_name: Option<String>,
     link_id: Option<Uuid>,
     link_code: Option<String>,
+    link_circuit: Option<String>,
     isp_name: Option<String>,
+    other_link_works: Option<bool>,
     link_stage: Option<String>,
     follows_link: bool,
     is_for_customer: bool,
     awaits_reply: bool,
     assignees: Json<Vec<TicketPerson>>,
+    followers: Json<Vec<TicketPerson>>,
     details: Json<Details>,
     created_by_name: Option<String>,
     created_at: DateTime<Utc>,
@@ -48,6 +51,11 @@ struct TicketRow {
     tags: Vec<String>,
     merged_into_id: Option<Uuid>,
     merged_into_code: Option<String>,
+    time_state: Option<String>,
+    next_due_at: Option<DateTime<Utc>>,
+    first_reply_due_at: Option<DateTime<Utc>>,
+    first_replied_at: Option<DateTime<Utc>>,
+    resolution_due_at: Option<DateTime<Utc>>,
 }
 
 impl TryFrom<TicketRow> for Ticket {
@@ -77,12 +85,15 @@ impl TryFrom<TicketRow> for Ticket {
             location_name: row.location_name,
             link_id: row.link_id,
             link_code: row.link_code,
+            link_circuit: row.link_circuit,
             isp_name: row.isp_name,
+            other_link_works: row.other_link_works,
             link_stage: row.link_stage.as_deref().map(parse_stored).transpose()?,
             follows_link: row.follows_link,
             is_for_customer: row.is_for_customer,
             awaits_reply: row.awaits_reply,
             assignees: row.assignees.0,
+            followers: row.followers.0,
             details: row.details.0,
             created_by_name: row.created_by_name,
             created_at: row.created_at,
@@ -91,6 +102,13 @@ impl TryFrom<TicketRow> for Ticket {
             tags: row.tags,
             merged_into_id: row.merged_into_id,
             merged_into_code: row.merged_into_code,
+            times: TicketTimes {
+                state: row.time_state.as_deref().map(parse_stored).transpose()?,
+                next_due_at: row.next_due_at,
+                first_reply_due_at: row.first_reply_due_at,
+                first_replied_at: row.first_replied_at,
+                resolution_due_at: row.resolution_due_at,
+            },
         })
     }
 }
@@ -113,7 +131,15 @@ pub async fn find_many(conn: &mut PgConnection, ids: &[Uuid]) -> sqlx::Result<Ve
                   tickets.team_id, teams.name AS "team_name?",
                   tickets.project_id, projects.name AS "project_name?",
                   tickets.location_id, locations.name AS "location_name?",
-                  tickets.link_id, links.code AS "link_code?", isps.name AS "isp_name?",
+                  tickets.link_id, links.code AS "link_code?",
+                  links.circuit_id AS "link_circuit?", isps.name AS "isp_name?",
+                  CASE WHEN tickets.location_id IS NOT NULL THEN EXISTS (
+                      SELECT 1 FROM links AS others
+                      LEFT JOIN link_monitors ON link_monitors.link_id = others.id
+                      WHERE others.location_id = tickets.location_id
+                        AND others.id IS DISTINCT FROM tickets.link_id
+                        AND others.stage = 'live'
+                        AND link_monitors.status IS DISTINCT FROM 'down') END AS other_link_works,
                   links.stage AS "link_stage?", tickets.follows_link,
                   tickets.is_for_customer, tickets.awaits_reply,
                   (SELECT coalesce(json_agg(
@@ -123,11 +149,20 @@ pub async fn find_many(conn: &mut PgConnection, ids: &[Uuid]) -> sqlx::Result<Ve
                    JOIN users ON users.id = ticket_assignees.user_id
                    WHERE ticket_assignees.ticket_id = tickets.id)
                       AS "assignees!: Json<Vec<TicketPerson>>",
+                  (SELECT coalesce(json_agg(
+                              json_build_object('id', users.id, 'full_name', users.full_name)
+                              ORDER BY lower(users.full_name), users.id), '[]')
+                   FROM ticket_watchers
+                   JOIN users ON users.id = ticket_watchers.user_id
+                   WHERE ticket_watchers.ticket_id = tickets.id)
+                      AS "followers!: Json<Vec<TicketPerson>>",
                   tickets.details AS "details: Json<Details>",
                   creators.full_name AS "created_by_name?",
                   tickets.created_at, tickets.updated_at, tickets.resolved_at,
                   tickets.tags, tickets.merged_into_id,
-                  targets.code AS "merged_into_code?"
+                  targets.code AS "merged_into_code?", tickets.time_state,
+                  tickets.next_due_at, tickets.first_reply_due_at, tickets.first_replied_at,
+                  tickets.resolution_due_at
            FROM tickets
            JOIN ticket_types AS types ON types.id = tickets.type_id
            JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id
@@ -196,8 +231,8 @@ pub struct NewTicket {
     pub id: Uuid,
     /// Its first status.
     pub status_id: Uuid,
-    /// Who raises it.
-    pub created_by: Uuid,
+    /// Who raises it. Empty for RouteDesk itself.
+    pub created_by: Option<Uuid>,
     /// Whether its link decides how it goes on.
     pub follows_link: bool,
     /// Whether a customer raised it and waits for an answer.
@@ -320,7 +355,8 @@ pub async fn list_tags(conn: &mut PgConnection) -> sqlx::Result<Vec<String>> {
 }
 
 /// Notes that one ticket goes on as another, with everything that was merged
-/// into the first one before. Its notes and files move along.
+/// into the first one before. Its notes and files move along, and its followers
+/// follow the other one as well.
 pub async fn merge(conn: &mut PgConnection, id: Uuid, into_id: Uuid) -> sqlx::Result<()> {
     sqlx::query!(
         "UPDATE tickets SET merged_into_id = $2 WHERE id = $1 OR merged_into_id = $1",
@@ -331,6 +367,15 @@ pub async fn merge(conn: &mut PgConnection, id: Uuid, into_id: Uuid) -> sqlx::Re
     .await?;
     sqlx::query!(
         "UPDATE ticket_entries SET ticket_id = $2 WHERE ticket_id = $1",
+        id,
+        into_id
+    )
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO ticket_watchers (ticket_id, user_id)
+         SELECT $2, user_id FROM ticket_watchers WHERE ticket_id = $1
+         ON CONFLICT DO NOTHING",
         id,
         into_id
     )
@@ -395,6 +440,14 @@ pub async fn hide_from_customers(conn: &mut PgConnection, id: Uuid) -> sqlx::Res
 /// Notes that something happened to a ticket outside its own row.
 pub async fn touch(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
     sqlx::query!("UPDATE tickets SET updated_at = now() WHERE id = $1", id)
+        .execute(conn)
+        .await?;
+    Ok(())
+}
+
+/// Notes that a person did something to a ticket, as opposed to a rule.
+pub async fn note_activity(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!("UPDATE tickets SET active_at = now() WHERE id = $1", id)
         .execute(conn)
         .await?;
     Ok(())

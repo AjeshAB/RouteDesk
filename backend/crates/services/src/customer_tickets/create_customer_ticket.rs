@@ -4,6 +4,7 @@ use db::tickets::NewTicket;
 use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
+    ticket_rules::RuleTrigger,
     tickets::{CustomerTicket, CustomerTicketInput, TicketInput},
 };
 use uuid::Uuid;
@@ -12,7 +13,7 @@ use super::shared::{load_asked_fields, load_customer_ticket, require_customer};
 use crate::{
     AppContext, ServiceResult,
     ticket_settings::load_options,
-    tickets::{active_team, record_ticket_change, resolve_place},
+    tickets::{active_team, resolve_place, settle_ticket},
 };
 
 /// Raises a ticket about one of the customer's projects. Its type decides the
@@ -54,13 +55,12 @@ pub async fn create_customer_ticket(
     let new = NewTicket {
         id,
         status_id: options.starting_status(ticket_type),
-        created_by: actor.user_id,
+        created_by: Some(actor.user_id),
         follows_link: false,
         awaits_reply: true,
     };
     db::tickets::insert(&mut tx, new, &input).await?;
-    let created = db::tickets::find(&mut tx, id).await?;
-    record_ticket_change(&mut tx, actor, None, created.as_ref()).await?;
+    settle_ticket(&mut tx, actor, RuleTrigger::Created, None, id).await?;
     let ticket = load_customer_ticket(&mut tx, actor, id).await?;
     tx.commit().await?;
     Ok(ticket)

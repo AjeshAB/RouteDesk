@@ -13,7 +13,9 @@ import { Select } from "@/components/ui/select";
 import { useCan } from "@/features/auth/current-user-provider";
 import type { Team, TeamMember, TeamPosition } from "@/lib/api/generated";
 
+import { AbsenceButton } from "./absence-button";
 import { AddMemberDialog } from "./add-member-dialog";
+import { describeAbsence } from "./describe-absence";
 import { POSITION_LABELS, POSITION_OPTIONS } from "./positions";
 import { useRemoveTeamMember } from "./use-remove-team-member";
 import { useSetTeamMember } from "./use-set-team-member";
@@ -70,10 +72,12 @@ export function TeamMembersPanel({ team }: { team: Team }) {
     {
       header: "Status",
       render: (member) =>
-        member.is_active ? (
-          <Badge tone="good">Active</Badge>
-        ) : (
+        !member.is_active ? (
           <Badge tone="bad">Deactivated</Badge>
+        ) : member.absence.is_away ? (
+          <Badge tone="warn">{describeAbsence(member.absence)}</Badge>
+        ) : (
+          <Badge tone="good">Active</Badge>
         ),
     },
   ];
@@ -81,16 +85,22 @@ export function TeamMembersPanel({ team }: { team: Team }) {
     columns.push({
       header: "Actions",
       render: (member) => (
-        <Button
-          look="quiet"
-          aria-label={`Remove ${member.full_name}`}
-          onClick={() => {
-            remove.reset();
-            setToRemove(member);
-          }}
-        >
-          Remove
-        </Button>
+        <div className="flex flex-wrap gap-1">
+          <AbsenceButton
+            person={{ id: member.user_id, name: member.full_name }}
+            absence={member.absence}
+          />
+          <Button
+            look="quiet"
+            aria-label={`Remove ${member.full_name}`}
+            onClick={() => {
+              remove.reset();
+              setToRemove(member);
+            }}
+          >
+            Remove
+          </Button>
+        </div>
       ),
     });
   }

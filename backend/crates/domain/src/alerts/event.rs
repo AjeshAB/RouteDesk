@@ -29,6 +29,18 @@ stored_enum! {
         IspPaymentDue = "isp_payment_due",
         /// A customer's invoice has to be paid, or should have been.
         InvoiceDue = "invoice_due",
+        /// Somebody has to work on a ticket from now on.
+        TicketAssigned = "ticket_assigned",
+        /// A ticket that somebody follows has another status.
+        TicketStatus = "ticket_status",
+        /// Somebody was mentioned in a note, or a rule calls for them.
+        TicketNotice = "ticket_notice",
+        /// A customer wrote and waits for an answer.
+        TicketReplied = "ticket_replied",
+        /// Most of the time for a ticket is used up.
+        TicketDueSoon = "ticket_due_soon",
+        /// The time for a ticket is over.
+        TicketLate = "ticket_late",
     }
 }
 
@@ -46,6 +58,11 @@ pub struct AlertEventInfo {
     /// Whether it goes on until somebody fixes it. Only then do reminders make
     /// sense.
     pub is_lasting: bool,
+    /// Whether it is about a ticket, so that the people of the ticket can be told.
+    pub is_about_tickets: bool,
+    /// Whether it is a message to certain people. They are always told, and the
+    /// rule can only add more.
+    pub is_personal: bool,
     /// What can be set about it.
     pub conditions: &'static [AlertCondition],
     /// Title of the message, unless the rule has its own.
@@ -61,9 +78,16 @@ macro_rules! place {
     };
 }
 
+/// What a ticket is about, for the end of a message.
+macro_rules! ticket_place {
+    () => {
+        "\n\nProject: {project}\nLocation: {location}\nLink: {link}"
+    };
+}
+
 impl AlertEvent {
     /// Every event, in the order people see them.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 16] = [
         Self::LinkDown,
         Self::LinkUp,
         Self::SiteDown,
@@ -74,6 +98,12 @@ impl AlertEvent {
         Self::DateEnding,
         Self::IspPaymentDue,
         Self::InvoiceDue,
+        Self::TicketAssigned,
+        Self::TicketStatus,
+        Self::TicketNotice,
+        Self::TicketReplied,
+        Self::TicketDueSoon,
+        Self::TicketLate,
     ];
 
     /// Describes the event.
@@ -151,6 +181,49 @@ impl AlertEvent {
                     false,
                     &[On::DaysBefore, On::DaysAfter],
                 ),
+                Self::TicketAssigned => (
+                    "Ticket assigned",
+                    "Somebody gets a ticket to work on. That person is always told.",
+                    None,
+                    false,
+                    &[],
+                ),
+                Self::TicketStatus => (
+                    "Followed ticket moves on",
+                    "A ticket gets another status. Its followers are always told.",
+                    None,
+                    false,
+                    &[],
+                ),
+                Self::TicketNotice => (
+                    "Mention or ticket rule",
+                    "Somebody is mentioned in a note, or a ticket rule calls for them. Those \
+                     people are always told.",
+                    None,
+                    false,
+                    &[],
+                ),
+                Self::TicketReplied => (
+                    "Customer waits for an answer",
+                    "A customer raised a ticket or wrote in one, and nobody has answered yet.",
+                    None,
+                    true,
+                    &[],
+                ),
+                Self::TicketDueSoon => (
+                    "Ticket due soon",
+                    "Most of the time for the first reply or for the work is used up.",
+                    None,
+                    true,
+                    &[],
+                ),
+                Self::TicketLate => (
+                    "Ticket late",
+                    "The time for the first reply or for the work is over.",
+                    None,
+                    true,
+                    &[],
+                ),
             };
         let (default_subject, default_message) = self.default_wording();
         AlertEventInfo {
@@ -159,6 +232,19 @@ impl AlertEvent {
             description,
             waits_for,
             is_lasting,
+            is_about_tickets: matches!(
+                self,
+                Self::TicketAssigned
+                    | Self::TicketStatus
+                    | Self::TicketNotice
+                    | Self::TicketReplied
+                    | Self::TicketDueSoon
+                    | Self::TicketLate
+            ),
+            is_personal: matches!(
+                self,
+                Self::TicketAssigned | Self::TicketStatus | Self::TicketNotice
+            ),
             conditions,
             default_subject,
             default_message,
@@ -217,6 +303,30 @@ impl AlertEvent {
                 "{what} is due on {date}: {project}",
                 "{amount} of {what} is not paid yet. The due date is {date}, {when}.\n\nProject: {project}",
             ),
+            Self::TicketAssigned => (
+                "Yours now: {ticket}",
+                concat!("{person} assigned this ticket to you.", ticket_place!()),
+            ),
+            Self::TicketStatus => (
+                "{what}: {ticket}",
+                concat!("{person} changed the status to {what}.", ticket_place!()),
+            ),
+            Self::TicketNotice => ("{person}: {ticket}", concat!("{what}", ticket_place!())),
+            Self::TicketReplied => (
+                "Customer waits: {ticket}",
+                concat!(
+                    "The customer wrote on {date} and has no answer yet.",
+                    ticket_place!()
+                ),
+            ),
+            Self::TicketDueSoon => (
+                "Due soon: {ticket}",
+                concat!("{what} is due on {date}.", ticket_place!()),
+            ),
+            Self::TicketLate => (
+                "Late: {ticket}",
+                concat!("{what} was due on {date}.", ticket_place!()),
+            ),
         }
     }
 }
@@ -224,14 +334,14 @@ impl AlertEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::alerts::wording;
+    use crate::{alerts::rule::PLACEHOLDERS, shared::unknown_placeholder};
 
     #[test]
     fn default_wording_uses_known_placeholders() {
         for event in AlertEvent::ALL {
             let info = event.info();
             for text in [info.default_subject, info.default_message] {
-                assert_eq!(wording::unknown_placeholder(text), None, "{event:?}");
+                assert_eq!(unknown_placeholder(text, &PLACEHOLDERS), None, "{event:?}");
             }
         }
     }

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (extract(epoch FROM (now() AT TIME ZONE time_zone)\n                      - (now() AT TIME ZONE 'UTC')) / 60)::integer AS \"minutes!\"\n           FROM work_calendars ORDER BY created_at, name LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "minutes!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2320a3b46f0a471d7f4139114872ef4a2a5751afcac44c6a1a4fd46b462efcee"
+}

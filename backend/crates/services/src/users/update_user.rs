@@ -110,6 +110,7 @@ async fn record_changes(
         conn,
         ChangeEntry {
             actor_id: Some(actor.user_id),
+            rule_name: None,
             entity_type: EntityType::User,
             entity_id: before.id,
             action: ChangeAction::Updated,

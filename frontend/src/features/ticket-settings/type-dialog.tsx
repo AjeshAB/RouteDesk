@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemDialogProps } from "@/components/ui/settings-list";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -20,7 +21,6 @@ import { useFormState } from "@/lib/use-form-state";
 
 import { MovesField } from "./moves-field";
 import { PositionField } from "./position-field";
-import type { ItemDialogProps } from "./settings-list";
 import { useSaveTicketType } from "./use-save-ticket-type";
 
 interface TypeDialogProps extends ItemDialogProps<TicketType> {

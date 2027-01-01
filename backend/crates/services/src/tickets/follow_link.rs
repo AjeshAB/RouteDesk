@@ -4,12 +4,16 @@ use db::tickets::NewTicket;
 use domain::{
     access::Actor,
     links::{Link, Stage},
+    ticket_rules::RuleTrigger,
     tickets::{FollowStep, StatusGroup, TicketInput, TicketOptions},
 };
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use super::shared::{load_ticket, load_ticket_to_change, record_ticket_change, type_of};
+use super::{
+    settle_ticket::settle_ticket,
+    shared::{load_ticket_to_change, type_of},
+};
 use crate::{ServiceResult, ticket_settings::load_options};
 
 /// Raises the ticket for a link that was just requested, as part of adding the
@@ -51,13 +55,13 @@ pub(crate) async fn raise_for_link(
     let new = NewTicket {
         id,
         status_id: options.starting_status(ticket_type),
-        created_by: actor.user_id,
+        created_by: Some(actor.user_id),
         follows_link: true,
         awaits_reply: false,
     };
     db::tickets::insert(conn, new, &input).await?;
-    let created = load_ticket(conn, actor, id).await?;
-    record_ticket_change(conn, actor, None, Some(&created)).await
+    settle_ticket(conn, actor, RuleTrigger::Created, None, id).await?;
+    Ok(())
 }
 
 /// Passes the tickets that follow a link to the team of its new stage, closes
@@ -101,8 +105,7 @@ pub(crate) async fn follow_link(
             db::tickets::set_team(conn, before.id, team_id).await?;
             db::ticket_assignees::keep_team_members(conn, before.id).await?;
         }
-        let after = load_ticket(conn, actor, before.id).await?;
-        record_ticket_change(conn, actor, Some(before), Some(&after)).await?;
+        settle_ticket(conn, actor, RuleTrigger::Changed, Some(before), before.id).await?;
     }
     Ok(())
 }

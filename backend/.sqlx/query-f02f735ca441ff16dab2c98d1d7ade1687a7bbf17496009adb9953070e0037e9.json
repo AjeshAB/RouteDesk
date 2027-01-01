@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE teams\n         SET name = $2, description = $3, lead_role_id = $4, employee_role_id = $5,\n             is_active = $6, sharing = $7, shares_with_leads = $8, skips_away = $9,\n             updated_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Text",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f02f735ca441ff16dab2c98d1d7ade1687a7bbf17496009adb9953070e0037e9"
+}

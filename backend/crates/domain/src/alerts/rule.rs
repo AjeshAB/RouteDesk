@@ -6,9 +6,16 @@ use uuid::Uuid;
 
 use super::{
     AlertConditions, AlertEvent, AlertEventInfo, AlertOwner, AlertRecipients, AlertTarget,
-    AlertWindow, wording,
+    AlertWindow,
 };
-use crate::shared::{DomainError, Validator, tidy};
+use crate::shared::{
+    DomainError, Validator, explain_placeholder, fill_in, tidy, unknown_placeholder,
+};
+
+/// Every placeholder that a message can use.
+pub(super) const PLACEHOLDERS: [&str; 10] = [
+    "project", "location", "link", "isp", "ticket", "person", "what", "date", "when", "amount",
+];
 
 /// Shortest and longest time between reminders, in minutes.
 const REPEAT_RANGE: std::ops::RangeInclusive<u32> = 5..=10_080;
@@ -58,18 +65,19 @@ impl AlertRuleInput {
         value_of: impl Fn(&str) -> String,
     ) -> (String, String) {
         let info = event.info();
-        let fill_in = |own: &Option<String>, standard| {
-            wording::fill_in(own.as_deref().unwrap_or(standard), &value_of)
+        let write = |own: &Option<String>, standard| {
+            fill_in(own.as_deref().unwrap_or(standard), &PLACEHOLDERS, &value_of)
         };
         (
-            fill_in(&self.subject, info.default_subject),
-            fill_in(&self.message, info.default_message),
+            write(&self.subject, info.default_subject),
+            write(&self.message, info.default_message),
         )
     }
 
     /// Cleans and checks the input.
     pub fn checked(self, event: AlertEvent) -> Result<Self, DomainError> {
-        let is_lasting = event.info().is_lasting;
+        let info = event.info();
+        let is_lasting = info.is_lasting;
         let mut validator = Validator::default();
         let by_email = self.by_email;
         let input = Self {
@@ -77,7 +85,7 @@ impl AlertRuleInput {
             recipients: {
                 let mut recipients = self.recipients.checked(by_email, "emails", &mut validator);
                 recipients.invoice_emails &= event == AlertEvent::InvoiceDue;
-                recipients
+                recipients.fit_to(&info, "recipients", &mut validator)
             },
             window: self.window.map(|window| window.checked(&mut validator)),
             repeat_minutes: self.repeat_minutes.filter(|_| is_lasting),
@@ -85,11 +93,10 @@ impl AlertRuleInput {
                 .escalation
                 .filter(|_| is_lasting)
                 .map(|escalation| AlertEscalation {
-                    recipients: escalation.recipients.checked(
-                        by_email,
-                        "escalation_emails",
-                        &mut validator,
-                    ),
+                    recipients: escalation
+                        .recipients
+                        .checked(by_email, "escalation_emails", &mut validator)
+                        .fit_to(&info, "escalation_recipients", &mut validator),
                     ..escalation
                 }),
             // Nobody writes an email with a line break in its subject.
@@ -102,15 +109,11 @@ impl AlertRuleInput {
             ("message", &input.message, 2000),
         ] {
             validator.optional_text(field, text.as_ref(), max);
-            if let Some(name) = text.as_deref().and_then(wording::unknown_placeholder) {
-                validator.check(
-                    field,
-                    false,
-                    &format!(
-                        "{{{name}}} is not known. Use {{{}}}.",
-                        wording::PLACEHOLDERS.join("}, {")
-                    ),
-                );
+            let unknown = text
+                .as_deref()
+                .and_then(|text| unknown_placeholder(text, &PLACEHOLDERS));
+            if let Some(name) = unknown {
+                validator.check(field, false, &explain_placeholder(name, &PLACEHOLDERS));
             }
         }
         validator
@@ -121,7 +124,7 @@ impl AlertRuleInput {
             )
             .check(
                 "recipients",
-                !input.is_on || !input.recipients.is_empty(),
+                !input.is_on || info.is_personal || !input.recipients.is_empty(),
                 "Choose who is told, or switch the alert off.",
             )
             .check(

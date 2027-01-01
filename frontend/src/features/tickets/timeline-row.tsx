@@ -20,7 +20,9 @@ interface TimelineRowProps {
 export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
   const me = useCurrentUser().id;
   const labels = useFieldLabels("ticket");
-  const name = item.actor_name ?? "RouteDesk itself or a removed account";
+  const name = item.rule_name
+    ? `the rule “${item.rule_name}”`
+    : (item.actor_name ?? "RouteDesk itself or a removed account");
   const time = (
     <span className="text-ink-muted ml-2 text-sm">
       {formatDateTime(item.created_at)}

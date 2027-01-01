@@ -23,6 +23,7 @@ async-trait = "0.1"
 axum = { version = "0.8", features = ["macros"] }
 calamine = { version = "0.41", features = ["chrono"] }
 chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
 dotenvy = "0.15"
 getrandom = "0.4"
 hex = "0.4"

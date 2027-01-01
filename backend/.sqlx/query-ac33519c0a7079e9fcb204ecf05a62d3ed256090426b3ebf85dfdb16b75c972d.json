@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT back_at FROM staff_absences\n         WHERE user_id = $1 AND (back_at IS NULL OR back_at > now())",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "back_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "staff_absences",
+            "name": "back_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ac33519c0a7079e9fcb204ecf05a62d3ed256090426b3ebf85dfdb16b75c972d"
+}

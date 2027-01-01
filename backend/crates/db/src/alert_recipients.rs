@@ -13,20 +13,44 @@ pub struct StaffRecipient {
     pub email: String,
 }
 
-/// Lists the active staff among the chosen users and roles.
+/// Lists the active staff whom an alert is for: those it names itself, and those
+/// that the rule chooses by name, by role or by what they do with its ticket.
 pub async fn staff(
     conn: &mut PgConnection,
     recipients: &AlertRecipients,
+    ticket_id: Option<Uuid>,
+    user_ids: &[Uuid],
 ) -> sqlx::Result<Vec<StaffRecipient>> {
     sqlx::query_as!(
         StaffRecipient,
-        "SELECT users.id, users.email FROM users
-         WHERE users.is_active AND EXISTS (
+        "WITH chosen AS (
+             SELECT unnest($1::uuid[] || $4::uuid[]) AS user_id
+             UNION
+             SELECT user_id FROM user_access_roles WHERE role_id = ANY ($2)
+             UNION
+             SELECT user_id FROM ticket_assignees WHERE ticket_id = $3 AND $5
+             UNION
+             SELECT user_id FROM ticket_watchers WHERE ticket_id = $3 AND $6
+             UNION
+             SELECT members.user_id FROM tickets
+             JOIN team_members AS members
+                 ON members.team_id = tickets.team_id AND members.position = 'lead'
+             WHERE tickets.id = $3
+               AND ($7 OR $5 AND NOT EXISTS (
+                   SELECT 1 FROM ticket_assignees WHERE ticket_id = tickets.id))
+         )
+         SELECT users.id, users.email FROM users
+         WHERE users.is_active AND users.id IN (SELECT user_id FROM chosen)
+           AND EXISTS (
              SELECT 1 FROM user_access_roles AS held JOIN roles ON roles.id = held.role_id
-             WHERE held.user_id = users.id AND roles.portal = 'operations'
-               AND (users.id = ANY ($1) OR roles.id = ANY ($2)))",
+             WHERE held.user_id = users.id AND roles.portal = 'operations')",
         &recipients.user_ids,
-        &recipients.role_ids
+        &recipients.role_ids,
+        ticket_id,
+        user_ids,
+        recipients.ticket_assignees,
+        recipients.ticket_followers,
+        recipients.ticket_leads
     )
     .fetch_all(conn)
     .await

@@ -9,7 +9,8 @@ use crate::stored::parse_stored;
 /// Loads the settings.
 pub async fn load(conn: &mut PgConnection) -> sqlx::Result<TicketSettings> {
     let row = sqlx::query!(
-        "SELECT id, code_prefix, new_status_id, reopen_status_id, reopen_days, connection_type_id
+        "SELECT id, code_prefix, new_status_id, reopen_status_id, reopen_days, connection_type_id,
+                link_down_type_id, link_down_minutes, warn_percent
          FROM ticket_settings"
     )
     .fetch_one(&mut *conn)
@@ -33,6 +34,9 @@ pub async fn load(conn: &mut PgConnection) -> sqlx::Result<TicketSettings> {
             reopen_status_id: row.reopen_status_id,
             reopen_days: row.reopen_days,
             connection_type_id: row.connection_type_id,
+            link_down_type_id: row.link_down_type_id,
+            link_down_minutes: row.link_down_minutes,
+            warn_percent: row.warn_percent,
             stage_teams,
         },
     })
@@ -53,12 +57,16 @@ pub async fn update(conn: &mut PgConnection, input: &TicketSettingsInput) -> sql
     sqlx::query!(
         "UPDATE ticket_settings
          SET code_prefix = $1, new_status_id = $2, reopen_status_id = $3, reopen_days = $4,
-             connection_type_id = $5",
+             connection_type_id = $5, link_down_type_id = $6, link_down_minutes = $7,
+             warn_percent = $8",
         input.code_prefix,
         input.new_status_id,
         input.reopen_status_id,
         input.reopen_days,
-        input.connection_type_id
+        input.connection_type_id,
+        input.link_down_type_id,
+        input.link_down_minutes,
+        input.warn_percent
     )
     .execute(&mut *conn)
     .await?;

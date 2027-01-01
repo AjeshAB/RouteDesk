@@ -9,6 +9,7 @@ import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import type { Ticket } from "@/lib/api/generated";
 
 import { AssignDialog } from "./assign-dialog";
+import { Followers } from "./followers";
 import { useAssignTicket } from "./use-assign-ticket";
 
 /** Who works on a ticket. Anyone can take a free one, and leads can assign it. */
@@ -53,6 +54,7 @@ export function AssigneesPanel({ ticket }: { ticket: Ticket }) {
           <Button onClick={() => setIsChoosing(true)}>Assign</Button>
         )}
       </div>
+      <Followers ticket={ticket} />
       {isChoosing && (
         <AssignDialog ticket={ticket} onClose={() => setIsChoosing(false)} />
       )}

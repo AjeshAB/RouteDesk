@@ -47,6 +47,7 @@ pub async fn update_role(
             &mut tx,
             ChangeEntry {
                 actor_id: Some(actor.user_id),
+                rule_name: None,
                 entity_type: EntityType::Role,
                 entity_id: id,
                 action: ChangeAction::Updated,

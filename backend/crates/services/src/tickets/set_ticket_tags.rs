@@ -2,11 +2,12 @@
 
 use domain::{
     access::{Actor, catalogue::tickets},
+    ticket_rules::RuleTrigger,
     tickets::{Ticket, checked_tags},
 };
 use uuid::Uuid;
 
-use super::shared::{load_ticket, load_ticket_to_change, record_ticket_change};
+use super::{settle_ticket::settle_ticket, shared::load_ticket_to_change};
 use crate::{AppContext, ServiceResult};
 
 /// Replaces the tags of a ticket.
@@ -32,8 +33,7 @@ pub(super) async fn change_ticket_tags(
     let known = db::tickets::list_tags(&mut tx).await?;
     let tags = checked_tags(&change(&before), &known)?;
     db::tickets::set_tags(&mut tx, id, &tags).await?;
-    let after = load_ticket(&mut tx, actor, id).await?;
-    record_ticket_change(&mut tx, actor, Some(&before), Some(&after)).await?;
+    let after = settle_ticket(&mut tx, actor, RuleTrigger::Changed, Some(&before), id).await?;
     tx.commit().await?;
     Ok(after)
 }

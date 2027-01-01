@@ -12,7 +12,7 @@ pub async fn delete_ticket(ctx: &AppContext, actor: &Actor, id: Uuid) -> Service
     let mut tx = ctx.pool.begin().await?;
     let before = load_ticket_to_change(&mut tx, actor, id).await?;
     db::tickets::delete(&mut tx, id).await?;
-    record_ticket_change(&mut tx, actor, Some(&before), None).await?;
+    record_ticket_change(&mut tx, actor.into(), Some(&before), None).await?;
     tx.commit().await?;
     Ok(())
 }

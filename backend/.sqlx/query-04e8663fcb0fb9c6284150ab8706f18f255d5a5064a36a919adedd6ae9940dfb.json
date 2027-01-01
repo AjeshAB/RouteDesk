@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tickets SET clock_is_stale = TRUE WHERE resolved_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "04e8663fcb0fb9c6284150ab8706f18f255d5a5064a36a919adedd6ae9940dfb"
+}

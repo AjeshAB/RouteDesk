@@ -3,13 +3,14 @@
 use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
+    ticket_rules::RuleTrigger,
     tickets::{Ticket, TicketInput, check_required_details},
 };
 use uuid::Uuid;
 
-use super::shared::{
-    check_input, load_ticket, load_ticket_to_change, load_type_fields, record_ticket_change,
-    type_of,
+use super::{
+    settle_ticket::settle_ticket,
+    shared::{check_input, load_ticket_to_change, load_type_fields, type_of},
 };
 use crate::{AppContext, ServiceResult, ticket_settings::load_options};
 
@@ -56,8 +57,7 @@ pub(super) async fn revise_ticket(
     if input.team_id != before.team_id {
         db::ticket_assignees::keep_team_members(&mut tx, id).await?;
     }
-    let after = load_ticket(&mut tx, actor, id).await?;
-    record_ticket_change(&mut tx, actor, Some(&before), Some(&after)).await?;
+    let after = settle_ticket(&mut tx, actor, RuleTrigger::Changed, Some(&before), id).await?;
     tx.commit().await?;
     Ok(after)
 }

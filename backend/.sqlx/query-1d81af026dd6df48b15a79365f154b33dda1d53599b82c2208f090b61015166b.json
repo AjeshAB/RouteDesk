@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ticket_id AS \"ticket_id!\", reason AS \"reason!\"\n           FROM (\n               SELECT id AS ticket_id, 'silent:' || extract(epoch FROM active_at) AS reason\n               FROM tickets\n               WHERE $2 = 'silent' AND resolved_at IS NULL\n                 AND active_at <= now() - make_interval(hours => $3::bigint::integer)\n               UNION ALL\n               SELECT tickets.id, $2 || ':' || ends.name\n               FROM tickets, LATERAL (VALUES\n                   ('first_reply', first_reply_warn_at, first_reply_due_at,\n                    first_replied_at IS NULL),\n                   ('resolution', resolution_warn_at, resolution_due_at, TRUE)\n               ) AS ends (name, warn_at, due_at, is_waiting)\n               WHERE clock_started_at IS NOT NULL AND is_waiting\n                 AND CASE $2\n                     WHEN 'due_soon' THEN warn_at <= now() AND due_at > now()\n                     WHEN 'late' THEN due_at <= now()\n                     ELSE FALSE\n                 END\n           ) AS found\n           WHERE NOT EXISTS (\n               SELECT 1 FROM ticket_rule_runs AS runs\n               WHERE runs.rule_id = $1 AND runs.ticket_id = found.ticket_id\n                 AND runs.reason = found.reason)\n           ORDER BY ticket_id LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ticket_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "reason!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "1d81af026dd6df48b15a79365f154b33dda1d53599b82c2208f090b61015166b"
+}
