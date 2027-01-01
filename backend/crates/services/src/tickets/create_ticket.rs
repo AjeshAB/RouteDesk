@@ -43,6 +43,8 @@ pub async fn create_ticket(
         created_by: Some(actor.user_id),
         follows_link,
         awaits_reply: false,
+        email_addresses: Vec::new(),
+        sender: None,
     };
     db::tickets::insert(&mut tx, new, &input).await?;
     let created = settle_ticket(&mut tx, actor, RuleTrigger::Created, None, id).await?;

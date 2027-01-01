@@ -33,6 +33,7 @@ mod sellers;
 mod site_imports;
 mod tax_categories;
 mod teams;
+mod ticket_emails;
 mod ticket_rules;
 mod ticket_settings;
 mod ticket_targets;
@@ -85,6 +86,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(site_imports::router())
         .merge(tax_categories::router())
         .merge(teams::router())
+        .merge(ticket_emails::router())
         .merge(ticket_rules::router())
         .merge(ticket_settings::router())
         .merge(ticket_targets::router())

@@ -57,7 +57,7 @@ pub async fn create_file(
         owner,
         format,
         size_bytes,
-        uploaded_by: actor.user_id,
+        uploaded_by: Some(actor.user_id),
     };
     db::files::insert(&mut tx, new, &input).await?;
     let (created, _) = db::files::find(&mut tx, id)

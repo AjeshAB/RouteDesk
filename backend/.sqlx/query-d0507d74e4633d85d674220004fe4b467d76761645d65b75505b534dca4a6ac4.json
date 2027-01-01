@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ticket_id AS \"ticket_id!\" FROM received_emails\n           WHERE message_id = ANY ($1) AND ticket_id IS NOT NULL\n           ORDER BY received_at DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ticket_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "received_emails",
+            "name": "ticket_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "d0507d74e4633d85d674220004fe4b467d76761645d65b75505b534dca4a6ac4"
+}

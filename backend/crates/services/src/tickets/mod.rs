@@ -1,5 +1,6 @@
 //! Tickets and their timelines.
 
+mod add_customer_reply;
 mod add_ticket_entry;
 mod assign_ticket;
 mod change_ticket_status;
@@ -35,6 +36,7 @@ mod tell_staff;
 mod ticket_clock;
 mod update_ticket;
 
+pub(crate) use add_customer_reply::add_customer_reply;
 pub use add_ticket_entry::add_ticket_entry;
 pub use assign_ticket::assign_ticket;
 pub use change_ticket_status::change_ticket_status;
@@ -58,6 +60,6 @@ pub(crate) use search_scope::{load_ticket_fields, load_viewer};
 pub use search_tickets::search_tickets;
 pub use set_ticket_tags::set_ticket_tags;
 pub(crate) use settle_ticket::settle_ticket;
-pub(crate) use shared::{load_ticket, resolve_place, type_of};
+pub(crate) use shared::{load_ticket, load_ticket_to_change, resolve_place, type_of};
 pub(crate) use ticket_clock::refresh_all_clocks;
 pub use update_ticket::update_ticket;

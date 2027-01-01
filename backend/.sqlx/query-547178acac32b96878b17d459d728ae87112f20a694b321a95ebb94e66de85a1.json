@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mailboxes (name, problem, stuck_since)\n         VALUES ($1, $2, CASE WHEN $3 THEN now() END)\n         ON CONFLICT (name) DO UPDATE\n         SET problem = excluded.problem,\n             stuck_since = CASE WHEN $3 THEN coalesce(mailboxes.stuck_since, now()) END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "547178acac32b96878b17d459d728ae87112f20a694b321a95ebb94e66de85a1"
+}

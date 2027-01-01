@@ -39,7 +39,9 @@ pub use customer_ticket::{
     CustomerReply, CustomerReplyInput, CustomerTicket, CustomerTicketInput, CustomerTicketType,
     reopens_until,
 };
-pub use entry::{TicketEntry, TicketEntryInput, TimelineChange, TimelineItem, TimelineStep};
+pub use entry::{
+    EntryEmails, TicketEntry, TicketEntryInput, TimelineChange, TimelineItem, TimelineStep,
+};
 pub use entry_type::{TicketEntryType, TicketEntryTypeInput};
 pub use field::{TicketField, TicketFieldSource, TicketFields, TicketProperty};
 pub use group::TicketGroup;

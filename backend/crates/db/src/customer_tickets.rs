@@ -146,7 +146,7 @@ pub async fn list_replies(
     sqlx::query_as!(
         CustomerReply,
         r#"SELECT entries.id, body, NOT is_from_customer AS "is_from_staff!",
-                  CASE WHEN is_from_customer THEN users.full_name END AS author_name,
+                  CASE WHEN is_from_customer THEN coalesce(users.full_name, sender) END AS author_name,
                   entries.created_at, edited_at
            FROM ticket_entries AS entries
            LEFT JOIN users ON users.id = entries.author_id

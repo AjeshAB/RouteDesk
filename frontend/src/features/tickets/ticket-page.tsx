@@ -16,6 +16,7 @@ import { useCan } from "@/features/auth/current-user-provider";
 import { DetailsView } from "@/features/fields/details-view";
 import { FilesPanel } from "@/features/files/files-panel";
 import { StagePanel } from "@/features/links/stage-panel";
+import { EmailAddressesPanel } from "@/features/ticket-emails/email-addresses-panel";
 
 import { AssigneesPanel } from "./assignees-panel";
 import { MergeDialog } from "./merge-dialog";
@@ -102,6 +103,7 @@ export function TicketPage({ id }: { id: string }) {
           />
           <TimesPanel ticket={ticket} />
           <AssigneesPanel ticket={ticket} />
+          <EmailAddressesPanel ticket={ticket} canEdit={canEdit} />
           <TagsPanel ticket={ticket} canEdit={canEdit} />
           <TicketFacts ticket={ticket} />
         </div>

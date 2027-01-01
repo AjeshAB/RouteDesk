@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT ticket_entries.id, ticket_id, type_id, ticket_entry_types.name AS \"type_name?\",\n                  body, duration_minutes, author_id, edited_at, is_public, is_from_customer\n           FROM ticket_entries\n           LEFT JOIN ticket_entry_types ON ticket_entry_types.id = type_id\n           WHERE ticket_entries.id = $1",
+  "query": "SELECT ticket_entries.id, ticket_id, type_id, ticket_entry_types.name AS \"type_name?\",\n                  body, duration_minutes, author_id, edited_at, is_public, is_from_customer,\n                  sender\n           FROM ticket_entries\n           LEFT JOIN ticket_entry_types ON ticket_entry_types.id = type_id\n           WHERE ticket_entries.id = $1",
   "describe": {
     "columns": [
       {
@@ -112,6 +112,17 @@
             "name": "is_from_customer"
           }
         }
+      },
+      {
+        "ordinal": 10,
+        "name": "sender",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_entries",
+            "name": "sender"
+          }
+        }
       }
     ],
     "parameters": {
@@ -129,8 +140,9 @@
       true,
       true,
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "08872a0074038ef25a276a02b4ce592f972cd7293ef8f08b40736e5761eecf32"
+  "hash": "418ca74901ff2000ba57c8fcf4233a78c2c56c73f12abb4136642f0d912e88d1"
 }

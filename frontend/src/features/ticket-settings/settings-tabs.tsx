@@ -10,6 +10,7 @@ const TABS = [
   { href: `${BASE}/times`, label: "Time targets" },
   { href: `${BASE}/rules`, label: "Rules" },
   { href: `${BASE}/replies`, label: "Saved replies" },
+  { href: `${BASE}/emails`, label: "Emails" },
 ];
 
 /** Leads to the pages with settings for tickets. */

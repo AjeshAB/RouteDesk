@@ -4,18 +4,12 @@ use chrono::Utc;
 use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
-    ticket_rules::RuleTrigger,
     tickets::{CustomerReplyInput, CustomerTicket, StatusGroup, TicketEntryInput},
 };
 use uuid::Uuid;
 
 use super::shared::load_customer_ticket;
-use crate::{
-    AppContext, ServiceResult,
-    shared::Author,
-    ticket_settings::load_options,
-    tickets::{settle_ticket, type_of},
-};
+use crate::{AppContext, ServiceResult, tickets::add_customer_reply};
 
 /// Adds a message of the customer. For some days after a ticket was closed, this
 /// opens it again. Later it is refused, because the old team, cause and time
@@ -39,22 +33,18 @@ pub async fn reply_to_ticket(
     let before = db::tickets::find(&mut tx, id)
         .await?
         .ok_or(DomainError::NotFound("The ticket"))?;
-    if before.status_group == StatusGroup::Resolved {
-        if ticket.can_reply_until.is_none_or(|end| end < Utc::now()) {
-            return Err(DomainError::Conflict(
-                "This ticket was closed some time ago. Please raise a new one.".to_owned(),
-            )
-            .into());
-        }
-        let options = load_options(&mut tx).await?;
-        let status_id = options.reopening_status(type_of(&options, before.type_id)?);
-        db::tickets::set_status(&mut tx, id, status_id, &before.details).await?;
+    if before.status_group == StatusGroup::Resolved
+        && ticket.can_reply_until.is_none_or(|end| end < Utc::now())
+    {
+        return Err(DomainError::Conflict(
+            "This ticket was closed some time ago. Please raise a new one.".to_owned(),
+        )
+        .into());
     }
-    let author = Author::from(actor).of_entry();
-    db::ticket_entries::insert(&mut tx, Uuid::now_v7(), id, author, &entry).await?;
-    db::tickets::set_awaits_reply(&mut tx, id, true).await?;
-    let trigger = RuleTrigger::CustomerReplied;
-    settle_ticket(&mut tx, actor, trigger, Some(&before), id).await?;
+    let user = db::users::find(&mut tx, actor.user_id)
+        .await?
+        .ok_or(DomainError::NotSignedIn)?;
+    add_customer_reply(&mut tx, actor.into(), &user.email, &before, &entry).await?;
     let ticket = load_customer_ticket(&mut tx, actor, id).await?;
     tx.commit().await?;
     Ok(ticket)

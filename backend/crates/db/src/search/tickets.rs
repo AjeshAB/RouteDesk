@@ -1,5 +1,6 @@
 //! Searching tickets. Customers find those that are marked for them, under the
-//! names that they see, and not by their tags.
+//! names that they see, and not by their tags
+//! or addresses.
 
 use sqlx::PgConnection;
 
@@ -20,11 +21,15 @@ pub(super) async fn find(
                 nullif(concat_ws(', ', projects.name, locations.name, isps.name), '') AS context,
                 CASE WHEN $4::uuid IS NULL THEN statuses.name
                      ELSE coalesce(statuses.customer_name, statuses.name) END AS status,
-                ARRAY['description', 'type', 'tags'] AS fact_keys,
+                ARRAY['description', 'type', 'tags', 'emails'] AS fact_keys,
                 ARRAY[
                     tickets.description, types.name,
                     CASE WHEN $4::uuid IS NULL
-                         THEN nullif(array_to_string(tickets.tags, ', '), '') END
+                         THEN nullif(array_to_string(tickets.tags, ', '), '') END,
+                    CASE WHEN $4::uuid IS NULL
+                         THEN nullif(concat_ws(', ', tickets.sender,
+                                               array_to_string(tickets.email_addresses, ', ')), '')
+                    END
                 ] AS fact_values,
                 tickets.details, tickets.created_at
          FROM tickets

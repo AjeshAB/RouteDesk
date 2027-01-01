@@ -8,7 +8,8 @@ flowchart LR
     Worker[Monitoring: worker] --> DB
     Worker -->|pings| Links[ISP links]
     API --> Bucket[(File storage)]
-    API -.->|today: written to the log| Mail[Mail server]
+    API -->|sends emails| Mail[Mail server]
+    API -->|reads emails about tickets| Mail
 ```
 
 The browser only talks to the frontend server, which passes `/api` on to the backend. Everything is on one site, so the session cookie stays simple and no cross-site access has to be allowed.
@@ -120,6 +121,20 @@ flowchart LR
 - **The ticket timer** runs every minute: it works out stale clocks, raises and updates tickets for links that are down, and starts the rules that go by the time. `ticket_rule_runs` remembers what has been done. Copies of the API take turns with a database lock.
 - **Messages about tickets are alerts** with a `ticket_id`. Being assigned, mentioned or a follower makes an alert for certain people, whom the rule can only add to. Customers cannot be chosen for any of them.
 
+### Emails about tickets
+
+```mermaid
+flowchart LR
+    Change[Change of a ticket] --> Outbox[ticket_emails] --> Mailer
+    Inbox --> Log[received_emails] --> Ticket[New ticket or reply]
+```
+
+- `api/src/mail_timer.rs` sends and reads every 30 seconds, separately, so that a slow mailbox does not hold up answers.
+- **Sending.** An email is stored in the transaction of the change that it is about. Each address gets its own, so nobody sees the others. The four kinds (`domain/src/ticket_emails/event.rs`) are off until an administrator switches them on.
+- **Receiving.** `Inbox` in `integrations/src/mail` only reads. `mailboxes` remembers the last email that was seen, and `received_emails` what became of each, so none is handled twice.
+- **Which ticket?** The email that it answers decides, or else the number in the subject. Anybody can write a number, so the sender must also belong to the ticket. Everyone else gets a ticket of their own. An email whose sender fails the check of the mail host (DMARC) counts as one from a stranger.
+- An email from a colleague becomes an internal note. Holiday notices and newsletters are left alone, and so is our own address, so that two programs never answer each other without end.
+
 ## Monitoring
 
 ```mermaid
@@ -199,6 +214,6 @@ flowchart LR
 
 - `domain/src/alerts/event.rs` lists what can happen. Each event has a rule of the company. A project, location or link can have its own, which replaces it as a whole.
 - `services/src/alerts/run_alerts.rs` compares dates with the rules, opens what is new, closes what is no longer true, and decides with `next_step` whether to tell people, remind them or wait for the time window. An alert has a key, so running this again does not repeat it.
-- Emails are first stored together with the alert and then sent, so none is lost while the mail server is away.
+- Emails are first stored together with the alert and then sent, so none is lost while the mail server is away. After a failure the wait doubles each time.
 - Alerts about live links come from their monitoring status instead of a date (`domain/src/alerts/live_alerts.rs`). The rest of the way is the same.
 - Customers are reached through the contacts of their own project, never through a role, because a role would reach all customers.

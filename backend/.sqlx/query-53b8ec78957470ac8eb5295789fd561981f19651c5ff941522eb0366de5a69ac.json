@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT given.address AS \"address!\",\n                  tickets.is_for_customer AND user_projects.user_id IS NOT NULL AS \"has_page!\"\n           FROM unnest($2::text[]) AS given (address)\n           JOIN tickets ON tickets.id = $1\n           LEFT JOIN users ON users.email = given.address\n           LEFT JOIN user_projects ON user_projects.user_id = users.id\n                                  AND user_projects.project_id = tickets.project_id\n           WHERE users.id IS NULL\n              OR users.is_active AND (\n                  user_projects.user_id IS NOT NULL\n                  OR tickets.project_id IS NULL\n                  OR NOT EXISTS (\n                      SELECT 1 FROM user_access_roles\n                      JOIN roles ON roles.id = user_access_roles.role_id\n                      WHERE user_access_roles.user_id = users.id AND roles.portal = 'customer'))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "address!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "has_page!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "53b8ec78957470ac8eb5295789fd561981f19651c5ff941522eb0366de5a69ac"
+}

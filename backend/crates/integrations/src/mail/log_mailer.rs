@@ -22,4 +22,8 @@ impl Mailer for LogMailer {
         );
         Ok(())
     }
+
+    fn sender(&self) -> Option<&str> {
+        None
+    }
 }

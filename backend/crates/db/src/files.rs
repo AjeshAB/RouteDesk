@@ -123,8 +123,8 @@ pub struct NewFile {
     pub format: FileFormat,
     /// Size in bytes.
     pub size_bytes: i64,
-    /// Who uploaded it.
-    pub uploaded_by: Uuid,
+    /// Who uploaded it. Empty for somebody without a login, who sent it by email.
+    pub uploaded_by: Option<Uuid>,
 }
 
 /// Stores a new file.

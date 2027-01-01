@@ -3,7 +3,8 @@
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-/// How often a message is tried before it is given up.
+/// How often a message is tried before it is given up. The time in between doubles,
+/// so this takes about 17 hours.
 const MAX_TRIES: i32 = 10;
 
 /// A message that has to go out.
@@ -42,10 +43,11 @@ pub async fn insert(
 pub async fn take_waiting(conn: &mut PgConnection, most: i64) -> sqlx::Result<Vec<WaitingEmail>> {
     sqlx::query_as!(
         WaitingEmail,
-        "UPDATE alert_emails SET tries = tries + 1
+        "UPDATE alert_emails
+         SET tries = tries + 1, next_try_at = now() + make_interval(mins => 1 << tries)
          FROM alerts
          WHERE alerts.id = alert_emails.alert_id AND alert_emails.id IN (
-             SELECT id FROM alert_emails WHERE sent_at IS NULL AND tries < $1
+             SELECT id FROM alert_emails WHERE sent_at IS NULL AND tries < $1 AND next_try_at <= now()
              ORDER BY created_at, id LIMIT $2 FOR UPDATE SKIP LOCKED)
          RETURNING alert_emails.id, address, subject, message",
         MAX_TRIES,

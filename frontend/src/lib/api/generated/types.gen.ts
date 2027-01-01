@@ -1366,9 +1366,41 @@ export type EffectiveAlertRule = {
 };
 
 /**
+ * A customer login or contact of the project that a ticket is about.
+ */
+export type EmailContact = {
+    /**
+     * Their address, in small letters.
+     */
+    address: string;
+    /**
+     * Their name.
+     */
+    name: string;
+};
+
+/**
  * Kind of record that changed.
  */
 export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'isp_payment' | 'expense' | 'seller' | 'tax_category';
+
+/**
+ * Counts the emails that carry a reply to people.
+ */
+export type EntryEmails = {
+    /**
+     * Given up.
+     */
+    failed: number;
+    /**
+     * Handed to the mail server.
+     */
+    sent: number;
+    /**
+     * On their way, or tried again later.
+     */
+    waiting: number;
+};
 
 /**
  * Where an entry comes from.
@@ -1856,6 +1888,11 @@ export type ImportRow = {
      */
     row: number;
 };
+
+/**
+ * What became of an email that came in.
+ */
+export type IncomingOutcome = 'ticket' | 'reply' | 'note' | 'automatic' | 'unknown_sender' | 'not_allowed' | 'unreadable';
 
 /**
  * One row in a list of invoices.
@@ -3182,6 +3219,40 @@ export type LoginRequest = {
      * Password.
      */
     password: string;
+};
+
+/**
+ * Whether emails go out and come in.
+ */
+export type MailStatus = {
+    /**
+     * Emails about tickets that were given up in the last 7 days.
+     */
+    failed: number;
+    /**
+     * The mailbox that is read. Empty if none is set up.
+     */
+    inbox?: string | null;
+    /**
+     * Why it cannot be read at the moment.
+     */
+    inbox_problem?: string | null;
+    /**
+     * When it was last read without a problem.
+     */
+    read_at?: string | null;
+    /**
+     * The address that emails come from. Empty if no mail server is set up.
+     */
+    sender?: string | null;
+    /**
+     * Why the last of them could not be sent yet.
+     */
+    sending_problem?: string | null;
+    /**
+     * Emails about tickets that wait to be sent.
+     */
+    waiting: number;
 };
 
 /**
@@ -4717,6 +4788,15 @@ export type PageTicket = {
          */
         details: Details;
         /**
+         * Who gets the emails about it.
+         */
+        email_addresses: Array<string>;
+        /**
+         * Whether replies are emailed: there is somebody to email, and that kind of
+         * email is switched on.
+         */
+        emails_replies: boolean;
+        /**
          * Who follows it without working on it.
          */
         followers: Array<TicketPerson>;
@@ -4793,6 +4873,10 @@ export type PageTicket = {
          * When it was done. Empty while it is not.
          */
         resolved_at?: string | null;
+        /**
+         * Name and address of whoever raised it by email.
+         */
+        sender?: string | null;
         /**
          * Colour of that status.
          */
@@ -5259,6 +5343,40 @@ export type RateSetInput = {
      * First day of the new rates.
      */
     valid_from: string;
+};
+
+/**
+ * An email that came in.
+ */
+export type ReceivedEmail = {
+    /**
+     * Address of the sender. Empty if it could not be read.
+     */
+    address?: string | null;
+    /**
+     * Its id.
+     */
+    id: string;
+    /**
+     * What became of it.
+     */
+    outcome: IncomingOutcome;
+    /**
+     * When RouteDesk read it.
+     */
+    received_at: string;
+    /**
+     * Its subject.
+     */
+    subject?: string | null;
+    /**
+     * Code of that ticket.
+     */
+    ticket_code?: string | null;
+    /**
+     * The ticket that it is in.
+     */
+    ticket_id?: string | null;
 };
 
 /**
@@ -6033,6 +6151,16 @@ export type SeriesPoint = {
 };
 
 /**
+ * Everyone who is emailed about a ticket from now on.
+ */
+export type SetEmailAddressesRequest = {
+    /**
+     * Their addresses.
+     */
+    addresses: Array<string>;
+};
+
+/**
  * Every tag of a ticket from now on.
  */
 export type SetTicketTagsRequest = {
@@ -6497,6 +6625,16 @@ export type TemporaryPasswordResponse = {
 };
 
 /**
+ * Where the test went.
+ */
+export type TestEmailSent = {
+    /**
+     * The address.
+     */
+    address: string;
+};
+
+/**
  * One piece of work that somebody asked for.
  */
 export type Ticket = {
@@ -6528,6 +6666,15 @@ export type Ticket = {
      * Optional details.
      */
     details: Details;
+    /**
+     * Who gets the emails about it.
+     */
+    email_addresses: Array<string>;
+    /**
+     * Whether replies are emailed: there is somebody to email, and that kind of
+     * email is switched on.
+     */
+    emails_replies: boolean;
     /**
      * Who follows it without working on it.
      */
@@ -6605,6 +6752,10 @@ export type Ticket = {
      * When it was done. Empty while it is not.
      */
     resolved_at?: string | null;
+    /**
+     * Name and address of whoever raised it by email.
+     */
+    sender?: string | null;
     /**
      * Colour of that status.
      */
@@ -6764,6 +6915,58 @@ export type TicketCondition = {
 };
 
 /**
+ * What a customer can be emailed about.
+ */
+export type TicketEmailEvent = 'received' | 'added' | 'replied' | 'closed';
+
+/**
+ * One kind of email to customers.
+ */
+export type TicketEmailMessage = {
+    /**
+     * When it is sent.
+     */
+    event: TicketEmailEvent;
+    /**
+     * Whether it is sent at all.
+     */
+    is_on: boolean;
+    /**
+     * The text, with placeholders such as `{ticket}`.
+     */
+    text: string;
+};
+
+/**
+ * What customers are emailed about, and what emails become.
+ */
+export type TicketEmailSettings = TicketEmailSettingsInput & {
+    /**
+     * Id of the settings, for the change log.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator can set for emails about tickets.
+ */
+export type TicketEmailSettingsInput = {
+    /**
+     * Whether anyone can raise tickets by email. Otherwise only people with a
+     * login, and contacts.
+     */
+    accepts_anyone: boolean;
+    /**
+     * What customers are emailed, one message for each event.
+     */
+    messages: Array<TicketEmailMessage>;
+    /**
+     * The type of a ticket that somebody raises by email.
+     */
+    type_id: string;
+};
+
+/**
  * Something that a person wrote in the timeline. Customers only see replies.
  */
 export type TicketEntry = {
@@ -6784,6 +6987,10 @@ export type TicketEntry = {
      */
     edited_at?: string | null;
     /**
+     * What became of the emails that carry it.
+     */
+    emails: EntryEmails;
+    /**
      * Entry id.
      */
     id: string;
@@ -6795,6 +7002,10 @@ export type TicketEntry = {
      * Whether it is a reply, which the customer sees.
      */
     is_public: boolean;
+    /**
+     * Name and address of whoever wrote it by email.
+     */
+    sender?: string | null;
     /**
      * Kind of entry. Empty for a plain note.
      */
@@ -10309,6 +10520,44 @@ export type UpdateLocationResponses = {
 
 export type UpdateLocationResponse = UpdateLocationResponses[keyof UpdateLocationResponses];
 
+export type GetMailStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/mail-status';
+};
+
+export type GetMailStatusErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetMailStatusError = GetMailStatusErrors[keyof GetMailStatusErrors];
+
+export type GetMailStatusResponses = {
+    200: MailStatus;
+};
+
+export type GetMailStatusResponse = GetMailStatusResponses[keyof GetMailStatusResponses];
+
+export type SendTestEmailData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/mail-status/test';
+};
+
+export type SendTestEmailErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SendTestEmailError = SendTestEmailErrors[keyof SendTestEmailErrors];
+
+export type SendTestEmailResponses = {
+    200: TestEmailSent;
+};
+
+export type SendTestEmailResponse = SendTestEmailResponses[keyof SendTestEmailResponses];
+
 export type ListModulesData = {
     body?: never;
     path?: never;
@@ -10885,6 +11134,25 @@ export type PreviewInvoicesResponses = {
 };
 
 export type PreviewInvoicesResponse = PreviewInvoicesResponses[keyof PreviewInvoicesResponses];
+
+export type ListReceivedEmailsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/received-emails';
+};
+
+export type ListReceivedEmailsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListReceivedEmailsError = ListReceivedEmailsErrors[keyof ListReceivedEmailsErrors];
+
+export type ListReceivedEmailsResponses = {
+    200: Array<ReceivedEmail>;
+};
+
+export type ListReceivedEmailsResponse = ListReceivedEmailsResponses[keyof ListReceivedEmailsResponses];
 
 export type GetReportData = {
     body?: never;
@@ -11658,6 +11926,44 @@ export type SetTeamMemberResponses = {
 
 export type SetTeamMemberResponse = SetTeamMemberResponses[keyof SetTeamMemberResponses];
 
+export type GetTicketEmailSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-email-settings';
+};
+
+export type GetTicketEmailSettingsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetTicketEmailSettingsError = GetTicketEmailSettingsErrors[keyof GetTicketEmailSettingsErrors];
+
+export type GetTicketEmailSettingsResponses = {
+    200: TicketEmailSettings;
+};
+
+export type GetTicketEmailSettingsResponse = GetTicketEmailSettingsResponses[keyof GetTicketEmailSettingsResponses];
+
+export type UpdateTicketEmailSettingsData = {
+    body: TicketEmailSettingsInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-email-settings';
+};
+
+export type UpdateTicketEmailSettingsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketEmailSettingsError = UpdateTicketEmailSettingsErrors[keyof UpdateTicketEmailSettingsErrors];
+
+export type UpdateTicketEmailSettingsResponses = {
+    200: TicketEmailSettings;
+};
+
+export type UpdateTicketEmailSettingsResponse = UpdateTicketEmailSettingsResponses[keyof UpdateTicketEmailSettingsResponses];
+
 export type CorrectTicketEntryData = {
     body: TicketEntryInput;
     path: {
@@ -12413,6 +12719,48 @@ export type ListTicketCandidatesResponses = {
 };
 
 export type ListTicketCandidatesResponse = ListTicketCandidatesResponses[keyof ListTicketCandidatesResponses];
+
+export type SetEmailAddressesData = {
+    body: SetEmailAddressesRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/email-addresses';
+};
+
+export type SetEmailAddressesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetEmailAddressesError = SetEmailAddressesErrors[keyof SetEmailAddressesErrors];
+
+export type SetEmailAddressesResponses = {
+    200: Ticket;
+};
+
+export type SetEmailAddressesResponse = SetEmailAddressesResponses[keyof SetEmailAddressesResponses];
+
+export type ListEmailContactsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/email-contacts';
+};
+
+export type ListEmailContactsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListEmailContactsError = ListEmailContactsErrors[keyof ListEmailContactsErrors];
+
+export type ListEmailContactsResponses = {
+    200: Array<EmailContact>;
+};
+
+export type ListEmailContactsResponse = ListEmailContactsResponses[keyof ListEmailContactsResponses];
 
 export type AddTicketEntryData = {
     body: TicketEntryInput;
