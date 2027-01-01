@@ -27,8 +27,7 @@ export function EntryForm({ ticket }: { ticket: Ticket }) {
     >
       <EntryFields
         value={entry}
-        ticketId={ticket.id}
-        canReply={ticket.is_for_customer && !ticket.merged_into_id}
+        ticket={ticket}
         errors={error?.fields ?? {}}
         onChange={setEntry}
       />

@@ -22,7 +22,7 @@ RouteDesk is for companies that order, install and look after internet links fro
 ## What it does
 
 - **Live monitoring.** Every live link is pinged once a minute. See what is up, weak or down, with uptime, outages, latency and packet loss for up to a year.
-- **Tickets.** A board and list with your own statuses, types and fields. A new connection moves from team to team until it is live, and customers can raise and answer tickets. Time targets and rules keep work from being forgotten.
+- **Tickets.** A board and list with your own statuses, types and fields. A new connection moves from team to team until it is live, and customers can raise and answer tickets, also by email. Time targets and rules keep work from being forgotten.
 - **Projects, locations and links.** Everything about a connection, from the first request to its end, with an encrypted store for router and Wi-Fi passwords.
 - **Billing.** Prices and ISP costs, and invoices with GST, PDF download, credit notes and payments. Tax rates are settings, so other countries need no new code.
 - **Alerts.** For links that are down, late installations, ending contracts and unpaid invoices, with rules for the company, a project, a location or a link.
@@ -32,7 +32,7 @@ RouteDesk is for companies that order, install and look after internet links fro
 [All features](docs/features.md)
 
 > [!NOTE]
-> RouteDesk is young and has no numbered releases yet. It cannot send emails so far: they are written to the log of the API.
+> RouteDesk is young and has no numbered releases yet.
 
 ## Self-host
 
@@ -97,7 +97,7 @@ The [self-hosting setup](docs/self-hosting.md) takes care of the first two point
 - Give the live site its own `SECRETS_KEY`, and keep a copy somewhere safe, apart from the database backups. Without it the stored Wi-Fi and router passwords cannot be read again.
 - Back up the uploaded files together with the database. A folder is enough for one server. With several, use a private bucket in Amazon S3 or any storage that works like it. See [Keeping uploaded files](backend/README.md#keeping-uploaded-files).
 - Run the monitoring program on a server that is always on, and let it restart by itself. See [Monitoring links](backend/README.md#monitoring-links).
-- Connect a mail server. Until then, anyone who can read the API's log can use the reset links in it.
+- [Connect a mail server](backend/README.md#connecting-a-mail-server). Until then, anyone who can read the API's log can use the reset links in it.
 
 ## Contribute
 

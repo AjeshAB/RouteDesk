@@ -3855,6 +3855,64 @@
         }
       }
     },
+    "/api/mail-status": {
+      "get": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Says whether emails go out and come in.",
+        "operationId": "get_mail_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mail-status/test": {
+      "post": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Emails the person who asks for it.",
+        "operationId": "send_test_email",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestEmailSent"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/modules": {
       "get": {
         "tags": [
@@ -5019,6 +5077,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingPlan"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/received-emails": {
+      "get": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Lists the latest emails that came in.",
+        "operationId": "list_received_emails",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReceivedEmail"
+                  }
                 }
               }
             }
@@ -6267,6 +6357,72 @@
         ],
         "responses": {
           "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-email-settings": {
+      "get": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Loads what customers are emailed about.",
+        "operationId": "get_ticket_email_settings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketEmailSettings"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Changes what customers are emailed about.",
+        "operationId": "update_ticket_email_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketEmailSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketEmailSettings"
+                }
+              }
+            }
+          },
           "4XX": {
             "content": {
               "application/json": {
@@ -7778,6 +7934,99 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/TicketCandidate"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/email-addresses": {
+      "put": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Chooses who is emailed about a ticket.",
+        "operationId": "set_email_addresses",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEmailAddressesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/email-contacts": {
+      "get": {
+        "tags": [
+          "ticket_emails"
+        ],
+        "summary": "Lists people who could be emailed about a ticket.",
+        "operationId": "list_email_contacts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmailContact"
                   }
                 }
               }
@@ -10657,6 +10906,24 @@
           }
         }
       },
+      "EmailContact": {
+        "type": "object",
+        "description": "A customer login or contact of the project that a ticket is about.",
+        "required": [
+          "name",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Their address, in small letters."
+          },
+          "name": {
+            "type": "string",
+            "description": "Their name."
+          }
+        }
+      },
       "EntityType": {
         "type": "string",
         "description": "Kind of record that changed.",
@@ -10683,6 +10950,32 @@
           "seller",
           "tax_category"
         ]
+      },
+      "EntryEmails": {
+        "type": "object",
+        "description": "Counts the emails that carry a reply to people.",
+        "required": [
+          "sent",
+          "waiting",
+          "failed"
+        ],
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Given up."
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Handed to the mail server."
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64",
+            "description": "On their way, or tried again later."
+          }
+        }
       },
       "Equipment": {
         "type": "object",
@@ -11192,6 +11485,19 @@
             "minimum": 0
           }
         }
+      },
+      "IncomingOutcome": {
+        "type": "string",
+        "description": "What became of an email that came in.",
+        "enum": [
+          "ticket",
+          "reply",
+          "note",
+          "automatic",
+          "unknown_sender",
+          "not_allowed",
+          "unreadable"
+        ]
       },
       "Invoice": {
         "type": "object",
@@ -12591,6 +12897,62 @@
           "password": {
             "type": "string",
             "description": "Password."
+          }
+        }
+      },
+      "MailStatus": {
+        "type": "object",
+        "description": "Whether emails go out and come in.",
+        "required": [
+          "waiting",
+          "failed"
+        ],
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails about tickets that were given up in the last 7 days."
+          },
+          "inbox": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The mailbox that is read. Empty if none is set up."
+          },
+          "inbox_problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it cannot be read at the moment."
+          },
+          "read_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was last read without a problem."
+          },
+          "sender": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address that emails come from. Empty if no mail server is set up."
+          },
+          "sending_problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the last of them could not be sent yet."
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails about tickets that wait to be sent."
           }
         }
       },
@@ -14531,6 +14893,8 @@
                 "follows_link",
                 "is_for_customer",
                 "awaits_reply",
+                "email_addresses",
+                "emails_replies",
                 "assignees",
                 "followers",
                 "tags",
@@ -14577,6 +14941,17 @@
                 "details": {
                   "$ref": "#/components/schemas/Details",
                   "description": "Optional details."
+                },
+                "email_addresses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Who gets the emails about it."
+                },
+                "emails_replies": {
+                  "type": "boolean",
+                  "description": "Whether replies are emailed: there is somebody to email, and that kind of\nemail is switched on."
                 },
                 "followers": {
                   "type": "array",
@@ -14710,6 +15085,13 @@
                   ],
                   "format": "date-time",
                   "description": "When it was done. Empty while it is not."
+                },
+                "sender": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name and address of whoever raised it by email."
                 },
                 "status_colour": {
                   "$ref": "#/components/schemas/TicketColour",
@@ -15417,6 +15799,60 @@
             "type": "string",
             "format": "date",
             "description": "First day of the new rates."
+          }
+        }
+      },
+      "ReceivedEmail": {
+        "type": "object",
+        "description": "An email that came in.",
+        "required": [
+          "id",
+          "received_at",
+          "outcome"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Address of the sender. Empty if it could not be read."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its id."
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/IncomingOutcome",
+            "description": "What became of it."
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When RouteDesk read it."
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its subject."
+          },
+          "ticket_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of that ticket."
+          },
+          "ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The ticket that it is in."
           }
         }
       },
@@ -16514,6 +16950,22 @@
           }
         }
       },
+      "SetEmailAddressesRequest": {
+        "type": "object",
+        "description": "Everyone who is emailed about a ticket from now on.",
+        "required": [
+          "addresses"
+        ],
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Their addresses."
+          }
+        }
+      },
       "SetTicketTagsRequest": {
         "type": "object",
         "description": "Every tag of a ticket from now on.",
@@ -17211,6 +17663,19 @@
           }
         }
       },
+      "TestEmailSent": {
+        "type": "object",
+        "description": "Where the test went.",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "The address."
+          }
+        }
+      },
       "Ticket": {
         "type": "object",
         "description": "One piece of work that somebody asked for.",
@@ -17231,6 +17696,8 @@
           "follows_link",
           "is_for_customer",
           "awaits_reply",
+          "email_addresses",
+          "emails_replies",
           "assignees",
           "followers",
           "tags",
@@ -17277,6 +17744,17 @@
           "details": {
             "$ref": "#/components/schemas/Details",
             "description": "Optional details."
+          },
+          "email_addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who gets the emails about it."
+          },
+          "emails_replies": {
+            "type": "boolean",
+            "description": "Whether replies are emailed: there is somebody to email, and that kind of\nemail is switched on."
           },
           "followers": {
             "type": "array",
@@ -17410,6 +17888,13 @@
             ],
             "format": "date-time",
             "description": "When it was done. Empty while it is not."
+          },
+          "sender": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name and address of whoever raised it by email."
           },
           "status_colour": {
             "$ref": "#/components/schemas/TicketColour",
@@ -17734,6 +18219,88 @@
           }
         }
       },
+      "TicketEmailEvent": {
+        "type": "string",
+        "description": "What a customer can be emailed about.",
+        "enum": [
+          "received",
+          "added",
+          "replied",
+          "closed"
+        ]
+      },
+      "TicketEmailMessage": {
+        "type": "object",
+        "description": "One kind of email to customers.",
+        "required": [
+          "event",
+          "is_on",
+          "text"
+        ],
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/TicketEmailEvent",
+            "description": "When it is sent."
+          },
+          "is_on": {
+            "type": "boolean",
+            "description": "Whether it is sent at all."
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, with placeholders such as `{ticket}`."
+          }
+        }
+      },
+      "TicketEmailSettings": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketEmailSettingsInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Id of the settings, for the change log."
+              }
+            }
+          }
+        ],
+        "description": "What customers are emailed about, and what emails become."
+      },
+      "TicketEmailSettingsInput": {
+        "type": "object",
+        "description": "What an administrator can set for emails about tickets.",
+        "required": [
+          "type_id",
+          "accepts_anyone",
+          "messages"
+        ],
+        "properties": {
+          "accepts_anyone": {
+            "type": "boolean",
+            "description": "Whether anyone can raise tickets by email. Otherwise only people with a\nlogin, and contacts."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketEmailMessage"
+            },
+            "description": "What customers are emailed, one message for each event."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The type of a ticket that somebody raises by email."
+          }
+        }
+      },
       "TicketEntry": {
         "type": "object",
         "description": "Something that a person wrote in the timeline. Customers only see replies.",
@@ -17741,7 +18308,8 @@
           "id",
           "body",
           "is_public",
-          "is_from_customer"
+          "is_from_customer",
+          "emails"
         ],
         "properties": {
           "author_id": {
@@ -17772,6 +18340,10 @@
             "format": "date-time",
             "description": "When it was last corrected."
           },
+          "emails": {
+            "$ref": "#/components/schemas/EntryEmails",
+            "description": "What became of the emails that carry it."
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -17784,6 +18356,13 @@
           "is_public": {
             "type": "boolean",
             "description": "Whether it is a reply, which the customer sees."
+          },
+          "sender": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name and address of whoever wrote it by email."
           },
           "type_id": {
             "type": [

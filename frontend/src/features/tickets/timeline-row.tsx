@@ -7,6 +7,7 @@ import { useFieldLabels } from "@/features/fields/use-field-labels";
 import { ChangeList } from "@/features/history/change-list";
 import { describeChanges } from "@/features/history/describe-change";
 import { STAGES } from "@/features/links/link-stage";
+import { describeEmails } from "@/features/ticket-emails/describe-emails";
 import type { TicketEntry, TimelineItem } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 
@@ -29,6 +30,7 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
     </span>
   );
   const { entry, change, step, alert } = item;
+  const emails = entry ? describeEmails(entry.emails) : "";
 
   if (entry) {
     return (
@@ -41,6 +43,7 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
               {entry.type_name ?? (entry.is_public ? "Reply" : "Note")}
             </strong>{" "}
             by {name}
+            {entry.sender && " by email"}
             {time}
             {entry.is_public && (
               <span className="ml-2">
@@ -63,12 +66,13 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
           )}
         </div>
         <p className="mt-1 break-words whitespace-pre-line">{entry.body}</p>
-        {(entry.duration_minutes || entry.edited_at) && (
+        {(entry.duration_minutes || entry.edited_at || emails) && (
           <p className="text-ink-soft mt-1 text-sm">
             {[
               entry.duration_minutes && `Took ${entry.duration_minutes} min.`,
               entry.edited_at &&
                 `Corrected ${formatDateTime(entry.edited_at)}.`,
+              emails,
             ]
               .filter(Boolean)
               .join(" ")}

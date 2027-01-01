@@ -89,11 +89,24 @@ The firewall has to let ICMP echo requests out and the answers in.
 
 ## Connecting a mail server
 
-Emails go through the `Mailer` trait in `crates/integrations/src/mail`. `LogMailer` writes them to the log. To send them for real:
+Without one, `LogMailer` writes every email to the log. [`.env.example`](.env.example) explains the settings:
 
-1. Add an `SmtpMailer` in a new file there that implements `Mailer`.
-2. Add its settings to `AppConfig` and `.env.example`.
-3. Use it in `crates/api/src/main.rs` in place of `LogMailer`.
+- **Sending** needs `SMTP_HOST`, `MAIL_FROM` and usually a user name and password.
+- **Receiving** needs `IMAP_HOST` and the login of the mailbox. Use a mailbox that is only for support, because everything that arrives in it can become a ticket.
+
+Ticket settings > Emails shows whether both work, sends a test, and lists what became of each email.
+
+RouteDesk reads the mailbox every 30 seconds. It deletes nothing, marks nothing as read, and leaves out what was there before it was connected.
+
+**The mailbox must accept a user name and password.** Signing in through Microsoft or Google (OAuth) is not built.
+
+- Many mail hosts accept the password of the mailbox.
+- Google no longer accepts the normal password of an account. An app password may work, if your organisation allows it.
+- Microsoft 365 no longer lets programs read a mailbox with a password, and is switching off sending with one too. Use another mailbox, or only send, through a mail service.
+
+So that emails do not land in spam, the domain in `MAIL_FROM` needs the SPF and DKIM records that your mail host gives you.
+
+To try it without a real mailbox, run any mail server for tests that speaks SMTP and IMAP, such as GreenMail, with `SMTP_SECURITY=none` and `IMAP_SECURITY=none`.
 
 ## Common problems
 
