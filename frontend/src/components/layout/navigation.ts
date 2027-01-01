@@ -48,6 +48,10 @@ export interface NavigationItem {
   permission?: Permission;
   /** For pages with several parts, where access to one of them is enough. */
   anyPermission?: readonly Permission[];
+  /** Hides the entry from people with this permission, who have a better way there. */
+  unless?: Permission;
+  /** Addresses of other pages that belong to this entry without one of their own. */
+  alsoHolds?: readonly string[];
 }
 
 /** A main part of the product: an icon in the first bar, its pages in the second. */
@@ -165,32 +169,30 @@ const NAVIGATION: Record<Portal, NavigationArea[]> = {
       ],
     },
     {
-      label: "Network",
-      icon: Network,
+      label: "Projects",
+      icon: FolderKanban,
       items: [
         {
           label: "Projects",
           href: "/operations/projects",
           icon: FolderKanban,
           permission: "projects.view",
+          alsoHolds: ["/operations/locations", "/operations/links"],
         },
+        // Most people reach these through a project.
         {
           label: "Locations",
           href: "/operations/locations",
           icon: MapPin,
           permission: "locations.view",
+          unless: "projects.view",
         },
         {
           label: "Links",
           href: "/operations/links",
           icon: Cable,
           permission: "links.view",
-        },
-        {
-          label: "ISPs",
-          href: "/operations/isps",
-          icon: RadioTower,
-          permission: "isps.view",
+          unless: "projects.view",
         },
       ],
     },
@@ -312,6 +314,13 @@ const NAVIGATION: Record<Portal, NavigationArea[]> = {
           permission: "settings.view",
         },
         {
+          label: "ISPs",
+          href: "/operations/isps",
+          icon: RadioTower,
+          group: "General",
+          permission: "isps.view",
+        },
+        {
           label: "Alert rules",
           href: "/operations/settings/alerts",
           icon: BellRing,
@@ -365,6 +374,16 @@ const NAVIGATION: Record<Portal, NavigationArea[]> = {
   ],
 };
 
+/**
+ * Names a page together with its area, such as "Finance / Invoices". An area
+ * that is called like its page is named once.
+ */
+export function pageName(area: NavigationArea, item: NavigationItem): string {
+  return area.label === item.label
+    ? item.label
+    : `${area.label} / ${item.label}`;
+}
+
 /** The menu for one person, without what they cannot open. */
 export function navigationFor(user: CurrentUserResponse): NavigationArea[] {
   return NAVIGATION[user.portal]
@@ -373,7 +392,8 @@ export function navigationFor(user: CurrentUserResponse): NavigationArea[] {
       items: area.items.filter(
         (item) =>
           (!item.permission || can(user, item.permission)) &&
-          (!item.anyPermission || canAny(user, item.anyPermission)),
+          (!item.anyPermission || canAny(user, item.anyPermission)) &&
+          (!item.unless || !can(user, item.unless)),
       ),
     }))
     .filter((area) => area.items.length > 0);

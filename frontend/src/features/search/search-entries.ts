@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-import type { NavigationArea } from "@/components/layout/navigation";
+import { pageName, type NavigationArea } from "@/components/layout/navigation";
 import type {
   Portal,
   SearchGroup,
@@ -34,9 +34,9 @@ function pageSection(menu: NavigationArea[], text: string): SearchSection {
   const words = text.toLowerCase().split(/\s+/);
   const pages = menu
     .flatMap((area) =>
-      area.items.map(({ label, href }) => ({
-        label: `${area.label} / ${label}`,
-        href,
+      area.items.map((item) => ({
+        label: pageName(area, item),
+        href: item.href,
       })),
     )
     .filter(({ label }) =>

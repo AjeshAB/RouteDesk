@@ -11,7 +11,9 @@ import { Panel } from "@/components/ui/panel";
 import { SectionTabs, type Section } from "@/components/ui/section-tabs";
 import { useCan } from "@/features/auth/current-user-provider";
 import { usePortalPath } from "@/features/auth/use-portal-path";
+import { linkName } from "@/features/links/link-name";
 import { useLink } from "@/features/links/use-link";
+import { useLinkTrail } from "@/features/links/use-link-trail";
 import type { AnalyticsRange } from "@/lib/api/generated";
 
 import { LinkAnalyticsView, type AnalyticsPart } from "./link-analytics-view";
@@ -26,6 +28,7 @@ import { useLinkMonitoring } from "./use-link-monitoring";
 export function LinkMonitoringPage({ id }: { id: string }) {
   const portalPath = usePortalPath();
   const canChange = useCan("monitoring.toggle");
+  const trailOf = useLinkTrail();
   const link = useLink(id);
   const { data: monitoring, error } = useLinkMonitoring(id);
   const [range, setRange] = useState<AnalyticsRange>("day");
@@ -35,7 +38,7 @@ export function LinkMonitoringPage({ id }: { id: string }) {
     const problem = link.error ?? error;
     return problem ? <ErrorAlert error={problem} /> : <Loading />;
   }
-  const { isp_name, role_name, code, location_name } = link.data;
+  const { code } = link.data;
   const part = (key: AnalyticsPart, label: string): Section => ({
     key,
     label,
@@ -59,8 +62,9 @@ export function LinkMonitoringPage({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        title={`Uptime of ${[isp_name, role_name].filter(Boolean).join(", ")}`}
-        description={`Link ${code} at ${location_name}`}
+        trail={trailOf(link.data)}
+        title={`Uptime of ${linkName(link.data)}`}
+        description={`Link ${code}`}
         actions={
           <>
             <ButtonLink href={portalPath(`/links/${id}`)}>Open link</ButtonLink>

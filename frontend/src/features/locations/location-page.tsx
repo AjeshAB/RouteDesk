@@ -15,8 +15,8 @@ import { useCanSeeCharges } from "@/features/charges/use-can-see-charges";
 import { contactsAndFiles } from "@/features/contacts/contacts-and-files";
 import { DetailsView } from "@/features/fields/details-view";
 import { HistoryPanel } from "@/features/history/history-panel";
-import { LinkList } from "@/features/links/link-list";
-import { LocationStatusPanel } from "@/features/monitoring/location-status-panel";
+import { LocationLinks } from "@/features/links/location-links";
+import { useProjectStep } from "@/features/projects/use-project-step";
 import { PlaceTickets } from "@/features/tickets/place-tickets";
 
 import { LocationFacts } from "./location-facts";
@@ -32,16 +32,17 @@ export function LocationPage({ id }: { id: string }) {
   const canEdit = useCan("locations.edit");
   const canDelete = useCan("locations.delete");
   const canSeeLinks = useCan("links.view");
-  const canAddLink = useCan("links.create");
   const canSeeTickets = useCan("tickets.view");
   const canSeeCharges = useCanSeeCharges();
   const canSeeAlerts = useCan("alerts.view");
+  const projectStep = useProjectStep();
   const isStaff = useCurrentUser().portal === "operations";
 
   if (!location) return error ? <ErrorAlert error={error} /> : <Loading />;
   return (
     <>
       <PageHeader
+        trail={[projectStep(location)]}
         title={location.name}
         description={`Location ${location.code}`}
         actions={
@@ -78,41 +79,19 @@ export function LocationPage({ id }: { id: string }) {
         label="Parts of this location"
         sections={[
           {
-            key: "overview",
-            label: "Overview",
-            content: (
-              <>
-                <LocationFacts location={location} />
-                <LocationStatusPanel locationId={id} />
-              </>
-            ),
-          },
-          {
             key: "links",
-            label: "Links",
+            label: "ISP links",
             isHidden: !canSeeLinks,
-            content: (
-              <LinkList
-                title="ISP links"
-                locationId={id}
-                actions={
-                  canAddLink && (
-                    <ButtonLink href={`/operations/links/new?location=${id}`}>
-                      Add link
-                    </ButtonLink>
-                  )
-                }
-              />
-            ),
+            content: <LocationLinks locationId={id} />,
           },
           {
             key: "details",
             label: "Details",
-            // Customers see only what is filled in, which can be nothing.
-            isHidden:
-              !isStaff && Object.keys(location.details ?? {}).length === 0,
             content: (
-              <DetailsView record="location" details={location.details} />
+              <>
+                <LocationFacts location={location} />
+                <DetailsView record="location" details={location.details} />
+              </>
             ),
           },
           {

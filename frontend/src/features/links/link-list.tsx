@@ -16,14 +16,13 @@ import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useListFilters } from "@/lib/use-list-filters";
 
 import { formatSpeed } from "./format-speed";
+import { linkName } from "./link-name";
 import { STAGES, StageBadge } from "./link-stage";
 import { useLinks } from "./use-links";
 
 interface LinkListProps {
   title?: string;
   actions?: ReactNode;
-  /** Shows only the links at this location. */
-  locationId?: string;
   /** Shows only the links of this ISP. */
   ispId?: string;
 }
@@ -34,7 +33,7 @@ const STAGE_OPTIONS = Object.entries(STAGES).map(([value, { label }]) => ({
 }));
 
 /** ISP links, with search and a filter. */
-export function LinkList({ title, actions, locationId, ispId }: LinkListProps) {
+export function LinkList({ title, actions, ispId }: LinkListProps) {
   const portalPath = usePortalPath();
   const { filters, setFilter, page, setPage } = useListFilters({
     search: "",
@@ -43,7 +42,6 @@ export function LinkList({ title, actions, locationId, ispId }: LinkListProps) {
   const links = useLinks({
     search: useDebouncedValue(filters.search) || undefined,
     stage: (filters.stage as Stage) || undefined,
-    location_id: locationId,
     isp_id: ispId,
     page,
   });
@@ -53,27 +51,23 @@ export function LinkList({ title, actions, locationId, ispId }: LinkListProps) {
       render: (link) => (
         <>
           <TextLink href={portalPath(`/links/${link.id}`)}>
-            {[link.isp_name, link.role_name].filter(Boolean).join(", ")}
+            {linkName(link)}
           </TextLink>
           <span className="text-ink-muted block text-sm">{link.code}</span>
         </>
       ),
     },
-    ...(locationId
-      ? []
-      : [
-          {
-            header: "Location",
-            render: (link: Link) => (
-              <>
-                {link.location_name}
-                <span className="text-ink-muted block text-sm">
-                  {link.project_name}
-                </span>
-              </>
-            ),
-          },
-        ]),
+    {
+      header: "Location",
+      render: (link) => (
+        <>
+          {link.location_name}
+          <span className="text-ink-muted block text-sm">
+            {link.project_name}
+          </span>
+        </>
+      ),
+    },
     { header: "Connection", render: (link) => link.connection_type_name },
     {
       header: "Speed",
@@ -82,26 +76,22 @@ export function LinkList({ title, actions, locationId, ispId }: LinkListProps) {
     { header: "Circuit", render: (link) => link.circuit_id },
     { header: "Stage", render: (link) => <StageBadge stage={link.stage} /> },
   ];
-  // At one location there are only a few links, so nothing to search.
-  const hasFilters = !locationId;
   return (
     <Panel title={title} actions={actions}>
-      {hasFilters && (
-        <div className="flex flex-wrap gap-3">
-          <SearchInput
-            label="Search by ISP, location, circuit or IP"
-            value={filters.search}
-            onChange={(text) => setFilter("search", text)}
-          />
-          <FilterSelect
-            label="Stage"
-            anyLabel="Any stage"
-            options={STAGE_OPTIONS}
-            value={filters.stage}
-            onChange={(stage) => setFilter("stage", stage)}
-          />
-        </div>
-      )}
+      <div className="flex flex-wrap gap-3">
+        <SearchInput
+          label="Search by ISP, location, circuit or IP"
+          value={filters.search}
+          onChange={(text) => setFilter("search", text)}
+        />
+        <FilterSelect
+          label="Stage"
+          anyLabel="Any stage"
+          options={STAGE_OPTIONS}
+          value={filters.stage}
+          onChange={(stage) => setFilter("stage", stage)}
+        />
+      </div>
       {links.isPending && <Loading />}
       <ErrorAlert error={links.error} />
       {links.data && (

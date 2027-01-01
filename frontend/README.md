@@ -50,7 +50,7 @@ src/
 
 **Light and dark.** Pages follow the device until someone chooses a theme. The choice is kept in a cookie, so the server sends the right colours at once and the page does not flash.
 
-**The menu.** `components/layout/navigation.ts` lists the areas, which are the icons of the first bar, and the pages of each, which are in the second. Add a new page there. The breadcrumb, the search and the phone menu follow.
+**The menu.** `components/layout/navigation.ts` lists the areas, which are the icons of the first bar, and the pages of each, which are in the second. Add a new page there. The breadcrumb, the search and the phone menu follow. Pages that are reached through another one, such as locations through projects, have no entry: list their address in `alsoHolds` of the entry they belong to, and give their `PageHeader` a `trail` back up.
 
 **Long pages.** Split them with `SectionTabs`, which shows one part at a time and keeps its name in the address. Use `Fold` for groups of inputs, `SideBySide` for two short panels, and `MoreMenu` for what is rarely done to a record. Tables scroll by themselves.
 
