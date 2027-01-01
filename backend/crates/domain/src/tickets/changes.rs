@@ -23,6 +23,8 @@ struct LoggedTicket<'a> {
     merged_into: Option<&'a str>,
     /// Only noted once it is true, because most tickets start without it.
     shown_to_customer: Option<bool>,
+    /// Only noted once there is somebody, like the line above.
+    emailed_to: Option<&'a [String]>,
     details: &'a Details,
 }
 
@@ -46,6 +48,8 @@ impl<'a> From<&'a Ticket> for LoggedTicket<'a> {
             tags: &ticket.tags,
             merged_into: ticket.merged_into_code.as_deref(),
             shown_to_customer: ticket.is_for_customer.then_some(true),
+            emailed_to: (!ticket.email_addresses.is_empty())
+                .then_some(ticket.email_addresses.as_slice()),
             details: &ticket.details,
         }
     }

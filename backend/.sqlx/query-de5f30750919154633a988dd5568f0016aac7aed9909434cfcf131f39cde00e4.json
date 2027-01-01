@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT entries.id, body, NOT is_from_customer AS \"is_from_staff!\",\n                  CASE WHEN is_from_customer THEN users.full_name END AS author_name,\n                  entries.created_at, edited_at\n           FROM ticket_entries AS entries\n           LEFT JOIN users ON users.id = entries.author_id\n           WHERE ticket_id = $1 AND is_public\n           ORDER BY entries.created_at, entries.id",
+  "query": "SELECT entries.id, body, NOT is_from_customer AS \"is_from_staff!\",\n                  CASE WHEN is_from_customer THEN coalesce(users.full_name, sender) END AS author_name,\n                  entries.created_at, edited_at\n           FROM ticket_entries AS entries\n           LEFT JOIN users ON users.id = entries.author_id\n           WHERE ticket_id = $1 AND is_public\n           ORDER BY entries.created_at, entries.id",
   "describe": {
     "columns": [
       {
@@ -74,5 +74,5 @@
       true
     ]
   },
-  "hash": "ff440b2961c3cf2f88d8a82750aba097eef51c119c8db4333f4689f7b03c9acf"
+  "hash": "de5f30750919154633a988dd5568f0016aac7aed9909434cfcf131f39cde00e4"
 }

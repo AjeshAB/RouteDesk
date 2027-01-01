@@ -58,6 +58,8 @@ pub(crate) async fn raise_for_link(
         created_by: Some(actor.user_id),
         follows_link: true,
         awaits_reply: false,
+        email_addresses: Vec::new(),
+        sender: None,
     };
     db::tickets::insert(conn, new, &input).await?;
     settle_ticket(conn, actor, RuleTrigger::Created, None, id).await?;

@@ -3,6 +3,7 @@
 use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
+    ticket_emails::checked_addresses,
     ticket_rules::RuleTrigger,
     tickets::{StatusGroup, Ticket, TicketEntryInput},
 };
@@ -67,6 +68,16 @@ pub async fn merge_ticket(
         db::tickets::set_status(&mut tx, id, status_id, &before.details).await?;
     }
     db::tickets::merge(&mut tx, id, into_id).await?;
+    if same_customer {
+        // Whoever was emailed about the first one hears how the other one goes on.
+        let all: Vec<_> = [&target, &before]
+            .into_iter()
+            .flat_map(|ticket| ticket.email_addresses.iter().cloned())
+            .collect();
+        if let Ok(all) = checked_addresses(&all) {
+            db::tickets::set_email_addresses(&mut tx, into_id, &all).await?;
+        }
+    }
     let mut text = format!("Merged {}: {}", before.code, before.subject);
     if let Some(description) = &before.description {
         text = format!("{text}\n\n{description}");

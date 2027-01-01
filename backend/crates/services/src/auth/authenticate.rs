@@ -2,14 +2,10 @@
 
 use chrono::Utc;
 use common::security::hash_token;
-use domain::{
-    access::{Actor, PermissionSet},
-    shared::DomainError,
-    users::User,
-};
+use domain::{access::Actor, shared::DomainError, users::User};
 use uuid::Uuid;
 
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, shared::load_actor};
 
 /// The person behind a request, and the session they used.
 #[derive(Debug, Clone)]
@@ -37,24 +33,15 @@ pub async fn authenticate(ctx: &AppContext, token: &str) -> ServiceResult<Signed
     let user = db::users::find(&mut conn, session.user_id)
         .await?
         .ok_or(DomainError::NotSignedIn)?;
-    let roles = db::roles::list_for_user(&mut conn, user.id).await?;
-    // All roles of a user share one portal, so the first one decides.
-    let portal = roles.first().ok_or(DomainError::NotSignedIn)?.portal;
+    let actor = load_actor(&mut conn, user.id)
+        .await?
+        .ok_or(DomainError::NotSignedIn)?;
 
     db::sessions::touch(&mut conn, session.id).await?;
 
-    let permissions: PermissionSet = roles
-        .iter()
-        .flat_map(|role| role.permissions.iter())
-        .collect();
     Ok(SignedIn {
         session_id: session.id,
-        actor: Actor {
-            user_id: user.id,
-            portal,
-            is_admin: roles.iter().any(|role| role.is_protected),
-            permissions,
-        },
+        actor,
         user,
     })
 }

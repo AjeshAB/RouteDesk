@@ -10,6 +10,7 @@ use super::{Email, MailError, Mailer};
 #[derive(Debug, Default)]
 pub struct MemoryMailer {
     sent: Mutex<Vec<Email>>,
+    refusal: Mutex<Option<MailError>>,
 }
 
 impl MemoryMailer {
@@ -20,15 +21,28 @@ impl MemoryMailer {
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
     }
+
+    /// Refuses every message from now on, or takes them again.
+    pub fn refuse(&self, error: Option<MailError>) {
+        *self.refusal.lock().unwrap_or_else(PoisonError::into_inner) = error;
+    }
 }
 
 #[async_trait]
 impl Mailer for MemoryMailer {
     async fn send(&self, email: Email) -> Result<(), MailError> {
+        let refusal = self.refusal.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(error) = refusal.clone() {
+            return Err(error);
+        }
         self.sent
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(email);
         Ok(())
+    }
+
+    fn sender(&self) -> Option<&str> {
+        Some("support@routedesk.test")
     }
 }

@@ -6,7 +6,11 @@ use api::{AppState, HttpSettings, build_router};
 use axum::Router;
 use common::security::SecretBox;
 use domain::{access::Portal, roles::RoleInput, sessions::SessionPolicy, users::UserInput};
-use integrations::{files::MemoryStore, mail::MemoryMailer, ping::MemoryPinger};
+use integrations::{
+    files::MemoryStore,
+    mail::{MemoryInbox, MemoryMailer},
+    ping::MemoryPinger,
+};
 use services::AppContext;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -22,6 +26,8 @@ pub struct TestApp {
     pub pool: PgPool,
     /// Every email it "sent".
     pub mailer: Arc<MemoryMailer>,
+    /// The mailbox that it reads.
+    pub inbox: Arc<MemoryInbox>,
     /// Content of every uploaded file.
     pub files: Arc<MemoryStore>,
     /// Decides which addresses answer pings.
@@ -35,6 +41,7 @@ impl TestApp {
     /// Builds the API on a database prepared by `#[sqlx::test]`.
     pub fn new(pool: PgPool) -> Self {
         let mailer = Arc::new(MemoryMailer::default());
+        let inbox = Arc::new(MemoryInbox::default());
         let files = Arc::new(MemoryStore::default());
         let pinger = Arc::new(MemoryPinger::default());
         let state = AppState {
@@ -46,6 +53,7 @@ impl TestApp {
             ctx: AppContext {
                 pool: pool.clone(),
                 mailer: mailer.clone(),
+                inbox: Some(inbox.clone()),
                 files: files.clone(),
                 pinger: pinger.clone(),
                 app_origin: "http://app.test".to_owned(),
@@ -56,6 +64,7 @@ impl TestApp {
         Self {
             pool,
             mailer,
+            inbox,
             files,
             pinger,
             ctx: state.ctx.clone(),

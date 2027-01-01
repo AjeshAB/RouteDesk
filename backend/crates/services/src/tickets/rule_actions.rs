@@ -18,6 +18,7 @@ use super::{
 use crate::{
     ServiceResult,
     shared::{Author, load_fields},
+    ticket_emails::email_customer,
     ticket_settings::load_options,
 };
 
@@ -109,9 +110,9 @@ pub(super) async fn apply_action(
             write_entry(conn, author, ticket_id, note).await?;
         }
         RuleAction::Reply { saved_reply_id } => {
-            if !before.is_for_customer {
+            if !before.can_be_answered() {
                 return Err(DomainError::Conflict(
-                    "The customer does not see this ticket, so no reply was sent.".to_owned(),
+                    "A reply would reach nobody, so none was written.".to_owned(),
                 )
                 .into());
             }
@@ -122,7 +123,14 @@ pub(super) async fn apply_action(
                 .ok_or_else(|| gone("saved reply"))?;
             let text = write_for_ticket(&reply.input.body, &before, SUPPORT);
             // The customer still waits: nobody has looked at the ticket yet.
-            write_entry(conn, author, ticket_id, TicketEntryInput::reply(text)).await?;
+            let entry_id = write_entry(
+                conn,
+                author,
+                ticket_id,
+                TicketEntryInput::reply(text.clone()),
+            )
+            .await?;
+            email_customer::about_reply(conn, &before, entry_id, &text).await?;
         }
         RuleAction::Notify {
             leads_of,
@@ -159,7 +167,8 @@ pub(super) async fn apply_action(
     }
     let after = find(conn, ticket_id).await?;
     record_ticket_change(conn, author, Some(&before), Some(&after)).await?;
-    tell_staff::about_change(conn, author, Some(&before), &after).await
+    tell_staff::about_change(conn, author, Some(&before), &after).await?;
+    email_customer::about_change(conn, Some(&before), &after).await
 }
 
 /// Writes in the timeline under the rule's name.
@@ -168,12 +177,13 @@ async fn write_entry(
     author: Author<'_>,
     ticket_id: Uuid,
     entry: TicketEntryInput,
-) -> ServiceResult<()> {
+) -> ServiceResult<Uuid> {
     let entry = entry.checked(None)?;
+    let id = Uuid::now_v7();
     let author = author.of_entry();
-    db::ticket_entries::insert(conn, Uuid::now_v7(), ticket_id, author, &entry).await?;
+    db::ticket_entries::insert(conn, id, ticket_id, author, &entry).await?;
     db::tickets::touch(conn, ticket_id).await?;
-    Ok(())
+    Ok(id)
 }
 
 /// Says that something a rule refers to cannot be used any more.

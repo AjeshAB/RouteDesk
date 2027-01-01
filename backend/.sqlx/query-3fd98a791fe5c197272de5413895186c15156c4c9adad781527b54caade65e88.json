@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_email_messages SET is_on = $2, text = $3 WHERE event = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3fd98a791fe5c197272de5413895186c15156c4c9adad781527b54caade65e88"
+}

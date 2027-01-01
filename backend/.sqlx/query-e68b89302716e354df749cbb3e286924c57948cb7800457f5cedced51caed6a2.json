@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT uid_validity, last_uid, read_at, problem, stuck_since\n         FROM mailboxes WHERE name = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "uid_validity",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mailboxes",
+            "name": "uid_validity"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "last_uid",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mailboxes",
+            "name": "last_uid"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "read_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mailboxes",
+            "name": "read_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "problem",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mailboxes",
+            "name": "problem"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "stuck_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mailboxes",
+            "name": "stuck_since"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "e68b89302716e354df749cbb3e286924c57948cb7800457f5cedced51caed6a2"
+}

@@ -17,11 +17,7 @@ pub async fn send_alert_emails(ctx: &AppContext) -> ServiceResult<()> {
         let is_last = (waiting.len() as i64) < BATCH;
         let mut has_failed = false;
         for email in waiting {
-            let message = Email {
-                to: email.address,
-                subject: email.subject,
-                body: email.message,
-            };
+            let message = Email::automatic(email.address, email.subject, email.message);
             match ctx.mailer.send(message).await {
                 Ok(()) => db::alert_emails::mark_sent(&mut tx, email.id).await?,
                 Err(error) => {

@@ -13,7 +13,7 @@ use super::{
     tell_staff,
     ticket_clock::refresh_clock,
 };
-use crate::{AppContext, ServiceResult, shared::Author};
+use crate::{AppContext, ServiceResult, shared::Author, ticket_emails::email_customer};
 
 /// Adds a note, call, visit or reply to the customer, and tells the colleagues whom
 /// a note mentions. The entry is its own record in the timeline, so it is not
@@ -27,10 +27,10 @@ pub async fn add_ticket_entry(
     actor.require(tickets::EDIT)?;
     let mut tx = ctx.pool.begin().await?;
     let ticket = load_ticket_to_change(&mut tx, actor, ticket_id).await?;
-    if input.is_public && !ticket.is_for_customer {
+    if input.is_public && !ticket.can_be_answered() {
         return Err(DomainError::Conflict(
-            "The customer does not see this ticket. Edit it and tick \"The customer sees this \
-             ticket\" first."
+            "A reply would reach nobody. Edit the ticket and tick \"The customer sees this \
+             ticket\", or add somebody to email."
                 .to_owned(),
         )
         .into());
@@ -45,6 +45,7 @@ pub async fn add_ticket_entry(
         db::tickets::set_awaits_reply(&mut tx, ticket_id, false).await?;
         db::ticket_clocks::note_first_reply(&mut tx, ticket_id).await?;
         refresh_clock(&mut tx, ticket_id).await?;
+        email_customer::about_reply(&mut tx, &ticket, id, &input.body).await?;
     } else {
         let told = input.mentioned_ids.clone();
         tell_staff::in_words(&mut tx, author, ticket_id, told, &input.body).await?;

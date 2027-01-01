@@ -41,10 +41,13 @@ struct TicketRow {
     follows_link: bool,
     is_for_customer: bool,
     awaits_reply: bool,
+    email_addresses: Vec<String>,
+    emails_replies: bool,
     assignees: Json<Vec<TicketPerson>>,
     followers: Json<Vec<TicketPerson>>,
     details: Json<Details>,
     created_by_name: Option<String>,
+    sender: Option<String>,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
     resolved_at: Option<DateTime<Utc>>,
@@ -92,10 +95,13 @@ impl TryFrom<TicketRow> for Ticket {
             follows_link: row.follows_link,
             is_for_customer: row.is_for_customer,
             awaits_reply: row.awaits_reply,
+            email_addresses: row.email_addresses,
+            emails_replies: row.emails_replies,
             assignees: row.assignees.0,
             followers: row.followers.0,
             details: row.details.0,
             created_by_name: row.created_by_name,
+            sender: row.sender,
             created_at: row.created_at,
             updated_at: row.updated_at,
             resolved_at: row.resolved_at,
@@ -141,7 +147,10 @@ pub async fn find_many(conn: &mut PgConnection, ids: &[Uuid]) -> sqlx::Result<Ve
                         AND others.stage = 'live'
                         AND link_monitors.status IS DISTINCT FROM 'down') END AS other_link_works,
                   links.stage AS "link_stage?", tickets.follows_link,
-                  tickets.is_for_customer, tickets.awaits_reply,
+                  tickets.is_for_customer, tickets.awaits_reply, tickets.email_addresses,
+                  tickets.email_addresses <> '{}' AND EXISTS (
+                      SELECT 1 FROM ticket_email_messages WHERE event = 'replied' AND is_on)
+                      AS "emails_replies!",
                   (SELECT coalesce(json_agg(
                               json_build_object('id', users.id, 'full_name', users.full_name)
                               ORDER BY lower(users.full_name), users.id), '[]')
@@ -157,7 +166,7 @@ pub async fn find_many(conn: &mut PgConnection, ids: &[Uuid]) -> sqlx::Result<Ve
                    WHERE ticket_watchers.ticket_id = tickets.id)
                       AS "followers!: Json<Vec<TicketPerson>>",
                   tickets.details AS "details: Json<Details>",
-                  creators.full_name AS "created_by_name?",
+                  creators.full_name AS "created_by_name?", tickets.sender,
                   tickets.created_at, tickets.updated_at, tickets.resolved_at,
                   tickets.tags, tickets.merged_into_id,
                   targets.code AS "merged_into_code?", tickets.time_state,
@@ -237,6 +246,10 @@ pub struct NewTicket {
     pub follows_link: bool,
     /// Whether a customer raised it and waits for an answer.
     pub awaits_reply: bool,
+    /// Who gets the emails about it.
+    pub email_addresses: Vec<String>,
+    /// Name and address of whoever raised it by email.
+    pub sender: Option<String>,
 }
 
 /// Stores a new ticket, whose code continues the numbering.
@@ -249,9 +262,10 @@ pub async fn insert(
         "INSERT INTO tickets
              (id, code, subject, description, type_id, status_id, priority_id, team_id,
               project_id, location_id, link_id, details, created_by, is_for_customer,
-              follows_link, awaits_reply)
+              follows_link, awaits_reply, email_addresses, sender)
          SELECT $1, code_prefix || '-' || nextval('ticket_numbers'),
-                $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+                $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
+                $16, $17
          FROM ticket_settings",
         new.id,
         input.subject,
@@ -267,7 +281,9 @@ pub async fn insert(
         new.created_by,
         input.is_for_customer,
         new.follows_link,
-        new.awaits_reply
+        new.awaits_reply,
+        &new.email_addresses,
+        new.sender
     )
     .execute(conn)
     .await?;
@@ -391,6 +407,32 @@ pub async fn merge(conn: &mut PgConnection, id: Uuid, into_id: Uuid) -> sqlx::Re
     Ok(())
 }
 
+/// Replaces the addresses that emails about a ticket go to.
+pub async fn set_email_addresses(
+    conn: &mut PgConnection,
+    id: Uuid,
+    addresses: &[String],
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets SET email_addresses = $2, updated_at = now() WHERE id = $1",
+        id,
+        addresses
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Finds the ticket with one of these codes.
+pub async fn find_by_code(conn: &mut PgConnection, codes: &[String]) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT id FROM tickets WHERE code = ANY ($1) ORDER BY created_at DESC LIMIT 1",
+        codes
+    )
+    .fetch_optional(conn)
+    .await
+}
+
 /// Passes a ticket to another team.
 pub async fn set_team(conn: &mut PgConnection, id: Uuid, team_id: Uuid) -> sqlx::Result<()> {
     sqlx::query!(
@@ -419,9 +461,16 @@ pub async fn set_awaits_reply(
     Ok(())
 }
 
-/// Keeps the replies and files of a ticket for staff, because the ticket will be
+/// Keeps the replies and files of a ticket for staff and emails nobody any more, because the ticket will be
 /// seen by a customer whom they were not meant for.
 pub async fn hide_from_customers(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE tickets SET email_addresses = '{}' WHERE id = $1",
+        id
+    )
+    .execute(&mut *conn)
+    .await?;
+    crate::ticket_emails::drop_waiting(conn, id, &[]).await?;
     sqlx::query!(
         "UPDATE ticket_entries SET is_public = FALSE WHERE ticket_id = $1 AND is_public",
         id

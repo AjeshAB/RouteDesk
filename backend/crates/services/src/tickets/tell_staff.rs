@@ -109,6 +109,9 @@ async fn name_of(conn: &mut PgConnection, author: Author<'_>) -> ServiceResult<S
     if let Some(name) = author.rule_name {
         return Ok(format!("Rule \"{name}\""));
     }
+    if let (None, Some(sender)) = (author.actor, author.sender) {
+        return Ok(sender.to_owned());
+    }
     let user = match author.actor {
         Some(actor) => db::users::find(conn, actor.user_id).await?,
         None => None,

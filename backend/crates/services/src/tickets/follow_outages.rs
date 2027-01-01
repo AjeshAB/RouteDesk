@@ -104,6 +104,8 @@ async fn raise(
         created_by: None,
         follows_link: false,
         awaits_reply: false,
+        email_addresses: Vec::new(),
+        sender: None,
     };
     db::tickets::insert(conn, new, input).await?;
     db::ticket_outages::set_link_down_since(conn, id, Some(outage.since)).await?;
