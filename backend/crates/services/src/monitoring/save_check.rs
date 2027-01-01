@@ -12,7 +12,7 @@ use crate::ServiceResult;
 
 /// Stores a check, adds it to the sums, and starts a new period if the status
 /// changed.
-pub(super) async fn save_check(
+pub(crate) async fn save_check(
     pool: &PgPool,
     rules: &[AlertRule],
     target: &MonitorTarget,

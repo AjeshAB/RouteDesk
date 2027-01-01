@@ -15,6 +15,7 @@ pub mod charges;
 pub mod contacts;
 pub mod customer_tickets;
 pub mod dashboard;
+pub mod demo;
 pub mod devices;
 pub mod email_reports;
 pub mod expenses;

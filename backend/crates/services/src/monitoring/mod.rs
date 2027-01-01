@@ -26,4 +26,6 @@ pub use list_link_groups::{Grouping, list_link_groups};
 pub use list_monitored_links::list_monitored_links;
 pub use list_uptime_report::list_uptime_report;
 pub use ping_link::ping_link;
+// The demo data replays a day of checks through the same rules as the worker.
+pub(crate) use save_check::save_check;
 pub use set_link_monitor::set_link_monitor;

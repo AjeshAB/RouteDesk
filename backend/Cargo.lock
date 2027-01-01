@@ -2608,6 +2608,7 @@ dependencies = [
  "documents",
  "domain",
  "integrations",
+ "serde_json",
  "sqlx",
  "thiserror 2.0.28",
  "tokio",

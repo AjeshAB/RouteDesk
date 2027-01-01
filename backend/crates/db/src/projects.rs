@@ -147,3 +147,13 @@ pub async fn delete(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
         .await?;
     Ok(())
 }
+
+/// Finds a project by its name, ignoring case, as the unique index does.
+pub async fn find_id_by_name(conn: &mut PgConnection, name: &str) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT id FROM projects WHERE lower(name) = lower($1)",
+        name
+    )
+    .fetch_optional(conn)
+    .await
+}
