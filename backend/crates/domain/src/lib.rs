@@ -28,6 +28,7 @@ pub mod change_log;
 pub mod charges;
 pub mod contacts;
 pub mod dashboard;
+pub mod demo;
 pub mod email_reports;
 pub mod expenses;
 pub mod fields;

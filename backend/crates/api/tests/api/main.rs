@@ -13,6 +13,7 @@ mod charges;
 mod contacts;
 mod customer_tickets;
 mod dashboard;
+mod demo;
 mod devices;
 mod email_reports;
 mod expenses;

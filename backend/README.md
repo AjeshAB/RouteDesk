@@ -14,6 +14,37 @@ cargo run
 
 `create_admin` prints a temporary password. Run it again with another email if nobody can log in as Admin any more.
 
+## Demo data
+
+To try RouteDesk with something on screen, fill a database on your own computer with made-up records:
+
+```sh
+cargo run --bin seed_demo
+```
+
+It adds:
+
+- **5 customers** (projects) with **15 locations** in Kerala, Tamil Nadu and Karnataka, and **23 links**. 19 links are live, and 4 are on their way, at the request, feasibility, order and installation stages, each with its ticket.
+- **A day of monitoring** for the live links, one check every 2 minutes. Most links are up, and some are weak or down now, so the live view and the NOC wall have something to show. One site is down on its primary link and runs on its backup.
+- **A login for every role.** Team roles are given through their team, as you would set them up: a lead and two employees in each of Delivery, Feasibility, Network and Sales. Roles outside a team, such as Staff and Accounts, are given directly. Each customer project gets its own customer login, which sees only that project.
+
+Every demo login has the password `routedesk-demo-login`, and nobody is asked to change it. The program prints the logins it added, such as:
+
+| Login | Role |
+| --- | --- |
+| `demo-admin@example.com` | Admin |
+| `staff@example.com` | Staff |
+| `network-lead@example.com` | Network lead, through the Network team |
+| `network-employee-1@example.com` | Network employee, through the Network team |
+| `accounts-lead@example.com` | Accounts lead |
+| `customer.kayal-retail@example.com` | Customer of Kayal Retail |
+
+Running it again adds only what is missing. A demo project that exists already is left as it is, and so is a login whose email is taken.
+
+Because the password is public, the program refuses to run unless `APP_ORIGIN` is `localhost`, `127.0.0.1` or `[::1]`. On a test server that nobody else can reach, add `-- --not-only-local`. Never run it on a live site. The Docker image does not include it.
+
+The demo links have addresses from the ranges kept for documentation, such as `192.0.2.3`, so nothing real is pinged. Once the monitoring program runs, these addresses do not answer, and the demo links turn down after a few minutes. To keep the demo statuses, start the API without the worker.
+
 ## Commands
 
 | Command | What it does |
@@ -21,6 +52,7 @@ cargo run
 | `cargo run` | Starts the API on port 8080 and applies new migrations |
 | `cargo run --bin worker` | Starts the monitoring program, which pings the links |
 | `cargo run --bin create_admin -- <email> <name>` | Creates an Admin |
+| `cargo run --bin seed_demo` | Adds made-up customers, links, monitoring and a login for every role. See [Demo data](#demo-data) |
 | `cargo run --bin export_openapi` | Prints the description of the API |
 | `cargo test --workspace` | Runs all tests. Needs the database, and gives each test its own copy |
 | `cargo clippy --workspace --all-targets` | Looks for mistakes |

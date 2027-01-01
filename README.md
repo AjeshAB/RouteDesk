@@ -61,6 +61,7 @@ cd backend
 cp .env.example .env
 openssl rand -hex 32                # put the result after SECRETS_KEY= in .env
 cargo run --bin create_admin -- you@example.com "Your Name"   # prints a temporary password
+cargo run --bin seed_demo           # optional: made-up customers and a login for every role
 cargo run
 
 # 3. Website, on http://localhost:3000 (in a second terminal)
