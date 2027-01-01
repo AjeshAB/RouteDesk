@@ -3,6 +3,8 @@ import type { ComponentProps } from "react";
 
 import { classNames } from "@/lib/class-names";
 
+import { Spinner } from "./spinner";
+
 type Look = "primary" | "secondary" | "danger" | "quiet";
 
 const LOOKS: Record<Look, string> = {
@@ -12,10 +14,15 @@ const LOOKS: Record<Look, string> = {
   quiet: "text-ink-soft hover:bg-well",
 };
 
-/** The classes of a button, for other parts that should look like one. */
+/**
+ * The classes of a button, for other parts that should look like one. Colours
+ * change softly on hover, and a press pushes the button in a little, so that
+ * people see their click was taken.
+ */
 export function buttonLook(name: Look, className?: string) {
   return classNames(
     "inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50",
+    "transition-[background-color,opacity,transform] duration-150 ease-out active:not-disabled:scale-[0.97]",
     LOOKS[name],
     className,
   );
@@ -44,7 +51,14 @@ export function Button({
       className={buttonLook(name, className)}
       {...rest}
     >
-      {isBusy ? "Please wait…" : children}
+      {isBusy ? (
+        <>
+          <Spinner />
+          Please wait…
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

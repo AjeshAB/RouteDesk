@@ -16,7 +16,7 @@ export function Alert({
   return (
     <div
       role={tone === "bad" ? "alert" : "status"}
-      className={`rounded-control px-4 py-3 font-medium ${look}`}
+      className={`fade-in rounded-control px-4 py-3 font-medium ${look}`}
     >
       {children}
     </div>

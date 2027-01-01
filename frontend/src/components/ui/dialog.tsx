@@ -18,7 +18,7 @@ interface DialogProps {
  * A window on top of the page. Show it by rendering it.
  *
  * Built on the browser's own dialog, which keeps the keyboard inside, closes on
- * Escape and returns focus afterwards.
+ * Escape and returns focus afterwards. It rises into place as it opens.
  */
 export function Dialog({
   title,
@@ -46,7 +46,7 @@ export function Dialog({
         onClose();
       }}
       className={classNames(
-        "rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto border p-6",
+        "dialog-motion rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto border p-6",
         placement === "top"
           ? "mt-[8vh] w-[min(44rem,calc(100vw-2rem))]"
           : isWide
