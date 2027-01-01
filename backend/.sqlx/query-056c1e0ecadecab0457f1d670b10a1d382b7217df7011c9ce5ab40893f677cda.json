@@ -1,0 +1,114 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, code, name, status, details AS \"details: Json<Details>\", created_at,\n                  (SELECT count(*) FROM locations WHERE project_id = projects.id)\n                      AS \"location_count!\",\n                  (SELECT count(*) FROM links\n                   JOIN locations ON locations.id = links.location_id\n                   WHERE locations.project_id = projects.id) AS \"link_count!\",\n                  count(*) OVER () AS \"total!\"\n           FROM projects\n           WHERE ($1::uuid IS NULL OR id = $1)\n             AND ($2::text IS NULL\n                  OR strpos(lower(name), lower($2)) > 0\n                  OR strpos(lower(code), lower($2)) > 0)\n             AND ($3::text IS NULL OR status = $3)\n             AND ($4::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects WHERE user_id = $4 AND project_id = projects.id))\n           ORDER BY lower(name), id\n           LIMIT $5 OFFSET $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "details: Json<Details>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "location_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "link_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "056c1e0ecadecab0457f1d670b10a1d382b7217df7011c9ce5ab40893f677cda"
+}

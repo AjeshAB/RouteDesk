@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE link_credentials\n         SET kind = $2, name = $3, address = $4, username = $5, notes = $6\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4894f8245542bf9ac70cf37c7c9993ce56d6dfd69509fb9fe39d9c3d50b0b557"
+}

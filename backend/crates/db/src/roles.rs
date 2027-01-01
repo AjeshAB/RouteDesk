@@ -8,6 +8,8 @@ use domain::{
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+use crate::stored::parse_stored;
+
 /// A `roles` row with its permission keys and number of users.
 struct RoleRow {
     id: Uuid,
@@ -35,19 +37,12 @@ impl TryFrom<RoleRow> for Role {
             id: row.id,
             name: row.name,
             description: row.description,
-            portal: parse_portal(&row.portal)?,
+            portal: parse_stored(&row.portal)?,
             is_protected: row.is_protected,
             user_count: row.user_count,
             updated_at: row.updated_at,
         })
     }
-}
-
-/// Reads a stored portal. A CHECK constraint keeps other values out.
-pub(crate) fn parse_portal(value: &str) -> sqlx::Result<Portal> {
-    value
-        .parse()
-        .map_err(|error: String| sqlx::Error::Decode(error.into()))
 }
 
 /// Lists roles by name with Admin first. With `ids`, only those roles.

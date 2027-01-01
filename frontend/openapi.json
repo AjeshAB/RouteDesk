@@ -183,6 +183,409 @@
         }
       }
     },
+    "/api/billing-profiles/{id}": {
+      "put": {
+        "tags": [
+          "billing_profiles"
+        ],
+        "summary": "Changes a billing profile.",
+        "operationId": "update_billing_profile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingProfileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfile"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "billing_profiles"
+        ],
+        "summary": "Removes a billing profile that no location uses.",
+        "operationId": "delete_billing_profile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contacts": {
+      "get": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Lists the contacts of a project, location, ISP or link.",
+        "operationId": "list_contacts",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ContactOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Adds a contact to a project, location, ISP or link.",
+        "operationId": "create_contact",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewContactRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contacts/{id}": {
+      "put": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Changes a contact.",
+        "operationId": "update_contact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Removes a contact.",
+        "operationId": "delete_contact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/countries": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "Lists countries with their states.",
+        "operationId": "list_countries",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Country"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/credentials/{id}": {
+      "put": {
+        "tags": [
+          "link_credentials"
+        ],
+        "summary": "Changes a login.",
+        "operationId": "update_credential",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "link_credentials"
+        ],
+        "summary": "Removes a login and its passwords.",
+        "operationId": "delete_credential",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/credentials/{id}/reveal": {
+      "post": {
+        "tags": [
+          "link_credentials"
+        ],
+        "summary": "Shows the password of a login and records who looked.",
+        "description": "A `POST`, because it changes something: it adds a line to the history.",
+        "operationId": "reveal_password",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevealedPasswordResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/devices": {
       "get": {
         "tags": [
@@ -277,6 +680,118 @@
         }
       }
     },
+    "/api/equipment/{id}": {
+      "put": {
+        "tags": [
+          "link_equipment"
+        ],
+        "summary": "Changes a device.",
+        "operationId": "update_equipment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Equipment"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "link_equipment"
+        ],
+        "summary": "Removes a device.",
+        "operationId": "delete_equipment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fields": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "Describes the optional details of every kind of record. Forms are built from it.",
+        "operationId": "list_fields",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecordFieldsResponse"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -286,6 +801,1146 @@
         "operationId": "health",
         "responses": {
           "204": {}
+        }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Lists who changed a record, newest first.",
+        "operationId": "list_history",
+        "parameters": [
+          {
+            "name": "entity_type",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityType"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "description": "Its id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_HistoryEntry"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isps": {
+      "get": {
+        "tags": [
+          "isps"
+        ],
+        "summary": "Lists every ISP, by name.",
+        "operationId": "list_isps",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Isp"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "isps"
+        ],
+        "summary": "Adds an ISP.",
+        "operationId": "create_isp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Isp"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/isps/{id}": {
+      "get": {
+        "tags": [
+          "isps"
+        ],
+        "summary": "Returns an ISP.",
+        "operationId": "get_isp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Isp"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "isps"
+        ],
+        "summary": "Changes an ISP.",
+        "operationId": "update_isp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IspInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Isp"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "isps"
+        ],
+        "summary": "Removes an ISP that nothing depends on.",
+        "operationId": "delete_isp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links": {
+      "get": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Lists links, by project, location and role.",
+        "operationId": "list_links",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a code, circuit, static IP address, location, project or ISP.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only links of this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "description": "Only links at this location.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only links of this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "description": "Only links at this stage.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Stage"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Adds a link.",
+        "operationId": "create_link",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}": {
+      "get": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Returns a link.",
+        "operationId": "get_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Changes the details of a link.",
+        "operationId": "update_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Removes a link with its equipment, logins and contacts.",
+        "operationId": "delete_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}/credentials": {
+      "get": {
+        "tags": [
+          "link_credentials"
+        ],
+        "summary": "Lists the logins of a link, without passwords.",
+        "operationId": "list_credentials",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Credential"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "link_credentials"
+        ],
+        "summary": "Adds a login to a link.",
+        "operationId": "create_credential",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}/equipment": {
+      "get": {
+        "tags": [
+          "link_equipment"
+        ],
+        "summary": "Lists the devices of a link.",
+        "operationId": "list_equipment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Equipment"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "link_equipment"
+        ],
+        "summary": "Adds a device to a link.",
+        "operationId": "create_equipment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Equipment"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{id}/stages": {
+      "get": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Returns the steps a link took, and those that the person can take next.",
+        "operationId": "list_link_stages",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkStagesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Moves a link to another stage.",
+        "operationId": "move_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/list-options": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "Lists the choices of every list, in order.",
+        "operationId": "list_options",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListOption"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "Adds a choice to a list.",
+        "operationId": "create_list_option",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewListOptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOption"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/list-options/{id}": {
+      "put": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "Renames, moves or switches off a choice.",
+        "operationId": "update_list_option",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListOptionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOption"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations": {
+      "get": {
+        "tags": [
+          "locations"
+        ],
+        "summary": "Lists locations, by project and name.",
+        "operationId": "list_locations",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a name, code, city, address or project name.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only locations of this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only locations with this status.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LocationStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Location"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "locations"
+        ],
+        "summary": "Adds a location.",
+        "operationId": "create_location",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLocation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations/{id}": {
+      "get": {
+        "tags": [
+          "locations"
+        ],
+        "summary": "Returns a location.",
+        "operationId": "get_location",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "locations"
+        ],
+        "summary": "Changes the details of a location.",
+        "operationId": "update_location",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "locations"
+        ],
+        "summary": "Removes a location without links.",
+        "operationId": "delete_location",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -306,6 +1961,323 @@
                   "items": {
                     "$ref": "#/components/schemas/ModuleResponse"
                   }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Lists projects, by name.",
+        "operationId": "list_projects",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a name or code.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only projects with this status.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Project"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Adds a project.",
+        "operationId": "create_project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Returns a project.",
+        "operationId": "get_project",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Changes a project.",
+        "operationId": "update_project",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Removes a project that nothing depends on.",
+        "operationId": "delete_project",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/billing-profiles": {
+      "get": {
+        "tags": [
+          "billing_profiles"
+        ],
+        "summary": "Lists the billing profiles of a project.",
+        "operationId": "list_billing_profiles",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BillingProfile"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing_profiles"
+        ],
+        "summary": "Adds a billing profile to a project.",
+        "operationId": "create_billing_profile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingProfileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfile"
                 }
               }
             }
@@ -944,6 +2916,160 @@
           "customer"
         ]
       },
+      "BillingProfile": {
+        "type": "object",
+        "description": "A legal name, address and tax number. A customer that is registered in\nseveral states has one for each.",
+        "required": [
+          "id",
+          "project_id",
+          "legal_name",
+          "country_code",
+          "currency",
+          "invoice_emails",
+          "details"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street address."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country code."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency of its invoices."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Billing profile id."
+          },
+          "invoice_emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where invoices are sent."
+          },
+          "legal_name": {
+            "type": "string",
+            "description": "Name on invoices."
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postal code."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The project it belongs to."
+          },
+          "region_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State code."
+          },
+          "tax_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tax number, such as a GST number."
+          }
+        }
+      },
+      "BillingProfileInput": {
+        "type": "object",
+        "description": "What a person enters for a billing profile.",
+        "required": [
+          "legal_name",
+          "country_code"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street address."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country code."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Currency of its invoices. Defaults to the country's."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "invoice_emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where invoices are sent."
+          },
+          "legal_name": {
+            "type": "string",
+            "description": "Name on invoices."
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postal code."
+          },
+          "region_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State code."
+          },
+          "tax_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tax number, such as a GST number."
+          }
+        }
+      },
       "ChangePasswordRequest": {
         "type": "object",
         "description": "The old and the new password.",
@@ -959,6 +3085,201 @@
           "new_password": {
             "type": "string",
             "description": "Password to use from now on."
+          }
+        }
+      },
+      "Contact": {
+        "type": "object",
+        "description": "A person to call.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "available": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When they can be reached."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Contact id."
+          },
+          "job_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Job title."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Internal notes. Never shown to customers."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number."
+          },
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What to call them about, such as billing or escalation level 2."
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "WhatsApp number."
+          }
+        }
+      },
+      "ContactInput": {
+        "type": "object",
+        "description": "What a person enters for a contact. Only the name is required.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "available": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When they can be reached."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address."
+          },
+          "job_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Job title."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Internal notes."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number."
+          },
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What to call them about."
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "WhatsApp number."
+          }
+        }
+      },
+      "ContactOwner": {
+        "type": "object",
+        "description": "The record a contact belongs to.",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its id."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ContactOwnerKind",
+            "description": "Kind of record."
+          }
+        }
+      },
+      "ContactOwnerKind": {
+        "type": "string",
+        "description": "Kind of record a contact belongs to.",
+        "enum": [
+          "project",
+          "location",
+          "isp",
+          "link"
+        ]
+      },
+      "Country": {
+        "type": "object",
+        "description": "A country that addresses and tax numbers can belong to.",
+        "required": [
+          "code",
+          "name",
+          "currency",
+          "tax_number_label",
+          "regions"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Two-letter ISO code."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Three-letter ISO code of its currency."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "description": "Its states, by name."
+          },
+          "tax_number_label": {
+            "type": "string",
+            "description": "What a business's tax number is called, such as \"GST number\"."
           }
         }
       },
@@ -1011,6 +3332,127 @@
           }
         }
       },
+      "Credential": {
+        "type": "object",
+        "description": "A login, without its password.",
+        "required": [
+          "id",
+          "link_id",
+          "kind",
+          "name",
+          "has_password"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where to log in."
+          },
+          "has_password": {
+            "type": "boolean",
+            "description": "Whether a password is stored."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Login id."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CredentialKind",
+            "description": "What it is for."
+          },
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The link it belongs to."
+          },
+          "name": {
+            "type": "string",
+            "description": "Network name, or a name for the login."
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Anything else, such as the band or who may use it."
+          },
+          "password_changed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the password was last changed."
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Username."
+          }
+        }
+      },
+      "CredentialInput": {
+        "type": "object",
+        "description": "What a person enters for a login.",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where to log in."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CredentialKind",
+            "description": "What it is for."
+          },
+          "name": {
+            "type": "string",
+            "description": "Network name, or a name for the login."
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Anything else."
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "New password. Leave it out to keep the stored one, and send an empty text\nto remove it."
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Username."
+          }
+        }
+      },
+      "CredentialKind": {
+        "type": "string",
+        "description": "What a login is for.",
+        "enum": [
+          "wifi",
+          "router",
+          "isp_portal",
+          "connection",
+          "other"
+        ]
+      },
       "CurrentUserResponse": {
         "type": "object",
         "description": "The signed-in person.",
@@ -1059,6 +3501,14 @@
             },
             "description": "Names of their roles."
           }
+        }
+      },
+      "Details": {
+        "type": "object",
+        "description": "Field keys and their values. Holds only what was filled in.\n\nValues are strings, numbers or booleans, as described by the catalogue.",
+        "additionalProperties": {},
+        "propertyNames": {
+          "type": "string"
         }
       },
       "DeviceResponse": {
@@ -1125,6 +3575,75 @@
           }
         }
       },
+      "EntityType": {
+        "type": "string",
+        "description": "Kind of record that changed.",
+        "enum": [
+          "user",
+          "role",
+          "role_set",
+          "session",
+          "project",
+          "location",
+          "isp",
+          "link",
+          "list_option"
+        ]
+      },
+      "Equipment": {
+        "type": "object",
+        "description": "A router, modem, SIM card or other device.",
+        "required": [
+          "id",
+          "link_id",
+          "type_id",
+          "type_name",
+          "details"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Equipment id."
+          },
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The link it belongs to."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Kind of device."
+          },
+          "type_name": {
+            "type": "string",
+            "description": "Name of that kind."
+          }
+        }
+      },
+      "EquipmentInput": {
+        "type": "object",
+        "description": "What a person enters for a device.",
+        "required": [
+          "type_id"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Kind of device, from the list of equipment types."
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Body of every error response.",
@@ -1156,6 +3675,85 @@
           }
         }
       },
+      "Field": {
+        "type": "object",
+        "description": "One optional detail of a record.",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "unit",
+          "options",
+          "is_internal"
+        ],
+        "properties": {
+          "is_internal": {
+            "type": "boolean",
+            "description": "Whether customers must not see it."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stored name. Unique within a kind of record. Never change it."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values of a choice."
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType",
+            "description": "What it holds."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit shown behind the label, such as `ms`. Often empty."
+          }
+        }
+      },
+      "FieldGroupResponse": {
+        "type": "object",
+        "description": "Fields under one heading.",
+        "required": [
+          "key",
+          "label",
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "description": "Its fields, in order."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable name of the group."
+          },
+          "label": {
+            "type": "string",
+            "description": "Heading."
+          }
+        }
+      },
+      "FieldType": {
+        "type": "string",
+        "description": "What a field holds, and so which input it gets.",
+        "enum": [
+          "text",
+          "long_text",
+          "number",
+          "date",
+          "choice",
+          "yes_no"
+        ]
+      },
       "ForgotPasswordRequest": {
         "type": "object",
         "description": "Whose password was forgotten.",
@@ -1168,6 +3766,663 @@
             "description": "Login name."
           }
         }
+      },
+      "HistoryEntry": {
+        "type": "object",
+        "description": "A line in the change log as people read it.",
+        "required": [
+          "id",
+          "action",
+          "changes",
+          "created_at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What happened, such as `updated`."
+          },
+          "actor_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who did it. Empty if their account is gone."
+          },
+          "changes": {
+            "description": "`{\"field\": {\"from\": old, \"to\": new}}`."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Line number."
+          }
+        }
+      },
+      "Isp": {
+        "type": "object",
+        "description": "An internet provider.",
+        "required": [
+          "id",
+          "name",
+          "is_active",
+          "details",
+          "link_count"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ISP id."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new links."
+          },
+          "link_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of links it supplies."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          }
+        }
+      },
+      "IspInput": {
+        "type": "object",
+        "description": "What a person enters for an ISP. Only the name is required.",
+        "required": [
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new links."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "description": "One internet connection at a location.",
+        "required": [
+          "id",
+          "code",
+          "project_id",
+          "project_name",
+          "location_id",
+          "location_name",
+          "isp_id",
+          "isp_name",
+          "stage",
+          "details",
+          "created_at"
+        ],
+        "properties": {
+          "circuit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The provider's name for the line."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as K-0001."
+          },
+          "connection_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "How it is delivered."
+          },
+          "connection_type_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that type."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was added."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "download_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Download speed of the plan, in Mbps."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Link id."
+          },
+          "isp_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The provider."
+          },
+          "isp_name": {
+            "type": "string",
+            "description": "Name of the provider."
+          },
+          "live_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day it went live."
+          },
+          "location_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The location it serves."
+          },
+          "location_name": {
+            "type": "string",
+            "description": "Name of that location."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The project of its location."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of that project."
+          },
+          "role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Its role at the location."
+          },
+          "role_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that role, such as Primary."
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Where it stands."
+          },
+          "terminated_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day it was terminated."
+          },
+          "upload_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Upload speed of the plan, in Mbps."
+          }
+        }
+      },
+      "LinkInput": {
+        "type": "object",
+        "description": "Details of a link. Only the ISP is required.",
+        "required": [
+          "isp_id"
+        ],
+        "properties": {
+          "circuit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The provider's name for the line."
+          },
+          "connection_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "How it is delivered, from the list of connection types."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "download_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Download speed of the plan, in Mbps."
+          },
+          "isp_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The provider."
+          },
+          "role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Its role at the location, from the list of link roles."
+          },
+          "upload_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Upload speed of the plan, in Mbps."
+          }
+        }
+      },
+      "LinkStagesResponse": {
+        "type": "object",
+        "description": "The way of a link so far, and where it can go from here.",
+        "required": [
+          "stage",
+          "moves",
+          "events"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageEvent"
+            },
+            "description": "Steps taken, newest first."
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageMove"
+            },
+            "description": "Steps that the signed-in person can take."
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Stage now."
+          }
+        }
+      },
+      "ListKey": {
+        "type": "string",
+        "description": "Which list a choice belongs to.",
+        "enum": [
+          "location_type",
+          "product",
+          "link_role",
+          "connection_type",
+          "equipment_type"
+        ]
+      },
+      "ListOption": {
+        "type": "object",
+        "description": "One choice in a list.",
+        "required": [
+          "id",
+          "list",
+          "label",
+          "position",
+          "is_active",
+          "is_single"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Choice id."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new records. Old ones keep it."
+          },
+          "is_single": {
+            "type": "boolean",
+            "description": "For link roles: whether a location can have only one such link."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people."
+          },
+          "list": {
+            "$ref": "#/components/schemas/ListKey",
+            "description": "The list it belongs to."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Place in the list, lowest first."
+          }
+        }
+      },
+      "ListOptionInput": {
+        "type": "object",
+        "description": "What an administrator enters for a choice.",
+        "required": [
+          "label",
+          "position",
+          "is_active"
+        ],
+        "properties": {
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new records."
+          },
+          "is_single": {
+            "type": "boolean",
+            "description": "For link roles: whether a location can have only one such link."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people. Unique within the list."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Place in the list, lowest first."
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "description": "A site.",
+        "required": [
+          "id",
+          "code",
+          "project_id",
+          "project_name",
+          "name",
+          "status",
+          "country_code",
+          "details",
+          "link_count",
+          "created_at"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street address."
+          },
+          "billing_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who its invoices are addressed to."
+          },
+          "billing_profile_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Legal name on that billing profile."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as L-0001."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country code."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was added."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Location id."
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Position on the map, in degrees north."
+          },
+          "link_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of links."
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Position on the map, in degrees east."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name, unique within the project."
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postal code."
+          },
+          "product_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "What is sold there."
+          },
+          "product_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that product."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The project it belongs to."
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Name of that project."
+          },
+          "region_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State code."
+          },
+          "region_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the state."
+          },
+          "status": {
+            "$ref": "#/components/schemas/LocationStatus",
+            "description": "Where it stands."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Kind of site."
+          },
+          "type_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that kind."
+          }
+        }
+      },
+      "LocationInput": {
+        "type": "object",
+        "description": "Details of a location. Only the name is required.",
+        "required": [
+          "name",
+          "status",
+          "country_code"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street address."
+          },
+          "billing_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who its invoices are addressed to."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country code."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Position on the map, in degrees north."
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Position on the map, in degrees east."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name, unique within the project."
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postal code."
+          },
+          "product_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "What is sold there, from the list of products."
+          },
+          "region_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State code."
+          },
+          "status": {
+            "$ref": "#/components/schemas/LocationStatus",
+            "description": "Where it stands."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Kind of site, from the list of location types."
+          }
+        }
+      },
+      "LocationStatus": {
+        "type": "string",
+        "description": "Where a location stands.",
+        "enum": [
+          "planned",
+          "active",
+          "closed"
+        ]
       },
       "LoginRequest": {
         "type": "object",
@@ -1231,6 +4486,93 @@
           "label": {
             "type": "string",
             "description": "Name shown to people."
+          }
+        }
+      },
+      "NewContactRequest": {
+        "type": "object",
+        "description": "A new contact and the record it belongs to.",
+        "required": [
+          "owner",
+          "contact"
+        ],
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/ContactInput",
+            "description": "The person."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ContactOwner",
+            "description": "The record."
+          }
+        }
+      },
+      "NewLink": {
+        "type": "object",
+        "description": "A new link.",
+        "required": [
+          "location_id",
+          "is_installed",
+          "link"
+        ],
+        "properties": {
+          "is_installed": {
+            "type": "boolean",
+            "description": "Whether the link works already. It then skips the installation stages."
+          },
+          "link": {
+            "$ref": "#/components/schemas/LinkInput",
+            "description": "Its details."
+          },
+          "live_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day an installed link went live, if known."
+          },
+          "location_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The location it serves, which never changes."
+          }
+        }
+      },
+      "NewListOptionRequest": {
+        "type": "object",
+        "description": "A new choice and the list it belongs to.",
+        "required": [
+          "list",
+          "option"
+        ],
+        "properties": {
+          "list": {
+            "$ref": "#/components/schemas/ListKey",
+            "description": "The list."
+          },
+          "option": {
+            "$ref": "#/components/schemas/ListOptionInput",
+            "description": "The choice."
+          }
+        }
+      },
+      "NewLocation": {
+        "type": "object",
+        "description": "A new location and the project it belongs to, which never changes.",
+        "required": [
+          "project_id",
+          "location"
+        ],
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/LocationInput",
+            "description": "Its details."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The project."
           }
         }
       },
@@ -1331,6 +4673,521 @@
           }
         }
       },
+      "Page_HistoryEntry": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A line in the change log as people read it.",
+              "required": [
+                "id",
+                "action",
+                "changes",
+                "created_at"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "description": "What happened, such as `updated`."
+                },
+                "actor_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who did it. Empty if their account is gone."
+                },
+                "changes": {
+                  "description": "`{\"field\": {\"from\": old, \"to\": new}}`."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it happened."
+                },
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Line number."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_Link": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One internet connection at a location.",
+              "required": [
+                "id",
+                "code",
+                "project_id",
+                "project_name",
+                "location_id",
+                "location_name",
+                "isp_id",
+                "isp_name",
+                "stage",
+                "details",
+                "created_at"
+              ],
+              "properties": {
+                "circuit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The provider's name for the line."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Readable code, such as K-0001."
+                },
+                "connection_type_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "How it is delivered."
+                },
+                "connection_type_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that type."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was added."
+                },
+                "details": {
+                  "$ref": "#/components/schemas/Details",
+                  "description": "Optional details."
+                },
+                "download_mbps": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Download speed of the plan, in Mbps."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Link id."
+                },
+                "isp_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The provider."
+                },
+                "isp_name": {
+                  "type": "string",
+                  "description": "Name of the provider."
+                },
+                "live_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "The day it went live."
+                },
+                "location_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The location it serves."
+                },
+                "location_name": {
+                  "type": "string",
+                  "description": "Name of that location."
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The project of its location."
+                },
+                "project_name": {
+                  "type": "string",
+                  "description": "Name of that project."
+                },
+                "role_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Its role at the location."
+                },
+                "role_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that role, such as Primary."
+                },
+                "stage": {
+                  "$ref": "#/components/schemas/Stage",
+                  "description": "Where it stands."
+                },
+                "terminated_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "The day it was terminated."
+                },
+                "upload_mbps": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Upload speed of the plan, in Mbps."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_Location": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A site.",
+              "required": [
+                "id",
+                "code",
+                "project_id",
+                "project_name",
+                "name",
+                "status",
+                "country_code",
+                "details",
+                "link_count",
+                "created_at"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Street address."
+                },
+                "billing_profile_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Who its invoices are addressed to."
+                },
+                "billing_profile_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Legal name on that billing profile."
+                },
+                "city": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "City."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Readable code, such as L-0001."
+                },
+                "country_code": {
+                  "type": "string",
+                  "description": "Country code."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was added."
+                },
+                "details": {
+                  "$ref": "#/components/schemas/Details",
+                  "description": "Optional details."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Location id."
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double",
+                  "description": "Position on the map, in degrees north."
+                },
+                "link_count": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Number of links."
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double",
+                  "description": "Position on the map, in degrees east."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name, unique within the project."
+                },
+                "postal_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Postal code."
+                },
+                "product_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "What is sold there."
+                },
+                "product_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that product."
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The project it belongs to."
+                },
+                "project_name": {
+                  "type": "string",
+                  "description": "Name of that project."
+                },
+                "region_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "State code."
+                },
+                "region_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the state."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/LocationStatus",
+                  "description": "Where it stands."
+                },
+                "type_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Kind of site."
+                },
+                "type_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that kind."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_Project": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A customer.",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "status",
+                "details",
+                "location_count",
+                "link_count",
+                "created_at"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Readable code, such as P-0001."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was added."
+                },
+                "details": {
+                  "$ref": "#/components/schemas/Details",
+                  "description": "Optional details."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Project id."
+                },
+                "link_count": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Number of links at those locations."
+                },
+                "location_count": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Number of locations."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Unique name."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/ProjectStatus",
+                  "description": "Where it stands."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
       "Page_User": {
         "type": "object",
         "description": "One page of a list.",
@@ -1353,7 +5210,8 @@
                 "is_active",
                 "must_change_password",
                 "created_at",
-                "roles"
+                "roles",
+                "projects"
               ],
               "properties": {
                 "created_at": {
@@ -1389,6 +5247,13 @@
                 "must_change_password": {
                   "type": "boolean",
                   "description": "Whether they still use a temporary password."
+                },
+                "projects": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserProject"
+                  },
+                  "description": "The projects a customer login can see, by name. Empty for staff, who are\nnot limited to projects."
                 },
                 "roles": {
                   "type": "array",
@@ -1428,6 +5293,140 @@
           "operations"
         ]
       },
+      "Project": {
+        "type": "object",
+        "description": "A customer.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status",
+          "details",
+          "location_count",
+          "link_count",
+          "created_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as P-0001."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was added."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Project id."
+          },
+          "link_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of links at those locations."
+          },
+          "location_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of locations."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus",
+            "description": "Where it stands."
+          }
+        }
+      },
+      "ProjectInput": {
+        "type": "object",
+        "description": "What a person enters for a project. Only the name is required.",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus",
+            "description": "Where it stands."
+          }
+        }
+      },
+      "ProjectStatus": {
+        "type": "string",
+        "description": "Where a project stands.",
+        "enum": [
+          "active",
+          "on_hold",
+          "closed"
+        ]
+      },
+      "RecordFieldsResponse": {
+        "type": "object",
+        "description": "The optional details of one kind of record.",
+        "required": [
+          "record",
+          "groups"
+        ],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldGroupResponse"
+            },
+            "description": "Its fields, by heading."
+          },
+          "record": {
+            "$ref": "#/components/schemas/RecordKind",
+            "description": "Kind of record."
+          }
+        }
+      },
+      "RecordKind": {
+        "type": "string",
+        "description": "A kind of record that has optional details.",
+        "enum": [
+          "project",
+          "billing_profile",
+          "location",
+          "isp",
+          "link",
+          "equipment"
+        ]
+      },
+      "Region": {
+        "type": "object",
+        "description": "A state or union territory.",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code, unique within the country."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name."
+          }
+        }
+      },
       "ResetPasswordRequest": {
         "type": "object",
         "description": "The link and the new password.",
@@ -1443,6 +5442,19 @@
           "token": {
             "type": "string",
             "description": "The secret from the link."
+          }
+        }
+      },
+      "RevealedPasswordResponse": {
+        "type": "object",
+        "description": "A stored password.",
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "The password, as it was typed."
           }
         }
       },
@@ -1588,6 +5600,127 @@
           }
         }
       },
+      "Stage": {
+        "type": "string",
+        "description": "Where a link stands between the first request and its end.",
+        "enum": [
+          "requested",
+          "feasibility",
+          "ordered",
+          "installation",
+          "noc_check",
+          "live",
+          "blocked",
+          "not_feasible",
+          "terminated"
+        ]
+      },
+      "StageChange": {
+        "type": "object",
+        "description": "A request to move a link.",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Stage the person saw. Stops two people from moving a link at once."
+          },
+          "happened_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day it happened. Defaults to today."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why, or anything worth remembering."
+          },
+          "to": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Stage to move to."
+          }
+        }
+      },
+      "StageEvent": {
+        "type": "object",
+        "description": "One step that a link took.",
+        "required": [
+          "to_stage",
+          "happened_on",
+          "created_at"
+        ],
+        "properties": {
+          "actor_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who entered it. Empty if their account is gone, and for customers."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was entered."
+          },
+          "from_stage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Stage",
+                "description": "Stage before. Empty for the first event."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "happened_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it happened."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why, or anything worth remembering. Never shown to customers."
+          },
+          "to_stage": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Stage after."
+          }
+        }
+      },
+      "StageMove": {
+        "type": "object",
+        "description": "A step that a link can take.",
+        "required": [
+          "to",
+          "label",
+          "needs_note"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What the button says."
+          },
+          "needs_note": {
+            "type": "boolean",
+            "description": "Whether the person has to say why."
+          },
+          "to": {
+            "$ref": "#/components/schemas/Stage",
+            "description": "Stage it moves to."
+          }
+        }
+      },
       "TemporaryPasswordResponse": {
         "type": "object",
         "description": "A password to pass on to the user.",
@@ -1637,7 +5770,8 @@
           "is_active",
           "must_change_password",
           "created_at",
-          "roles"
+          "roles",
+          "projects"
         ],
         "properties": {
           "created_at": {
@@ -1674,12 +5808,38 @@
             "type": "boolean",
             "description": "Whether they still use a temporary password."
           },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserProject"
+            },
+            "description": "The projects a customer login can see, by name. Empty for staff, who are\nnot limited to projects."
+          },
           "roles": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RoleSummary"
             },
             "description": "Their roles, by name."
+          }
+        }
+      },
+      "UserProject": {
+        "type": "object",
+        "description": "A project as shown on a customer's login.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Project id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Project name."
           }
         }
       },
@@ -1704,6 +5864,14 @@
           "is_active": {
             "type": "boolean",
             "description": "Whether the person can log in."
+          },
+          "project_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Projects a customer can see. Leave empty for staff."
           },
           "role_ids": {
             "type": "array",

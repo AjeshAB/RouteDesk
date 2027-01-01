@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use api::{AppState, HttpSettings, build_router};
 use axum::Router;
+use common::security::SecretBox;
 use domain::{access::Portal, roles::RoleInput, sessions::SessionPolicy, users::UserInput};
 use integrations::mail::MemoryMailer;
 use services::AppContext;
@@ -38,6 +39,7 @@ impl TestApp {
                 pool: pool.clone(),
                 mailer: mailer.clone(),
                 app_origin: "http://app.test".to_owned(),
+                secret_box: SecretBox::from_hex(&"a1".repeat(32)).unwrap(),
                 session_policy: SessionPolicy::new(24, 30),
             },
         };
@@ -76,7 +78,7 @@ impl TestApp {
 
     /// Adds an active user with [`PASSWORD`].
     pub async fn add_user(&self, email: &str, role_id: Uuid) -> Uuid {
-        let input = UserInput::new(email, "Test Person", true, vec![role_id]).unwrap();
+        let input = UserInput::new(email, "Test Person", true, vec![role_id], vec![]).unwrap();
         let hash = common::security::hash_password(PASSWORD).unwrap();
         let id = Uuid::now_v7();
         let mut conn = self.pool.acquire().await.unwrap();
@@ -95,6 +97,20 @@ impl TestApp {
             .add_role(&format!("Role of {email}"), permissions)
             .await;
         self.add_user(email, role_id).await;
+        self.logged_in(email).await
+    }
+
+    /// Adds a customer who can see the given projects, and logs them in.
+    pub async fn customer_of(&self, email: &str, project_ids: &[Uuid]) -> TestClient {
+        let id = self.add_user(email, self.role_id("Customer").await).await;
+        for project_id in project_ids {
+            sqlx::query("INSERT INTO user_projects (user_id, project_id) VALUES ($1, $2)")
+                .bind(id)
+                .bind(project_id)
+                .execute(&self.pool)
+                .await
+                .unwrap();
+        }
         self.logged_in(email).await
     }
 

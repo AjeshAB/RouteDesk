@@ -35,6 +35,21 @@ impl Validator {
             )
     }
 
+    /// Checks that optional text has at most `max` characters. Use it after
+    /// [`tidy`](super::tidy), which turns blank text into `None`.
+    pub fn optional_text(
+        &mut self,
+        field: &'static str,
+        value: Option<&String>,
+        max: usize,
+    ) -> &mut Self {
+        self.check(
+            field,
+            value.is_none_or(|text| text.chars().count() <= max),
+            &format!("Use {max} characters or fewer."),
+        )
+    }
+
     /// Returns an error if any check failed.
     pub fn finish(&mut self) -> Result<(), DomainError> {
         if self.errors.is_empty() {

@@ -16,6 +16,8 @@ pub struct UserInput {
     pub is_active: bool,
     /// Roles to hold, without duplicates.
     pub role_ids: Vec<Uuid>,
+    /// Projects a customer login can see, without duplicates.
+    pub project_ids: Vec<Uuid>,
 }
 
 impl UserInput {
@@ -25,10 +27,13 @@ impl UserInput {
         full_name: &str,
         is_active: bool,
         mut role_ids: Vec<Uuid>,
+        mut project_ids: Vec<Uuid>,
     ) -> Result<Self, DomainError> {
         let email = normalise_email(email);
         role_ids.sort_unstable();
         role_ids.dedup();
+        project_ids.sort_unstable();
+        project_ids.dedup();
 
         Validator::default()
             .text("email", &email, 254)
@@ -51,6 +56,7 @@ impl UserInput {
             full_name: full_name.trim().to_owned(),
             is_active,
             role_ids,
+            project_ids,
         })
     }
 }
@@ -61,7 +67,7 @@ mod tests {
 
     #[test]
     fn reports_every_problem_at_once() {
-        let error = UserInput::new("nope", " ", true, vec![]).unwrap_err();
+        let error = UserInput::new("nope", " ", true, vec![], vec![]).unwrap_err();
         let DomainError::Validation(fields) = error else {
             panic!("expected a validation error");
         };
@@ -74,7 +80,7 @@ mod tests {
     #[test]
     fn cleans_valid_input() {
         let role = Uuid::nil();
-        let input = UserInput::new(" A@B.co ", " Asha ", true, vec![role, role]).unwrap();
+        let input = UserInput::new(" A@B.co ", " Asha ", true, vec![role, role], vec![]).unwrap();
         assert_eq!(
             (input.email.as_str(), input.full_name.as_str()),
             ("a@b.co", "Asha")

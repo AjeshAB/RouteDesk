@@ -1,11 +1,16 @@
 //! One line in the change log.
 
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::Changes;
 
 /// Kind of record that changed.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
 pub enum EntityType {
     /// A user.
     User,
@@ -15,6 +20,16 @@ pub enum EntityType {
     RoleSet,
     /// A login on a device.
     Session,
+    /// A project, with its contacts and billing profiles.
+    Project,
+    /// A location, with its contacts.
+    Location,
+    /// An internet provider, with its contacts.
+    Isp,
+    /// A link, with its contacts, equipment and logins.
+    Link,
+    /// A choice in an editable list.
+    ListOption,
 }
 
 impl EntityType {
@@ -25,6 +40,11 @@ impl EntityType {
             Self::Role => "role",
             Self::RoleSet => "role_set",
             Self::Session => "session",
+            Self::Project => "project",
+            Self::Location => "location",
+            Self::Isp => "isp",
+            Self::Link => "link",
+            Self::ListOption => "list_option",
         }
     }
 }
@@ -40,6 +60,8 @@ pub enum ChangeAction {
     Deleted,
     /// Its password was changed or reset.
     PasswordChanged,
+    /// A stored password was shown to the person.
+    PasswordRevealed,
     /// The login was ended by an administrator.
     Revoked,
 }
@@ -52,6 +74,7 @@ impl ChangeAction {
             Self::Updated => "updated",
             Self::Deleted => "deleted",
             Self::PasswordChanged => "password_changed",
+            Self::PasswordRevealed => "password_revealed",
             Self::Revoked => "revoked",
         }
     }
@@ -70,4 +93,19 @@ pub struct ChangeEntry {
     pub action: ChangeAction,
     /// Field differences, where they apply.
     pub changes: Changes,
+}
+
+/// A line in the change log as people read it.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct HistoryEntry {
+    /// Line number.
+    pub id: i64,
+    /// Who did it. Empty if their account is gone.
+    pub actor_name: Option<String>,
+    /// What happened, such as `updated`.
+    pub action: String,
+    /// `{"field": {"from": old, "to": new}}`.
+    pub changes: Value,
+    /// When it happened.
+    pub created_at: DateTime<Utc>,
 }

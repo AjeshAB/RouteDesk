@@ -1,6 +1,6 @@
 //! The error type of all services.
 
-use common::security::PasswordHashError;
+use common::security::{PasswordHashError, SecretBoxError};
 use domain::shared::DomainError;
 
 /// Result of a service.
@@ -25,6 +25,12 @@ impl From<sqlx::Error> for ServiceError {
 
 impl From<PasswordHashError> for ServiceError {
     fn from(error: PasswordHashError) -> Self {
+        Self::Internal(error.to_string())
+    }
+}
+
+impl From<SecretBoxError> for ServiceError {
+    fn from(error: SecretBoxError) -> Self {
         Self::Internal(error.to_string())
     }
 }

@@ -1,16 +1,16 @@
-//! The `users` table and the roles each user holds.
+//! The `users` table, and the roles and projects of each user.
 
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use domain::{
     shared::PageRequest,
-    users::{RoleSummary, User, UserFilter, UserInput},
+    users::{RoleSummary, User, UserFilter, UserInput, UserProject},
 };
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::roles::parse_portal;
+use crate::stored::parse_stored;
 
 /// What a login needs to know about a user.
 #[derive(Debug)]
@@ -25,7 +25,7 @@ pub struct Credentials {
     pub is_active: bool,
 }
 
-/// A `users` row, before its roles are added.
+/// A `users` row, before its roles and projects are added.
 struct UserRow {
     id: Uuid,
     email: String,
@@ -65,7 +65,7 @@ pub async fn lock_credentials(
     .await
 }
 
-/// Loads one user with their roles.
+/// Loads one user with their roles and projects.
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<User>> {
     let row = sqlx::query_as!(
         UserRow,
@@ -76,7 +76,7 @@ pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<User
     .fetch_optional(&mut *conn)
     .await?;
     let rows = row.into_iter().collect();
-    Ok(attach_roles(conn, rows).await?.pop())
+    Ok(attach_access(conn, rows).await?.pop())
 }
 
 /// Lists users by name.
@@ -105,7 +105,7 @@ pub async fn list(
     )
     .fetch_all(&mut *conn)
     .await?;
-    attach_roles(conn, rows).await
+    attach_access(conn, rows).await
 }
 
 /// Counts what [`list`] would return without paging.
@@ -145,7 +145,8 @@ pub async fn insert(
     )
     .execute(&mut *conn)
     .await?;
-    replace_roles(conn, id, &input.role_ids).await
+    replace_roles(conn, id, &input.role_ids).await?;
+    replace_projects(conn, id, &input.project_ids).await
 }
 
 /// Stores changed details and roles.
@@ -160,7 +161,8 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &UserInput) -> sql
     )
     .execute(&mut *conn)
     .await?;
-    replace_roles(conn, id, &input.role_ids).await
+    replace_roles(conn, id, &input.role_ids).await?;
+    replace_projects(conn, id, &input.project_ids).await
 }
 
 /// Stores a new password hash.
@@ -222,8 +224,53 @@ async fn replace_roles(
     Ok(())
 }
 
-/// Adds roles to loaded rows, with one query however many rows there are.
-async fn attach_roles(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Result<Vec<User>> {
+/// Replaces the projects a customer login can see.
+async fn replace_projects(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    project_ids: &[Uuid],
+) -> sqlx::Result<()> {
+    sqlx::query!("DELETE FROM user_projects WHERE user_id = $1", user_id)
+        .execute(&mut *conn)
+        .await?;
+    sqlx::query!(
+        "INSERT INTO user_projects (user_id, project_id) SELECT $1, unnest($2::uuid[])",
+        user_id,
+        project_ids
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Loads the projects of several users, by name.
+async fn projects_by_user(
+    conn: &mut PgConnection,
+    user_ids: &[Uuid],
+) -> sqlx::Result<HashMap<Uuid, Vec<UserProject>>> {
+    let rows = sqlx::query!(
+        "SELECT user_projects.user_id, projects.id, projects.name
+         FROM user_projects
+         JOIN projects ON projects.id = user_projects.project_id
+         WHERE user_projects.user_id = ANY($1)
+         ORDER BY lower(projects.name)",
+        user_ids
+    )
+    .fetch_all(conn)
+    .await?;
+    let mut projects: HashMap<Uuid, Vec<UserProject>> = HashMap::new();
+    for row in rows {
+        projects.entry(row.user_id).or_default().push(UserProject {
+            id: row.id,
+            name: row.name,
+        });
+    }
+    Ok(projects)
+}
+
+/// Adds roles and projects to loaded rows, with one query each however many rows
+/// there are.
+async fn attach_access(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Result<Vec<User>> {
     let ids: Vec<Uuid> = rows.iter().map(|row| row.id).collect();
     let role_rows = sqlx::query!(
         "SELECT user_roles.user_id, roles.id, roles.name, roles.portal, roles.is_protected
@@ -233,8 +280,9 @@ async fn attach_roles(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Resu
          ORDER BY lower(roles.name)",
         &ids
     )
-    .fetch_all(conn)
+    .fetch_all(&mut *conn)
     .await?;
+    let mut projects = projects_by_user(conn, &ids).await?;
 
     let mut roles_by_user: HashMap<Uuid, Vec<RoleSummary>> = HashMap::new();
     for row in role_rows {
@@ -244,7 +292,7 @@ async fn attach_roles(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Resu
             .push(RoleSummary {
                 id: row.id,
                 name: row.name,
-                portal: parse_portal(&row.portal)?,
+                portal: parse_stored(&row.portal)?,
                 is_protected: row.is_protected,
             });
     }
@@ -253,6 +301,7 @@ async fn attach_roles(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Resu
         .into_iter()
         .map(|row| User {
             roles: roles_by_user.remove(&row.id).unwrap_or_default(),
+            projects: projects.remove(&row.id).unwrap_or_default(),
             id: row.id,
             email: row.email,
             full_name: row.full_name,

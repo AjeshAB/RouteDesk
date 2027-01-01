@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE contacts\n         SET name = $2, purpose = $3, job_title = $4, phone = $5, whatsapp = $6, email = $7,\n             available = $8, notes = $9\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c6f070c313809a5e0c5d1451fc6e87daff237a283955c1f5f85a87760c239baf"
+}

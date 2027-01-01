@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use common::security::SecretBox;
 use domain::sessions::SessionPolicy;
 use integrations::mail::Mailer;
 use sqlx::PgPool;
@@ -15,6 +16,8 @@ pub struct AppContext {
     pub mailer: Arc<dyn Mailer>,
     /// Public address of the site, used to build links in emails.
     pub app_origin: String,
+    /// Encrypts passwords that have to be read again, such as those of Wi-Fi.
+    pub secret_box: SecretBox,
     /// How long logins last.
     pub session_policy: SessionPolicy,
 }

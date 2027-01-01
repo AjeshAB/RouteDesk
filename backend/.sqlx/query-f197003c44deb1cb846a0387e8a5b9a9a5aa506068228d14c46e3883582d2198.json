@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE locations\n         SET billing_profile_id = $2, name = $3, type_id = $4, product_id = $5, status = $6,\n             address = $7, city = $8, country_code = $9, region_code = $10, postal_code = $11,\n             latitude = $12, longitude = $13, details = $14, updated_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Float8",
+        "Float8",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f197003c44deb1cb846a0387e8a5b9a9a5aa506068228d14c46e3883582d2198"
+}

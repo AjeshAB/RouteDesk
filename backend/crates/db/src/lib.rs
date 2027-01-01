@@ -6,10 +6,22 @@
 
 mod constraint;
 mod pool;
+mod stored;
 
+pub mod billing_profiles;
 pub mod change_log;
+pub mod contacts;
+pub mod countries;
+pub mod equipment;
 pub mod failed_logins;
+pub mod isps;
+pub mod link_credentials;
+pub mod link_stages;
+pub mod links;
+pub mod lists;
+pub mod locations;
 pub mod password_resets;
+pub mod projects;
 pub mod role_sets;
 pub mod roles;
 pub mod sessions;

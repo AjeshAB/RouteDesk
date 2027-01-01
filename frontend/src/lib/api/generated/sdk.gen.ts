@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateIspData, CreateIspErrors, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteIspData, DeleteIspErrors, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetIspData, GetIspErrors, GetIspResponses, GetLinkData, GetLinkErrors, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateIspData, UpdateIspErrors, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -77,6 +77,86 @@ export const resetPassword = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Removes a billing profile that no location uses.
+ */
+export const deleteBillingProfile = <ThrowOnError extends boolean = false>(options: Options<DeleteBillingProfileData, ThrowOnError>): RequestResult<DeleteBillingProfileResponses, DeleteBillingProfileErrors, ThrowOnError> => (options.client ?? client).delete<DeleteBillingProfileResponses, DeleteBillingProfileErrors, ThrowOnError>({ url: '/api/billing-profiles/{id}', ...options });
+
+/**
+ * Changes a billing profile.
+ */
+export const updateBillingProfile = <ThrowOnError extends boolean = false>(options: Options<UpdateBillingProfileData, ThrowOnError>): RequestResult<UpdateBillingProfileResponses, UpdateBillingProfileErrors, ThrowOnError> => (options.client ?? client).put<UpdateBillingProfileResponses, UpdateBillingProfileErrors, ThrowOnError>({
+    url: '/api/billing-profiles/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists the contacts of a project, location, ISP or link.
+ */
+export const listContacts = <ThrowOnError extends boolean = false>(options: Options<ListContactsData, ThrowOnError>): RequestResult<ListContactsResponses, ListContactsErrors, ThrowOnError> => (options.client ?? client).get<ListContactsResponses, ListContactsErrors, ThrowOnError>({ url: '/api/contacts', ...options });
+
+/**
+ * Adds a contact to a project, location, ISP or link.
+ */
+export const createContact = <ThrowOnError extends boolean = false>(options: Options<CreateContactData, ThrowOnError>): RequestResult<CreateContactResponses, CreateContactErrors, ThrowOnError> => (options.client ?? client).post<CreateContactResponses, CreateContactErrors, ThrowOnError>({
+    url: '/api/contacts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a contact.
+ */
+export const deleteContact = <ThrowOnError extends boolean = false>(options: Options<DeleteContactData, ThrowOnError>): RequestResult<DeleteContactResponses, DeleteContactErrors, ThrowOnError> => (options.client ?? client).delete<DeleteContactResponses, DeleteContactErrors, ThrowOnError>({ url: '/api/contacts/{id}', ...options });
+
+/**
+ * Changes a contact.
+ */
+export const updateContact = <ThrowOnError extends boolean = false>(options: Options<UpdateContactData, ThrowOnError>): RequestResult<UpdateContactResponses, UpdateContactErrors, ThrowOnError> => (options.client ?? client).put<UpdateContactResponses, UpdateContactErrors, ThrowOnError>({
+    url: '/api/contacts/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists countries with their states.
+ */
+export const listCountries = <ThrowOnError extends boolean = false>(options?: Options<ListCountriesData, ThrowOnError>): RequestResult<ListCountriesResponses, ListCountriesErrors, ThrowOnError> => (options?.client ?? client).get<ListCountriesResponses, ListCountriesErrors, ThrowOnError>({ url: '/api/countries', ...options });
+
+/**
+ * Removes a login and its passwords.
+ */
+export const deleteCredential = <ThrowOnError extends boolean = false>(options: Options<DeleteCredentialData, ThrowOnError>): RequestResult<DeleteCredentialResponses, DeleteCredentialErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCredentialResponses, DeleteCredentialErrors, ThrowOnError>({ url: '/api/credentials/{id}', ...options });
+
+/**
+ * Changes a login.
+ */
+export const updateCredential = <ThrowOnError extends boolean = false>(options: Options<UpdateCredentialData, ThrowOnError>): RequestResult<UpdateCredentialResponses, UpdateCredentialErrors, ThrowOnError> => (options.client ?? client).put<UpdateCredentialResponses, UpdateCredentialErrors, ThrowOnError>({
+    url: '/api/credentials/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Shows the password of a login and records who looked.
+ *
+ * A `POST`, because it changes something: it adds a line to the history.
+ */
+export const revealPassword = <ThrowOnError extends boolean = false>(options: Options<RevealPasswordData, ThrowOnError>): RequestResult<RevealPasswordResponses, RevealPasswordErrors, ThrowOnError> => (options.client ?? client).post<RevealPasswordResponses, RevealPasswordErrors, ThrowOnError>({ url: '/api/credentials/{id}/reveal', ...options });
+
+/**
  * Lists the devices that are logged in, most recently used first.
  */
 export const listDevices = <ThrowOnError extends boolean = false>(options?: Options<ListDevicesData, ThrowOnError>): RequestResult<ListDevicesResponses, ListDevicesErrors, ThrowOnError> => (options?.client ?? client).get<ListDevicesResponses, ListDevicesErrors, ThrowOnError>({ url: '/api/devices', ...options });
@@ -87,9 +167,233 @@ export const listDevices = <ThrowOnError extends boolean = false>(options?: Opti
 export const revokeDevice = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceData, ThrowOnError>): RequestResult<RevokeDeviceResponses, RevokeDeviceErrors, ThrowOnError> => (options.client ?? client).delete<RevokeDeviceResponses, RevokeDeviceErrors, ThrowOnError>({ url: '/api/devices/{id}', ...options });
 
 /**
+ * Removes a device.
+ */
+export const deleteEquipment = <ThrowOnError extends boolean = false>(options: Options<DeleteEquipmentData, ThrowOnError>): RequestResult<DeleteEquipmentResponses, DeleteEquipmentErrors, ThrowOnError> => (options.client ?? client).delete<DeleteEquipmentResponses, DeleteEquipmentErrors, ThrowOnError>({ url: '/api/equipment/{id}', ...options });
+
+/**
+ * Changes a device.
+ */
+export const updateEquipment = <ThrowOnError extends boolean = false>(options: Options<UpdateEquipmentData, ThrowOnError>): RequestResult<UpdateEquipmentResponses, UpdateEquipmentErrors, ThrowOnError> => (options.client ?? client).put<UpdateEquipmentResponses, UpdateEquipmentErrors, ThrowOnError>({
+    url: '/api/equipment/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Describes the optional details of every kind of record. Forms are built from it.
+ */
+export const listFields = <ThrowOnError extends boolean = false>(options?: Options<ListFieldsData, ThrowOnError>): RequestResult<ListFieldsResponses, ListFieldsErrors, ThrowOnError> => (options?.client ?? client).get<ListFieldsResponses, ListFieldsErrors, ThrowOnError>({ url: '/api/fields', ...options });
+
+/**
  * Says whether the API is running and can reach its database.
  */
 export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
+
+/**
+ * Lists who changed a record, newest first.
+ */
+export const listHistory = <ThrowOnError extends boolean = false>(options: Options<ListHistoryData, ThrowOnError>): RequestResult<ListHistoryResponses, ListHistoryErrors, ThrowOnError> => (options.client ?? client).get<ListHistoryResponses, ListHistoryErrors, ThrowOnError>({ url: '/api/history', ...options });
+
+/**
+ * Lists every ISP, by name.
+ */
+export const listIsps = <ThrowOnError extends boolean = false>(options?: Options<ListIspsData, ThrowOnError>): RequestResult<ListIspsResponses, ListIspsErrors, ThrowOnError> => (options?.client ?? client).get<ListIspsResponses, ListIspsErrors, ThrowOnError>({ url: '/api/isps', ...options });
+
+/**
+ * Adds an ISP.
+ */
+export const createIsp = <ThrowOnError extends boolean = false>(options: Options<CreateIspData, ThrowOnError>): RequestResult<CreateIspResponses, CreateIspErrors, ThrowOnError> => (options.client ?? client).post<CreateIspResponses, CreateIspErrors, ThrowOnError>({
+    url: '/api/isps',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes an ISP that nothing depends on.
+ */
+export const deleteIsp = <ThrowOnError extends boolean = false>(options: Options<DeleteIspData, ThrowOnError>): RequestResult<DeleteIspResponses, DeleteIspErrors, ThrowOnError> => (options.client ?? client).delete<DeleteIspResponses, DeleteIspErrors, ThrowOnError>({ url: '/api/isps/{id}', ...options });
+
+/**
+ * Returns an ISP.
+ */
+export const getIsp = <ThrowOnError extends boolean = false>(options: Options<GetIspData, ThrowOnError>): RequestResult<GetIspResponses, GetIspErrors, ThrowOnError> => (options.client ?? client).get<GetIspResponses, GetIspErrors, ThrowOnError>({ url: '/api/isps/{id}', ...options });
+
+/**
+ * Changes an ISP.
+ */
+export const updateIsp = <ThrowOnError extends boolean = false>(options: Options<UpdateIspData, ThrowOnError>): RequestResult<UpdateIspResponses, UpdateIspErrors, ThrowOnError> => (options.client ?? client).put<UpdateIspResponses, UpdateIspErrors, ThrowOnError>({
+    url: '/api/isps/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists links, by project, location and role.
+ */
+export const listLinks = <ThrowOnError extends boolean = false>(options?: Options<ListLinksData, ThrowOnError>): RequestResult<ListLinksResponses, ListLinksErrors, ThrowOnError> => (options?.client ?? client).get<ListLinksResponses, ListLinksErrors, ThrowOnError>({ url: '/api/links', ...options });
+
+/**
+ * Adds a link.
+ */
+export const createLink = <ThrowOnError extends boolean = false>(options: Options<CreateLinkData, ThrowOnError>): RequestResult<CreateLinkResponses, CreateLinkErrors, ThrowOnError> => (options.client ?? client).post<CreateLinkResponses, CreateLinkErrors, ThrowOnError>({
+    url: '/api/links',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a link with its equipment, logins and contacts.
+ */
+export const deleteLink = <ThrowOnError extends boolean = false>(options: Options<DeleteLinkData, ThrowOnError>): RequestResult<DeleteLinkResponses, DeleteLinkErrors, ThrowOnError> => (options.client ?? client).delete<DeleteLinkResponses, DeleteLinkErrors, ThrowOnError>({ url: '/api/links/{id}', ...options });
+
+/**
+ * Returns a link.
+ */
+export const getLink = <ThrowOnError extends boolean = false>(options: Options<GetLinkData, ThrowOnError>): RequestResult<GetLinkResponses, GetLinkErrors, ThrowOnError> => (options.client ?? client).get<GetLinkResponses, GetLinkErrors, ThrowOnError>({ url: '/api/links/{id}', ...options });
+
+/**
+ * Changes the details of a link.
+ */
+export const updateLink = <ThrowOnError extends boolean = false>(options: Options<UpdateLinkData, ThrowOnError>): RequestResult<UpdateLinkResponses, UpdateLinkErrors, ThrowOnError> => (options.client ?? client).put<UpdateLinkResponses, UpdateLinkErrors, ThrowOnError>({
+    url: '/api/links/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists the logins of a link, without passwords.
+ */
+export const listCredentials = <ThrowOnError extends boolean = false>(options: Options<ListCredentialsData, ThrowOnError>): RequestResult<ListCredentialsResponses, ListCredentialsErrors, ThrowOnError> => (options.client ?? client).get<ListCredentialsResponses, ListCredentialsErrors, ThrowOnError>({ url: '/api/links/{id}/credentials', ...options });
+
+/**
+ * Adds a login to a link.
+ */
+export const createCredential = <ThrowOnError extends boolean = false>(options: Options<CreateCredentialData, ThrowOnError>): RequestResult<CreateCredentialResponses, CreateCredentialErrors, ThrowOnError> => (options.client ?? client).post<CreateCredentialResponses, CreateCredentialErrors, ThrowOnError>({
+    url: '/api/links/{id}/credentials',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists the devices of a link.
+ */
+export const listEquipment = <ThrowOnError extends boolean = false>(options: Options<ListEquipmentData, ThrowOnError>): RequestResult<ListEquipmentResponses, ListEquipmentErrors, ThrowOnError> => (options.client ?? client).get<ListEquipmentResponses, ListEquipmentErrors, ThrowOnError>({ url: '/api/links/{id}/equipment', ...options });
+
+/**
+ * Adds a device to a link.
+ */
+export const createEquipment = <ThrowOnError extends boolean = false>(options: Options<CreateEquipmentData, ThrowOnError>): RequestResult<CreateEquipmentResponses, CreateEquipmentErrors, ThrowOnError> => (options.client ?? client).post<CreateEquipmentResponses, CreateEquipmentErrors, ThrowOnError>({
+    url: '/api/links/{id}/equipment',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Returns the steps a link took, and those that the person can take next.
+ */
+export const listLinkStages = <ThrowOnError extends boolean = false>(options: Options<ListLinkStagesData, ThrowOnError>): RequestResult<ListLinkStagesResponses, ListLinkStagesErrors, ThrowOnError> => (options.client ?? client).get<ListLinkStagesResponses, ListLinkStagesErrors, ThrowOnError>({ url: '/api/links/{id}/stages', ...options });
+
+/**
+ * Moves a link to another stage.
+ */
+export const moveLink = <ThrowOnError extends boolean = false>(options: Options<MoveLinkData, ThrowOnError>): RequestResult<MoveLinkResponses, MoveLinkErrors, ThrowOnError> => (options.client ?? client).post<MoveLinkResponses, MoveLinkErrors, ThrowOnError>({
+    url: '/api/links/{id}/stages',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists the choices of every list, in order.
+ */
+export const listOptions = <ThrowOnError extends boolean = false>(options?: Options<ListOptionsData, ThrowOnError>): RequestResult<ListOptionsResponses, ListOptionsErrors, ThrowOnError> => (options?.client ?? client).get<ListOptionsResponses, ListOptionsErrors, ThrowOnError>({ url: '/api/list-options', ...options });
+
+/**
+ * Adds a choice to a list.
+ */
+export const createListOption = <ThrowOnError extends boolean = false>(options: Options<CreateListOptionData, ThrowOnError>): RequestResult<CreateListOptionResponses, CreateListOptionErrors, ThrowOnError> => (options.client ?? client).post<CreateListOptionResponses, CreateListOptionErrors, ThrowOnError>({
+    url: '/api/list-options',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Renames, moves or switches off a choice.
+ */
+export const updateListOption = <ThrowOnError extends boolean = false>(options: Options<UpdateListOptionData, ThrowOnError>): RequestResult<UpdateListOptionResponses, UpdateListOptionErrors, ThrowOnError> => (options.client ?? client).put<UpdateListOptionResponses, UpdateListOptionErrors, ThrowOnError>({
+    url: '/api/list-options/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists locations, by project and name.
+ */
+export const listLocations = <ThrowOnError extends boolean = false>(options?: Options<ListLocationsData, ThrowOnError>): RequestResult<ListLocationsResponses, ListLocationsErrors, ThrowOnError> => (options?.client ?? client).get<ListLocationsResponses, ListLocationsErrors, ThrowOnError>({ url: '/api/locations', ...options });
+
+/**
+ * Adds a location.
+ */
+export const createLocation = <ThrowOnError extends boolean = false>(options: Options<CreateLocationData, ThrowOnError>): RequestResult<CreateLocationResponses, CreateLocationErrors, ThrowOnError> => (options.client ?? client).post<CreateLocationResponses, CreateLocationErrors, ThrowOnError>({
+    url: '/api/locations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a location without links.
+ */
+export const deleteLocation = <ThrowOnError extends boolean = false>(options: Options<DeleteLocationData, ThrowOnError>): RequestResult<DeleteLocationResponses, DeleteLocationErrors, ThrowOnError> => (options.client ?? client).delete<DeleteLocationResponses, DeleteLocationErrors, ThrowOnError>({ url: '/api/locations/{id}', ...options });
+
+/**
+ * Returns a location.
+ */
+export const getLocation = <ThrowOnError extends boolean = false>(options: Options<GetLocationData, ThrowOnError>): RequestResult<GetLocationResponses, GetLocationErrors, ThrowOnError> => (options.client ?? client).get<GetLocationResponses, GetLocationErrors, ThrowOnError>({ url: '/api/locations/{id}', ...options });
+
+/**
+ * Changes the details of a location.
+ */
+export const updateLocation = <ThrowOnError extends boolean = false>(options: Options<UpdateLocationData, ThrowOnError>): RequestResult<UpdateLocationResponses, UpdateLocationErrors, ThrowOnError> => (options.client ?? client).put<UpdateLocationResponses, UpdateLocationErrors, ThrowOnError>({
+    url: '/api/locations/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Lists every module with the permissions a role can hold in it.
@@ -97,6 +401,62 @@ export const health = <ThrowOnError extends boolean = false>(options?: Options<H
  * Open to everyone who is signed in: it describes the product, not its data.
  */
 export const listModules = <ThrowOnError extends boolean = false>(options?: Options<ListModulesData, ThrowOnError>): RequestResult<ListModulesResponses, ListModulesErrors, ThrowOnError> => (options?.client ?? client).get<ListModulesResponses, ListModulesErrors, ThrowOnError>({ url: '/api/modules', ...options });
+
+/**
+ * Lists projects, by name.
+ */
+export const listProjects = <ThrowOnError extends boolean = false>(options?: Options<ListProjectsData, ThrowOnError>): RequestResult<ListProjectsResponses, ListProjectsErrors, ThrowOnError> => (options?.client ?? client).get<ListProjectsResponses, ListProjectsErrors, ThrowOnError>({ url: '/api/projects', ...options });
+
+/**
+ * Adds a project.
+ */
+export const createProject = <ThrowOnError extends boolean = false>(options: Options<CreateProjectData, ThrowOnError>): RequestResult<CreateProjectResponses, CreateProjectErrors, ThrowOnError> => (options.client ?? client).post<CreateProjectResponses, CreateProjectErrors, ThrowOnError>({
+    url: '/api/projects',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a project that nothing depends on.
+ */
+export const deleteProject = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectData, ThrowOnError>): RequestResult<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError>({ url: '/api/projects/{id}', ...options });
+
+/**
+ * Returns a project.
+ */
+export const getProject = <ThrowOnError extends boolean = false>(options: Options<GetProjectData, ThrowOnError>): RequestResult<GetProjectResponses, GetProjectErrors, ThrowOnError> => (options.client ?? client).get<GetProjectResponses, GetProjectErrors, ThrowOnError>({ url: '/api/projects/{id}', ...options });
+
+/**
+ * Changes a project.
+ */
+export const updateProject = <ThrowOnError extends boolean = false>(options: Options<UpdateProjectData, ThrowOnError>): RequestResult<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError> => (options.client ?? client).put<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError>({
+    url: '/api/projects/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists the billing profiles of a project.
+ */
+export const listBillingProfiles = <ThrowOnError extends boolean = false>(options: Options<ListBillingProfilesData, ThrowOnError>): RequestResult<ListBillingProfilesResponses, ListBillingProfilesErrors, ThrowOnError> => (options.client ?? client).get<ListBillingProfilesResponses, ListBillingProfilesErrors, ThrowOnError>({ url: '/api/projects/{id}/billing-profiles', ...options });
+
+/**
+ * Adds a billing profile to a project.
+ */
+export const createBillingProfile = <ThrowOnError extends boolean = false>(options: Options<CreateBillingProfileData, ThrowOnError>): RequestResult<CreateBillingProfileResponses, CreateBillingProfileErrors, ThrowOnError> => (options.client ?? client).post<CreateBillingProfileResponses, CreateBillingProfileErrors, ThrowOnError>({
+    url: '/api/projects/{id}/billing-profiles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Lists every role set.

@@ -16,12 +16,21 @@ pub struct UserRequest {
     is_active: bool,
     /// Roles to hold. All must belong to the same portal.
     role_ids: Vec<Uuid>,
+    /// Projects a customer can see. Leave empty for staff.
+    #[serde(default)]
+    project_ids: Vec<Uuid>,
 }
 
 impl TryFrom<UserRequest> for UserInput {
     type Error = DomainError;
 
     fn try_from(body: UserRequest) -> Result<Self, Self::Error> {
-        Self::new(&body.email, &body.full_name, body.is_active, body.role_ids)
+        Self::new(
+            &body.email,
+            &body.full_name,
+            body.is_active,
+            body.role_ids,
+            body.project_ids,
+        )
     }
 }

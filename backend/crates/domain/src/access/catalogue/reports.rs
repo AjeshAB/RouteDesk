@@ -1,4 +1,4 @@
-//! Reports: billing reports by organisation and date.
+//! Reports: billing reports by project and date.
 
 use super::{Action, Audience, Module, ModuleGroup};
 use crate::access::Permission;
@@ -12,7 +12,7 @@ pub const EXPORT: Permission = Permission::define("reports.export");
 pub(super) const MODULE: Module = Module {
     key: "reports",
     label: "Reports",
-    description: "Billing reports by organisation and date",
+    description: "Billing reports by project and date",
     group: ModuleGroup::Finance,
     actions: &[
         Action {

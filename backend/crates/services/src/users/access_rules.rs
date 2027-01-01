@@ -1,7 +1,7 @@
 //! Rules about which people and roles an administrator may handle.
 
 use domain::{
-    access::{Actor, PermissionSet},
+    access::{Actor, PermissionSet, Portal, catalogue::projects},
     roles::Role,
     shared::DomainError,
     users::UserInput,
@@ -57,4 +57,26 @@ pub(super) async fn load_picked_roles(
         .into());
     }
     Ok(roles)
+}
+
+/// Checks the projects picked for a user.
+///
+/// Only customers are limited to projects. Linking one gives access to it, so
+/// whoever does that must be able to see projects themselves.
+pub(super) fn require_projects_fit(
+    actor: &Actor,
+    input: &UserInput,
+    roles: &[Role],
+) -> Result<(), DomainError> {
+    if input.project_ids.is_empty() {
+        return Ok(());
+    }
+    actor.require(projects::VIEW)?;
+    if roles.iter().any(|role| role.portal != Portal::Customer) {
+        return Err(DomainError::field(
+            "project_ids",
+            "Only customers are linked to projects. Staff see all of them.",
+        ));
+    }
+    Ok(())
 }

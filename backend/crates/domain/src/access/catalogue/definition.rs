@@ -11,7 +11,7 @@ use crate::access::{Permission, Portal};
 pub enum ModuleGroup {
     /// Home screens.
     Overview,
-    /// Organisations, links and monitoring.
+    /// Projects, links and monitoring.
     Network,
     /// Tickets.
     Work,
@@ -25,7 +25,7 @@ pub enum ModuleGroup {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Audience {
-    /// Customers, for their own organisations, and staff.
+    /// Customers, for their own projects, and staff.
     Both,
     /// Staff only.
     Operations,

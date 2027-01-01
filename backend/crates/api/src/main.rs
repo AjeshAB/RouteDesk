@@ -25,6 +25,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             pool: db::connect(&config.database_url).await?,
             mailer: Arc::new(LogMailer),
             app_origin: config.app_origin.clone(),
+            secret_box: config.secret_box.clone(),
             session_policy: SessionPolicy::new(config.session_idle_hours, config.session_max_days),
         },
     };

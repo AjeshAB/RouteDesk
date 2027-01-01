@@ -32,6 +32,107 @@ export type ActionResponse = {
 export type Audience = 'both' | 'operations' | 'customer';
 
 /**
+ * A legal name, address and tax number. A customer that is registered in
+ * several states has one for each.
+ */
+export type BillingProfile = {
+    /**
+     * Street address.
+     */
+    address?: string | null;
+    /**
+     * City.
+     */
+    city?: string | null;
+    /**
+     * Country code.
+     */
+    country_code: string;
+    /**
+     * Currency of its invoices.
+     */
+    currency: string;
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * Billing profile id.
+     */
+    id: string;
+    /**
+     * Where invoices are sent.
+     */
+    invoice_emails: Array<string>;
+    /**
+     * Name on invoices.
+     */
+    legal_name: string;
+    /**
+     * Postal code.
+     */
+    postal_code?: string | null;
+    /**
+     * The project it belongs to.
+     */
+    project_id: string;
+    /**
+     * State code.
+     */
+    region_code?: string | null;
+    /**
+     * Tax number, such as a GST number.
+     */
+    tax_number?: string | null;
+};
+
+/**
+ * What a person enters for a billing profile.
+ */
+export type BillingProfileInput = {
+    /**
+     * Street address.
+     */
+    address?: string | null;
+    /**
+     * City.
+     */
+    city?: string | null;
+    /**
+     * Country code.
+     */
+    country_code: string;
+    /**
+     * Currency of its invoices. Defaults to the country's.
+     */
+    currency?: string | null;
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * Where invoices are sent.
+     */
+    invoice_emails?: Array<string>;
+    /**
+     * Name on invoices.
+     */
+    legal_name: string;
+    /**
+     * Postal code.
+     */
+    postal_code?: string | null;
+    /**
+     * State code.
+     */
+    region_code?: string | null;
+    /**
+     * Tax number, such as a GST number.
+     */
+    tax_number?: string | null;
+};
+
+/**
  * The old and the new password.
  */
 export type ChangePasswordRequest = {
@@ -43,6 +144,131 @@ export type ChangePasswordRequest = {
      * Password to use from now on.
      */
     new_password: string;
+};
+
+/**
+ * A person to call.
+ */
+export type Contact = {
+    /**
+     * When they can be reached.
+     */
+    available?: string | null;
+    /**
+     * Email address.
+     */
+    email?: string | null;
+    /**
+     * Contact id.
+     */
+    id: string;
+    /**
+     * Job title.
+     */
+    job_title?: string | null;
+    /**
+     * Name.
+     */
+    name: string;
+    /**
+     * Internal notes. Never shown to customers.
+     */
+    notes?: string | null;
+    /**
+     * Phone number.
+     */
+    phone?: string | null;
+    /**
+     * What to call them about, such as billing or escalation level 2.
+     */
+    purpose?: string | null;
+    /**
+     * WhatsApp number.
+     */
+    whatsapp?: string | null;
+};
+
+/**
+ * What a person enters for a contact. Only the name is required.
+ */
+export type ContactInput = {
+    /**
+     * When they can be reached.
+     */
+    available?: string | null;
+    /**
+     * Email address.
+     */
+    email?: string | null;
+    /**
+     * Job title.
+     */
+    job_title?: string | null;
+    /**
+     * Name.
+     */
+    name: string;
+    /**
+     * Internal notes.
+     */
+    notes?: string | null;
+    /**
+     * Phone number.
+     */
+    phone?: string | null;
+    /**
+     * What to call them about.
+     */
+    purpose?: string | null;
+    /**
+     * WhatsApp number.
+     */
+    whatsapp?: string | null;
+};
+
+/**
+ * The record a contact belongs to.
+ */
+export type ContactOwner = {
+    /**
+     * Its id.
+     */
+    id: string;
+    /**
+     * Kind of record.
+     */
+    kind: ContactOwnerKind;
+};
+
+/**
+ * Kind of record a contact belongs to.
+ */
+export type ContactOwnerKind = 'project' | 'location' | 'isp' | 'link';
+
+/**
+ * A country that addresses and tax numbers can belong to.
+ */
+export type Country = {
+    /**
+     * Two-letter ISO code.
+     */
+    code: string;
+    /**
+     * Three-letter ISO code of its currency.
+     */
+    currency: string;
+    /**
+     * Name.
+     */
+    name: string;
+    /**
+     * Its states, by name.
+     */
+    regions: Array<Region>;
+    /**
+     * What a business's tax number is called, such as "GST number".
+     */
+    tax_number_label: string;
 };
 
 /**
@@ -82,6 +308,84 @@ export type CreatedUserResponse = {
 };
 
 /**
+ * A login, without its password.
+ */
+export type Credential = {
+    /**
+     * Where to log in.
+     */
+    address?: string | null;
+    /**
+     * Whether a password is stored.
+     */
+    has_password: boolean;
+    /**
+     * Login id.
+     */
+    id: string;
+    /**
+     * What it is for.
+     */
+    kind: CredentialKind;
+    /**
+     * The link it belongs to.
+     */
+    link_id: string;
+    /**
+     * Network name, or a name for the login.
+     */
+    name: string;
+    /**
+     * Anything else, such as the band or who may use it.
+     */
+    notes?: string | null;
+    /**
+     * When the password was last changed.
+     */
+    password_changed_at?: string | null;
+    /**
+     * Username.
+     */
+    username?: string | null;
+};
+
+/**
+ * What a person enters for a login.
+ */
+export type CredentialInput = {
+    /**
+     * Where to log in.
+     */
+    address?: string | null;
+    /**
+     * What it is for.
+     */
+    kind: CredentialKind;
+    /**
+     * Network name, or a name for the login.
+     */
+    name: string;
+    /**
+     * Anything else.
+     */
+    notes?: string | null;
+    /**
+     * New password. Leave it out to keep the stored one, and send an empty text
+     * to remove it.
+     */
+    password?: string | null;
+    /**
+     * Username.
+     */
+    username?: string | null;
+};
+
+/**
+ * What a login is for.
+ */
+export type CredentialKind = 'wifi' | 'router' | 'isp_portal' | 'connection' | 'other';
+
+/**
  * The signed-in person.
  */
 export type CurrentUserResponse = {
@@ -114,6 +418,15 @@ export type CurrentUserResponse = {
      * Names of their roles.
      */
     role_names: Array<string>;
+};
+
+/**
+ * Field keys and their values. Holds only what was filled in.
+ *
+ * Values are strings, numbers or booleans, as described by the catalogue.
+ */
+export type Details = {
+    [key: string]: unknown;
 };
 
 /**
@@ -163,6 +476,51 @@ export type DeviceResponse = {
 };
 
 /**
+ * Kind of record that changed.
+ */
+export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option';
+
+/**
+ * A router, modem, SIM card or other device.
+ */
+export type Equipment = {
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * Equipment id.
+     */
+    id: string;
+    /**
+     * The link it belongs to.
+     */
+    link_id: string;
+    /**
+     * Kind of device.
+     */
+    type_id: string;
+    /**
+     * Name of that kind.
+     */
+    type_name: string;
+};
+
+/**
+ * What a person enters for a device.
+ */
+export type EquipmentInput = {
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * Kind of device, from the list of equipment types.
+     */
+    type_id: string;
+};
+
+/**
  * Body of every error response.
  */
 export type ErrorBody = {
@@ -183,6 +541,59 @@ export type ErrorBody = {
 };
 
 /**
+ * One optional detail of a record.
+ */
+export type Field = {
+    /**
+     * Whether customers must not see it.
+     */
+    is_internal: boolean;
+    /**
+     * Stored name. Unique within a kind of record. Never change it.
+     */
+    key: string;
+    /**
+     * Name shown to people.
+     */
+    label: string;
+    /**
+     * The possible values of a choice.
+     */
+    options: Array<string>;
+    /**
+     * What it holds.
+     */
+    type: FieldType;
+    /**
+     * Unit shown behind the label, such as `ms`. Often empty.
+     */
+    unit: string;
+};
+
+/**
+ * Fields under one heading.
+ */
+export type FieldGroupResponse = {
+    /**
+     * Its fields, in order.
+     */
+    fields: Array<Field>;
+    /**
+     * Stable name of the group.
+     */
+    key: string;
+    /**
+     * Heading.
+     */
+    label: string;
+};
+
+/**
+ * What a field holds, and so which input it gets.
+ */
+export type FieldType = 'text' | 'long_text' | 'number' | 'date' | 'choice' | 'yes_no';
+
+/**
  * Whose password was forgotten.
  */
 export type ForgotPasswordRequest = {
@@ -191,6 +602,432 @@ export type ForgotPasswordRequest = {
      */
     email: string;
 };
+
+/**
+ * A line in the change log as people read it.
+ */
+export type HistoryEntry = {
+    /**
+     * What happened, such as `updated`.
+     */
+    action: string;
+    /**
+     * Who did it. Empty if their account is gone.
+     */
+    actor_name?: string | null;
+    /**
+     * `{"field": {"from": old, "to": new}}`.
+     */
+    changes: unknown;
+    /**
+     * When it happened.
+     */
+    created_at: string;
+    /**
+     * Line number.
+     */
+    id: number;
+};
+
+/**
+ * An internet provider.
+ */
+export type Isp = {
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * ISP id.
+     */
+    id: string;
+    /**
+     * Whether it is offered for new links.
+     */
+    is_active: boolean;
+    /**
+     * Number of links it supplies.
+     */
+    link_count: number;
+    /**
+     * Unique name.
+     */
+    name: string;
+};
+
+/**
+ * What a person enters for an ISP. Only the name is required.
+ */
+export type IspInput = {
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * Whether it is offered for new links.
+     */
+    is_active: boolean;
+    /**
+     * Unique name.
+     */
+    name: string;
+};
+
+/**
+ * One internet connection at a location.
+ */
+export type Link = {
+    /**
+     * The provider's name for the line.
+     */
+    circuit_id?: string | null;
+    /**
+     * Readable code, such as K-0001.
+     */
+    code: string;
+    /**
+     * How it is delivered.
+     */
+    connection_type_id?: string | null;
+    /**
+     * Name of that type.
+     */
+    connection_type_name?: string | null;
+    /**
+     * When it was added.
+     */
+    created_at: string;
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * Download speed of the plan, in Mbps.
+     */
+    download_mbps?: number | null;
+    /**
+     * Link id.
+     */
+    id: string;
+    /**
+     * The provider.
+     */
+    isp_id: string;
+    /**
+     * Name of the provider.
+     */
+    isp_name: string;
+    /**
+     * The day it went live.
+     */
+    live_on?: string | null;
+    /**
+     * The location it serves.
+     */
+    location_id: string;
+    /**
+     * Name of that location.
+     */
+    location_name: string;
+    /**
+     * The project of its location.
+     */
+    project_id: string;
+    /**
+     * Name of that project.
+     */
+    project_name: string;
+    /**
+     * Its role at the location.
+     */
+    role_id?: string | null;
+    /**
+     * Name of that role, such as Primary.
+     */
+    role_name?: string | null;
+    /**
+     * Where it stands.
+     */
+    stage: Stage;
+    /**
+     * The day it was terminated.
+     */
+    terminated_on?: string | null;
+    /**
+     * Upload speed of the plan, in Mbps.
+     */
+    upload_mbps?: number | null;
+};
+
+/**
+ * Details of a link. Only the ISP is required.
+ */
+export type LinkInput = {
+    /**
+     * The provider's name for the line.
+     */
+    circuit_id?: string | null;
+    /**
+     * How it is delivered, from the list of connection types.
+     */
+    connection_type_id?: string | null;
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * Download speed of the plan, in Mbps.
+     */
+    download_mbps?: number | null;
+    /**
+     * The provider.
+     */
+    isp_id: string;
+    /**
+     * Its role at the location, from the list of link roles.
+     */
+    role_id?: string | null;
+    /**
+     * Upload speed of the plan, in Mbps.
+     */
+    upload_mbps?: number | null;
+};
+
+/**
+ * The way of a link so far, and where it can go from here.
+ */
+export type LinkStagesResponse = {
+    /**
+     * Steps taken, newest first.
+     */
+    events: Array<StageEvent>;
+    /**
+     * Steps that the signed-in person can take.
+     */
+    moves: Array<StageMove>;
+    /**
+     * Stage now.
+     */
+    stage: Stage;
+};
+
+/**
+ * Which list a choice belongs to.
+ */
+export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type';
+
+/**
+ * One choice in a list.
+ */
+export type ListOption = {
+    /**
+     * Choice id.
+     */
+    id: string;
+    /**
+     * Whether it is offered for new records. Old ones keep it.
+     */
+    is_active: boolean;
+    /**
+     * For link roles: whether a location can have only one such link.
+     */
+    is_single: boolean;
+    /**
+     * Name shown to people.
+     */
+    label: string;
+    /**
+     * The list it belongs to.
+     */
+    list: ListKey;
+    /**
+     * Place in the list, lowest first.
+     */
+    position: number;
+};
+
+/**
+ * What an administrator enters for a choice.
+ */
+export type ListOptionInput = {
+    /**
+     * Whether it is offered for new records.
+     */
+    is_active: boolean;
+    /**
+     * For link roles: whether a location can have only one such link.
+     */
+    is_single?: boolean;
+    /**
+     * Name shown to people. Unique within the list.
+     */
+    label: string;
+    /**
+     * Place in the list, lowest first.
+     */
+    position: number;
+};
+
+/**
+ * A site.
+ */
+export type Location = {
+    /**
+     * Street address.
+     */
+    address?: string | null;
+    /**
+     * Who its invoices are addressed to.
+     */
+    billing_profile_id?: string | null;
+    /**
+     * Legal name on that billing profile.
+     */
+    billing_profile_name?: string | null;
+    /**
+     * City.
+     */
+    city?: string | null;
+    /**
+     * Readable code, such as L-0001.
+     */
+    code: string;
+    /**
+     * Country code.
+     */
+    country_code: string;
+    /**
+     * When it was added.
+     */
+    created_at: string;
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * Location id.
+     */
+    id: string;
+    /**
+     * Position on the map, in degrees north.
+     */
+    latitude?: number | null;
+    /**
+     * Number of links.
+     */
+    link_count: number;
+    /**
+     * Position on the map, in degrees east.
+     */
+    longitude?: number | null;
+    /**
+     * Name, unique within the project.
+     */
+    name: string;
+    /**
+     * Postal code.
+     */
+    postal_code?: string | null;
+    /**
+     * What is sold there.
+     */
+    product_id?: string | null;
+    /**
+     * Name of that product.
+     */
+    product_name?: string | null;
+    /**
+     * The project it belongs to.
+     */
+    project_id: string;
+    /**
+     * Name of that project.
+     */
+    project_name: string;
+    /**
+     * State code.
+     */
+    region_code?: string | null;
+    /**
+     * Name of the state.
+     */
+    region_name?: string | null;
+    /**
+     * Where it stands.
+     */
+    status: LocationStatus;
+    /**
+     * Kind of site.
+     */
+    type_id?: string | null;
+    /**
+     * Name of that kind.
+     */
+    type_name?: string | null;
+};
+
+/**
+ * Details of a location. Only the name is required.
+ */
+export type LocationInput = {
+    /**
+     * Street address.
+     */
+    address?: string | null;
+    /**
+     * Who its invoices are addressed to.
+     */
+    billing_profile_id?: string | null;
+    /**
+     * City.
+     */
+    city?: string | null;
+    /**
+     * Country code.
+     */
+    country_code: string;
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * Position on the map, in degrees north.
+     */
+    latitude?: number | null;
+    /**
+     * Position on the map, in degrees east.
+     */
+    longitude?: number | null;
+    /**
+     * Name, unique within the project.
+     */
+    name: string;
+    /**
+     * Postal code.
+     */
+    postal_code?: string | null;
+    /**
+     * What is sold there, from the list of products.
+     */
+    product_id?: string | null;
+    /**
+     * State code.
+     */
+    region_code?: string | null;
+    /**
+     * Where it stands.
+     */
+    status: LocationStatus;
+    /**
+     * Kind of site, from the list of location types.
+     */
+    type_id?: string | null;
+};
+
+/**
+ * Where a location stands.
+ */
+export type LocationStatus = 'planned' | 'active' | 'closed';
 
 /**
  * Login details.
@@ -236,6 +1073,70 @@ export type ModuleResponse = {
      * Name shown to people.
      */
     label: string;
+};
+
+/**
+ * A new contact and the record it belongs to.
+ */
+export type NewContactRequest = {
+    /**
+     * The person.
+     */
+    contact: ContactInput;
+    /**
+     * The record.
+     */
+    owner: ContactOwner;
+};
+
+/**
+ * A new link.
+ */
+export type NewLink = {
+    /**
+     * Whether the link works already. It then skips the installation stages.
+     */
+    is_installed: boolean;
+    /**
+     * Its details.
+     */
+    link: LinkInput;
+    /**
+     * The day an installed link went live, if known.
+     */
+    live_on?: string | null;
+    /**
+     * The location it serves, which never changes.
+     */
+    location_id: string;
+};
+
+/**
+ * A new choice and the list it belongs to.
+ */
+export type NewListOptionRequest = {
+    /**
+     * The list.
+     */
+    list: ListKey;
+    /**
+     * The choice.
+     */
+    option: ListOptionInput;
+};
+
+/**
+ * A new location and the project it belongs to, which never changes.
+ */
+export type NewLocation = {
+    /**
+     * Its details.
+     */
+    location: LocationInput;
+    /**
+     * The project.
+     */
+    project_id: string;
 };
 
 /**
@@ -304,6 +1205,322 @@ export type PageDeviceResponse = {
 /**
  * One page of a list.
  */
+export type PageHistoryEntry = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * What happened, such as `updated`.
+         */
+        action: string;
+        /**
+         * Who did it. Empty if their account is gone.
+         */
+        actor_name?: string | null;
+        /**
+         * `{"field": {"from": old, "to": new}}`.
+         */
+        changes: unknown;
+        /**
+         * When it happened.
+         */
+        created_at: string;
+        /**
+         * Line number.
+         */
+        id: number;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageLink = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * The provider's name for the line.
+         */
+        circuit_id?: string | null;
+        /**
+         * Readable code, such as K-0001.
+         */
+        code: string;
+        /**
+         * How it is delivered.
+         */
+        connection_type_id?: string | null;
+        /**
+         * Name of that type.
+         */
+        connection_type_name?: string | null;
+        /**
+         * When it was added.
+         */
+        created_at: string;
+        /**
+         * Optional details.
+         */
+        details: Details;
+        /**
+         * Download speed of the plan, in Mbps.
+         */
+        download_mbps?: number | null;
+        /**
+         * Link id.
+         */
+        id: string;
+        /**
+         * The provider.
+         */
+        isp_id: string;
+        /**
+         * Name of the provider.
+         */
+        isp_name: string;
+        /**
+         * The day it went live.
+         */
+        live_on?: string | null;
+        /**
+         * The location it serves.
+         */
+        location_id: string;
+        /**
+         * Name of that location.
+         */
+        location_name: string;
+        /**
+         * The project of its location.
+         */
+        project_id: string;
+        /**
+         * Name of that project.
+         */
+        project_name: string;
+        /**
+         * Its role at the location.
+         */
+        role_id?: string | null;
+        /**
+         * Name of that role, such as Primary.
+         */
+        role_name?: string | null;
+        /**
+         * Where it stands.
+         */
+        stage: Stage;
+        /**
+         * The day it was terminated.
+         */
+        terminated_on?: string | null;
+        /**
+         * Upload speed of the plan, in Mbps.
+         */
+        upload_mbps?: number | null;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageLocation = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Street address.
+         */
+        address?: string | null;
+        /**
+         * Who its invoices are addressed to.
+         */
+        billing_profile_id?: string | null;
+        /**
+         * Legal name on that billing profile.
+         */
+        billing_profile_name?: string | null;
+        /**
+         * City.
+         */
+        city?: string | null;
+        /**
+         * Readable code, such as L-0001.
+         */
+        code: string;
+        /**
+         * Country code.
+         */
+        country_code: string;
+        /**
+         * When it was added.
+         */
+        created_at: string;
+        /**
+         * Optional details.
+         */
+        details: Details;
+        /**
+         * Location id.
+         */
+        id: string;
+        /**
+         * Position on the map, in degrees north.
+         */
+        latitude?: number | null;
+        /**
+         * Number of links.
+         */
+        link_count: number;
+        /**
+         * Position on the map, in degrees east.
+         */
+        longitude?: number | null;
+        /**
+         * Name, unique within the project.
+         */
+        name: string;
+        /**
+         * Postal code.
+         */
+        postal_code?: string | null;
+        /**
+         * What is sold there.
+         */
+        product_id?: string | null;
+        /**
+         * Name of that product.
+         */
+        product_name?: string | null;
+        /**
+         * The project it belongs to.
+         */
+        project_id: string;
+        /**
+         * Name of that project.
+         */
+        project_name: string;
+        /**
+         * State code.
+         */
+        region_code?: string | null;
+        /**
+         * Name of the state.
+         */
+        region_name?: string | null;
+        /**
+         * Where it stands.
+         */
+        status: LocationStatus;
+        /**
+         * Kind of site.
+         */
+        type_id?: string | null;
+        /**
+         * Name of that kind.
+         */
+        type_name?: string | null;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageProject = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Readable code, such as P-0001.
+         */
+        code: string;
+        /**
+         * When it was added.
+         */
+        created_at: string;
+        /**
+         * Optional details.
+         */
+        details: Details;
+        /**
+         * Project id.
+         */
+        id: string;
+        /**
+         * Number of links at those locations.
+         */
+        link_count: number;
+        /**
+         * Number of locations.
+         */
+        location_count: number;
+        /**
+         * Unique name.
+         */
+        name: string;
+        /**
+         * Where it stands.
+         */
+        status: ProjectStatus;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
 export type PageUser = {
     /**
      * Rows on this page.
@@ -338,6 +1555,11 @@ export type PageUser = {
          */
         must_change_password: boolean;
         /**
+         * The projects a customer login can see, by name. Empty for staff, who are
+         * not limited to projects.
+         */
+        projects: Array<UserProject>;
+        /**
          * Their roles, by name.
          */
         roles: Array<RoleSummary>;
@@ -362,6 +1584,100 @@ export type PageUser = {
 export type Portal = 'customer' | 'operations';
 
 /**
+ * A customer.
+ */
+export type Project = {
+    /**
+     * Readable code, such as P-0001.
+     */
+    code: string;
+    /**
+     * When it was added.
+     */
+    created_at: string;
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * Project id.
+     */
+    id: string;
+    /**
+     * Number of links at those locations.
+     */
+    link_count: number;
+    /**
+     * Number of locations.
+     */
+    location_count: number;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Where it stands.
+     */
+    status: ProjectStatus;
+};
+
+/**
+ * What a person enters for a project. Only the name is required.
+ */
+export type ProjectInput = {
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Where it stands.
+     */
+    status: ProjectStatus;
+};
+
+/**
+ * Where a project stands.
+ */
+export type ProjectStatus = 'active' | 'on_hold' | 'closed';
+
+/**
+ * The optional details of one kind of record.
+ */
+export type RecordFieldsResponse = {
+    /**
+     * Its fields, by heading.
+     */
+    groups: Array<FieldGroupResponse>;
+    /**
+     * Kind of record.
+     */
+    record: RecordKind;
+};
+
+/**
+ * A kind of record that has optional details.
+ */
+export type RecordKind = 'project' | 'billing_profile' | 'location' | 'isp' | 'link' | 'equipment';
+
+/**
+ * A state or union territory.
+ */
+export type Region = {
+    /**
+     * Code, unique within the country.
+     */
+    code: string;
+    /**
+     * Name.
+     */
+    name: string;
+};
+
+/**
  * The link and the new password.
  */
 export type ResetPasswordRequest = {
@@ -373,6 +1689,16 @@ export type ResetPasswordRequest = {
      * The secret from the link.
      */
     token: string;
+};
+
+/**
+ * A stored password.
+ */
+export type RevealedPasswordResponse = {
+    /**
+     * The password, as it was typed.
+     */
+    password: string;
 };
 
 /**
@@ -479,6 +1805,78 @@ export type RoleSummary = {
 };
 
 /**
+ * Where a link stands between the first request and its end.
+ */
+export type Stage = 'requested' | 'feasibility' | 'ordered' | 'installation' | 'noc_check' | 'live' | 'blocked' | 'not_feasible' | 'terminated';
+
+/**
+ * A request to move a link.
+ */
+export type StageChange = {
+    /**
+     * Stage the person saw. Stops two people from moving a link at once.
+     */
+    from: Stage;
+    /**
+     * The day it happened. Defaults to today.
+     */
+    happened_on?: string | null;
+    /**
+     * Why, or anything worth remembering.
+     */
+    note?: string | null;
+    /**
+     * Stage to move to.
+     */
+    to: Stage;
+};
+
+/**
+ * One step that a link took.
+ */
+export type StageEvent = {
+    /**
+     * Who entered it. Empty if their account is gone, and for customers.
+     */
+    actor_name?: string | null;
+    /**
+     * When it was entered.
+     */
+    created_at: string;
+    from_stage?: Stage | null;
+    /**
+     * The day it happened.
+     */
+    happened_on: string;
+    /**
+     * Why, or anything worth remembering. Never shown to customers.
+     */
+    note?: string | null;
+    /**
+     * Stage after.
+     */
+    to_stage: Stage;
+};
+
+/**
+ * A step that a link can take.
+ */
+export type StageMove = {
+    /**
+     * What the button says.
+     */
+    label: string;
+    /**
+     * Whether the person has to say why.
+     */
+    needs_note: boolean;
+    /**
+     * Stage it moves to.
+     */
+    to: Stage;
+};
+
+/**
  * A password to pass on to the user.
  */
 export type TemporaryPasswordResponse = {
@@ -539,9 +1937,28 @@ export type User = {
      */
     must_change_password: boolean;
     /**
+     * The projects a customer login can see, by name. Empty for staff, who are
+     * not limited to projects.
+     */
+    projects: Array<UserProject>;
+    /**
      * Their roles, by name.
      */
     roles: Array<RoleSummary>;
+};
+
+/**
+ * A project as shown on a customer's login.
+ */
+export type UserProject = {
+    /**
+     * Project id.
+     */
+    id: string;
+    /**
+     * Project name.
+     */
+    name: string;
 };
 
 /**
@@ -560,6 +1977,10 @@ export type UserRequest = {
      * Whether the person can log in.
      */
     is_active: boolean;
+    /**
+     * Projects a customer can see. Leave empty for staff.
+     */
+    project_ids?: Array<string>;
     /**
      * Roles to hold. All must belong to the same portal.
      */
@@ -680,6 +2101,219 @@ export type ResetPasswordResponses = {
 
 export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
 
+export type DeleteBillingProfileData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/billing-profiles/{id}';
+};
+
+export type DeleteBillingProfileErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteBillingProfileError = DeleteBillingProfileErrors[keyof DeleteBillingProfileErrors];
+
+export type DeleteBillingProfileResponses = {
+    204: void;
+};
+
+export type DeleteBillingProfileResponse = DeleteBillingProfileResponses[keyof DeleteBillingProfileResponses];
+
+export type UpdateBillingProfileData = {
+    body: BillingProfileInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/billing-profiles/{id}';
+};
+
+export type UpdateBillingProfileErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateBillingProfileError = UpdateBillingProfileErrors[keyof UpdateBillingProfileErrors];
+
+export type UpdateBillingProfileResponses = {
+    200: BillingProfile;
+};
+
+export type UpdateBillingProfileResponse = UpdateBillingProfileResponses[keyof UpdateBillingProfileResponses];
+
+export type ListContactsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: ContactOwnerKind;
+        /**
+         * Its id.
+         */
+        owner_id: string;
+    };
+    url: '/api/contacts';
+};
+
+export type ListContactsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListContactsError = ListContactsErrors[keyof ListContactsErrors];
+
+export type ListContactsResponses = {
+    200: Array<Contact>;
+};
+
+export type ListContactsResponse = ListContactsResponses[keyof ListContactsResponses];
+
+export type CreateContactData = {
+    body: NewContactRequest;
+    path?: never;
+    query?: never;
+    url: '/api/contacts';
+};
+
+export type CreateContactErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateContactError = CreateContactErrors[keyof CreateContactErrors];
+
+export type CreateContactResponses = {
+    201: Contact;
+};
+
+export type CreateContactResponse = CreateContactResponses[keyof CreateContactResponses];
+
+export type DeleteContactData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/contacts/{id}';
+};
+
+export type DeleteContactErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteContactError = DeleteContactErrors[keyof DeleteContactErrors];
+
+export type DeleteContactResponses = {
+    204: void;
+};
+
+export type DeleteContactResponse = DeleteContactResponses[keyof DeleteContactResponses];
+
+export type UpdateContactData = {
+    body: ContactInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/contacts/{id}';
+};
+
+export type UpdateContactErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateContactError = UpdateContactErrors[keyof UpdateContactErrors];
+
+export type UpdateContactResponses = {
+    200: Contact;
+};
+
+export type UpdateContactResponse = UpdateContactResponses[keyof UpdateContactResponses];
+
+export type ListCountriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/countries';
+};
+
+export type ListCountriesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListCountriesError = ListCountriesErrors[keyof ListCountriesErrors];
+
+export type ListCountriesResponses = {
+    200: Array<Country>;
+};
+
+export type ListCountriesResponse = ListCountriesResponses[keyof ListCountriesResponses];
+
+export type DeleteCredentialData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/credentials/{id}';
+};
+
+export type DeleteCredentialErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteCredentialError = DeleteCredentialErrors[keyof DeleteCredentialErrors];
+
+export type DeleteCredentialResponses = {
+    204: void;
+};
+
+export type DeleteCredentialResponse = DeleteCredentialResponses[keyof DeleteCredentialResponses];
+
+export type UpdateCredentialData = {
+    body: CredentialInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/credentials/{id}';
+};
+
+export type UpdateCredentialErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateCredentialError = UpdateCredentialErrors[keyof UpdateCredentialErrors];
+
+export type UpdateCredentialResponses = {
+    200: Credential;
+};
+
+export type UpdateCredentialResponse = UpdateCredentialResponses[keyof UpdateCredentialResponses];
+
+export type RevealPasswordData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/credentials/{id}/reveal';
+};
+
+export type RevealPasswordErrors = {
+    '4XX': ErrorBody;
+};
+
+export type RevealPasswordError = RevealPasswordErrors[keyof RevealPasswordErrors];
+
+export type RevealPasswordResponses = {
+    200: RevealedPasswordResponse;
+};
+
+export type RevealPasswordResponse = RevealPasswordResponses[keyof RevealPasswordResponses];
+
 export type ListDevicesData = {
     body?: never;
     path?: never;
@@ -733,6 +2367,67 @@ export type RevokeDeviceResponses = {
 
 export type RevokeDeviceResponse = RevokeDeviceResponses[keyof RevokeDeviceResponses];
 
+export type DeleteEquipmentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/equipment/{id}';
+};
+
+export type DeleteEquipmentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteEquipmentError = DeleteEquipmentErrors[keyof DeleteEquipmentErrors];
+
+export type DeleteEquipmentResponses = {
+    204: void;
+};
+
+export type DeleteEquipmentResponse = DeleteEquipmentResponses[keyof DeleteEquipmentResponses];
+
+export type UpdateEquipmentData = {
+    body: EquipmentInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/equipment/{id}';
+};
+
+export type UpdateEquipmentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateEquipmentError = UpdateEquipmentErrors[keyof UpdateEquipmentErrors];
+
+export type UpdateEquipmentResponses = {
+    200: Equipment;
+};
+
+export type UpdateEquipmentResponse = UpdateEquipmentResponses[keyof UpdateEquipmentResponses];
+
+export type ListFieldsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/fields';
+};
+
+export type ListFieldsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListFieldsError = ListFieldsErrors[keyof ListFieldsErrors];
+
+export type ListFieldsResponses = {
+    200: Array<RecordFieldsResponse>;
+};
+
+export type ListFieldsResponse = ListFieldsResponses[keyof ListFieldsResponses];
+
 export type HealthData = {
     body?: never;
     path?: never;
@@ -745,6 +2440,580 @@ export type HealthResponses = {
 };
 
 export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type ListHistoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        entity_type: EntityType;
+        /**
+         * Its id.
+         */
+        entity_id: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/history';
+};
+
+export type ListHistoryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListHistoryError = ListHistoryErrors[keyof ListHistoryErrors];
+
+export type ListHistoryResponses = {
+    200: PageHistoryEntry;
+};
+
+export type ListHistoryResponse = ListHistoryResponses[keyof ListHistoryResponses];
+
+export type ListIspsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/isps';
+};
+
+export type ListIspsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListIspsError = ListIspsErrors[keyof ListIspsErrors];
+
+export type ListIspsResponses = {
+    200: Array<Isp>;
+};
+
+export type ListIspsResponse = ListIspsResponses[keyof ListIspsResponses];
+
+export type CreateIspData = {
+    body: IspInput;
+    path?: never;
+    query?: never;
+    url: '/api/isps';
+};
+
+export type CreateIspErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateIspError = CreateIspErrors[keyof CreateIspErrors];
+
+export type CreateIspResponses = {
+    201: Isp;
+};
+
+export type CreateIspResponse = CreateIspResponses[keyof CreateIspResponses];
+
+export type DeleteIspData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isps/{id}';
+};
+
+export type DeleteIspErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteIspError = DeleteIspErrors[keyof DeleteIspErrors];
+
+export type DeleteIspResponses = {
+    204: void;
+};
+
+export type DeleteIspResponse = DeleteIspResponses[keyof DeleteIspResponses];
+
+export type GetIspData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isps/{id}';
+};
+
+export type GetIspErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetIspError = GetIspErrors[keyof GetIspErrors];
+
+export type GetIspResponses = {
+    200: Isp;
+};
+
+export type GetIspResponse = GetIspResponses[keyof GetIspResponses];
+
+export type UpdateIspData = {
+    body: IspInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isps/{id}';
+};
+
+export type UpdateIspErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateIspError = UpdateIspErrors[keyof UpdateIspErrors];
+
+export type UpdateIspResponses = {
+    200: Isp;
+};
+
+export type UpdateIspResponse = UpdateIspResponses[keyof UpdateIspResponses];
+
+export type ListLinksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a code, circuit, static IP address, location, project or ISP.
+         */
+        search?: string;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Only links at this location.
+         */
+        location_id?: string;
+        /**
+         * Only links of this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only links at this stage.
+         */
+        stage?: Stage;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/links';
+};
+
+export type ListLinksErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListLinksError = ListLinksErrors[keyof ListLinksErrors];
+
+export type ListLinksResponses = {
+    200: PageLink;
+};
+
+export type ListLinksResponse = ListLinksResponses[keyof ListLinksResponses];
+
+export type CreateLinkData = {
+    body: NewLink;
+    path?: never;
+    query?: never;
+    url: '/api/links';
+};
+
+export type CreateLinkErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateLinkError = CreateLinkErrors[keyof CreateLinkErrors];
+
+export type CreateLinkResponses = {
+    201: Link;
+};
+
+export type CreateLinkResponse = CreateLinkResponses[keyof CreateLinkResponses];
+
+export type DeleteLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}';
+};
+
+export type DeleteLinkErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteLinkError = DeleteLinkErrors[keyof DeleteLinkErrors];
+
+export type DeleteLinkResponses = {
+    204: void;
+};
+
+export type DeleteLinkResponse = DeleteLinkResponses[keyof DeleteLinkResponses];
+
+export type GetLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}';
+};
+
+export type GetLinkErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetLinkError = GetLinkErrors[keyof GetLinkErrors];
+
+export type GetLinkResponses = {
+    200: Link;
+};
+
+export type GetLinkResponse = GetLinkResponses[keyof GetLinkResponses];
+
+export type UpdateLinkData = {
+    body: LinkInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}';
+};
+
+export type UpdateLinkErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateLinkError = UpdateLinkErrors[keyof UpdateLinkErrors];
+
+export type UpdateLinkResponses = {
+    200: Link;
+};
+
+export type UpdateLinkResponse = UpdateLinkResponses[keyof UpdateLinkResponses];
+
+export type ListCredentialsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/credentials';
+};
+
+export type ListCredentialsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListCredentialsError = ListCredentialsErrors[keyof ListCredentialsErrors];
+
+export type ListCredentialsResponses = {
+    200: Array<Credential>;
+};
+
+export type ListCredentialsResponse = ListCredentialsResponses[keyof ListCredentialsResponses];
+
+export type CreateCredentialData = {
+    body: CredentialInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/credentials';
+};
+
+export type CreateCredentialErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateCredentialError = CreateCredentialErrors[keyof CreateCredentialErrors];
+
+export type CreateCredentialResponses = {
+    201: Credential;
+};
+
+export type CreateCredentialResponse = CreateCredentialResponses[keyof CreateCredentialResponses];
+
+export type ListEquipmentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/equipment';
+};
+
+export type ListEquipmentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListEquipmentError = ListEquipmentErrors[keyof ListEquipmentErrors];
+
+export type ListEquipmentResponses = {
+    200: Array<Equipment>;
+};
+
+export type ListEquipmentResponse = ListEquipmentResponses[keyof ListEquipmentResponses];
+
+export type CreateEquipmentData = {
+    body: EquipmentInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/equipment';
+};
+
+export type CreateEquipmentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateEquipmentError = CreateEquipmentErrors[keyof CreateEquipmentErrors];
+
+export type CreateEquipmentResponses = {
+    201: Equipment;
+};
+
+export type CreateEquipmentResponse = CreateEquipmentResponses[keyof CreateEquipmentResponses];
+
+export type ListLinkStagesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/stages';
+};
+
+export type ListLinkStagesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListLinkStagesError = ListLinkStagesErrors[keyof ListLinkStagesErrors];
+
+export type ListLinkStagesResponses = {
+    200: LinkStagesResponse;
+};
+
+export type ListLinkStagesResponse = ListLinkStagesResponses[keyof ListLinkStagesResponses];
+
+export type MoveLinkData = {
+    body: StageChange;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/links/{id}/stages';
+};
+
+export type MoveLinkErrors = {
+    '4XX': ErrorBody;
+};
+
+export type MoveLinkError = MoveLinkErrors[keyof MoveLinkErrors];
+
+export type MoveLinkResponses = {
+    200: Link;
+};
+
+export type MoveLinkResponse = MoveLinkResponses[keyof MoveLinkResponses];
+
+export type ListOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/list-options';
+};
+
+export type ListOptionsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListOptionsError = ListOptionsErrors[keyof ListOptionsErrors];
+
+export type ListOptionsResponses = {
+    200: Array<ListOption>;
+};
+
+export type ListOptionsResponse = ListOptionsResponses[keyof ListOptionsResponses];
+
+export type CreateListOptionData = {
+    body: NewListOptionRequest;
+    path?: never;
+    query?: never;
+    url: '/api/list-options';
+};
+
+export type CreateListOptionErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateListOptionError = CreateListOptionErrors[keyof CreateListOptionErrors];
+
+export type CreateListOptionResponses = {
+    201: ListOption;
+};
+
+export type CreateListOptionResponse = CreateListOptionResponses[keyof CreateListOptionResponses];
+
+export type UpdateListOptionData = {
+    body: ListOptionInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/list-options/{id}';
+};
+
+export type UpdateListOptionErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateListOptionError = UpdateListOptionErrors[keyof UpdateListOptionErrors];
+
+export type UpdateListOptionResponses = {
+    200: ListOption;
+};
+
+export type UpdateListOptionResponse = UpdateListOptionResponses[keyof UpdateListOptionResponses];
+
+export type ListLocationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a name, code, city, address or project name.
+         */
+        search?: string;
+        /**
+         * Only locations of this project.
+         */
+        project_id?: string;
+        /**
+         * Only locations with this status.
+         */
+        status?: LocationStatus;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/locations';
+};
+
+export type ListLocationsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListLocationsError = ListLocationsErrors[keyof ListLocationsErrors];
+
+export type ListLocationsResponses = {
+    200: PageLocation;
+};
+
+export type ListLocationsResponse = ListLocationsResponses[keyof ListLocationsResponses];
+
+export type CreateLocationData = {
+    body: NewLocation;
+    path?: never;
+    query?: never;
+    url: '/api/locations';
+};
+
+export type CreateLocationErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateLocationError = CreateLocationErrors[keyof CreateLocationErrors];
+
+export type CreateLocationResponses = {
+    201: Location;
+};
+
+export type CreateLocationResponse = CreateLocationResponses[keyof CreateLocationResponses];
+
+export type DeleteLocationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/locations/{id}';
+};
+
+export type DeleteLocationErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteLocationError = DeleteLocationErrors[keyof DeleteLocationErrors];
+
+export type DeleteLocationResponses = {
+    204: void;
+};
+
+export type DeleteLocationResponse = DeleteLocationResponses[keyof DeleteLocationResponses];
+
+export type GetLocationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/locations/{id}';
+};
+
+export type GetLocationErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetLocationError = GetLocationErrors[keyof GetLocationErrors];
+
+export type GetLocationResponses = {
+    200: Location;
+};
+
+export type GetLocationResponse = GetLocationResponses[keyof GetLocationResponses];
+
+export type UpdateLocationData = {
+    body: LocationInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/locations/{id}';
+};
+
+export type UpdateLocationErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateLocationError = UpdateLocationErrors[keyof UpdateLocationErrors];
+
+export type UpdateLocationResponses = {
+    200: Location;
+};
+
+export type UpdateLocationResponse = UpdateLocationResponses[keyof UpdateLocationResponses];
 
 export type ListModulesData = {
     body?: never;
@@ -764,6 +3033,166 @@ export type ListModulesResponses = {
 };
 
 export type ListModulesResponse = ListModulesResponses[keyof ListModulesResponses];
+
+export type ListProjectsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a name or code.
+         */
+        search?: string;
+        /**
+         * Only projects with this status.
+         */
+        status?: ProjectStatus;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/projects';
+};
+
+export type ListProjectsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListProjectsError = ListProjectsErrors[keyof ListProjectsErrors];
+
+export type ListProjectsResponses = {
+    200: PageProject;
+};
+
+export type ListProjectsResponse = ListProjectsResponses[keyof ListProjectsResponses];
+
+export type CreateProjectData = {
+    body: ProjectInput;
+    path?: never;
+    query?: never;
+    url: '/api/projects';
+};
+
+export type CreateProjectErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateProjectError = CreateProjectErrors[keyof CreateProjectErrors];
+
+export type CreateProjectResponses = {
+    201: Project;
+};
+
+export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectResponses];
+
+export type DeleteProjectData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}';
+};
+
+export type DeleteProjectErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteProjectError = DeleteProjectErrors[keyof DeleteProjectErrors];
+
+export type DeleteProjectResponses = {
+    204: void;
+};
+
+export type DeleteProjectResponse = DeleteProjectResponses[keyof DeleteProjectResponses];
+
+export type GetProjectData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}';
+};
+
+export type GetProjectErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetProjectError = GetProjectErrors[keyof GetProjectErrors];
+
+export type GetProjectResponses = {
+    200: Project;
+};
+
+export type GetProjectResponse = GetProjectResponses[keyof GetProjectResponses];
+
+export type UpdateProjectData = {
+    body: ProjectInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}';
+};
+
+export type UpdateProjectErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateProjectError = UpdateProjectErrors[keyof UpdateProjectErrors];
+
+export type UpdateProjectResponses = {
+    200: Project;
+};
+
+export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectResponses];
+
+export type ListBillingProfilesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}/billing-profiles';
+};
+
+export type ListBillingProfilesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListBillingProfilesError = ListBillingProfilesErrors[keyof ListBillingProfilesErrors];
+
+export type ListBillingProfilesResponses = {
+    200: Array<BillingProfile>;
+};
+
+export type ListBillingProfilesResponse = ListBillingProfilesResponses[keyof ListBillingProfilesResponses];
+
+export type CreateBillingProfileData = {
+    body: BillingProfileInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/projects/{id}/billing-profiles';
+};
+
+export type CreateBillingProfileErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateBillingProfileError = CreateBillingProfileErrors[keyof CreateBillingProfileErrors];
+
+export type CreateBillingProfileResponses = {
+    201: BillingProfile;
+};
+
+export type CreateBillingProfileResponse = CreateBillingProfileResponses[keyof CreateBillingProfileResponses];
 
 export type ListRoleSetsData = {
     body?: never;

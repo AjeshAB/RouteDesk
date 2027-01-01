@@ -1,4 +1,4 @@
-//! NOC wall: down and weak links across all organisations.
+//! NOC wall: down and weak links across all projects.
 
 use super::{Action, Audience, Module, ModuleGroup};
 use crate::access::Permission;
@@ -10,7 +10,7 @@ pub const VIEW: Permission = Permission::define("noc_wall.view");
 pub(super) const MODULE: Module = Module {
     key: "noc_wall",
     label: "NOC wall",
-    description: "Down and weak links across all organisations",
+    description: "Down and weak links across all projects",
     group: ModuleGroup::Network,
     actions: &[Action {
         permission: VIEW,
