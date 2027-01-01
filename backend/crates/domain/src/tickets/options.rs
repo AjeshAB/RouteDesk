@@ -161,6 +161,8 @@ pub(super) mod tests {
                     connection_type_id: None,
                     link_down_type_id: None,
                     link_down_minutes: 5,
+                    payment_type_id: None,
+                    payment_days: 7,
                     warn_percent: 80,
                     stage_teams: Vec::new(),
                 },

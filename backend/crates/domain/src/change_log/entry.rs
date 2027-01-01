@@ -44,6 +44,8 @@ pub enum EntityType {
     Field,
     /// A rule about who is told what.
     AlertRule,
+    /// A report that goes out by email.
+    EmailReport,
     /// A time without alerts.
     AlertPause,
     /// What a customer pays for a project, location or link. Has the id of that
@@ -83,6 +85,7 @@ impl EntityType {
             Self::ListOption => "list_option",
             Self::Field => "field",
             Self::AlertRule => "alert_rule",
+            Self::EmailReport => "email_report",
             Self::AlertPause => "alert_pause",
             Self::Price => "price",
             Self::Cost => "cost",

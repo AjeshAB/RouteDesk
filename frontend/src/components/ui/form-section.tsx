@@ -7,7 +7,7 @@ interface FormSectionProps {
   children: ReactNode;
 }
 
-/** A part of the alert form under its own heading. */
+/** A part of a long form under its own heading. */
 export function FormSection({ title, error, children }: FormSectionProps) {
   return (
     <section className="border-line flex flex-col gap-4 border-t pt-4">

@@ -7,7 +7,7 @@ use common::config::{MailSecurity, SmtpSettings};
 use lettre::{
     Address, AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor,
     message::{
-        Mailbox,
+        Mailbox, MultiPart,
         header::{ContentType, HeaderName, HeaderValue},
     },
     transport::smtp::{
@@ -69,16 +69,17 @@ impl SmtpMailer {
             .from(self.from.clone())
             .to(Mailbox::new(None, to))
             .subject(email.subject)
-            .message_id(Some(format!("<{}@{}>", email.id, self.from.email.domain())))
-            .header(ContentType::TEXT_PLAIN);
+            .message_id(Some(format!("<{}@{}>", email.id, self.from.email.domain())));
         if let Some(last) = email.earlier.last() {
             builder = builder
                 .in_reply_to(last.clone())
                 .references(email.earlier.join(" "));
         }
-        let mut message = builder
-            .body(email.body)
-            .map_err(|_| refused("The message could not be written."))?;
+        let written = match email.html {
+            Some(html) => builder.multipart(MultiPart::alternative_plain_html(email.body, html)),
+            None => builder.header(ContentType::TEXT_PLAIN).body(email.body),
+        };
+        let mut message = written.map_err(|_| refused("The message could not be written."))?;
         if email.is_automatic {
             message.headers_mut().insert_raw(HeaderValue::new(
                 HeaderName::new_from_ascii_str("Auto-Submitted"),
@@ -125,16 +126,41 @@ impl Mailer for SmtpMailer {
 mod tests {
     use super::*;
 
-    #[tokio::test]
-    async fn writes_what_other_mail_programs_need() {
-        let mailer = SmtpMailer::new(SmtpSettings {
+    fn mailer() -> SmtpMailer {
+        SmtpMailer::new(SmtpSettings {
             host: "localhost".to_owned(),
             port: 2525,
             security: MailSecurity::None,
             login: None,
             from: "Acme Support <Support@acme.example>".to_owned(),
         })
-        .unwrap();
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn sends_a_layout_next_to_the_plain_text() {
+        let mut email = Email::automatic(
+            "ravi@example.com".to_owned(),
+            "Report".to_owned(),
+            "Just text".to_owned(),
+        );
+        email.html = Some("<p>With a layout</p>".to_owned());
+        let text = String::from_utf8(mailer().write(email).unwrap().formatted()).unwrap();
+        for part in [
+            "multipart/alternative",
+            "text/plain",
+            "Just text",
+            "text/html",
+            "<p>With a layout</p>",
+            "Auto-Submitted: auto-generated",
+        ] {
+            assert!(text.contains(part), "{part} is missing in\n{text}");
+        }
+    }
+
+    #[tokio::test]
+    async fn writes_what_other_mail_programs_need() {
+        let mailer = mailer();
         let mut email = Email::automatic(
             "ravi@example.com".to_owned(),
             "[TKT-1001] Café\r\nBcc: someone@example.com".to_owned(),

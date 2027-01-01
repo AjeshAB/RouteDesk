@@ -118,7 +118,6 @@ export function TicketPage({ id }: { id: string }) {
           <AssigneesPanel ticket={ticket} />
           <EmailAddressesPanel ticket={ticket} canEdit={canEdit} />
           <TagsPanel ticket={ticket} canEdit={canEdit} />
-          <TicketFacts ticket={ticket} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {ticket.follows_link && ticket.link_id && canSeeLinks && (
@@ -131,6 +130,7 @@ export function TicketPage({ id }: { id: string }) {
               </p>
             </Panel>
           )}
+          <TicketFacts ticket={ticket} />
           <SectionTabs
             label="Parts of this ticket"
             sections={[

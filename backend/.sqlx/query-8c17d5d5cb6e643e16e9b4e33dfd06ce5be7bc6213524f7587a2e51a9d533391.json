@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO email_report_emails (id, run_id, address)\n         SELECT gen_random_uuid(), $1, unnest($2::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8c17d5d5cb6e643e16e9b4e33dfd06ce5be7bc6213524f7587a2e51a9d533391"
+}

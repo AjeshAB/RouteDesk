@@ -49,6 +49,13 @@ pub struct TicketSettingsInput {
     /// Minutes that a link is down before it gets a ticket.
     #[serde(default)]
     pub link_down_minutes: i32,
+    /// The type of the ticket for an ISP payment that falls due. Empty for no
+    /// ticket.
+    #[serde(default)]
+    pub payment_type_id: Option<Uuid>,
+    /// How many days before it is due that ticket is raised.
+    #[serde(default)]
+    pub payment_days: i32,
     /// Share of a time target after which a ticket counts as due soon, in percent.
     pub warn_percent: i32,
     /// Who takes over at which stage of a link. At the others, the ticket stays
@@ -119,6 +126,18 @@ impl TicketSettingsInput {
                 "link_down_minutes",
                 (0..=1440).contains(&input.link_down_minutes),
                 "Enter a number of minutes up to 1440.",
+            )
+            .check(
+                "payment_type_id",
+                input
+                    .payment_type_id
+                    .is_none_or(|id| types.iter().any(|item| item.id == id)),
+                "Choose one of the options.",
+            )
+            .check(
+                "payment_days",
+                (0..=60).contains(&input.payment_days),
+                "Enter a number of days up to 60.",
             )
             .check(
                 "warn_percent",

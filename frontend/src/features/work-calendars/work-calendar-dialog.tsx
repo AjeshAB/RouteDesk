@@ -12,7 +12,7 @@ import { useFormState } from "@/lib/use-form-state";
 import { HolidaysField } from "./holidays-field";
 import { HoursField } from "./hours-field";
 import { useSaveWorkCalendar } from "./use-save-work-calendar";
-import { WEEKDAYS } from "./weekdays";
+import { WEEKDAYS } from "@/lib/format/weekdays";
 
 /** Monday to Saturday, as most offices in India work. */
 const USUAL_HOURS = WEEKDAYS.slice(0, 6).map(({ weekday }) => ({

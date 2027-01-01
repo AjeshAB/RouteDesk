@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_reports\n         SET name = $2, kind = $3, is_on = $4, team_id = $5, settings = $6 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ae16a6b62efa46bd2ee264e59667f603ef03f09bae33a1cf92b50a9a2b71586"
+}

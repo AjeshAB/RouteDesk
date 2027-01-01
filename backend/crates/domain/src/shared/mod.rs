@@ -17,5 +17,5 @@ pub use page::{Page, PageRequest};
 pub use placeholders::{explain_placeholder, fill_in, unknown_placeholder};
 pub use record_owner::{RecordOwner, RecordOwnerKind};
 pub(crate) use stored_enum::stored_enum;
-pub use tidy::{tidy, tidy_required};
+pub use tidy::{tidy, tidy_list, tidy_required};
 pub use validator::{FieldErrors, Validator};

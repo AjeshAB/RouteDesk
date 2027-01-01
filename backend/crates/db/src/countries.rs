@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use chrono::{NaiveDate, NaiveDateTime};
 use domain::places::{Country, Region};
 use sqlx::PgConnection;
 
@@ -39,6 +39,16 @@ pub async fn tax_number_fits(
 pub async fn today(conn: &mut PgConnection, country: &Country) -> sqlx::Result<NaiveDate> {
     sqlx::query_scalar!(
         r#"SELECT (now() AT TIME ZONE $1::text)::date AS "today!""#,
+        country.time_zone
+    )
+    .fetch_one(conn)
+    .await
+}
+
+/// What the clock shows in a country right now.
+pub async fn local_time(conn: &mut PgConnection, country: &Country) -> sqlx::Result<NaiveDateTime> {
+    sqlx::query_scalar!(
+        r#"SELECT (now() AT TIME ZONE $1::text) AS "now!""#,
         country.time_zone
     )
     .fetch_one(conn)

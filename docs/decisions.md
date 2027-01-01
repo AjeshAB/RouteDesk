@@ -145,3 +145,9 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Self-hosting builds the images on the server.** Ready-made images would be quicker to install, but have to be published and kept safe. They can follow with the first numbered release.
 
 **A migration can tell a new installation by its empty list of users.** All migrations run before the first user is made. What ships with RouteDesk can therefore be improved for new installations without changing what people already use.
+
+**Email reports are separate from alerts.** Alerts about dozens of late invoices would be dozens of emails. A report puts them in one list, and an alert stays for what somebody must know at once. Both can be used side by side.
+
+**Reports ship switched off.** They hold names and amounts, so somebody should look at the preview and the readers before the first one goes out.
+
+**An ISP payment ticket that is closed by hand does not come back.** Somebody decided that there is nothing to do. The payment stays on the list of what is due, and a rejected payment does raise a new ticket.

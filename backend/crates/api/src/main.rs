@@ -41,6 +41,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     tokio::spawn(api::run_billing_timer(state.ctx.clone()));
     tokio::spawn(api::run_alert_timer(state.ctx.clone()));
+    tokio::spawn(api::run_email_report_timer(state.ctx.clone()));
     tokio::spawn(api::run_ticket_timer(state.ctx.clone()));
     tokio::spawn(api::run_file_timer(state.ctx.clone()));
     tokio::spawn(api::run_mail_timer(state.ctx.clone()));

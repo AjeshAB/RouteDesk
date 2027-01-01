@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH period AS (\n               SELECT $2::date::timestamp AT TIME ZONE $4::text AS starts_at,\n                      ($3::date + 1)::timestamp AT TIME ZONE $4::text AS ends_at\n           ), assigned AS (\n               SELECT ticket_assignees.user_id,\n                      count(*) FILTER (WHERE tickets.resolved_at >= starts_at\n                                         AND tickets.resolved_at < ends_at) AS closed,\n                      count(*) FILTER (WHERE tickets.resolved_at IS NULL) AS not_done,\n                      count(*) FILTER (WHERE tickets.resolved_at IS NULL\n                                         AND tickets.time_state = 'late') AS late\n               FROM tickets\n               JOIN ticket_assignees ON ticket_assignees.ticket_id = tickets.id\n               CROSS JOIN period\n               WHERE tickets.merged_into_id IS NULL\n                 AND ($1::uuid IS NULL OR tickets.team_id = $1)\n               GROUP BY ticket_assignees.user_id\n           ), written AS (\n               SELECT ticket_entries.author_id AS user_id, count(*) AS entries\n               FROM ticket_entries\n               JOIN tickets ON tickets.id = ticket_entries.ticket_id\n               CROSS JOIN period\n               WHERE ticket_entries.created_at >= starts_at\n                 AND ticket_entries.created_at < ends_at\n                 AND NOT ticket_entries.is_from_customer AND ticket_entries.rule_name IS NULL\n                 AND ($1::uuid IS NULL OR tickets.team_id = $1)\n               GROUP BY ticket_entries.author_id\n           )\n           SELECT users.full_name AS name, coalesce(assigned.closed, 0) AS \"closed!\",\n                  coalesce(written.entries, 0) AS \"entries!\",\n                  coalesce(assigned.not_done, 0) AS \"not_done!\",\n                  coalesce(assigned.late, 0) AS \"late!\"\n           FROM users\n           LEFT JOIN assigned ON assigned.user_id = users.id\n           LEFT JOIN written ON written.user_id = users.id\n           WHERE assigned.closed + assigned.not_done > 0 OR written.entries > 0\n              OR users.is_active AND EXISTS (\n                  SELECT 1 FROM team_members WHERE user_id = users.id\n                    AND ($1::uuid IS NULL OR team_id = $1))\n           ORDER BY lower(users.full_name), users.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "closed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "entries!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "not_done!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "late!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "f4cece51cebdd508939702c0f9458c55a96042f9f4b79defc622b025b8df5ca6"
+}

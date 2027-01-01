@@ -1726,6 +1726,230 @@
         }
       }
     },
+    "/api/email-reports": {
+      "get": {
+        "tags": [
+          "email_reports"
+        ],
+        "summary": "Lists the reports that go out by email.",
+        "operationId": "list_email_reports",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailReportListResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "email_reports"
+        ],
+        "summary": "Adds a report that goes out by email.",
+        "operationId": "create_email_report",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailReport"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/email-reports/preview": {
+      "post": {
+        "tags": [
+          "email_reports"
+        ],
+        "summary": "Shows a report, also one that is not saved yet, without sending it.",
+        "operationId": "preview_email_report",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPreviewResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/email-reports/send-to-me": {
+      "post": {
+        "tags": [
+          "email_reports"
+        ],
+        "summary": "Emails a report, also one that is not saved yet, to the person who asks for it.",
+        "operationId": "send_report_to_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestEmailSent"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/email-reports/{id}": {
+      "put": {
+        "tags": [
+          "email_reports"
+        ],
+        "summary": "Changes a report that goes out by email.",
+        "operationId": "update_email_report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailReport"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "email_reports"
+        ],
+        "summary": "Removes a report that goes out by email.",
+        "operationId": "delete_email_report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/equipment/{id}": {
       "put": {
         "tags": [
@@ -12873,6 +13097,131 @@
           }
         }
       },
+      "EmailReport": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EmailReportInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Its id."
+              },
+              "last_run": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LastReportRun",
+                    "description": "The last email. Empty if there was none yet."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "team_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the team."
+              }
+            }
+          }
+        ],
+        "description": "A stored report."
+      },
+      "EmailReportInput": {
+        "type": "object",
+        "description": "Everything that can be set about a report.",
+        "required": [
+          "name",
+          "kind",
+          "is_on",
+          "schedule",
+          "skips_empty"
+        ],
+        "properties": {
+          "days_ahead": {
+            "type": "integer",
+            "format": "int32",
+            "description": "For payments: how many days ahead it looks. 0 lists only what is late or due\ntoday.",
+            "minimum": 0
+          },
+          "is_on": {
+            "type": "boolean",
+            "description": "Whether it goes out."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReportKind",
+            "description": "What is in it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name, which is also in the email."
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/ReportRecipients",
+            "description": "Who gets it."
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ReportSchedule",
+            "description": "When it goes out."
+          },
+          "skips_empty": {
+            "type": "boolean",
+            "description": "Whether no email goes out if there is nothing to report."
+          },
+          "team_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only tickets of this team. Empty for all teams."
+          }
+        }
+      },
+      "EmailReportListResponse": {
+        "type": "object",
+        "description": "Every report, and what a new one can be about.",
+        "required": [
+          "reports",
+          "kinds",
+          "has_mail_server",
+          "time_zone"
+        ],
+        "properties": {
+          "has_mail_server": {
+            "type": "boolean",
+            "description": "Whether emails really go out. Otherwise they are only written to the log."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportKindInfo"
+            },
+            "description": "What there is to choose from."
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledReportResponse"
+            },
+            "description": "The reports by name."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "Where our company is, whose time counts."
+          }
+        }
+      },
       "EntityType": {
         "type": "string",
         "description": "Kind of record that changed.",
@@ -12893,6 +13242,7 @@
           "list_option",
           "field",
           "alert_rule",
+          "email_report",
           "alert_pause",
           "price",
           "cost",
@@ -14842,6 +15192,45 @@
           "reason": {
             "type": "string",
             "description": "Why, such as \"Paid before we used RouteDesk\"."
+          }
+        }
+      },
+      "LastReportRun": {
+        "type": "object",
+        "description": "What became of the last email of a report.",
+        "required": [
+          "at",
+          "sent",
+          "waiting",
+          "failed"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was written."
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "For how many it was given up."
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the mail server said about one that did not go out."
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "To how many addresses it went."
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many still wait."
           }
         }
       },
@@ -19921,6 +20310,15 @@
           }
         }
       },
+      "ReportFrequency": {
+        "type": "string",
+        "description": "How often a report goes out.",
+        "enum": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
       "ReportGroup": {
         "allOf": [
           {
@@ -19964,6 +20362,105 @@
           "month"
         ]
       },
+      "ReportKind": {
+        "type": "string",
+        "description": "What a report lists.",
+        "enum": [
+          "team_tickets",
+          "ticket_activity",
+          "unpaid_invoices",
+          "isp_payments_due",
+          "missing_isp_bills"
+        ]
+      },
+      "ReportKindInfo": {
+        "type": "object",
+        "description": "What people read about a kind of report.",
+        "required": [
+          "kind",
+          "label",
+          "description",
+          "has_team",
+          "has_days_ahead",
+          "is_allowed"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What is in it."
+          },
+          "has_days_ahead": {
+            "type": "boolean",
+            "description": "Whether it can look some days ahead."
+          },
+          "has_team": {
+            "type": "boolean",
+            "description": "Whether it can be limited to one team."
+          },
+          "is_allowed": {
+            "type": "boolean",
+            "description": "Whether the person may set it up. Needs access to what is in it."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReportKind",
+            "description": "The kind."
+          },
+          "label": {
+            "type": "string",
+            "description": "Its name."
+          }
+        }
+      },
+      "ReportPreviewResponse": {
+        "type": "object",
+        "description": "The email as it would be now.",
+        "required": [
+          "subject",
+          "html"
+        ],
+        "properties": {
+          "html": {
+            "type": "string",
+            "description": "A whole HTML page. Show it apart from the rest of the site."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Its subject."
+          }
+        }
+      },
+      "ReportRecipients": {
+        "type": "object",
+        "description": "The people who get a report. Reports cover all customers, so they are for staff.\nOther addresses are for a mailbox of the company or its accountant.",
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Any other addresses.",
+            "default": []
+          },
+          "role_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Everyone with one of these staff roles.",
+            "default": []
+          },
+          "user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "These members of staff.",
+            "default": []
+          }
+        }
+      },
       "ReportResponse": {
         "type": "object",
         "description": "The sums of a report.",
@@ -19985,6 +20482,41 @@
               "$ref": "#/components/schemas/ReportSums"
             },
             "description": "Everything, for each currency."
+          }
+        }
+      },
+      "ReportSchedule": {
+        "type": "object",
+        "description": "The days and the time at which a report goes out, where our company is.",
+        "required": [
+          "frequency",
+          "weekdays",
+          "month_day",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "Time of the day."
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/ReportFrequency",
+            "description": "How often."
+          },
+          "month_day": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Day of the month for a monthly report. Up to 28, which every month has.",
+            "minimum": 0
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "Days of the week, from 1 for Monday to 7 for Sunday. One for a weekly report."
           }
         }
       },
@@ -20507,6 +21039,28 @@
             "description": "Unique name, which only staff see."
           }
         }
+      },
+      "ScheduledReportResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EmailReport",
+            "description": "The report."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The next time, where our company is. Empty if it is off."
+              }
+            }
+          }
+        ],
+        "description": "A report and when it goes out next."
       },
       "SearchGroup": {
         "type": "object",
@@ -22992,6 +23546,19 @@
             "type": "string",
             "format": "uuid",
             "description": "The status of a new ticket."
+          },
+          "payment_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many days before it is due that ticket is raised."
+          },
+          "payment_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The type of the ticket for an ISP payment that falls due. Empty for no\nticket."
           },
           "reopen_days": {
             "type": "integer",

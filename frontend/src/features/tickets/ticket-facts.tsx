@@ -9,12 +9,11 @@ import { formatDateTime } from "@/lib/format/date-time";
 import { ColourBadge } from "./colour-badge";
 import { TicketIcon } from "./ticket-icon";
 
-/** What a ticket is about and who raised it, for the side of its page. */
+/** What a ticket is about and who raised it, for the top of its page. */
 export function TicketFacts({ ticket }: { ticket: Ticket }) {
   return (
     <Panel title="About">
       <FactList
-        isNarrow
         facts={[
           {
             label: "Type",

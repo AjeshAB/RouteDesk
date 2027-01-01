@@ -1528,9 +1528,85 @@ export type EmailContact = {
 };
 
 /**
+ * A stored report.
+ */
+export type EmailReport = EmailReportInput & {
+    /**
+     * Its id.
+     */
+    id: string;
+    last_run?: LastReportRun | null;
+    /**
+     * Name of the team.
+     */
+    team_name?: string | null;
+};
+
+/**
+ * Everything that can be set about a report.
+ */
+export type EmailReportInput = {
+    /**
+     * For payments: how many days ahead it looks. 0 lists only what is late or due
+     * today.
+     */
+    days_ahead?: number;
+    /**
+     * Whether it goes out.
+     */
+    is_on: boolean;
+    /**
+     * What is in it.
+     */
+    kind: ReportKind;
+    /**
+     * Unique name, which is also in the email.
+     */
+    name: string;
+    /**
+     * Who gets it.
+     */
+    recipients?: ReportRecipients;
+    /**
+     * When it goes out.
+     */
+    schedule: ReportSchedule;
+    /**
+     * Whether no email goes out if there is nothing to report.
+     */
+    skips_empty: boolean;
+    /**
+     * Only tickets of this team. Empty for all teams.
+     */
+    team_id?: string | null;
+};
+
+/**
+ * Every report, and what a new one can be about.
+ */
+export type EmailReportListResponse = {
+    /**
+     * Whether emails really go out. Otherwise they are only written to the log.
+     */
+    has_mail_server: boolean;
+    /**
+     * What there is to choose from.
+     */
+    kinds: Array<ReportKindInfo>;
+    /**
+     * The reports by name.
+     */
+    reports: Array<ScheduledReportResponse>;
+    /**
+     * Where our company is, whose time counts.
+     */
+    time_zone: string;
+};
+
+/**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'noc_wall_filter' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'isp_payment' | 'expense' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'noc_wall_filter' | 'list_option' | 'field' | 'alert_rule' | 'email_report' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'isp_payment' | 'expense' | 'seller' | 'tax_category';
 
 /**
  * Counts the emails that carry a reply to people.
@@ -2752,6 +2828,32 @@ export type IspWaiverInput = {
      * Why, such as "Paid before we used RouteDesk".
      */
     reason: string;
+};
+
+/**
+ * What became of the last email of a report.
+ */
+export type LastReportRun = {
+    /**
+     * When it was written.
+     */
+    at: string;
+    /**
+     * For how many it was given up.
+     */
+    failed: number;
+    /**
+     * What the mail server said about one that did not go out.
+     */
+    problem?: string | null;
+    /**
+     * To how many addresses it went.
+     */
+    sent: number;
+    /**
+     * How many still wait.
+     */
+    waiting: number;
 };
 
 /**
@@ -5873,6 +5975,11 @@ export type ReportEntry = {
 };
 
 /**
+ * How often a report goes out.
+ */
+export type ReportFrequency = 'daily' | 'weekly' | 'monthly';
+
+/**
  * The sums of one project, location, ISP or month.
  */
 export type ReportGroup = ReportSums & {
@@ -5897,6 +6004,74 @@ export type ReportGroup = ReportSums & {
 export type ReportGrouping = 'project' | 'location' | 'isp' | 'month';
 
 /**
+ * What a report lists.
+ */
+export type ReportKind = 'team_tickets' | 'ticket_activity' | 'unpaid_invoices' | 'isp_payments_due' | 'missing_isp_bills';
+
+/**
+ * What people read about a kind of report.
+ */
+export type ReportKindInfo = {
+    /**
+     * What is in it.
+     */
+    description: string;
+    /**
+     * Whether it can look some days ahead.
+     */
+    has_days_ahead: boolean;
+    /**
+     * Whether it can be limited to one team.
+     */
+    has_team: boolean;
+    /**
+     * Whether the person may set it up. Needs access to what is in it.
+     */
+    is_allowed: boolean;
+    /**
+     * The kind.
+     */
+    kind: ReportKind;
+    /**
+     * Its name.
+     */
+    label: string;
+};
+
+/**
+ * The email as it would be now.
+ */
+export type ReportPreviewResponse = {
+    /**
+     * A whole HTML page. Show it apart from the rest of the site.
+     */
+    html: string;
+    /**
+     * Its subject.
+     */
+    subject: string;
+};
+
+/**
+ * The people who get a report. Reports cover all customers, so they are for staff.
+ * Other addresses are for a mailbox of the company or its accountant.
+ */
+export type ReportRecipients = {
+    /**
+     * Any other addresses.
+     */
+    emails?: Array<string>;
+    /**
+     * Everyone with one of these staff roles.
+     */
+    role_ids?: Array<string>;
+    /**
+     * These members of staff.
+     */
+    user_ids?: Array<string>;
+};
+
+/**
  * The sums of a report.
  */
 export type ReportResponse = {
@@ -5908,6 +6083,28 @@ export type ReportResponse = {
      * Everything, for each currency.
      */
     totals: Array<ReportSums>;
+};
+
+/**
+ * The days and the time at which a report goes out, where our company is.
+ */
+export type ReportSchedule = {
+    /**
+     * Time of the day.
+     */
+    at: string;
+    /**
+     * How often.
+     */
+    frequency: ReportFrequency;
+    /**
+     * Day of the month for a monthly report. Up to 28, which every month has.
+     */
+    month_day: number;
+    /**
+     * Days of the week, from 1 for Monday to 7 for Sunday. One for a weekly report.
+     */
+    weekdays: Array<number>;
 };
 
 /**
@@ -6181,6 +6378,16 @@ export type SavedReplyInput = {
      * Unique name, which only staff see.
      */
     name: string;
+};
+
+/**
+ * A report and when it goes out next.
+ */
+export type ScheduledReportResponse = EmailReport & {
+    /**
+     * The next time, where our company is. Empty if it is off.
+     */
+    next_at?: string | null;
 };
 
 /**
@@ -7675,6 +7882,15 @@ export type TicketSettingsInput = {
      * The status of a new ticket.
      */
     new_status_id: string;
+    /**
+     * How many days before it is due that ticket is raised.
+     */
+    payment_days?: number;
+    /**
+     * The type of the ticket for an ISP payment that falls due. Empty for no
+     * ticket.
+     */
+    payment_type_id?: string | null;
     /**
      * Days during which a reply of the customer opens a closed ticket again.
      */
@@ -9363,6 +9579,124 @@ export type RevokeDeviceResponses = {
 };
 
 export type RevokeDeviceResponse = RevokeDeviceResponses[keyof RevokeDeviceResponses];
+
+export type ListEmailReportsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/email-reports';
+};
+
+export type ListEmailReportsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListEmailReportsError = ListEmailReportsErrors[keyof ListEmailReportsErrors];
+
+export type ListEmailReportsResponses = {
+    200: EmailReportListResponse;
+};
+
+export type ListEmailReportsResponse = ListEmailReportsResponses[keyof ListEmailReportsResponses];
+
+export type CreateEmailReportData = {
+    body: EmailReportInput;
+    path?: never;
+    query?: never;
+    url: '/api/email-reports';
+};
+
+export type CreateEmailReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateEmailReportError = CreateEmailReportErrors[keyof CreateEmailReportErrors];
+
+export type CreateEmailReportResponses = {
+    201: EmailReport;
+};
+
+export type CreateEmailReportResponse = CreateEmailReportResponses[keyof CreateEmailReportResponses];
+
+export type PreviewEmailReportData = {
+    body: EmailReportInput;
+    path?: never;
+    query?: never;
+    url: '/api/email-reports/preview';
+};
+
+export type PreviewEmailReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type PreviewEmailReportError = PreviewEmailReportErrors[keyof PreviewEmailReportErrors];
+
+export type PreviewEmailReportResponses = {
+    200: ReportPreviewResponse;
+};
+
+export type PreviewEmailReportResponse = PreviewEmailReportResponses[keyof PreviewEmailReportResponses];
+
+export type SendReportToMeData = {
+    body: EmailReportInput;
+    path?: never;
+    query?: never;
+    url: '/api/email-reports/send-to-me';
+};
+
+export type SendReportToMeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SendReportToMeError = SendReportToMeErrors[keyof SendReportToMeErrors];
+
+export type SendReportToMeResponses = {
+    200: TestEmailSent;
+};
+
+export type SendReportToMeResponse = SendReportToMeResponses[keyof SendReportToMeResponses];
+
+export type DeleteEmailReportData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/email-reports/{id}';
+};
+
+export type DeleteEmailReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteEmailReportError = DeleteEmailReportErrors[keyof DeleteEmailReportErrors];
+
+export type DeleteEmailReportResponses = {
+    204: void;
+};
+
+export type DeleteEmailReportResponse = DeleteEmailReportResponses[keyof DeleteEmailReportResponses];
+
+export type UpdateEmailReportData = {
+    body: EmailReportInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/email-reports/{id}';
+};
+
+export type UpdateEmailReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateEmailReportError = UpdateEmailReportErrors[keyof UpdateEmailReportErrors];
+
+export type UpdateEmailReportResponses = {
+    200: EmailReport;
+};
+
+export type UpdateEmailReportResponse = UpdateEmailReportResponses[keyof UpdateEmailReportResponses];
 
 export type DeleteEquipmentData = {
     body?: never;
