@@ -14,6 +14,8 @@
     "api:generate": "cargo run -q --manifest-path ../backend/Cargo.toml -p api --bin export_openapi > openapi.json && openapi-ts"
   },
   "dependencies": {
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/react": "0.5.4",
     "@fontsource-variable/figtree": "^6.0.1",
     "@tanstack/react-query": "^5.109.0",
     "lucide-react": "^1.98.0",

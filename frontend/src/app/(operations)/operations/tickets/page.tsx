@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { RequirePermission } from "@/features/access/require-permission";
-import { TicketList } from "@/features/tickets/ticket-list";
+import { TicketWorkspace } from "@/features/ticket-views/ticket-workspace";
 import { requirePortal } from "@/lib/auth/current-user.server";
 import { can } from "@/lib/auth/permissions";
 
@@ -32,7 +32,7 @@ export default async function TicketsPage() {
           </>
         }
       />
-      <TicketList />
+      <TicketWorkspace />
     </RequirePermission>
   );
 }

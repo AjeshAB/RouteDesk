@@ -71,8 +71,14 @@ pub struct Ticket {
     pub isp_name: Option<String>,
     /// Who works on it.
     pub assignees: Vec<TicketPerson>,
+    /// Free labels.
+    pub tags: Vec<String>,
     /// Optional details.
     pub details: Details,
+    /// The ticket that goes on in place of this one, if it was merged.
+    pub merged_into_id: Option<Uuid>,
+    /// Code of that ticket.
+    pub merged_into_code: Option<String>,
     /// Who raised it. Empty if their account is gone.
     pub created_by_name: Option<String>,
     /// When it was raised.
@@ -83,23 +89,21 @@ pub struct Ticket {
     pub resolved_at: Option<DateTime<Utc>>,
 }
 
-/// Limits a list of tickets. Empty fields do not limit anything.
-#[derive(Debug, Clone, Default)]
-pub struct TicketFilter {
-    /// Part of a code, subject, project, location, link code or circuit.
-    pub search: Option<String>,
-    /// Only tickets that are done, or only those that are not.
-    pub is_resolved: Option<bool>,
-    /// Only tickets with this status.
-    pub status_id: Option<Uuid>,
-    /// Only tickets of this type.
-    pub type_id: Option<Uuid>,
-    /// Only tickets with this priority.
-    pub priority_id: Option<Uuid>,
-    /// Only tickets of this team.
-    pub team_id: Option<Uuid>,
-    /// Only tickets that this person works on.
-    pub assignee_id: Option<Uuid>,
+impl Ticket {
+    /// What a person would enter to keep the ticket as it is.
+    pub fn to_input(&self) -> TicketInput {
+        TicketInput {
+            subject: self.subject.clone(),
+            description: self.description.clone(),
+            type_id: self.type_id,
+            priority_id: self.priority_id,
+            team_id: self.team_id,
+            project_id: self.project_id,
+            location_id: self.location_id,
+            link_id: self.link_id,
+            details: self.details.clone(),
+        }
+    }
 }
 
 /// What a person enters for a ticket. Its status and people have requests of

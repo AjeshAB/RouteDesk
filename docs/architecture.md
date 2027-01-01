@@ -90,6 +90,11 @@ flowchart LR
 - A **status** can insist on a note or on details, such as the cause before a ticket is closed.
 - **The timeline** joins two sources when it is read: `ticket_entries`, which people write, and the change log, which every service writes anyway. Only the author can correct an entry, and the change log keeps the old text.
 - **Who can assign:** leads within their own team, Admins everywhere. Everyone else with `tickets.edit` can take a free ticket or step back from one. A ticket that moves to another team leaves behind the people who are not in it.
+- **One query for everything.** List, board, groups and the Excel download all take a `TicketQuery`: search text, conditions and order. `domain/src/tickets/field.rs` lists the fields, including the company's own, and `query.rs` checks a query against them. To filter by something new, add it there and in `db/src/ticket_search.rs`, which is the only place that puts SQL together while the program runs. Values are always bound, never written into the text.
+- **Groups** are tickets by the value of one field, with a total and the first few of each. The board and the grouped list both use them. A ticket for two people is in both their groups.
+- **Views** are saved settings of the list or board. A view belongs to its maker until it is shared, which needs `tickets.share_views`. The open view and its unsaved changes are in the address, so "back" and links to colleagues work.
+- **Changes to several tickets** go through the same services as a change to one, one ticket at a time. What could not be changed comes back with the reason.
+- **A merged ticket** is closed and points to the one that goes on. Its notes and files move there.
 - Changing the status names the status that the person saw. If a colleague was faster, the request is refused instead of undoing their change.
 - For now only staff can use tickets. Every service checks this with `actor.require_staff()`.
 

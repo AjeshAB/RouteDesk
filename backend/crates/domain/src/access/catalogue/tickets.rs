@@ -11,7 +11,8 @@ pub const CREATE: Permission = Permission::define("tickets.create");
 pub const EDIT: Permission = Permission::define("tickets.edit");
 /// Assign tickets to team members.
 pub const ASSIGN: Permission = Permission::define("tickets.assign");
-
+/// Share saved views with all staff.
+pub const SHARE_VIEWS: Permission = Permission::define("tickets.share_views");
 /// Remove a ticket.
 pub const DELETE: Permission = Permission::define("tickets.delete");
 /// Change statuses, types, priorities and other settings of the helpdesk.
@@ -46,6 +47,12 @@ pub(super) const MODULE: Module = Module {
             permission: ASSIGN,
             label: "Assign",
             description: "As a Lead, decide who in the team works on a ticket",
+            audience: Audience::Operations,
+        },
+        Action {
+            permission: SHARE_VIEWS,
+            label: "Share views",
+            description: "Save ticket views that all staff see, and change them",
             audience: Audience::Operations,
         },
         Action {

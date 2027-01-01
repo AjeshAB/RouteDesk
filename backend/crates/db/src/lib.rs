@@ -49,9 +49,11 @@ pub mod ticket_assignees;
 pub mod ticket_entries;
 pub mod ticket_entry_types;
 pub mod ticket_priorities;
+pub mod ticket_search;
 pub mod ticket_settings;
 pub mod ticket_statuses;
 pub mod ticket_types;
+pub mod ticket_views;
 pub mod tickets;
 pub mod users;
 

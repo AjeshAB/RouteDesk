@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tickets\n         SET status_id = $2, details = $3, updated_at = now(),\n             resolved_at = CASE ticket_statuses.status_group\n                 WHEN 'resolved' THEN coalesce(tickets.resolved_at, now())\n             END,\n             merged_into_id = CASE ticket_statuses.status_group\n                 WHEN 'resolved' THEN tickets.merged_into_id\n             END\n         FROM ticket_statuses\n         WHERE tickets.id = $1 AND ticket_statuses.id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f6bb35d6c86ff6ca55f8084487c3a0d78082821b88ec1bece21288834adcd760"
+}

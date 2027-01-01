@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{TestClient, id_of};
+use super::{TestApp, TestClient, id_of};
 
 /// Finds a status, type, priority or other list entry of tickets by its name.
 pub async fn ticket_option(client: &mut TestClient, list: &str, name: &str) -> Value {
@@ -38,4 +38,29 @@ pub async fn status_change(client: &mut TestClient, from: &str, to: &str) -> Val
         "from_status_id": ticket_option(client, "statuses", from).await["id"],
         "to_status_id": ticket_option(client, "statuses", to).await["id"],
     })
+}
+
+/// Puts a person in a team. Teams have tests of their own.
+pub async fn join(app: &TestApp, team_id: &Value, email: &str, position: &str) -> Uuid {
+    sqlx::query_scalar(
+        "INSERT INTO team_members (team_id, user_id, position)
+         SELECT $1, id, $3 FROM users WHERE email = $2 RETURNING user_id",
+    )
+    .bind(team_id.as_str().unwrap().parse::<Uuid>().unwrap())
+    .bind(email)
+    .bind(position)
+    .fetch_one(&app.pool)
+    .await
+    .unwrap()
+}
+
+/// One condition of a ticket filter.
+pub fn condition(field: &str, operator: &str, values: &[&str]) -> Value {
+    json!({ "field": field, "operator": operator, "values": values })
+}
+
+/// Searches tickets and expects an answer.
+pub async fn search(client: &mut TestClient, query: Value) -> Value {
+    let body = json!({ "query": query, "utc_offset_minutes": 330 });
+    client.post("/api/tickets/search", body).await.expect(200)
 }

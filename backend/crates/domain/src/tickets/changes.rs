@@ -19,6 +19,8 @@ struct LoggedTicket<'a> {
     location: Option<&'a str>,
     link: Option<&'a str>,
     assigned_to: Vec<&'a str>,
+    tags: &'a [String],
+    merged_into: Option<&'a str>,
     details: &'a Details,
 }
 
@@ -39,6 +41,8 @@ impl<'a> From<&'a Ticket> for LoggedTicket<'a> {
                 .iter()
                 .map(|person| person.full_name.as_str())
                 .collect(),
+            tags: &ticket.tags,
+            merged_into: ticket.merged_into_code.as_deref(),
             details: &ticket.details,
         }
     }

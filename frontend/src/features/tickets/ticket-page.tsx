@@ -1,19 +1,24 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import { ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { TextLink } from "@/components/ui/text-link";
 import { useCan } from "@/features/auth/current-user-provider";
 import { DetailsView } from "@/features/fields/details-view";
 import { FilesPanel } from "@/features/files/files-panel";
 
 import { AssigneesPanel } from "./assignees-panel";
+import { MergeDialog } from "./merge-dialog";
 import { StatusPanel } from "./status-panel";
+import { TagsPanel } from "./tags-panel";
 import { TicketFacts } from "./ticket-facts";
 import { TimelinePanel } from "./timeline-panel";
 import { useDeleteTicket } from "./use-delete-ticket";
@@ -27,6 +32,7 @@ export function TicketPage({ id }: { id: string }) {
   const options = useTicketOptions();
   const removal = useDeleteTicket(id);
   const canEdit = useCan("tickets.edit");
+  const [isMerging, setIsMerging] = useState(false);
   const canDelete = useCan("tickets.delete");
   const problem = error ?? options.error;
 
@@ -52,6 +58,9 @@ export function TicketPage({ id }: { id: string }) {
                 ticket instead.
               </DeleteButton>
             )}
+            {canEdit && !ticket.merged_into_id && (
+              <Button onClick={() => setIsMerging(true)}>Merge</Button>
+            )}
             {canEdit && (
               <ButtonLink
                 look="primary"
@@ -63,6 +72,18 @@ export function TicketPage({ id }: { id: string }) {
           </>
         }
       />
+      {ticket.merged_into_id && (
+        <Alert tone="warn">
+          This ticket was merged into{" "}
+          <TextLink href={`/operations/tickets/${ticket.merged_into_id}`}>
+            {ticket.merged_into_code}
+          </TextLink>
+          . Its notes and files are there.
+        </Alert>
+      )}
+      {isMerging && (
+        <MergeDialog ticket={ticket} onClose={() => setIsMerging(false)} />
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-4 lg:order-2">
           <StatusPanel
@@ -71,6 +92,7 @@ export function TicketPage({ id }: { id: string }) {
             canEdit={canEdit}
           />
           <AssigneesPanel ticket={ticket} />
+          <TagsPanel ticket={ticket} canEdit={canEdit} />
           <TicketFacts ticket={ticket} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
