@@ -10,7 +10,7 @@ use domain::{
 use uuid::Uuid;
 
 use super::shared::load_options;
-use crate::{AppContext, ServiceResult, shared::record_change};
+use crate::{AppContext, ServiceResult, shared::record_change, tickets::refresh_all_clocks};
 
 /// Changes the settings. Tickets that exist keep their code.
 pub async fn update_ticket_settings(
@@ -64,6 +64,18 @@ pub async fn update_ticket_settings(
             &type_name(old.connection_type_id),
             &type_name(new.connection_type_id),
         );
+    changes = changes
+        .compare(
+            "link_down_type",
+            &type_name(old.link_down_type_id),
+            &type_name(new.link_down_type_id),
+        )
+        .compare(
+            "link_down_minutes",
+            &old.link_down_minutes,
+            &new.link_down_minutes,
+        )
+        .compare("warn_percent", &old.warn_percent, &new.warn_percent);
     for stage in Stage::ALL {
         changes = changes.compare(
             &format!("team_at_{}", stage.as_str()),
@@ -79,6 +91,9 @@ pub async fn update_ticket_settings(
         changes,
     )
     .await?;
+    if old.warn_percent != new.warn_percent {
+        refresh_all_clocks(&mut tx).await?;
+    }
     tx.commit().await?;
     Ok(after)
 }

@@ -1,7 +1,7 @@
 //! Helpers for the team services.
 
 use domain::{
-    access::{Actor, Portal},
+    access::{Actor, Portal, catalogue::teams},
     shared::DomainError,
     teams::{Team, TeamInput},
 };
@@ -43,6 +43,16 @@ pub(super) async fn require_roles_fit(
         require_can_manage(actor, &[role])?;
     }
     Ok(())
+}
+
+/// Checks that the actor may say whether somebody is away: everyone for
+/// themselves, and whoever manages the people of teams for others.
+pub(super) fn require_absence_access(actor: &Actor, user_id: Uuid) -> Result<(), DomainError> {
+    actor.require_staff()?;
+    if actor.user_id == user_id {
+        return Ok(());
+    }
+    actor.require(teams::MANAGE_MEMBERS)
 }
 
 /// Explains a failed write when the team's name is in use.

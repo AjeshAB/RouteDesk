@@ -102,6 +102,16 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 
 **When a ticket changes to another customer, its replies and files become internal.** They were meant for the first customer.
 
+**Time targets store dates, not only durations.** "Late" has to be a filter and an order for thousands of tickets. Counting working hours for each row on every look would be slow, and the same sum would be needed in SQL and in Rust.
+
+**Rules cannot start each other.** Two rules that answer each other would go on for ever, and nobody could tell why a ticket changed. One event, one pass through the list, each step in the timeline with the name of its rule.
+
+**A reply from a rule does not count as the first reply.** The target is about a person who has looked at the problem. An automatic "thank you" would make every target look met.
+
+**Silence is counted in plain hours.** "Nobody wrote for a day" is easier to understand than nine working hours, and a rule can add a condition if nights should not count.
+
+**An outage gets one ticket.** While a ticket for the link is open, a new outage is written in it. A ticket that was closed while the link was still down does not come back until the next outage.
+
 **Timeline entries start as internal.** A note that goes to the customer by mistake does more harm than a reply that has to be sent again.
 
 **The search reads the records themselves, without an index of its own.** A second copy would have to follow every change, and would be one more place that must know who may see what. With 24,000 links and 120,000 ticket messages, a search takes about half a second, and up to one and a half for a long number. If that becomes too slow, PostgreSQL's `pg_trgm` index comes before a separate search server.
@@ -117,3 +127,5 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Open core: MIT, and a folder for paid features.** Anyone can use, change and host the core. A separate folder makes it plain which licence applies to a file. Contributors keep their copyright and sign nothing, because MIT already allows the core to be used together with paid code.
 
 **Self-hosting builds the images on the server.** Ready-made images would be quicker to install, but have to be published and kept safe. They can follow with the first numbered release.
+
+**A migration can tell a new installation by its empty list of users.** All migrations run before the first user is made. What ships with RouteDesk can therefore be improved for new installations without changing what people already use.

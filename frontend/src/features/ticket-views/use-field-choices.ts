@@ -4,6 +4,7 @@ import type { SelectOption } from "@/components/ui/select-field";
 import { STAGES } from "@/features/links/link-stage";
 import { useTeams } from "@/features/teams/use-teams";
 import { STATUS_GROUPS } from "@/features/ticket-settings/status-groups";
+import { TIME_STATES } from "@/features/tickets/time-states";
 import { useTicketOptions } from "@/features/tickets/use-ticket-options";
 import { useTicketPeople } from "@/features/tickets/use-ticket-people";
 import { useTicketTags } from "@/features/tickets/use-ticket-tags";
@@ -54,7 +55,13 @@ export function useFieldChoices(): (
           value,
           label,
         }));
+      case "time_state":
+        return Object.entries(TIME_STATES).map(([value, { label }]) => ({
+          value,
+          label,
+        }));
       case "assignees":
+      case "followers":
         return (people ?? []).map(({ id, full_name }) => ({
           value: id,
           label: full_name,

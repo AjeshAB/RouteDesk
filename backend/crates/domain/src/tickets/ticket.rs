@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::{StatusGroup, TicketColour, TicketIcon};
+use super::{StatusGroup, TicketColour, TicketIcon, TicketTimes};
 use crate::links::Stage;
 use crate::{
     fields::{Details, RecordFields},
@@ -68,8 +68,12 @@ pub struct Ticket {
     pub link_id: Option<Uuid>,
     /// Code of that link.
     pub link_code: Option<String>,
+    /// Circuit number of that link.
+    pub link_circuit: Option<String>,
     /// Provider of that link.
     pub isp_name: Option<String>,
+    /// Whether its location has another link that works. Empty without a location.
+    pub other_link_works: Option<bool>,
     /// Where that link stands.
     pub link_stage: Option<Stage>,
     /// Whether the stages of that link decide the team and the end of the ticket.
@@ -80,6 +84,8 @@ pub struct Ticket {
     pub awaits_reply: bool,
     /// Who works on it.
     pub assignees: Vec<TicketPerson>,
+    /// Who follows it without working on it.
+    pub followers: Vec<TicketPerson>,
     /// Free labels.
     pub tags: Vec<String>,
     /// Optional details.
@@ -96,6 +102,8 @@ pub struct Ticket {
     pub updated_at: DateTime<Utc>,
     /// When it was done. Empty while it is not.
     pub resolved_at: Option<DateTime<Utc>>,
+    /// When things have to be done.
+    pub times: TicketTimes,
 }
 
 impl Ticket {

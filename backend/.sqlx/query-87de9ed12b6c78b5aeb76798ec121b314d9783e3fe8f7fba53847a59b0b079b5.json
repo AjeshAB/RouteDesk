@@ -1,0 +1,224 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT tickets.id, tickets.code, tickets.subject, tickets.project_id,\n                  tickets.location_id, tickets.link_id, projects.name AS \"project?\",\n                  locations.name AS \"location?\", links.code AS \"link?\", isps.name AS \"isp?\",\n                  place.time_zone AS \"time_zone!\",\n                  (extract(epoch FROM (now() AT TIME ZONE place.time_zone)\n                      - (now() AT TIME ZONE 'UTC')) / 60)::integer AS \"utc_offset_minutes!\",\n                  CASE WHEN tickets.awaits_reply THEN coalesce(\n                      (SELECT max(created_at) FROM ticket_entries\n                       WHERE ticket_id = tickets.id AND is_from_customer),\n                      tickets.created_at) END AS waits_since,\n                  clock_started_at IS NOT NULL AS \"is_running!\",\n                  first_replied_at, first_reply_warn_at, first_reply_due_at,\n                  resolution_warn_at, resolution_due_at\n           FROM tickets\n           LEFT JOIN projects ON projects.id = tickets.project_id\n           LEFT JOIN locations ON locations.id = tickets.location_id\n           LEFT JOIN links ON links.id = tickets.link_id\n           LEFT JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN countries ON countries.code = locations.country_code\n           -- Without a location, the time at the office has to do.\n           CROSS JOIN LATERAL (SELECT coalesce(countries.time_zone,\n               (SELECT time_zone FROM work_calendars ORDER BY created_at, name LIMIT 1),\n               'UTC') AS time_zone) AS place\n           WHERE tickets.id = $1\n              OR $1::uuid IS NULL AND tickets.resolved_at IS NULL\n                 AND (tickets.awaits_reply OR tickets.time_state IN ('soon', 'late'))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "link_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "link_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "project?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "location?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "link?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "isp?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "time_zone!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "utc_offset_minutes!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "waits_since",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "is_running!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "first_replied_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "first_replied_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "first_reply_warn_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "first_reply_warn_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "first_reply_due_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "first_reply_due_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "resolution_warn_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolution_warn_at"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "resolution_due_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolution_due_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "87de9ed12b6c78b5aeb76798ec121b314d9783e3fe8f7fba53847a59b0b079b5"
+}

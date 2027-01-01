@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE team_members SET last_given_at = clock_timestamp()\n         WHERE team_id = $1 AND user_id = (\n             SELECT members.user_id\n             FROM team_members AS members\n             JOIN teams ON teams.id = members.team_id\n             JOIN users ON users.id = members.user_id AND users.is_active\n             WHERE members.team_id = $1 AND teams.is_active AND teams.sharing <> 'by_hand'\n               AND (teams.shares_with_leads OR members.position = 'employee')\n               AND NOT (teams.skips_away AND EXISTS (\n                   SELECT 1 FROM staff_absences\n                   WHERE staff_absences.user_id = members.user_id\n                     AND (back_at IS NULL OR back_at > now())))\n               AND EXISTS (\n                   SELECT 1 FROM user_access_roles\n                   JOIN roles ON roles.id = user_access_roles.role_id\n                   WHERE user_access_roles.user_id = members.user_id\n                     AND roles.portal = 'operations'\n                     AND (roles.is_protected OR EXISTS (\n                          SELECT 1 FROM role_permissions\n                          WHERE role_id = roles.id AND permission = 'tickets.view')))\n             ORDER BY CASE teams.sharing WHEN 'fewest_open' THEN (\n                          SELECT count(*) FROM ticket_assignees\n                          JOIN tickets ON tickets.id = ticket_assignees.ticket_id\n                          WHERE ticket_assignees.user_id = members.user_id\n                            AND tickets.resolved_at IS NULL) END,\n                      members.last_given_at NULLS FIRST, lower(users.full_name), users.id\n             LIMIT 1)\n         RETURNING user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "team_members",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1c4e0ed419d88a528e6c55660b1e40c2ec6430d65a1a28b340941145ecc59683"
+}

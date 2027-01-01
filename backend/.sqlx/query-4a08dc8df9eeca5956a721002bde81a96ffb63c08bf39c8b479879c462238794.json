@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE alerts SET closed_at = now()\n         WHERE closed_at IS NULL AND event = ANY ($1) AND first_sent_at IS NOT NULL\n           AND (opened_at < now() - interval '7 days'\n                OR NOT EXISTS (SELECT 1 FROM alert_users\n                               WHERE alert_id = alerts.id AND read_at IS NULL))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4a08dc8df9eeca5956a721002bde81a96ffb63c08bf39c8b479879c462238794"
+}

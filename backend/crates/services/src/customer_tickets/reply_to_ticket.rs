@@ -4,6 +4,7 @@ use chrono::Utc;
 use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
+    ticket_rules::RuleTrigger,
     tickets::{CustomerReplyInput, CustomerTicket, StatusGroup, TicketEntryInput},
 };
 use uuid::Uuid;
@@ -11,8 +12,9 @@ use uuid::Uuid;
 use super::shared::load_customer_ticket;
 use crate::{
     AppContext, ServiceResult,
+    shared::Author,
     ticket_settings::load_options,
-    tickets::{record_ticket_change, type_of},
+    tickets::{settle_ticket, type_of},
 };
 
 /// Adds a message of the customer. For some days after a ticket was closed, this
@@ -48,10 +50,11 @@ pub async fn reply_to_ticket(
         let status_id = options.reopening_status(type_of(&options, before.type_id)?);
         db::tickets::set_status(&mut tx, id, status_id, &before.details).await?;
     }
-    db::ticket_entries::insert(&mut tx, Uuid::now_v7(), id, actor.user_id, true, &entry).await?;
+    let author = Author::from(actor).of_entry();
+    db::ticket_entries::insert(&mut tx, Uuid::now_v7(), id, author, &entry).await?;
     db::tickets::set_awaits_reply(&mut tx, id, true).await?;
-    let after = db::tickets::find(&mut tx, id).await?;
-    record_ticket_change(&mut tx, actor, Some(&before), after.as_ref()).await?;
+    let trigger = RuleTrigger::CustomerReplied;
+    settle_ticket(&mut tx, actor, trigger, Some(&before), id).await?;
     let ticket = load_customer_ticket(&mut tx, actor, id).await?;
     tx.commit().await?;
     Ok(ticket)

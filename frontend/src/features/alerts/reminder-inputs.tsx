@@ -2,12 +2,13 @@
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { TextField } from "@/components/ui/text-field";
-import type { AlertEscalation } from "@/lib/api/generated";
+import type { AlertEscalation, AlertEventInfo } from "@/lib/api/generated";
 import { toNumber } from "@/lib/format/to-number";
 
 import { RecipientInputs } from "./recipient-inputs";
 
 interface ReminderInputsProps {
+  event: AlertEventInfo;
   repeatMinutes: number | null;
   escalation: AlertEscalation | null;
   errors?: Record<string, string>;
@@ -17,6 +18,7 @@ interface ReminderInputsProps {
 
 /** What happens while nobody takes care of an alert. */
 export function ReminderInputs({
+  event,
   repeatMinutes,
   escalation,
   errors = {},
@@ -61,7 +63,8 @@ export function ReminderInputs({
           />
           <RecipientInputs
             value={escalation.recipients}
-            isAboutInvoice={false}
+            event={event}
+            isEscalation
             emailsError={errors.escalation_emails}
             onChange={(recipients) =>
               onEscalationChange({ ...escalation, recipients })

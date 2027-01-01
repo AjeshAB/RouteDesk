@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { RequirePermission } from "@/features/access/require-permission";
+import { MyAbsence } from "@/features/teams/my-absence";
 import { TicketWorkspace } from "@/features/ticket-views/ticket-workspace";
 import { requirePortal } from "@/lib/auth/current-user.server";
 import { can } from "@/lib/auth/permissions";
@@ -19,6 +20,7 @@ export default async function TicketsPage() {
         description="Requests and problems, and who works on them."
         actions={
           <>
+            <MyAbsence />
             {can(user, "tickets.configure") && (
               <ButtonLink href="/operations/settings/tickets">
                 Ticket settings

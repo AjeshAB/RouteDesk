@@ -41,6 +41,7 @@ pub async fn reset_user_password(
         &mut tx,
         ChangeEntry {
             actor_id: Some(actor.user_id),
+            rule_name: None,
             entity_type: EntityType::User,
             entity_id: id,
             action: ChangeAction::PasswordChanged,

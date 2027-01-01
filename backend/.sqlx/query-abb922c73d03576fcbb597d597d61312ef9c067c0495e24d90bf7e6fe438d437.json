@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name FROM ticket_rules\n         WHERE settings -> 'actions' @>\n               jsonb_build_array(jsonb_build_object('saved_reply_id', $1::uuid))\n         ORDER BY position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_rules",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "abb922c73d03576fcbb597d597d61312ef9c067c0495e24d90bf7e6fe438d437"
+}

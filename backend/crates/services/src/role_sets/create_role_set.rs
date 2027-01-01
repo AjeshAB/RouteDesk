@@ -32,6 +32,7 @@ pub async fn create_role_set(
         &mut tx,
         ChangeEntry {
             actor_id: Some(actor.user_id),
+            rule_name: None,
             entity_type: EntityType::RoleSet,
             entity_id: id,
             action: ChangeAction::Created,

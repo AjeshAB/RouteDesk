@@ -14,14 +14,16 @@ pub struct Alert {
     pub id: Uuid,
     /// What happened.
     pub event: AlertEvent,
-    /// The project it is about.
-    pub project_id: Uuid,
+    /// The project it is about. Empty for a ticket about none.
+    pub project_id: Option<Uuid>,
     /// The location, unless it is about the whole project.
     pub location_id: Option<Uuid>,
     /// The link, unless it is about more than one.
     pub link_id: Option<Uuid>,
     /// The invoice, if it is about one.
     pub invoice_id: Option<Uuid>,
+    /// The ticket, if it is about one.
+    pub ticket_id: Option<Uuid>,
     /// Title.
     pub subject: String,
     /// Text.
@@ -49,6 +51,10 @@ pub struct OpenAlert {
     pub target: AlertTarget,
     /// The invoice, if it is about one.
     pub invoice_id: Option<Uuid>,
+    /// The ticket, if it is about one.
+    pub ticket_id: Option<Uuid>,
+    /// People who are told besides those whom the rule names.
+    pub user_ids: Vec<Uuid>,
     /// Title.
     pub subject: String,
     /// Text.

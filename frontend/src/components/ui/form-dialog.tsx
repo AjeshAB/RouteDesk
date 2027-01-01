@@ -14,6 +14,8 @@ interface FormDialogProps {
   /** Something is missing that the browser cannot check, so it cannot be sent. */
   isIncomplete?: boolean;
   error: unknown;
+  /** For forms with several inputs next to each other. */
+  isWide?: boolean;
   onSubmit: () => void;
   onClose: () => void;
   children: ReactNode;
@@ -26,12 +28,13 @@ export function FormDialog({
   isBusy,
   isIncomplete = false,
   error,
+  isWide,
   onSubmit,
   onClose,
   children,
 }: FormDialogProps) {
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={onClose} isWide={isWide}>
       <form
         onSubmit={(event) => {
           event.preventDefault();

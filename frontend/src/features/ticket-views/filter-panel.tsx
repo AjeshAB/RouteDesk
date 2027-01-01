@@ -16,18 +16,26 @@ import { operatorsFor, startCondition } from "./operators";
 interface FilterPanelProps {
   fields: TicketField[];
   value: Required<TicketCondition>[];
+  /** What it means that there is no filter. */
+  emptyMessage?: string;
+  /** Offers "me" and "my teams", which only mean something in a list. */
+  hasReader?: boolean;
   onChange: (conditions: Required<TicketCondition>[]) => void;
 }
 
 /** Puts filters together from any field. A ticket has to meet all of them. */
-export function FilterPanel({ fields, value, onChange }: FilterPanelProps) {
+export function FilterPanel({
+  fields,
+  value,
+  emptyMessage = "No filters. All tickets are shown.",
+  hasReader = true,
+  onChange,
+}: FilterPanelProps) {
   const replace = (index: number, condition: Required<TicketCondition>) =>
     onChange(value.map((item, at) => (at === index ? condition : item)));
   return (
     <div className="rounded-control bg-well flex flex-col gap-3 p-4">
-      {value.length === 0 && (
-        <p className="text-ink-muted">No filters. All tickets are shown.</p>
-      )}
+      {value.length === 0 && <p className="text-ink-muted">{emptyMessage}</p>}
       <ul className="flex flex-col gap-3">
         {value.map((condition, index) => {
           const field = fields.find(({ key }) => key === condition.field);
@@ -80,6 +88,7 @@ export function FilterPanel({ fields, value, onChange }: FilterPanelProps) {
                     <FilterValue
                       field={field}
                       condition={condition}
+                      hasReader={hasReader}
                       onChange={(values) =>
                         replace(index, { ...condition, values })
                       }

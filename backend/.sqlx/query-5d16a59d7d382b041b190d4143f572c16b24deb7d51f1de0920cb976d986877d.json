@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ticket_targets\n             (id, project_id, type_id, priority_id, calendar_id, first_reply_minutes,\n              resolution_minutes)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5d16a59d7d382b041b190d4143f572c16b24deb7d51f1de0920cb976d986877d"
+}

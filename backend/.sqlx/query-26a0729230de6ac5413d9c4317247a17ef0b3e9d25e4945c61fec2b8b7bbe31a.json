@@ -1,0 +1,146 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT targets.id, targets.project_id, projects.name AS \"project_name?\",\n                  targets.type_id, types.name AS \"type_name?\",\n                  targets.priority_id, priorities.name AS \"priority_name?\",\n                  targets.calendar_id, work_calendars.name AS calendar_name,\n                  first_reply_minutes, resolution_minutes\n           FROM ticket_targets AS targets\n           JOIN work_calendars ON work_calendars.id = targets.calendar_id\n           LEFT JOIN projects ON projects.id = targets.project_id\n           LEFT JOIN ticket_types AS types ON types.id = targets.type_id\n           LEFT JOIN ticket_priorities AS priorities ON priorities.id = targets.priority_id\n           ORDER BY lower(projects.name) NULLS FIRST, types.position NULLS FIRST,\n                    priorities.position NULLS LAST, targets.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "project_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "type_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "priority_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "priority_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "priority_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "calendar_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "calendar_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "calendar_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work_calendars",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "first_reply_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "first_reply_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "resolution_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ticket_targets",
+            "name": "resolution_minutes"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "26a0729230de6ac5413d9c4317247a17ef0b3e9d25e4945c61fec2b8b7bbe31a"
+}

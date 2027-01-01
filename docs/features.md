@@ -4,13 +4,16 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 
 - Login, logout, automatic session renewal, forgotten and changed passwords
 - Users, with one or more roles each
-- Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery Masters, Feasibility Challengers, Network Warriors and Sales Team exist from the start
+- Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery, Feasibility, Network and Sales exist from the start
 - Tickets for new connections, faults, payments and other requests, about a link, location or project, each with a team, people, files and a timeline of notes, calls, visits and changes
 - Ticket settings on screen: your own statuses, types, priorities and timeline entries, which status can follow which, and what must be filled in first
 - A ticket board with drag and drop, and a list with groups. Both have filters on any field, sorting and their own columns. Views are saved for oneself, shared with all staff or pinned to the menu
 - Changes to many tickets at once, tags, merging of repeated tickets and an Excel download
 - A ticket for each new connection, which follows the link from team to team until it is live, and the tickets on every link, location and project page
 - Customers raise tickets, answer, add files and see where they stand in their portal. Notes stay with staff
+- Time targets for the first reply and for the whole work, by priority, type or project, in working hours with holidays. Lists show the time left, and the team is told before and after a miss
+- Rules that change tickets by themselves, automatic sharing of new tickets within a team, saved replies, followers and mentions of colleagues
+- A ticket for every link that monitoring finds down, one for each outage
 - One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)

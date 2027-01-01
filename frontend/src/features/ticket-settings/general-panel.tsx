@@ -12,6 +12,7 @@ import { toNumber } from "@/lib/format/to-number";
 import { useFormState } from "@/lib/use-form-state";
 
 import { ConnectionFields } from "./connection-fields";
+import { LinkDownFields } from "./link-down-fields";
 import { useSaveTicketSettings } from "./use-save-ticket-settings";
 
 /** Ticket numbers, new and reopened tickets, and tickets that follow a link. */
@@ -66,6 +67,17 @@ export function GeneralPanel({ options }: { options: TicketOptions }) {
             value={values.reopen_days}
             onChange={(text) => setValue("reopen_days", toNumber(text) ?? 0)}
           />
+          <TextField
+            label="Due soon after (%)"
+            hint="Share of a time target after which the team is warned."
+            type="number"
+            min={10}
+            max={99}
+            required
+            error={error?.fields.warn_percent}
+            value={values.warn_percent}
+            onChange={(text) => setValue("warn_percent", toNumber(text) ?? 0)}
+          />
         </div>
         <h3 className="font-semibold">New connections</h3>
         <ConnectionFields
@@ -74,6 +86,14 @@ export function GeneralPanel({ options }: { options: TicketOptions }) {
           errors={error?.fields}
           onTypeChange={(id) => setValue("connection_type_id", id)}
           onTeamsChange={(teams) => setValue("stage_teams", teams)}
+        />
+        <h3 className="font-semibold">Links that are down</h3>
+        <LinkDownFields
+          types={options.types}
+          value={values}
+          errors={error?.fields}
+          onTypeChange={(id) => setValue("link_down_type_id", id)}
+          onMinutesChange={(minutes) => setValue("link_down_minutes", minutes)}
         />
         <ErrorAlert error={error} />
         {save.isSuccess && <Alert tone="good">Saved.</Alert>}

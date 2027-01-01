@@ -41,7 +41,7 @@ async fn a_ticket_takes_its_place_from_the_link(pool: PgPool) {
     assert_eq!(ticket["code"], "TKT-1001");
     assert_eq!(ticket["subject"], "No signal");
     assert_eq!(ticket["status_name"], "Open");
-    assert_eq!(ticket["team_name"], "Network Warriors");
+    assert_eq!(ticket["team_name"], "Network");
     assert_eq!(ticket["location_name"], "Kochi");
     assert_eq!(ticket["project_name"], "Acme");
 

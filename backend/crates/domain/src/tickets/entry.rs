@@ -66,6 +66,8 @@ pub struct TimelineItem {
     pub key: String,
     /// Who did it. Empty for RouteDesk itself, or if their account is gone.
     pub actor_name: Option<String>,
+    /// The ticket rule that did it.
+    pub rule_name: Option<String>,
     /// When it happened.
     pub created_at: DateTime<Utc>,
     /// What a person wrote.
@@ -90,6 +92,9 @@ pub struct TicketEntryInput {
     /// Whether it is a reply, which the customer sees.
     #[serde(default)]
     pub is_public: bool,
+    /// Colleagues who are told about this note.
+    #[serde(default)]
+    pub mentioned_ids: Vec<Uuid>,
 }
 
 impl TicketEntryInput {
@@ -100,6 +105,7 @@ impl TicketEntryInput {
             body,
             duration_minutes: None,
             is_public: false,
+            mentioned_ids: Vec::new(),
         }
     }
 

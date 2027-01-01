@@ -97,7 +97,7 @@ export function AlertRuleDialog({
           <FormSection title="Who" error={error?.fields.recipients}>
             <RecipientInputs
               value={values.recipients ?? {}}
-              isAboutInvoice={event.event === "invoice_due"}
+              event={event}
               emailsError={error?.fields.emails}
               onChange={(recipients) => setValue("recipients", recipients)}
             />
@@ -112,6 +112,7 @@ export function AlertRuleDialog({
           {event.is_lasting && (
             <FormSection title="Reminders">
               <ReminderInputs
+                event={event}
                 repeatMinutes={values.repeat_minutes ?? null}
                 escalation={values.escalation ?? null}
                 errors={error?.fields}
@@ -133,7 +134,7 @@ export function AlertRuleDialog({
             />
             <TextAreaField
               label="Text"
-              hint="You can use {project}, {location}, {link}, {isp}, {what}, {date}, {when} and {amount}. Empty the text to return to the standard one."
+              hint="You can use {project}, {location}, {link}, {isp}, {ticket}, {person}, {what}, {date}, {when} and {amount}. Empty the text to return to the standard one."
               error={error?.fields.message}
               value={values.message}
               onChange={(text) => setValue("message", text)}

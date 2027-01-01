@@ -95,6 +95,8 @@ mod tests {
                 link_id: None,
             },
             invoice_id: None,
+            ticket_id: None,
+            user_ids: Vec::new(),
             subject: String::new(),
             message: String::new(),
             first_sent_at: sent,

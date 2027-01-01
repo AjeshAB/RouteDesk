@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT tickets.id AS ticket_id,\n                  CASE monitoring.status WHEN 'down' THEN monitoring.status_since END\n                      AS down_since,\n                  to_char(coalesce(\n                      CASE WHEN monitoring.status <> 'down' THEN\n                          (SELECT max(ended_at) FROM link_status_periods AS period\n                           WHERE period.link_id = tickets.link_id AND period.status = 'down') END,\n                      monitoring.status_since) AT TIME ZONE countries.time_zone,\n                      'FMDD Mon YYYY, FMHH12:MI AM') AS \"local_time!\"\n           FROM tickets\n           JOIN link_monitoring AS monitoring ON monitoring.link_id = tickets.link_id\n           JOIN links ON links.id = tickets.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN countries ON countries.code = locations.country_code\n           WHERE tickets.type_id = $1 AND tickets.resolved_at IS NULL\n             AND (monitoring.status = 'down' AND tickets.link_down_since IS NULL\n                  OR monitoring.status IN ('up', 'weak') AND tickets.link_down_since IS NOT NULL)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ticket_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "down_since",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "local_time!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "27953c0b53d54b1d94f48c78d8b1efe42137040f11c6d560894779303eb9e812"
+}

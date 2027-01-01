@@ -1,6 +1,6 @@
 //! The `teams` table and the members of each team.
 
-use domain::teams::{Team, TeamInput, TeamMember, TeamPosition};
+use domain::teams::{StaffAbsence, Team, TeamInput, TeamMember, TeamPosition, TeamSharing};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
@@ -8,12 +8,11 @@ use crate::stored::parse_stored;
 
 /// Lists teams by name, those in use first. With `ids`, only those teams.
 async fn select(conn: &mut PgConnection, ids: Option<&[Uuid]>) -> sqlx::Result<Vec<Team>> {
-    sqlx::query_as!(
-        Team,
+    let rows = sqlx::query!(
         r#"SELECT teams.id, teams.name, teams.description,
                   teams.lead_role_id, lead_roles.name AS "lead_role_name?",
                   teams.employee_role_id, employee_roles.name AS "employee_role_name?",
-                  teams.is_active,
+                  teams.is_active, teams.sharing, teams.shares_with_leads, teams.skips_away,
                   (SELECT count(*) FROM team_members
                    WHERE team_id = teams.id) AS "member_count!"
            FROM teams
@@ -24,7 +23,27 @@ async fn select(conn: &mut PgConnection, ids: Option<&[Uuid]>) -> sqlx::Result<V
         ids
     )
     .fetch_all(conn)
-    .await
+    .await?;
+    rows.into_iter()
+        .map(|row| {
+            Ok(Team {
+                id: row.id,
+                name: row.name,
+                description: row.description,
+                lead_role_id: row.lead_role_id,
+                lead_role_name: row.lead_role_name,
+                employee_role_id: row.employee_role_id,
+                employee_role_name: row.employee_role_name,
+                is_active: row.is_active,
+                sharing: TeamSharing {
+                    sharing: parse_stored(&row.sharing)?,
+                    shares_with_leads: row.shares_with_leads,
+                    skips_away: row.skips_away,
+                },
+                member_count: row.member_count,
+            })
+        })
+        .collect()
 }
 
 /// Lists every team.
@@ -45,14 +64,18 @@ pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Team
 /// Stores a new team.
 pub async fn insert(conn: &mut PgConnection, id: Uuid, input: &TeamInput) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO teams (id, name, description, lead_role_id, employee_role_id, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO teams (id, name, description, lead_role_id, employee_role_id, is_active,
+                            sharing, shares_with_leads, skips_away)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         id,
         input.name,
         input.description,
         input.lead_role_id,
         input.employee_role_id,
-        input.is_active
+        input.is_active,
+        input.sharing.sharing.as_str(),
+        input.sharing.shares_with_leads,
+        input.sharing.skips_away
     )
     .execute(conn)
     .await?;
@@ -64,14 +87,18 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &TeamInput) -> sql
     sqlx::query!(
         "UPDATE teams
          SET name = $2, description = $3, lead_role_id = $4, employee_role_id = $5,
-             is_active = $6, updated_at = now()
+             is_active = $6, sharing = $7, shares_with_leads = $8, skips_away = $9,
+             updated_at = now()
          WHERE id = $1",
         id,
         input.name,
         input.description,
         input.lead_role_id,
         input.employee_role_id,
-        input.is_active
+        input.is_active,
+        input.sharing.sharing.as_str(),
+        input.sharing.shares_with_leads,
+        input.sharing.skips_away
     )
     .execute(conn)
     .await?;
@@ -91,11 +118,14 @@ pub async fn ids_of_user(conn: &mut PgConnection, user_id: Uuid) -> sqlx::Result
 /// Lists the people in a team, leads first.
 pub async fn list_members(conn: &mut PgConnection, team_id: Uuid) -> sqlx::Result<Vec<TeamMember>> {
     let rows = sqlx::query!(
-        "SELECT users.id, users.full_name, users.email, users.is_active, team_members.position
+        r#"SELECT users.id, users.full_name, users.email, users.is_active, team_members.position,
+                staff_absences.user_id IS NOT NULL AS "is_away!", staff_absences.back_at
          FROM team_members
          JOIN users ON users.id = team_members.user_id
+         LEFT JOIN staff_absences ON staff_absences.user_id = users.id
+              AND (staff_absences.back_at IS NULL OR staff_absences.back_at > now())
          WHERE team_members.team_id = $1
-         ORDER BY team_members.position = 'lead' DESC, lower(users.full_name), users.id",
+         ORDER BY team_members.position = 'lead' DESC, lower(users.full_name), users.id"#,
         team_id
     )
     .fetch_all(conn)
@@ -108,6 +138,10 @@ pub async fn list_members(conn: &mut PgConnection, team_id: Uuid) -> sqlx::Resul
                 email: row.email,
                 is_active: row.is_active,
                 position: parse_stored(&row.position)?,
+                absence: StaffAbsence {
+                    is_away: row.is_away,
+                    back_at: row.back_at,
+                },
             })
         })
         .collect()
