@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingsList } from "@/components/ui/settings-list";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { ColourBadge } from "@/features/tickets/colour-badge";
@@ -9,7 +10,6 @@ import { useTicketOptions } from "@/features/tickets/use-ticket-options";
 import { EntryTypeDialog } from "./entry-type-dialog";
 import { GeneralPanel } from "./general-panel";
 import { PriorityDialog } from "./priority-dialog";
-import { SettingsList } from "./settings-list";
 import { TicketStatusDialog } from "./status-dialog";
 import { STATUS_GROUPS } from "./status-groups";
 import { TypeDialog } from "./type-dialog";

@@ -9,6 +9,8 @@ import { ProjectSearch } from "./project-search";
 interface ProjectPickerProps {
   selected: UserProject[];
   isDisabled?: boolean;
+  /** What it means that none is chosen. */
+  emptyMessage?: string;
   onChange: (projects: UserProject[]) => void;
 }
 
@@ -16,12 +18,13 @@ interface ProjectPickerProps {
 export function ProjectPicker({
   selected,
   isDisabled = false,
+  emptyMessage = "No projects chosen yet.",
   onChange,
 }: ProjectPickerProps) {
   return (
     <div className="flex flex-col gap-3">
       {selected.length === 0 ? (
-        <p className="text-ink-muted">No projects chosen yet.</p>
+        <p className="text-ink-muted">{emptyMessage}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {selected.map((project) => (

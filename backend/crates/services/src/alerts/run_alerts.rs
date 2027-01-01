@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use chrono::Utc;
 use domain::alerts::{
     AlertEvent, AlertFact, AlertPause, AlertRecipients, AlertRule, NewAlert, NextStep, OpenAlert,
-    closest_rule, isp_payment_facts, live_alerts, next_step,
+    closest_rule, isp_payment_facts, live_alerts, next_step, ticket_fact_alerts,
 };
 use sqlx::PgConnection;
 
@@ -32,8 +32,8 @@ pub async fn run_alerts(ctx: &AppContext) -> ServiceResult<()> {
     Ok(())
 }
 
-/// Compares the dates in the records and the status of links with the alerts that
-/// are open.
+/// Compares the dates in the records, the status of links and the tickets with the
+/// alerts that are open.
 async fn raise_and_close(conn: &mut PgConnection, rules: &[AlertRule]) -> ServiceResult<()> {
     let mut facts = db::alert_facts::late_installations(conn).await?;
     facts.extend(db::alert_facts::ending_dates(conn).await?);
@@ -50,18 +50,24 @@ async fn raise_and_close(conn: &mut PgConnection, rules: &[AlertRule]) -> Servic
     let links = db::live_links::list(conn).await?;
     alerts.extend(live_alerts(&links, rules, Utc::now()));
 
+    let tickets = db::ticket_alert_facts::list_urgent(conn).await?;
+    alerts.extend(ticket_fact_alerts(&tickets, rules, Utc::now()));
+
     for alert in &alerts {
-        if let Some(project_id) = alert.target.project_id {
-            db::alerts::open(conn, project_id, alert).await?;
-        }
+        db::alerts::open(conn, alert).await?;
     }
     let true_keys: Vec<_> = alerts.into_iter().map(|alert| alert.key).collect();
     // Events that nothing reports yet have no alerts to close.
     let checked_here: Vec<_> = AlertEvent::ALL
         .into_iter()
-        .filter(|event| event.info().waits_for.is_none())
+        .filter(|event| event.info().waits_for.is_none() && !event.info().is_personal)
         .collect();
     db::alerts::close_others(conn, &checked_here, &true_keys).await?;
+    let personal: Vec<_> = AlertEvent::ALL
+        .into_iter()
+        .filter(|event| event.info().is_personal)
+        .collect();
+    db::alerts::close_read(conn, &personal).await?;
     Ok(())
 }
 
@@ -122,7 +128,8 @@ async fn notify(
     on_screen: bool,
     by_email: bool,
 ) -> ServiceResult<()> {
-    let staff = db::alert_recipients::staff(conn, recipients).await?;
+    let staff =
+        db::alert_recipients::staff(conn, recipients, alert.ticket_id, &alert.user_ids).await?;
     if on_screen {
         let ids: Vec<_> = staff.iter().map(|person| person.id).collect();
         db::alerts::show_to(conn, alert.id, &ids).await?;

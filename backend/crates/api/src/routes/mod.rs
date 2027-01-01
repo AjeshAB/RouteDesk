@@ -27,15 +27,19 @@ mod reference;
 mod reports;
 mod role_sets;
 mod roles;
+mod saved_replies;
 mod search;
 mod sellers;
 mod site_imports;
 mod tax_categories;
 mod teams;
+mod ticket_rules;
 mod ticket_settings;
+mod ticket_targets;
 mod ticket_views;
 mod tickets;
 mod users;
+mod work_calendars;
 
 use utoipa::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
@@ -75,14 +79,18 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(projects::router())
         .merge(reference::router())
         .merge(reports::router())
+        .merge(saved_replies::router())
         .merge(search::router())
         .merge(sellers::router())
         .merge(site_imports::router())
         .merge(tax_categories::router())
         .merge(teams::router())
+        .merge(ticket_rules::router())
         .merge(ticket_settings::router())
+        .merge(ticket_targets::router())
         .merge(ticket_views::router())
         .merge(tickets::router())
-        .merge(users::router());
+        .merge(users::router())
+        .merge(work_calendars::router());
     OpenApiRouter::with_openapi(ApiInfo::openapi()).nest("/api", features)
 }

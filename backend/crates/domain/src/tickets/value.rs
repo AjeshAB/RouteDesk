@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, NaiveDate, Utc};
 
-use super::{Ticket, TicketField, TicketFieldSource, TicketProperty};
+use super::{Ticket, TicketField, TicketFieldSource, TicketPerson, TicketProperty};
 
 /// One value of a ticket in the words that people see.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +33,11 @@ impl TicketValue {
         Self::text(if is_yes { "Yes" } else { "No" })
     }
 
+    fn people(people: &[TicketPerson]) -> Self {
+        let names: Vec<_> = people.iter().map(|it| it.full_name.as_str()).collect();
+        Self::text(names.join(", "))
+    }
+
     /// Reads what a ticket has in a field.
     pub fn of(ticket: &Ticket, field: &TicketField) -> Self {
         let optional = |text: &Option<String>| Self::text(text.clone().unwrap_or_default());
@@ -49,14 +54,8 @@ impl TicketValue {
             TicketProperty::Type => Self::text(&ticket.type_name),
             TicketProperty::Priority => Self::text(&ticket.priority_name),
             TicketProperty::Team => optional(&ticket.team_name),
-            TicketProperty::Assignees => {
-                let names: Vec<_> = ticket
-                    .assignees
-                    .iter()
-                    .map(|person| person.full_name.as_str())
-                    .collect();
-                Self::text(names.join(", "))
-            }
+            TicketProperty::Assignees => Self::people(&ticket.assignees),
+            TicketProperty::Followers => Self::people(&ticket.followers),
             TicketProperty::Tags => Self::text(ticket.tags.join(", ")),
             TicketProperty::Project => optional(&ticket.project_name),
             TicketProperty::Location => optional(&ticket.location_name),
@@ -65,6 +64,14 @@ impl TicketValue {
             TicketProperty::LinkStage => ticket
                 .link_stage
                 .map_or(Self::Empty, |stage| Self::text(stage.label())),
+            TicketProperty::OtherLinkWorks => {
+                ticket.other_link_works.map_or(Self::Empty, Self::yes_or_no)
+            }
+            TicketProperty::TimeState => ticket
+                .times
+                .state
+                .map_or(Self::Empty, |state| Self::text(state.label())),
+            TicketProperty::DueAt => ticket.times.next_due_at.map_or(Self::Empty, Self::Moment),
             TicketProperty::IsForCustomer => Self::yes_or_no(ticket.is_for_customer),
             TicketProperty::AwaitsReply => Self::yes_or_no(ticket.awaits_reply),
             TicketProperty::CreatedBy => optional(&ticket.created_by_name),

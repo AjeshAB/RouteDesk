@@ -67,9 +67,9 @@ export type Alert = {
      */
     opened_at: string;
     /**
-     * The project it is about.
+     * The project it is about. Empty for a ticket about none.
      */
-    project_id: string;
+    project_id?: string | null;
     /**
      * Title.
      */
@@ -82,6 +82,10 @@ export type Alert = {
      * Who takes care of it, which stops reminders.
      */
     taken_by_name?: string | null;
+    /**
+     * The ticket, if it is about one.
+     */
+    ticket_id?: string | null;
 };
 
 /**
@@ -144,7 +148,7 @@ export type AlertEscalation = {
 /**
  * Something that people can be told about.
  */
-export type AlertEvent = 'link_down' | 'link_up' | 'site_down' | 'on_backup' | 'link_weak' | 'link_unstable' | 'installation_late' | 'date_ending' | 'isp_payment_due' | 'invoice_due';
+export type AlertEvent = 'link_down' | 'link_up' | 'site_down' | 'on_backup' | 'link_weak' | 'link_unstable' | 'installation_late' | 'date_ending' | 'isp_payment_due' | 'invoice_due' | 'ticket_assigned' | 'ticket_status' | 'ticket_notice' | 'ticket_replied' | 'ticket_due_soon' | 'ticket_late';
 
 /**
  * What the program knows about an event.
@@ -171,10 +175,19 @@ export type AlertEventInfo = {
      */
     event: AlertEvent;
     /**
+     * Whether it is about a ticket, so that the people of the ticket can be told.
+     */
+    is_about_tickets: boolean;
+    /**
      * Whether it goes on until somebody fixes it. Only then do reminders make
      * sense.
      */
     is_lasting: boolean;
+    /**
+     * Whether it is a message to certain people. They are always told, and the
+     * rule can only add more.
+     */
+    is_personal: boolean;
     /**
      * Name shown to people.
      */
@@ -269,6 +282,19 @@ export type AlertRecipients = {
      * Everyone with one of these staff roles.
      */
     role_ids?: Array<string>;
+    /**
+     * For tickets: the people who work on it, or the leads of its team while
+     * nobody does.
+     */
+    ticket_assignees?: boolean;
+    /**
+     * For tickets: the people who follow it.
+     */
+    ticket_followers?: boolean;
+    /**
+     * For tickets: the leads of its team.
+     */
+    ticket_leads?: boolean;
     /**
      * These members of staff.
      */
@@ -1717,6 +1743,20 @@ export type HistoryEntry = {
      * Line number.
      */
     id: number;
+};
+
+/**
+ * A day on which nobody works.
+ */
+export type Holiday = {
+    /**
+     * The day.
+     */
+    day: string;
+    /**
+     * What is celebrated.
+     */
+    name: string;
 };
 
 /**
@@ -4677,6 +4717,10 @@ export type PageTicket = {
          */
         details: Details;
         /**
+         * Who follows it without working on it.
+         */
+        followers: Array<TicketPerson>;
+        /**
          * Whether the stages of that link decide the team and the end of the ticket.
          */
         follows_link: boolean;
@@ -4692,6 +4736,10 @@ export type PageTicket = {
          * Provider of that link.
          */
         isp_name?: string | null;
+        /**
+         * Circuit number of that link.
+         */
+        link_circuit?: string | null;
         /**
          * Code of that link.
          */
@@ -4717,6 +4765,10 @@ export type PageTicket = {
          * The ticket that goes on in place of this one, if it was merged.
          */
         merged_into_id?: string | null;
+        /**
+         * Whether its location has another link that works. Empty without a location.
+         */
+        other_link_works?: boolean | null;
         /**
          * Colour of that priority.
          */
@@ -4774,6 +4826,10 @@ export type PageTicket = {
          */
         team_name?: string | null;
         /**
+         * When things have to be done.
+         */
+        times: TicketTimes;
+        /**
          * Picture of that kind.
          */
         type_icon: TicketIcon;
@@ -4830,6 +4886,10 @@ export type PageTimelineItem = {
          * Unique within the timeline.
          */
         key: string;
+        /**
+         * The ticket rule that did it.
+         */
+        rule_name?: string | null;
         step?: TimelineStep | null;
     }>;
     /**
@@ -5641,6 +5701,111 @@ export type RoleSummary = {
 export type RowLocation = 'new' | 'same_file' | 'existing';
 
 /**
+ * One thing that a rule does.
+ */
+export type RuleAction = {
+    kind: 'priority';
+    /**
+     * The priority.
+     */
+    priority_id: string;
+} | {
+    kind: 'team';
+    /**
+     * The team.
+     */
+    team_id: string;
+} | {
+    kind: 'assign';
+    /**
+     * The people.
+     */
+    user_ids: Array<string>;
+} | {
+    kind: 'status';
+    /**
+     * The status.
+     */
+    status_id: string;
+} | {
+    /**
+     * The details.
+     */
+    details: Details;
+    kind: 'details';
+} | {
+    kind: 'add_tags';
+    /**
+     * The tags.
+     */
+    tags: Array<string>;
+} | {
+    kind: 'note';
+    /**
+     * The text, with the placeholders of saved replies.
+     */
+    text: string;
+} | {
+    kind: 'reply';
+    /**
+     * The saved reply.
+     */
+    saved_reply_id: string;
+} | {
+    /**
+     * Tells the people who work on the ticket.
+     */
+    assignees?: boolean;
+    kind: 'notify';
+    /**
+     * Tells the leads of this team.
+     */
+    leads_of?: string | null;
+    /**
+     * What to say, with the placeholders of saved replies.
+     */
+    text: string;
+    /**
+     * Tells these people.
+     */
+    user_ids?: Array<string>;
+};
+
+/**
+ * Something about a ticket whose change can start a rule.
+ */
+export type RuleField = 'status' | 'priority' | 'type' | 'team' | 'assignees';
+
+/**
+ * What starts a rule.
+ */
+export type RuleTrigger = 'created' | 'changed' | 'customer_replied' | 'silent' | 'due_soon' | 'late';
+
+/**
+ * A ready-made answer.
+ */
+export type SavedReply = SavedReplyInput & {
+    /**
+     * Its id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a ready-made answer.
+ */
+export type SavedReplyInput = {
+    /**
+     * The text, with placeholders such as `{location}`.
+     */
+    body: string;
+    /**
+     * Unique name, which only staff see.
+     */
+    name: string;
+};
+
+/**
  * Matches of one kind, best first.
  */
 export type SearchGroup = {
@@ -5881,6 +6046,20 @@ export type SetTicketTagsRequest = {
  * How the place of supply relates to the seller.
  */
 export type Situation = 'same_region' | 'same_territory' | 'other_region' | 'zero_rated';
+
+/**
+ * Whether a person is away.
+ */
+export type StaffAbsence = {
+    /**
+     * When they are back. Empty if nobody knows, or if they are here.
+     */
+    back_at?: string | null;
+    /**
+     * Whether they are away now.
+     */
+    is_away: boolean;
+};
 
 /**
  * Where a link stands between the first request and its end.
@@ -6165,7 +6344,7 @@ export type TaxRate = {
  * Being in a team gives a person the role of their position for as long as they
  * are in it, next to the roles they were given directly.
  */
-export type Team = {
+export type Team = TeamSharing & {
     /**
      * What the team works on.
      */
@@ -6207,7 +6386,7 @@ export type Team = {
 /**
  * Details of a new or changed team.
  */
-export type TeamInput = {
+export type TeamInput = TeamSharing & {
     /**
      * What the team works on. May be empty.
      */
@@ -6234,6 +6413,10 @@ export type TeamInput = {
  * A person in a team.
  */
 export type TeamMember = {
+    /**
+     * Whether they are away.
+     */
+    absence: StaffAbsence;
     /**
      * Their email address.
      */
@@ -6286,6 +6469,24 @@ export type TeamPlace = {
 export type TeamPosition = 'lead' | 'employee';
 
 /**
+ * How a team shares out its tickets.
+ */
+export type TeamSharing = {
+    /**
+     * Whether leads get tickets like everyone else.
+     */
+    shares_with_leads?: boolean;
+    /**
+     * How new tickets find somebody.
+     */
+    sharing?: TicketSharing;
+    /**
+     * Whether people who are away are left out.
+     */
+    skips_away?: boolean;
+};
+
+/**
  * A password to pass on to the user.
  */
 export type TemporaryPasswordResponse = {
@@ -6328,6 +6529,10 @@ export type Ticket = {
      */
     details: Details;
     /**
+     * Who follows it without working on it.
+     */
+    followers: Array<TicketPerson>;
+    /**
      * Whether the stages of that link decide the team and the end of the ticket.
      */
     follows_link: boolean;
@@ -6343,6 +6548,10 @@ export type Ticket = {
      * Provider of that link.
      */
     isp_name?: string | null;
+    /**
+     * Circuit number of that link.
+     */
+    link_circuit?: string | null;
     /**
      * Code of that link.
      */
@@ -6368,6 +6577,10 @@ export type Ticket = {
      * The ticket that goes on in place of this one, if it was merged.
      */
     merged_into_id?: string | null;
+    /**
+     * Whether its location has another link that works. Empty without a location.
+     */
+    other_link_works?: boolean | null;
     /**
      * Colour of that priority.
      */
@@ -6424,6 +6637,10 @@ export type Ticket = {
      * Name of that team.
      */
     team_name?: string | null;
+    /**
+     * When things have to be done.
+     */
+    times: TicketTimes;
     /**
      * Picture of that kind.
      */
@@ -6604,6 +6821,10 @@ export type TicketEntryInput = {
      * Whether it is a reply, which the customer sees.
      */
     is_public?: boolean;
+    /**
+     * Colleagues who are told about this note.
+     */
+    mentioned_ids?: Array<string>;
     /**
      * Kind of entry. Empty for a plain note.
      */
@@ -6881,6 +7102,60 @@ export type TicketQuery = {
 };
 
 /**
+ * A rule that changes tickets by itself.
+ */
+export type TicketRule = TicketRuleInput & {
+    /**
+     * Rule id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a rule.
+ */
+export type TicketRuleInput = {
+    /**
+     * What it does, in order.
+     */
+    actions: Array<RuleAction>;
+    /**
+     * For silence: how many hours.
+     */
+    after_hours?: number | null;
+    /**
+     * For changes: only when one of these changed. Empty for any change.
+     */
+    changed_fields?: Array<RuleField>;
+    /**
+     * What the ticket has to meet, all of it. The same as the filters of a list.
+     */
+    conditions?: Array<TicketCondition>;
+    /**
+     * Whether it acts at all.
+     */
+    is_active: boolean;
+    /**
+     * Unique name. The timeline shows it next to everything that the rule does.
+     */
+    name: string;
+    /**
+     * What starts it.
+     */
+    trigger: RuleTrigger;
+};
+
+/**
+ * The order in which rules act.
+ */
+export type TicketRuleOrder = {
+    /**
+     * Every rule, the first one first.
+     */
+    ids: Array<string>;
+};
+
+/**
  * Settings that apply to every ticket.
  */
 export type TicketSettings = TicketSettingsInput & {
@@ -6903,6 +7178,15 @@ export type TicketSettingsInput = {
      */
     connection_type_id?: string | null;
     /**
+     * Minutes that a link is down before it gets a ticket.
+     */
+    link_down_minutes?: number;
+    /**
+     * The type of the ticket that monitoring raises for a link that is down.
+     * Empty for no ticket.
+     */
+    link_down_type_id?: string | null;
+    /**
      * The status of a new ticket.
      */
     new_status_id: string;
@@ -6919,7 +7203,16 @@ export type TicketSettingsInput = {
      * with its team.
      */
     stage_teams?: Array<StageTeam>;
+    /**
+     * Share of a time target after which a ticket counts as due soon, in percent.
+     */
+    warn_percent: number;
 };
+
+/**
+ * How new tickets find somebody.
+ */
+export type TicketSharing = 'by_hand' | 'in_turn' | 'fewest_open';
 
 /**
  * The order of a list.
@@ -6982,6 +7275,85 @@ export type TicketStatusInput = {
      * Whether changing to it needs a note.
      */
     requires_note: boolean;
+};
+
+/**
+ * How long tickets of one kind may take.
+ */
+export type TicketTarget = TicketTargetInput & {
+    /**
+     * Name of the calendar.
+     */
+    calendar_name: string;
+    /**
+     * Target id.
+     */
+    id: string;
+    /**
+     * Name of the priority.
+     */
+    priority_name?: string | null;
+    /**
+     * Name of the project.
+     */
+    project_name?: string | null;
+    /**
+     * Name of the type.
+     */
+    type_name?: string | null;
+};
+
+/**
+ * What an administrator enters for a target.
+ */
+export type TicketTargetInput = {
+    /**
+     * The hours that count.
+     */
+    calendar_id: string;
+    /**
+     * Minutes until the customer has a first reply. Empty for no target.
+     */
+    first_reply_minutes?: number | null;
+    /**
+     * The priority that it is for. Empty for all.
+     */
+    priority_id?: string | null;
+    /**
+     * The project whose tickets it is for. Empty for all.
+     */
+    project_id?: string | null;
+    /**
+     * Minutes until the work is done. Empty for no target.
+     */
+    resolution_minutes?: number | null;
+    /**
+     * The type of ticket that it is for. Empty for all.
+     */
+    type_id?: string | null;
+};
+
+/**
+ * When things have to be done, and when they were.
+ */
+export type TicketTimes = {
+    /**
+     * When staff first replied.
+     */
+    first_replied_at?: string | null;
+    /**
+     * By when the customer should have a first reply.
+     */
+    first_reply_due_at?: string | null;
+    /**
+     * The next time that somebody waits for. Empty like the state.
+     */
+    next_due_at?: string | null;
+    /**
+     * By when the work should be done.
+     */
+    resolution_due_at?: string | null;
+    state?: TimeState | null;
 };
 
 /**
@@ -7172,6 +7544,11 @@ export type TicketsChanged = {
 };
 
 /**
+ * How a ticket stands with the next time that somebody waits for.
+ */
+export type TimeState = 'on_time' | 'soon' | 'late';
+
+/**
  * A change that RouteDesk noted by itself.
  */
 export type TimelineChange = {
@@ -7208,6 +7585,10 @@ export type TimelineItem = {
      * Unique within the timeline.
      */
     key: string;
+    /**
+     * The ticket rule that did it.
+     */
+    rule_name?: string | null;
     step?: TimelineStep | null;
 };
 
@@ -7357,6 +7738,60 @@ export type UserTeam = {
      * What the user is there.
      */
     position: TeamPosition;
+};
+
+/**
+ * When people work.
+ */
+export type WorkCalendar = WorkCalendarInput & {
+    /**
+     * Calendar id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a calendar.
+ */
+export type WorkCalendarInput = {
+    /**
+     * Days off, in order.
+     */
+    holidays?: Array<Holiday>;
+    /**
+     * Working hours, in order.
+     */
+    hours?: Array<WorkHours>;
+    /**
+     * Whether work goes on day and night, on every day.
+     */
+    is_always: boolean;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Where the hours count, such as `Asia/Kolkata`.
+     */
+    time_zone: string;
+};
+
+/**
+ * A stretch of work on one day of the week. A lunch break makes two of them.
+ */
+export type WorkHours = {
+    /**
+     * When work starts.
+     */
+    from: string;
+    /**
+     * When work ends. Midnight means the end of the day.
+     */
+    to: string;
+    /**
+     * Day of the week, from 1 for Monday to 7 for Sunday.
+     */
+    weekday: number;
 };
 
 export type ListAlertPausesData = {
@@ -10768,6 +11203,86 @@ export type UpdateRoleResponses = {
 
 export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
 
+export type ListSavedRepliesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/saved-replies';
+};
+
+export type ListSavedRepliesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListSavedRepliesError = ListSavedRepliesErrors[keyof ListSavedRepliesErrors];
+
+export type ListSavedRepliesResponses = {
+    200: Array<SavedReply>;
+};
+
+export type ListSavedRepliesResponse = ListSavedRepliesResponses[keyof ListSavedRepliesResponses];
+
+export type CreateSavedReplyData = {
+    body: SavedReplyInput;
+    path?: never;
+    query?: never;
+    url: '/api/saved-replies';
+};
+
+export type CreateSavedReplyErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateSavedReplyError = CreateSavedReplyErrors[keyof CreateSavedReplyErrors];
+
+export type CreateSavedReplyResponses = {
+    201: SavedReply;
+};
+
+export type CreateSavedReplyResponse = CreateSavedReplyResponses[keyof CreateSavedReplyResponses];
+
+export type DeleteSavedReplyData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/saved-replies/{id}';
+};
+
+export type DeleteSavedReplyErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteSavedReplyError = DeleteSavedReplyErrors[keyof DeleteSavedReplyErrors];
+
+export type DeleteSavedReplyResponses = {
+    204: void;
+};
+
+export type DeleteSavedReplyResponse = DeleteSavedReplyResponses[keyof DeleteSavedReplyResponses];
+
+export type UpdateSavedReplyData = {
+    body: SavedReplyInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/saved-replies/{id}';
+};
+
+export type UpdateSavedReplyErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateSavedReplyError = UpdateSavedReplyErrors[keyof UpdateSavedReplyErrors];
+
+export type UpdateSavedReplyResponses = {
+    200: SavedReply;
+};
+
+export type UpdateSavedReplyResponse = UpdateSavedReplyResponses[keyof UpdateSavedReplyResponses];
+
 export type SearchEverythingData = {
     body?: never;
     path?: never;
@@ -10875,6 +11390,48 @@ export type UpdateSellerResponses = {
 };
 
 export type UpdateSellerResponse = UpdateSellerResponses[keyof UpdateSellerResponses];
+
+export type GetStaffAbsenceData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/staff/{id}/absence';
+};
+
+export type GetStaffAbsenceErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetStaffAbsenceError = GetStaffAbsenceErrors[keyof GetStaffAbsenceErrors];
+
+export type GetStaffAbsenceResponses = {
+    200: StaffAbsence;
+};
+
+export type GetStaffAbsenceResponse = GetStaffAbsenceResponses[keyof GetStaffAbsenceResponses];
+
+export type SetStaffAbsenceData = {
+    body: StaffAbsence;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/staff/{id}/absence';
+};
+
+export type SetStaffAbsenceErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetStaffAbsenceError = SetStaffAbsenceErrors[keyof SetStaffAbsenceErrors];
+
+export type SetStaffAbsenceResponses = {
+    200: StaffAbsence;
+};
+
+export type SetStaffAbsenceResponse = SetStaffAbsenceResponses[keyof SetStaffAbsenceResponses];
 
 export type ListTaxCategoriesData = {
     body?: never;
@@ -11259,6 +11816,105 @@ export type UpdateTicketPriorityResponses = {
 
 export type UpdateTicketPriorityResponse = UpdateTicketPriorityResponses[keyof UpdateTicketPriorityResponses];
 
+export type ListTicketRulesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-rules';
+};
+
+export type ListTicketRulesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketRulesError = ListTicketRulesErrors[keyof ListTicketRulesErrors];
+
+export type ListTicketRulesResponses = {
+    200: Array<TicketRule>;
+};
+
+export type ListTicketRulesResponse = ListTicketRulesResponses[keyof ListTicketRulesResponses];
+
+export type CreateTicketRuleData = {
+    body: TicketRuleInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-rules';
+};
+
+export type CreateTicketRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketRuleError = CreateTicketRuleErrors[keyof CreateTicketRuleErrors];
+
+export type CreateTicketRuleResponses = {
+    201: TicketRule;
+};
+
+export type CreateTicketRuleResponse = CreateTicketRuleResponses[keyof CreateTicketRuleResponses];
+
+export type OrderTicketRulesData = {
+    body: TicketRuleOrder;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-rules/order';
+};
+
+export type OrderTicketRulesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type OrderTicketRulesError = OrderTicketRulesErrors[keyof OrderTicketRulesErrors];
+
+export type OrderTicketRulesResponses = {
+    200: Array<TicketRule>;
+};
+
+export type OrderTicketRulesResponse = OrderTicketRulesResponses[keyof OrderTicketRulesResponses];
+
+export type DeleteTicketRuleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-rules/{id}';
+};
+
+export type DeleteTicketRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteTicketRuleError = DeleteTicketRuleErrors[keyof DeleteTicketRuleErrors];
+
+export type DeleteTicketRuleResponses = {
+    204: void;
+};
+
+export type DeleteTicketRuleResponse = DeleteTicketRuleResponses[keyof DeleteTicketRuleResponses];
+
+export type UpdateTicketRuleData = {
+    body: TicketRuleInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-rules/{id}';
+};
+
+export type UpdateTicketRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketRuleError = UpdateTicketRuleErrors[keyof UpdateTicketRuleErrors];
+
+export type UpdateTicketRuleResponses = {
+    200: TicketRule;
+};
+
+export type UpdateTicketRuleResponse = UpdateTicketRuleResponses[keyof UpdateTicketRuleResponses];
+
 export type UpdateTicketSettingsData = {
     body: TicketSettingsInput;
     path?: never;
@@ -11336,6 +11992,86 @@ export type ListTicketTagsResponses = {
 };
 
 export type ListTicketTagsResponse = ListTicketTagsResponses[keyof ListTicketTagsResponses];
+
+export type ListTicketTargetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-targets';
+};
+
+export type ListTicketTargetsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketTargetsError = ListTicketTargetsErrors[keyof ListTicketTargetsErrors];
+
+export type ListTicketTargetsResponses = {
+    200: Array<TicketTarget>;
+};
+
+export type ListTicketTargetsResponse = ListTicketTargetsResponses[keyof ListTicketTargetsResponses];
+
+export type CreateTicketTargetData = {
+    body: TicketTargetInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-targets';
+};
+
+export type CreateTicketTargetErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketTargetError = CreateTicketTargetErrors[keyof CreateTicketTargetErrors];
+
+export type CreateTicketTargetResponses = {
+    201: TicketTarget;
+};
+
+export type CreateTicketTargetResponse = CreateTicketTargetResponses[keyof CreateTicketTargetResponses];
+
+export type DeleteTicketTargetData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-targets/{id}';
+};
+
+export type DeleteTicketTargetErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteTicketTargetError = DeleteTicketTargetErrors[keyof DeleteTicketTargetErrors];
+
+export type DeleteTicketTargetResponses = {
+    204: void;
+};
+
+export type DeleteTicketTargetResponse = DeleteTicketTargetResponses[keyof DeleteTicketTargetResponses];
+
+export type UpdateTicketTargetData = {
+    body: TicketTargetInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-targets/{id}';
+};
+
+export type UpdateTicketTargetErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketTargetError = UpdateTicketTargetErrors[keyof UpdateTicketTargetErrors];
+
+export type UpdateTicketTargetResponses = {
+    200: TicketTarget;
+};
+
+export type UpdateTicketTargetResponse = UpdateTicketTargetResponses[keyof UpdateTicketTargetResponses];
 
 export type CreateTicketTypeData = {
     body: TicketTypeInput;
@@ -11699,6 +12435,48 @@ export type AddTicketEntryResponses = {
 
 export type AddTicketEntryResponse = AddTicketEntryResponses[keyof AddTicketEntryResponses];
 
+export type UnfollowTicketData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/following';
+};
+
+export type UnfollowTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UnfollowTicketError = UnfollowTicketErrors[keyof UnfollowTicketErrors];
+
+export type UnfollowTicketResponses = {
+    200: Ticket;
+};
+
+export type UnfollowTicketResponse = UnfollowTicketResponses[keyof UnfollowTicketResponses];
+
+export type FollowTicketData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/following';
+};
+
+export type FollowTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type FollowTicketError = FollowTicketErrors[keyof FollowTicketErrors];
+
+export type FollowTicketResponses = {
+    200: Ticket;
+};
+
+export type FollowTicketResponse = FollowTicketResponses[keyof FollowTicketResponses];
+
 export type MergeTicketData = {
     body: MergeTicketRequest;
     path: {
@@ -11719,6 +12497,27 @@ export type MergeTicketResponses = {
 };
 
 export type MergeTicketResponse = MergeTicketResponses[keyof MergeTicketResponses];
+
+export type ListWrittenRepliesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/saved-replies';
+};
+
+export type ListWrittenRepliesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListWrittenRepliesError = ListWrittenRepliesErrors[keyof ListWrittenRepliesErrors];
+
+export type ListWrittenRepliesResponses = {
+    200: Array<SavedReply>;
+};
+
+export type ListWrittenRepliesResponse = ListWrittenRepliesResponses[keyof ListWrittenRepliesResponses];
 
 export type ChangeTicketStatusData = {
     body: StatusChange;
@@ -11917,3 +12716,83 @@ export type ResetUserPasswordResponses = {
 };
 
 export type ResetUserPasswordResponse = ResetUserPasswordResponses[keyof ResetUserPasswordResponses];
+
+export type ListWorkCalendarsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/work-calendars';
+};
+
+export type ListWorkCalendarsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListWorkCalendarsError = ListWorkCalendarsErrors[keyof ListWorkCalendarsErrors];
+
+export type ListWorkCalendarsResponses = {
+    200: Array<WorkCalendar>;
+};
+
+export type ListWorkCalendarsResponse = ListWorkCalendarsResponses[keyof ListWorkCalendarsResponses];
+
+export type CreateWorkCalendarData = {
+    body: WorkCalendarInput;
+    path?: never;
+    query?: never;
+    url: '/api/work-calendars';
+};
+
+export type CreateWorkCalendarErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateWorkCalendarError = CreateWorkCalendarErrors[keyof CreateWorkCalendarErrors];
+
+export type CreateWorkCalendarResponses = {
+    201: WorkCalendar;
+};
+
+export type CreateWorkCalendarResponse = CreateWorkCalendarResponses[keyof CreateWorkCalendarResponses];
+
+export type DeleteWorkCalendarData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/work-calendars/{id}';
+};
+
+export type DeleteWorkCalendarErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteWorkCalendarError = DeleteWorkCalendarErrors[keyof DeleteWorkCalendarErrors];
+
+export type DeleteWorkCalendarResponses = {
+    204: void;
+};
+
+export type DeleteWorkCalendarResponse = DeleteWorkCalendarResponses[keyof DeleteWorkCalendarResponses];
+
+export type UpdateWorkCalendarData = {
+    body: WorkCalendarInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/work-calendars/{id}';
+};
+
+export type UpdateWorkCalendarErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateWorkCalendarError = UpdateWorkCalendarErrors[keyof UpdateWorkCalendarErrors];
+
+export type UpdateWorkCalendarResponses = {
+    200: WorkCalendar;
+};
+
+export type UpdateWorkCalendarResponse = UpdateWorkCalendarResponses[keyof UpdateWorkCalendarResponses];

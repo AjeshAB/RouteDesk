@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemDialogProps } from "@/components/ui/settings-list";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { OptionCheckboxes } from "@/components/ui/option-checkboxes";
@@ -17,7 +18,6 @@ import { useFormState } from "@/lib/use-form-state";
 
 import { COLOUR_OPTIONS } from "./colour-options";
 import { PositionField } from "./position-field";
-import type { ItemDialogProps } from "./settings-list";
 import { STATUS_GROUPS } from "./status-groups";
 import { useSaveTicketStatus } from "./use-save-ticket-status";
 

@@ -45,7 +45,8 @@ impl AlertOwner {
 /// What an alert is about: a link with everything above it, or less.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AlertTarget {
-    /// The project. Empty only when the rules of the company are looked at.
+    /// The project. Empty when the rules of the company are looked at, and for a
+    /// ticket about no project.
     pub project_id: Option<Uuid>,
     /// The location, unless it is about the whole project.
     pub location_id: Option<Uuid>,

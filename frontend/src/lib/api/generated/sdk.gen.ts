@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPaymentData, AddPaymentErrors, AddPaymentResponses, AddTicketEntryData, AddTicketEntryErrors, AddTicketEntryResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChangeTicketsData, ChangeTicketsErrors, ChangeTicketsResponses, ChangeTicketStatusData, ChangeTicketStatusErrors, ChangeTicketStatusResponses, CorrectTicketEntryData, CorrectTicketEntryErrors, CorrectTicketEntryResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateChargeData, CreateChargeErrors, CreateChargeResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateCustomerTicketData, CreateCustomerTicketErrors, CreateCustomerTicketResponses, CreateCustomFieldData, CreateCustomFieldErrors, CreateCustomFieldResponses, CreateDueInvoicesData, CreateDueInvoicesErrors, CreateDueInvoicesResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateExpenseData, CreateExpenseErrors, CreateExpenseResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreateIspData, CreateIspErrors, CreateIspPaymentData, CreateIspPaymentErrors, CreateIspPaymentResponses, CreateIspRefundData, CreateIspRefundErrors, CreateIspRefundResponses, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateSellerData, CreateSellerErrors, CreateSellerResponses, CreateTaxCategoryData, CreateTaxCategoryErrors, CreateTaxCategoryResponses, CreateTeamData, CreateTeamErrors, CreateTeamResponses, CreateTicketData, CreateTicketEntryTypeData, CreateTicketEntryTypeErrors, CreateTicketEntryTypeResponses, CreateTicketErrors, CreateTicketPriorityData, CreateTicketPriorityErrors, CreateTicketPriorityResponses, CreateTicketResponses, CreateTicketStatusData, CreateTicketStatusErrors, CreateTicketStatusResponses, CreateTicketTypeData, CreateTicketTypeErrors, CreateTicketTypeResponses, CreateTicketViewData, CreateTicketViewErrors, CreateTicketViewResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreditInvoiceData, CreditInvoiceErrors, CreditInvoiceResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteChargeData, DeleteChargeErrors, DeleteChargeResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteDraftData, DeleteDraftErrors, DeleteDraftResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteExpenseData, DeleteExpenseErrors, DeleteExpenseResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeleteIspData, DeleteIspErrors, DeleteIspRefundData, DeleteIspRefundErrors, DeleteIspRefundResponses, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeletePaymentData, DeletePaymentErrors, DeletePaymentResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, DeleteSellerData, DeleteSellerErrors, DeleteSellerResponses, DeleteTicketData, DeleteTicketErrors, DeleteTicketResponses, DeleteTicketViewData, DeleteTicketViewErrors, DeleteTicketViewResponses, EndAlertPauseData, EndAlertPauseErrors, EndAlertPauseResponses, ExportReportData, ExportReportErrors, ExportReportResponses, ExportTicketsData, ExportTicketsErrors, ExportTicketsResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetCustomerTicketData, GetCustomerTicketErrors, GetCustomerTicketResponses, GetExpenseData, GetExpenseErrors, GetExpenseResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetImportTemplateData, GetImportTemplateErrors, GetImportTemplateResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetIspData, GetIspErrors, GetIspPaymentData, GetIspPaymentErrors, GetIspPaymentResponses, GetIspResponses, GetLinkAnalyticsData, GetLinkAnalyticsErrors, GetLinkAnalyticsResponses, GetLinkData, GetLinkErrors, GetLinkMonitoringData, GetLinkMonitoringErrors, GetLinkMonitoringResponses, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetMonitorFiltersData, GetMonitorFiltersErrors, GetMonitorFiltersResponses, GetMonitorSummaryData, GetMonitorSummaryErrors, GetMonitorSummaryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetReportData, GetReportErrors, GetReportResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetTeamData, GetTeamErrors, GetTeamResponses, GetTicketData, GetTicketErrors, GetTicketOptionsData, GetTicketOptionsErrors, GetTicketOptionsResponses, GetTicketResponses, GetUserData, GetUserErrors, GetUserResponses, GroupTicketsData, GroupTicketsErrors, GroupTicketsResponses, HealthData, HealthResponses, ImportSitesData, ImportSitesErrors, ImportSitesResponses, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListAlertPausesData, ListAlertPausesErrors, ListAlertPausesResponses, ListAlertRulesData, ListAlertRulesErrors, ListAlertRulesResponses, ListAlertsData, ListAlertsErrors, ListAlertsResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListChargesData, ListChargesErrors, ListChargesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListCustomerRepliesData, ListCustomerRepliesErrors, ListCustomerRepliesResponses, ListCustomerTicketsData, ListCustomerTicketsErrors, ListCustomerTicketsResponses, ListCustomerTicketTypesData, ListCustomerTicketTypesErrors, ListCustomerTicketTypesResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListExpensesData, ListExpensesErrors, ListExpensesResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListFilesData, ListFilesErrors, ListFilesResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListIspDuesData, ListIspDuesErrors, ListIspDuesResponses, ListIspPaymentsData, ListIspPaymentsErrors, ListIspPaymentsResponses, ListIspRefundsData, ListIspRefundsErrors, ListIspRefundsResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinkChecksData, ListLinkChecksErrors, ListLinkChecksResponses, ListLinkGroupsData, ListLinkGroupsErrors, ListLinkGroupsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListMonitoredLinksData, ListMonitoredLinksErrors, ListMonitoredLinksResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRecipientOptionsData, ListRecipientOptionsErrors, ListRecipientOptionsResponses, ListReportEntriesData, ListReportEntriesErrors, ListReportEntriesResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListSellersData, ListSellersErrors, ListSellersResponses, ListTaxCategoriesData, ListTaxCategoriesErrors, ListTaxCategoriesResponses, ListTeamMembersData, ListTeamMembersErrors, ListTeamMembersResponses, ListTeamsData, ListTeamsErrors, ListTeamsResponses, ListTicketCandidatesData, ListTicketCandidatesErrors, ListTicketCandidatesResponses, ListTicketFieldsData, ListTicketFieldsErrors, ListTicketFieldsResponses, ListTicketPeopleData, ListTicketPeopleErrors, ListTicketPeopleResponses, ListTicketTagsData, ListTicketTagsErrors, ListTicketTagsResponses, ListTicketTimelineData, ListTicketTimelineErrors, ListTicketTimelineResponses, ListTicketViewsData, ListTicketViewsErrors, ListTicketViewsResponses, ListUptimeReportData, ListUptimeReportErrors, ListUptimeReportResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, PingLinkData, PingLinkErrors, PingLinkResponses, PinTicketViewData, PinTicketViewErrors, PinTicketViewResponses, PreviewImportData, PreviewImportErrors, PreviewImportResponses, PreviewInvoicesData, PreviewInvoicesErrors, PreviewInvoicesResponses, ReadAlertsData, ReadAlertsErrors, ReadAlertsResponses, RejectIspPaymentData, RejectIspPaymentErrors, RejectIspPaymentResponses, RemoveTeamMemberData, RemoveTeamMemberErrors, RemoveTeamMemberResponses, ReplyToTicketData, ReplyToTicketErrors, ReplyToTicketResponses, ResetAlertRuleData, ResetAlertRuleErrors, ResetAlertRuleResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, SearchEverythingData, SearchEverythingErrors, SearchEverythingResponses, SearchTicketsData, SearchTicketsErrors, SearchTicketsResponses, SetAlertRuleData, SetAlertRuleErrors, SetAlertRuleResponses, SetFieldRuleData, SetFieldRuleErrors, SetFieldRuleResponses, SetLinkMonitorData, SetLinkMonitorErrors, SetLinkMonitorResponses, SetTaxRatesData, SetTaxRatesErrors, SetTaxRatesResponses, SetTeamMemberData, SetTeamMemberErrors, SetTeamMemberResponses, SetTicketTagsData, SetTicketTagsErrors, SetTicketTagsResponses, StartAlertPauseData, StartAlertPauseErrors, StartAlertPauseResponses, SummariseExpensesData, SummariseExpensesErrors, SummariseExpensesResponses, TakeAlertData, TakeAlertErrors, TakeAlertResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateChargeData, UpdateChargeErrors, UpdateChargeResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateCustomFieldData, UpdateCustomFieldErrors, UpdateCustomFieldResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateExpenseData, UpdateExpenseErrors, UpdateExpenseResponses, UpdateFileData, UpdateFileErrors, UpdateFileResponses, UpdateIspData, UpdateIspErrors, UpdateIspPaymentData, UpdateIspPaymentErrors, UpdateIspPaymentResponses, UpdateIspRefundData, UpdateIspRefundErrors, UpdateIspRefundResponses, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateSellerData, UpdateSellerErrors, UpdateSellerResponses, UpdateTaxCategoryData, UpdateTaxCategoryErrors, UpdateTaxCategoryResponses, UpdateTeamData, UpdateTeamErrors, UpdateTeamResponses, UpdateTicketData, UpdateTicketEntryTypeData, UpdateTicketEntryTypeErrors, UpdateTicketEntryTypeResponses, UpdateTicketErrors, UpdateTicketPriorityData, UpdateTicketPriorityErrors, UpdateTicketPriorityResponses, UpdateTicketResponses, UpdateTicketSettingsData, UpdateTicketSettingsErrors, UpdateTicketSettingsResponses, UpdateTicketStatusData, UpdateTicketStatusErrors, UpdateTicketStatusResponses, UpdateTicketTypeData, UpdateTicketTypeErrors, UpdateTicketTypeResponses, UpdateTicketViewData, UpdateTicketViewErrors, UpdateTicketViewResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, WaiveIspDuesData, WaiveIspDuesErrors, WaiveIspDuesResponses } from './types.gen';
+import type { AddPaymentData, AddPaymentErrors, AddPaymentResponses, AddTicketEntryData, AddTicketEntryErrors, AddTicketEntryResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChangeTicketsData, ChangeTicketsErrors, ChangeTicketsResponses, ChangeTicketStatusData, ChangeTicketStatusErrors, ChangeTicketStatusResponses, CorrectTicketEntryData, CorrectTicketEntryErrors, CorrectTicketEntryResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateChargeData, CreateChargeErrors, CreateChargeResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateCustomerTicketData, CreateCustomerTicketErrors, CreateCustomerTicketResponses, CreateCustomFieldData, CreateCustomFieldErrors, CreateCustomFieldResponses, CreateDueInvoicesData, CreateDueInvoicesErrors, CreateDueInvoicesResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateExpenseData, CreateExpenseErrors, CreateExpenseResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreateIspData, CreateIspErrors, CreateIspPaymentData, CreateIspPaymentErrors, CreateIspPaymentResponses, CreateIspRefundData, CreateIspRefundErrors, CreateIspRefundResponses, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateSellerData, CreateSellerErrors, CreateSellerResponses, CreateTaxCategoryData, CreateTaxCategoryErrors, CreateTaxCategoryResponses, CreateTeamData, CreateTeamErrors, CreateTeamResponses, CreateTicketData, CreateTicketEntryTypeData, CreateTicketEntryTypeErrors, CreateTicketEntryTypeResponses, CreateTicketErrors, CreateTicketPriorityData, CreateTicketPriorityErrors, CreateTicketPriorityResponses, CreateTicketResponses, CreateTicketRuleData, CreateTicketRuleErrors, CreateTicketRuleResponses, CreateTicketStatusData, CreateTicketStatusErrors, CreateTicketStatusResponses, CreateTicketTargetData, CreateTicketTargetErrors, CreateTicketTargetResponses, CreateTicketTypeData, CreateTicketTypeErrors, CreateTicketTypeResponses, CreateTicketViewData, CreateTicketViewErrors, CreateTicketViewResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWorkCalendarData, CreateWorkCalendarErrors, CreateWorkCalendarResponses, CreditInvoiceData, CreditInvoiceErrors, CreditInvoiceResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteChargeData, DeleteChargeErrors, DeleteChargeResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteDraftData, DeleteDraftErrors, DeleteDraftResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteExpenseData, DeleteExpenseErrors, DeleteExpenseResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeleteIspData, DeleteIspErrors, DeleteIspRefundData, DeleteIspRefundErrors, DeleteIspRefundResponses, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeletePaymentData, DeletePaymentErrors, DeletePaymentResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, DeleteSellerData, DeleteSellerErrors, DeleteSellerResponses, DeleteTicketData, DeleteTicketErrors, DeleteTicketResponses, DeleteTicketRuleData, DeleteTicketRuleErrors, DeleteTicketRuleResponses, DeleteTicketTargetData, DeleteTicketTargetErrors, DeleteTicketTargetResponses, DeleteTicketViewData, DeleteTicketViewErrors, DeleteTicketViewResponses, DeleteWorkCalendarData, DeleteWorkCalendarErrors, DeleteWorkCalendarResponses, EndAlertPauseData, EndAlertPauseErrors, EndAlertPauseResponses, ExportReportData, ExportReportErrors, ExportReportResponses, ExportTicketsData, ExportTicketsErrors, ExportTicketsResponses, FollowTicketData, FollowTicketErrors, FollowTicketResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetCustomerTicketData, GetCustomerTicketErrors, GetCustomerTicketResponses, GetExpenseData, GetExpenseErrors, GetExpenseResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetImportTemplateData, GetImportTemplateErrors, GetImportTemplateResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetIspData, GetIspErrors, GetIspPaymentData, GetIspPaymentErrors, GetIspPaymentResponses, GetIspResponses, GetLinkAnalyticsData, GetLinkAnalyticsErrors, GetLinkAnalyticsResponses, GetLinkData, GetLinkErrors, GetLinkMonitoringData, GetLinkMonitoringErrors, GetLinkMonitoringResponses, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetMonitorFiltersData, GetMonitorFiltersErrors, GetMonitorFiltersResponses, GetMonitorSummaryData, GetMonitorSummaryErrors, GetMonitorSummaryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetReportData, GetReportErrors, GetReportResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetStaffAbsenceData, GetStaffAbsenceErrors, GetStaffAbsenceResponses, GetTeamData, GetTeamErrors, GetTeamResponses, GetTicketData, GetTicketErrors, GetTicketOptionsData, GetTicketOptionsErrors, GetTicketOptionsResponses, GetTicketResponses, GetUserData, GetUserErrors, GetUserResponses, GroupTicketsData, GroupTicketsErrors, GroupTicketsResponses, HealthData, HealthResponses, ImportSitesData, ImportSitesErrors, ImportSitesResponses, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListAlertPausesData, ListAlertPausesErrors, ListAlertPausesResponses, ListAlertRulesData, ListAlertRulesErrors, ListAlertRulesResponses, ListAlertsData, ListAlertsErrors, ListAlertsResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListChargesData, ListChargesErrors, ListChargesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListCustomerRepliesData, ListCustomerRepliesErrors, ListCustomerRepliesResponses, ListCustomerTicketsData, ListCustomerTicketsErrors, ListCustomerTicketsResponses, ListCustomerTicketTypesData, ListCustomerTicketTypesErrors, ListCustomerTicketTypesResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListExpensesData, ListExpensesErrors, ListExpensesResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListFilesData, ListFilesErrors, ListFilesResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListIspDuesData, ListIspDuesErrors, ListIspDuesResponses, ListIspPaymentsData, ListIspPaymentsErrors, ListIspPaymentsResponses, ListIspRefundsData, ListIspRefundsErrors, ListIspRefundsResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinkChecksData, ListLinkChecksErrors, ListLinkChecksResponses, ListLinkGroupsData, ListLinkGroupsErrors, ListLinkGroupsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListMonitoredLinksData, ListMonitoredLinksErrors, ListMonitoredLinksResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRecipientOptionsData, ListRecipientOptionsErrors, ListRecipientOptionsResponses, ListReportEntriesData, ListReportEntriesErrors, ListReportEntriesResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListSellersData, ListSellersErrors, ListSellersResponses, ListTaxCategoriesData, ListTaxCategoriesErrors, ListTaxCategoriesResponses, ListTeamMembersData, ListTeamMembersErrors, ListTeamMembersResponses, ListTeamsData, ListTeamsErrors, ListTeamsResponses, ListTicketCandidatesData, ListTicketCandidatesErrors, ListTicketCandidatesResponses, ListTicketFieldsData, ListTicketFieldsErrors, ListTicketFieldsResponses, ListTicketPeopleData, ListTicketPeopleErrors, ListTicketPeopleResponses, ListTicketRulesData, ListTicketRulesErrors, ListTicketRulesResponses, ListTicketTagsData, ListTicketTagsErrors, ListTicketTagsResponses, ListTicketTargetsData, ListTicketTargetsErrors, ListTicketTargetsResponses, ListTicketTimelineData, ListTicketTimelineErrors, ListTicketTimelineResponses, ListTicketViewsData, ListTicketViewsErrors, ListTicketViewsResponses, ListUptimeReportData, ListUptimeReportErrors, ListUptimeReportResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListWorkCalendarsData, ListWorkCalendarsErrors, ListWorkCalendarsResponses, ListWrittenRepliesData, ListWrittenRepliesErrors, ListWrittenRepliesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, OrderTicketRulesData, OrderTicketRulesErrors, OrderTicketRulesResponses, PingLinkData, PingLinkErrors, PingLinkResponses, PinTicketViewData, PinTicketViewErrors, PinTicketViewResponses, PreviewImportData, PreviewImportErrors, PreviewImportResponses, PreviewInvoicesData, PreviewInvoicesErrors, PreviewInvoicesResponses, ReadAlertsData, ReadAlertsErrors, ReadAlertsResponses, RejectIspPaymentData, RejectIspPaymentErrors, RejectIspPaymentResponses, RemoveTeamMemberData, RemoveTeamMemberErrors, RemoveTeamMemberResponses, ReplyToTicketData, ReplyToTicketErrors, ReplyToTicketResponses, ResetAlertRuleData, ResetAlertRuleErrors, ResetAlertRuleResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, SearchEverythingData, SearchEverythingErrors, SearchEverythingResponses, SearchTicketsData, SearchTicketsErrors, SearchTicketsResponses, SetAlertRuleData, SetAlertRuleErrors, SetAlertRuleResponses, SetFieldRuleData, SetFieldRuleErrors, SetFieldRuleResponses, SetLinkMonitorData, SetLinkMonitorErrors, SetLinkMonitorResponses, SetStaffAbsenceData, SetStaffAbsenceErrors, SetStaffAbsenceResponses, SetTaxRatesData, SetTaxRatesErrors, SetTaxRatesResponses, SetTeamMemberData, SetTeamMemberErrors, SetTeamMemberResponses, SetTicketTagsData, SetTicketTagsErrors, SetTicketTagsResponses, StartAlertPauseData, StartAlertPauseErrors, StartAlertPauseResponses, SummariseExpensesData, SummariseExpensesErrors, SummariseExpensesResponses, TakeAlertData, TakeAlertErrors, TakeAlertResponses, UnfollowTicketData, UnfollowTicketErrors, UnfollowTicketResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateChargeData, UpdateChargeErrors, UpdateChargeResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateCustomFieldData, UpdateCustomFieldErrors, UpdateCustomFieldResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateExpenseData, UpdateExpenseErrors, UpdateExpenseResponses, UpdateFileData, UpdateFileErrors, UpdateFileResponses, UpdateIspData, UpdateIspErrors, UpdateIspPaymentData, UpdateIspPaymentErrors, UpdateIspPaymentResponses, UpdateIspRefundData, UpdateIspRefundErrors, UpdateIspRefundResponses, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateSellerData, UpdateSellerErrors, UpdateSellerResponses, UpdateTaxCategoryData, UpdateTaxCategoryErrors, UpdateTaxCategoryResponses, UpdateTeamData, UpdateTeamErrors, UpdateTeamResponses, UpdateTicketData, UpdateTicketEntryTypeData, UpdateTicketEntryTypeErrors, UpdateTicketEntryTypeResponses, UpdateTicketErrors, UpdateTicketPriorityData, UpdateTicketPriorityErrors, UpdateTicketPriorityResponses, UpdateTicketResponses, UpdateTicketRuleData, UpdateTicketRuleErrors, UpdateTicketRuleResponses, UpdateTicketSettingsData, UpdateTicketSettingsErrors, UpdateTicketSettingsResponses, UpdateTicketStatusData, UpdateTicketStatusErrors, UpdateTicketStatusResponses, UpdateTicketTargetData, UpdateTicketTargetErrors, UpdateTicketTargetResponses, UpdateTicketTypeData, UpdateTicketTypeErrors, UpdateTicketTypeResponses, UpdateTicketViewData, UpdateTicketViewErrors, UpdateTicketViewResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateWorkCalendarData, UpdateWorkCalendarErrors, UpdateWorkCalendarResponses, WaiveIspDuesData, WaiveIspDuesErrors, WaiveIspDuesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1060,6 +1060,40 @@ export const updateRole = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
+ * Lists every saved reply.
+ */
+export const listSavedReplies = <ThrowOnError extends boolean = false>(options?: Options<ListSavedRepliesData, ThrowOnError>): RequestResult<ListSavedRepliesResponses, ListSavedRepliesErrors, ThrowOnError> => (options?.client ?? client).get<ListSavedRepliesResponses, ListSavedRepliesErrors, ThrowOnError>({ url: '/api/saved-replies', ...options });
+
+/**
+ * Adds a saved reply.
+ */
+export const createSavedReply = <ThrowOnError extends boolean = false>(options: Options<CreateSavedReplyData, ThrowOnError>): RequestResult<CreateSavedReplyResponses, CreateSavedReplyErrors, ThrowOnError> => (options.client ?? client).post<CreateSavedReplyResponses, CreateSavedReplyErrors, ThrowOnError>({
+    url: '/api/saved-replies',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a saved reply.
+ */
+export const deleteSavedReply = <ThrowOnError extends boolean = false>(options: Options<DeleteSavedReplyData, ThrowOnError>): RequestResult<DeleteSavedReplyResponses, DeleteSavedReplyErrors, ThrowOnError> => (options.client ?? client).delete<DeleteSavedReplyResponses, DeleteSavedReplyErrors, ThrowOnError>({ url: '/api/saved-replies/{id}', ...options });
+
+/**
+ * Changes a saved reply.
+ */
+export const updateSavedReply = <ThrowOnError extends boolean = false>(options: Options<UpdateSavedReplyData, ThrowOnError>): RequestResult<UpdateSavedReplyResponses, UpdateSavedReplyErrors, ThrowOnError> => (options.client ?? client).put<UpdateSavedReplyResponses, UpdateSavedReplyErrors, ThrowOnError>({
+    url: '/api/saved-replies/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Searches every record that the person can open, by any of its details.
  */
 export const searchEverything = <ThrowOnError extends boolean = false>(options: Options<SearchEverythingData, ThrowOnError>): RequestResult<SearchEverythingResponses, SearchEverythingErrors, ThrowOnError> => (options.client ?? client).get<SearchEverythingResponses, SearchEverythingErrors, ThrowOnError>({ url: '/api/search', ...options });
@@ -1091,6 +1125,23 @@ export const deleteSeller = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const updateSeller = <ThrowOnError extends boolean = false>(options: Options<UpdateSellerData, ThrowOnError>): RequestResult<UpdateSellerResponses, UpdateSellerErrors, ThrowOnError> => (options.client ?? client).put<UpdateSellerResponses, UpdateSellerErrors, ThrowOnError>({
     url: '/api/sellers/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Tells whether a member of staff is away.
+ */
+export const getStaffAbsence = <ThrowOnError extends boolean = false>(options: Options<GetStaffAbsenceData, ThrowOnError>): RequestResult<GetStaffAbsenceResponses, GetStaffAbsenceErrors, ThrowOnError> => (options.client ?? client).get<GetStaffAbsenceResponses, GetStaffAbsenceErrors, ThrowOnError>({ url: '/api/staff/{id}/absence', ...options });
+
+/**
+ * Notes that a member of staff is away or back.
+ */
+export const setStaffAbsence = <ThrowOnError extends boolean = false>(options: Options<SetStaffAbsenceData, ThrowOnError>): RequestResult<SetStaffAbsenceResponses, SetStaffAbsenceErrors, ThrowOnError> => (options.client ?? client).put<SetStaffAbsenceResponses, SetStaffAbsenceErrors, ThrowOnError>({
+    url: '/api/staff/{id}/absence',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -1272,6 +1323,52 @@ export const updateTicketPriority = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * Lists every rule.
+ */
+export const listTicketRules = <ThrowOnError extends boolean = false>(options?: Options<ListTicketRulesData, ThrowOnError>): RequestResult<ListTicketRulesResponses, ListTicketRulesErrors, ThrowOnError> => (options?.client ?? client).get<ListTicketRulesResponses, ListTicketRulesErrors, ThrowOnError>({ url: '/api/ticket-rules', ...options });
+
+/**
+ * Adds a rule.
+ */
+export const createTicketRule = <ThrowOnError extends boolean = false>(options: Options<CreateTicketRuleData, ThrowOnError>): RequestResult<CreateTicketRuleResponses, CreateTicketRuleErrors, ThrowOnError> => (options.client ?? client).post<CreateTicketRuleResponses, CreateTicketRuleErrors, ThrowOnError>({
+    url: '/api/ticket-rules',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Puts the rules in another order.
+ */
+export const orderTicketRules = <ThrowOnError extends boolean = false>(options: Options<OrderTicketRulesData, ThrowOnError>): RequestResult<OrderTicketRulesResponses, OrderTicketRulesErrors, ThrowOnError> => (options.client ?? client).put<OrderTicketRulesResponses, OrderTicketRulesErrors, ThrowOnError>({
+    url: '/api/ticket-rules/order',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a rule.
+ */
+export const deleteTicketRule = <ThrowOnError extends boolean = false>(options: Options<DeleteTicketRuleData, ThrowOnError>): RequestResult<DeleteTicketRuleResponses, DeleteTicketRuleErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTicketRuleResponses, DeleteTicketRuleErrors, ThrowOnError>({ url: '/api/ticket-rules/{id}', ...options });
+
+/**
+ * Changes a rule.
+ */
+export const updateTicketRule = <ThrowOnError extends boolean = false>(options: Options<UpdateTicketRuleData, ThrowOnError>): RequestResult<UpdateTicketRuleResponses, UpdateTicketRuleErrors, ThrowOnError> => (options.client ?? client).put<UpdateTicketRuleResponses, UpdateTicketRuleErrors, ThrowOnError>({
+    url: '/api/ticket-rules/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Changes the settings that apply to every ticket.
  */
 export const updateTicketSettings = <ThrowOnError extends boolean = false>(options: Options<UpdateTicketSettingsData, ThrowOnError>): RequestResult<UpdateTicketSettingsResponses, UpdateTicketSettingsErrors, ThrowOnError> => (options.client ?? client).put<UpdateTicketSettingsResponses, UpdateTicketSettingsErrors, ThrowOnError>({
@@ -1311,6 +1408,40 @@ export const updateTicketStatus = <ThrowOnError extends boolean = false>(options
  * Lists every tag that a ticket has.
  */
 export const listTicketTags = <ThrowOnError extends boolean = false>(options?: Options<ListTicketTagsData, ThrowOnError>): RequestResult<ListTicketTagsResponses, ListTicketTagsErrors, ThrowOnError> => (options?.client ?? client).get<ListTicketTagsResponses, ListTicketTagsErrors, ThrowOnError>({ url: '/api/ticket-tags', ...options });
+
+/**
+ * Lists every target.
+ */
+export const listTicketTargets = <ThrowOnError extends boolean = false>(options?: Options<ListTicketTargetsData, ThrowOnError>): RequestResult<ListTicketTargetsResponses, ListTicketTargetsErrors, ThrowOnError> => (options?.client ?? client).get<ListTicketTargetsResponses, ListTicketTargetsErrors, ThrowOnError>({ url: '/api/ticket-targets', ...options });
+
+/**
+ * Adds a target.
+ */
+export const createTicketTarget = <ThrowOnError extends boolean = false>(options: Options<CreateTicketTargetData, ThrowOnError>): RequestResult<CreateTicketTargetResponses, CreateTicketTargetErrors, ThrowOnError> => (options.client ?? client).post<CreateTicketTargetResponses, CreateTicketTargetErrors, ThrowOnError>({
+    url: '/api/ticket-targets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a target.
+ */
+export const deleteTicketTarget = <ThrowOnError extends boolean = false>(options: Options<DeleteTicketTargetData, ThrowOnError>): RequestResult<DeleteTicketTargetResponses, DeleteTicketTargetErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTicketTargetResponses, DeleteTicketTargetErrors, ThrowOnError>({ url: '/api/ticket-targets/{id}', ...options });
+
+/**
+ * Changes a target.
+ */
+export const updateTicketTarget = <ThrowOnError extends boolean = false>(options: Options<UpdateTicketTargetData, ThrowOnError>): RequestResult<UpdateTicketTargetResponses, UpdateTicketTargetErrors, ThrowOnError> => (options.client ?? client).put<UpdateTicketTargetResponses, UpdateTicketTargetErrors, ThrowOnError>({
+    url: '/api/ticket-targets/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Adds a ticket type.
@@ -1497,6 +1628,16 @@ export const addTicketEntry = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
+ * Ends that the person follows a ticket.
+ */
+export const unfollowTicket = <ThrowOnError extends boolean = false>(options: Options<UnfollowTicketData, ThrowOnError>): RequestResult<UnfollowTicketResponses, UnfollowTicketErrors, ThrowOnError> => (options.client ?? client).delete<UnfollowTicketResponses, UnfollowTicketErrors, ThrowOnError>({ url: '/api/tickets/{id}/following', ...options });
+
+/**
+ * Lets the person follow a ticket.
+ */
+export const followTicket = <ThrowOnError extends boolean = false>(options: Options<FollowTicketData, ThrowOnError>): RequestResult<FollowTicketResponses, FollowTicketErrors, ThrowOnError> => (options.client ?? client).put<FollowTicketResponses, FollowTicketErrors, ThrowOnError>({ url: '/api/tickets/{id}/following', ...options });
+
+/**
  * Merges a ticket into another one, which is returned.
  */
 export const mergeTicket = <ThrowOnError extends boolean = false>(options: Options<MergeTicketData, ThrowOnError>): RequestResult<MergeTicketResponses, MergeTicketErrors, ThrowOnError> => (options.client ?? client).post<MergeTicketResponses, MergeTicketErrors, ThrowOnError>({
@@ -1507,6 +1648,11 @@ export const mergeTicket = <ThrowOnError extends boolean = false>(options: Optio
         ...options.headers
     }
 });
+
+/**
+ * Lists the saved replies, filled in for a ticket.
+ */
+export const listWrittenReplies = <ThrowOnError extends boolean = false>(options: Options<ListWrittenRepliesData, ThrowOnError>): RequestResult<ListWrittenRepliesResponses, ListWrittenRepliesErrors, ThrowOnError> => (options.client ?? client).get<ListWrittenRepliesResponses, ListWrittenRepliesErrors, ThrowOnError>({ url: '/api/tickets/{id}/saved-replies', ...options });
 
 /**
  * Moves a ticket to another status.
@@ -1575,3 +1721,37 @@ export const updateUser = <ThrowOnError extends boolean = false>(options: Option
  * Gives a user a new temporary password and logs out their devices.
  */
 export const resetUserPassword = <ThrowOnError extends boolean = false>(options: Options<ResetUserPasswordData, ThrowOnError>): RequestResult<ResetUserPasswordResponses, ResetUserPasswordErrors, ThrowOnError> => (options.client ?? client).post<ResetUserPasswordResponses, ResetUserPasswordErrors, ThrowOnError>({ url: '/api/users/{id}/reset-password', ...options });
+
+/**
+ * Lists every calendar.
+ */
+export const listWorkCalendars = <ThrowOnError extends boolean = false>(options?: Options<ListWorkCalendarsData, ThrowOnError>): RequestResult<ListWorkCalendarsResponses, ListWorkCalendarsErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkCalendarsResponses, ListWorkCalendarsErrors, ThrowOnError>({ url: '/api/work-calendars', ...options });
+
+/**
+ * Adds a calendar.
+ */
+export const createWorkCalendar = <ThrowOnError extends boolean = false>(options: Options<CreateWorkCalendarData, ThrowOnError>): RequestResult<CreateWorkCalendarResponses, CreateWorkCalendarErrors, ThrowOnError> => (options.client ?? client).post<CreateWorkCalendarResponses, CreateWorkCalendarErrors, ThrowOnError>({
+    url: '/api/work-calendars',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Removes a calendar.
+ */
+export const deleteWorkCalendar = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkCalendarData, ThrowOnError>): RequestResult<DeleteWorkCalendarResponses, DeleteWorkCalendarErrors, ThrowOnError> => (options.client ?? client).delete<DeleteWorkCalendarResponses, DeleteWorkCalendarErrors, ThrowOnError>({ url: '/api/work-calendars/{id}', ...options });
+
+/**
+ * Changes a calendar.
+ */
+export const updateWorkCalendar = <ThrowOnError extends boolean = false>(options: Options<UpdateWorkCalendarData, ThrowOnError>): RequestResult<UpdateWorkCalendarResponses, UpdateWorkCalendarErrors, ThrowOnError> => (options.client ?? client).put<UpdateWorkCalendarResponses, UpdateWorkCalendarErrors, ThrowOnError>({
+    url: '/api/work-calendars/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

@@ -3,14 +3,18 @@
 use db::tickets::NewTicket;
 use domain::{
     access::{Actor, catalogue::tickets},
+    ticket_rules::RuleTrigger,
     tickets::{Ticket, TicketInput, can_follow},
 };
 use uuid::Uuid;
 
-use super::shared::{check_input, load_ticket, record_ticket_change, type_of};
+use super::{
+    settle_ticket::settle_ticket,
+    shared::{check_input, type_of},
+};
 use crate::{AppContext, ServiceResult, links::load_link, ticket_settings::load_options};
 
-/// Raises a ticket. Nobody is assigned to it yet.
+/// Raises a ticket. Its team decides whether somebody gets it at once.
 ///
 /// A ticket for a new connection follows its link if that is not live yet, as if
 /// it had been raised together with the link.
@@ -36,13 +40,12 @@ pub async fn create_ticket(
     let new = NewTicket {
         id,
         status_id,
-        created_by: actor.user_id,
+        created_by: Some(actor.user_id),
         follows_link,
         awaits_reply: false,
     };
     db::tickets::insert(&mut tx, new, &input).await?;
-    let created = load_ticket(&mut tx, actor, id).await?;
-    record_ticket_change(&mut tx, actor, None, Some(&created)).await?;
+    let created = settle_ticket(&mut tx, actor, RuleTrigger::Created, None, id).await?;
     tx.commit().await?;
     Ok(created)
 }

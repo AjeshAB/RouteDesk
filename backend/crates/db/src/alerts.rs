@@ -21,22 +21,24 @@ pub async fn try_lock(conn: &mut PgConnection) -> sqlx::Result<bool> {
 
 /// Raises an alert, unless it was raised before. One that is true again is
 /// opened again, without telling everybody anew.
-pub async fn open(conn: &mut PgConnection, project_id: Uuid, alert: &NewAlert) -> sqlx::Result<()> {
+pub async fn open(conn: &mut PgConnection, alert: &NewAlert) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO alerts (id, event, key, project_id, location_id, link_id, invoice_id,
-                             time_zone, subject, message)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                             time_zone, subject, message, ticket_id, user_ids)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
          ON CONFLICT (key) DO UPDATE SET closed_at = NULL WHERE alerts.closed_at IS NOT NULL",
         Uuid::now_v7(),
         alert.event.as_str(),
         alert.key,
-        project_id,
+        alert.target.project_id,
         alert.target.location_id,
         alert.target.link_id,
         alert.invoice_id,
         alert.time_zone,
         alert.subject,
-        alert.message
+        alert.message,
+        alert.ticket_id,
+        &alert.user_ids
     )
     .execute(conn)
     .await?;
@@ -61,11 +63,28 @@ pub async fn close_others(
     Ok(())
 }
 
+/// Closes messages to certain people that are over: everyone has read them, or
+/// they are a week old. Nothing else tells when such a message is over.
+pub async fn close_read(conn: &mut PgConnection, events: &[AlertEvent]) -> sqlx::Result<()> {
+    let events: Vec<String> = events.iter().map(|it| it.as_str().to_owned()).collect();
+    sqlx::query!(
+        "UPDATE alerts SET closed_at = now()
+         WHERE closed_at IS NULL AND event = ANY ($1) AND first_sent_at IS NOT NULL
+           AND (opened_at < now() - interval '7 days'
+                OR NOT EXISTS (SELECT 1 FROM alert_users
+                               WHERE alert_id = alerts.id AND read_at IS NULL))",
+        &events
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 /// Lists the alerts that are true now, oldest first.
 pub async fn list_open(conn: &mut PgConnection) -> sqlx::Result<Vec<OpenAlert>> {
     sqlx::query!(
-        r#"SELECT id, event, project_id, location_id, link_id, invoice_id, subject, message,
-                  first_sent_at, last_sent_at, escalated_at, taken_at, now() AS "now!",
+        r#"SELECT id, event, project_id, location_id, link_id, invoice_id, ticket_id, user_ids,
+                  subject, message, first_sent_at, last_sent_at, escalated_at, taken_at, now() AS "now!",
                   now() AT TIME ZONE time_zone AS "local_now!"
            FROM alerts WHERE closed_at IS NULL ORDER BY opened_at, id"#
     )
@@ -77,11 +96,13 @@ pub async fn list_open(conn: &mut PgConnection) -> sqlx::Result<Vec<OpenAlert>> 
             id: row.id,
             event: parse_stored(&row.event)?,
             target: AlertTarget {
-                project_id: Some(row.project_id),
+                project_id: row.project_id,
                 location_id: row.location_id,
                 link_id: row.link_id,
             },
             invoice_id: row.invoice_id,
+            ticket_id: row.ticket_id,
+            user_ids: row.user_ids,
             subject: row.subject,
             message: row.message,
             first_sent_at: row.first_sent_at,
@@ -136,8 +157,8 @@ pub async fn list_for_user(
     page: PageRequest,
 ) -> sqlx::Result<(Vec<Alert>, i64)> {
     let rows = sqlx::query!(
-        r#"SELECT alerts.id, event, project_id, location_id, link_id, invoice_id, subject,
-                  message, read_at IS NOT NULL AS "is_read!", opened_at, closed_at, taken_at,
+        r#"SELECT alerts.id, event, project_id, location_id, link_id, invoice_id, ticket_id,
+                  subject, message, read_at IS NOT NULL AS "is_read!", opened_at, closed_at, taken_at,
                   users.full_name AS "taken_by_name?", count(*) OVER () AS "matches!"
            FROM alert_users
            JOIN alerts ON alerts.id = alert_users.alert_id
@@ -162,6 +183,7 @@ pub async fn list_for_user(
                 location_id: row.location_id,
                 link_id: row.link_id,
                 invoice_id: row.invoice_id,
+                ticket_id: row.ticket_id,
                 subject: row.subject,
                 message: row.message,
                 is_read: row.is_read,

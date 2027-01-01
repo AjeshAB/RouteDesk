@@ -60,6 +60,7 @@ pub(super) async fn store_user(
         conn,
         ChangeEntry {
             actor_id: actor.map(|actor| actor.user_id),
+            rule_name: None,
             entity_type: EntityType::User,
             entity_id: id,
             action: ChangeAction::Created,

@@ -26,23 +26,24 @@ pub async fn list_timeline(
                   items.duration_minutes, items.actor_id, items.edited_at,
                   items.action, items.changes, items.is_public, items.is_from_customer,
                   items.from_stage, items.to_stage, items.note, items.alert,
+                  items.rule_name,
                   count(*) OVER () AS "total!"
            FROM (
                SELECT 'entry-' || id AS key, id AS entry_id, author_id AS actor_id, created_at,
                       type_id, body, duration_minutes, edited_at,
                       NULL AS action, NULL::jsonb AS changes, 0::bigint AS line,
                       is_public, is_from_customer, NULL AS from_stage, NULL AS to_stage,
-                      NULL AS note, NULL AS alert
+                      NULL AS note, NULL AS alert, rule_name
                FROM ticket_entries WHERE ticket_id = $1
                UNION ALL
                SELECT 'change-' || id, NULL, actor_id, created_at,
                       NULL, NULL, NULL, NULL, action, changes, id,
-                      NULL, NULL, NULL, NULL, NULL, NULL
+                      NULL, NULL, NULL, NULL, NULL, NULL, rule_name
                FROM change_log WHERE entity_type = $2 AND entity_id = $1
                UNION ALL
                SELECT 'step-' || events.id, NULL, actor_id, events.created_at,
                       NULL, NULL, NULL, NULL, NULL, NULL, events.id,
-                      NULL, NULL, from_stage, to_stage, note, NULL
+                      NULL, NULL, from_stage, to_stage, note, NULL, NULL
                FROM link_stage_events AS events
                JOIN tickets ON tickets.link_id = events.link_id
                WHERE tickets.id = $1 AND events.created_at >= tickets.created_at
@@ -50,10 +51,10 @@ pub async fn list_timeline(
                UNION ALL
                SELECT 'alert-' || alerts.id, NULL, NULL, opened_at,
                       NULL, NULL, NULL, NULL, NULL, NULL, 0,
-                      NULL, NULL, NULL, NULL, NULL, alerts.subject
+                      NULL, NULL, NULL, NULL, NULL, alerts.subject, NULL
                FROM alerts
                JOIN tickets ON tickets.link_id = alerts.link_id
-               WHERE tickets.id = $1 AND invoice_id IS NULL
+               WHERE tickets.id = $1 AND invoice_id IS NULL AND alerts.ticket_id IS NULL
                  AND opened_at >= tickets.created_at
                  AND opened_at <= coalesce(tickets.resolved_at, now())
            ) AS items
@@ -83,6 +84,7 @@ pub async fn list_timeline(
             Ok(TimelineItem {
                 key: row.key,
                 actor_name: row.actor_name,
+                rule_name: row.rule_name,
                 created_at: row.created_at,
                 entry: row.entry_id.map(|id| TicketEntry {
                     id,
@@ -135,28 +137,39 @@ pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<(Tic
     }))
 }
 
-/// Stores a new entry. The caller says whether the customer wrote it.
+/// Who writes an entry. Nobody in particular stands for RouteDesk itself.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct EntryAuthor<'a> {
+    /// The person.
+    pub user_id: Option<Uuid>,
+    /// The ticket rule.
+    pub rule_name: Option<&'a str>,
+    /// Whether the person is the customer.
+    pub is_customer: bool,
+}
+
+/// Stores a new entry.
 pub async fn insert(
     conn: &mut PgConnection,
     id: Uuid,
     ticket_id: Uuid,
-    author_id: Uuid,
-    is_from_customer: bool,
+    author: EntryAuthor<'_>,
     input: &TicketEntryInput,
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO ticket_entries
              (id, ticket_id, type_id, body, duration_minutes, author_id, is_public,
-              is_from_customer)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+              is_from_customer, rule_name)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         id,
         ticket_id,
         input.type_id,
         input.body,
         input.duration_minutes,
-        author_id,
+        author.user_id,
         input.is_public,
-        is_from_customer
+        author.is_customer,
+        author.rule_name
     )
     .execute(conn)
     .await?;

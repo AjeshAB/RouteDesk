@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT monitoring.link_id AS \"link_id!\", monitoring.status_since AS \"since!\",\n                  to_char(monitoring.status_since AT TIME ZONE countries.time_zone,\n                          'FMDD Mon YYYY, FMHH12:MI AM') AS \"local_since!\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN countries ON countries.code = locations.country_code\n           WHERE monitoring.status = 'down'\n             AND monitoring.status_since <= now() - make_interval(mins => $2)\n             AND NOT EXISTS (\n                 SELECT 1 FROM tickets\n                 WHERE tickets.link_id = monitoring.link_id AND tickets.type_id = $1\n                   AND (tickets.resolved_at IS NULL\n                        OR tickets.resolved_at >= monitoring.status_since))\n           ORDER BY monitoring.status_since",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "link_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "link_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "since!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status_since"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "local_since!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "dc1180a3e55a3d3a068719e131b3ea396389ce2cc556069bec33f2f19963d4c1"
+}

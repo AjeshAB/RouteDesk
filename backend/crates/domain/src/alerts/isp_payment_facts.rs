@@ -66,6 +66,7 @@ pub fn isp_payment_facts(
                     .map_or_else(|| "the ISP".to_owned(), |isp| isp.name.clone()),
                 what: what.join(", "),
                 amount: plain_amount(amount, &cost.charge.details.currency),
+                ..AlertWords::default()
             },
         })
         .collect()

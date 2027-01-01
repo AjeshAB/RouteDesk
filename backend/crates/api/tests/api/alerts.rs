@@ -118,7 +118,7 @@ async fn the_closest_rule_counts_until_it_is_reset(pool: PgPool) {
         .await
         .expect(200);
     let rules = rules.as_array().unwrap();
-    assert_eq!(rules.len(), 10);
+    assert_eq!(rules.len(), 16);
     let source = |event: &str| {
         let found = rules.iter().find(|it| it["event"]["event"] == event);
         found.unwrap()["source"]["kind"].clone()

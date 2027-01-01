@@ -66,6 +66,11 @@ impl Details {
         Ok(Self(kept))
     }
 
+    /// Whether nothing is filled in.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     /// Whether a detail is filled in.
     pub fn has(&self, key: &str) -> bool {
         self.0.contains_key(key)

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO alerts (id, event, key, project_id, location_id, link_id, invoice_id,\n                             time_zone, subject, message, ticket_id, user_ids)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\n         ON CONFLICT (key) DO UPDATE SET closed_at = NULL WHERE alerts.closed_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7072fe2ed5de1ce7837d00ec9e45bf0ac82553458509699dcbaf352778e1cfb4"
+}

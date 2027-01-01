@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::{
     StatusGroup, TicketCondition, TicketField, TicketFieldSource, TicketFields, TicketOperator,
-    TicketProperty,
+    TicketProperty, TimeState,
 };
 use crate::{
     fields::FieldType,
@@ -62,6 +62,16 @@ pub struct TicketViewer {
 }
 
 impl TicketViewer {
+    /// For a rule, at which nobody looks.
+    pub fn nobody(utc_offset_minutes: i32) -> Self {
+        Self {
+            user_id: Uuid::nil(),
+            team_ids: Vec::new(),
+            utc_offset_minutes,
+            now: Utc::now(),
+        }
+    }
+
     /// The current day where the person is.
     fn today(&self) -> NaiveDate {
         (self.now + Duration::minutes(self.utc_offset_minutes.into())).date_naive()
@@ -122,6 +132,8 @@ pub struct TicketFilter {
     pub done_since: Option<NaiveDate>,
     /// Limits it to one record.
     pub place: TicketPlace,
+    /// Limits it to one ticket, to find out whether that matches.
+    pub only: Option<Uuid>,
 }
 
 impl TicketFilter {
@@ -196,6 +208,7 @@ impl TicketQuery {
             utc_offset_minutes: viewer.utc_offset_minutes,
             done_since: None,
             place: TicketPlace::default(),
+            only: None,
         })
     }
 }
@@ -307,7 +320,9 @@ fn choices_of(
     let mut choices = Vec::new();
     for value in values {
         match (property, value.as_str()) {
-            (TicketProperty::Assignees, "me") => choices.push(viewer.user_id.to_string()),
+            (TicketProperty::Assignees | TicketProperty::Followers, "me") => {
+                choices.push(viewer.user_id.to_string())
+            }
             (TicketProperty::Team, "mine") => {
                 choices.extend(viewer.team_ids.iter().map(Uuid::to_string));
             }
@@ -319,6 +334,10 @@ fn choices_of(
             (TicketProperty::LinkStage, stage) => {
                 stage.parse::<Stage>().ok()?;
                 choices.push(stage.to_owned());
+            }
+            (TicketProperty::TimeState, state) => {
+                state.parse::<TimeState>().ok()?;
+                choices.push(state.to_owned());
             }
             (_, id) => choices.push(id.parse::<Uuid>().ok()?.to_string()),
         }

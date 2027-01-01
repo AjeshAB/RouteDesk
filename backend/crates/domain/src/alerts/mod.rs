@@ -17,8 +17,8 @@ mod owner;
 mod pause;
 mod recipients;
 mod rule;
+mod ticket_alerts;
 mod window;
-mod wording;
 
 pub use alert::{Alert, OpenAlert};
 pub use conditions::{AlertCondition, AlertConditions};
@@ -32,4 +32,5 @@ pub use owner::{AlertOwner, AlertOwnerKind, AlertTarget};
 pub use pause::{AlertPause, AlertPauseInput};
 pub use recipients::{AlertRecipients, RecipientOption, RecipientOptions};
 pub use rule::{AlertEscalation, AlertRule, AlertRuleInput, EffectiveAlertRule, closest_rule};
+pub use ticket_alerts::{TicketAlert, TicketFact, ticket_fact_alerts};
 pub use window::{AlertWindow, OutsideWindow};

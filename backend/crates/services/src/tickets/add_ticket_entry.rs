@@ -7,11 +7,17 @@ use domain::{
 };
 use uuid::Uuid;
 
-use super::{entry_rules::check_entry, shared::load_ticket_to_change};
-use crate::{AppContext, ServiceResult};
+use super::{
+    entry_rules::{check_entry, require_mentionable},
+    shared::load_ticket_to_change,
+    tell_staff,
+    ticket_clock::refresh_clock,
+};
+use crate::{AppContext, ServiceResult, shared::Author};
 
-/// Adds a note, call, visit or reply to the customer. The entry is its own record in the timeline, so
-/// it is not repeated in the change log.
+/// Adds a note, call, visit or reply to the customer, and tells the colleagues whom
+/// a note mentions. The entry is its own record in the timeline, so it is not
+/// repeated in the change log.
 pub async fn add_ticket_entry(
     ctx: &AppContext,
     actor: &Actor,
@@ -31,10 +37,17 @@ pub async fn add_ticket_entry(
     }
     let input = check_entry(&mut tx, input, None).await?;
     let id = Uuid::now_v7();
-    db::ticket_entries::insert(&mut tx, id, ticket_id, actor.user_id, false, &input).await?;
+    require_mentionable(&mut tx, &input).await?;
+    let author = Author::from(actor);
+    db::ticket_entries::insert(&mut tx, id, ticket_id, author.of_entry(), &input).await?;
+    db::tickets::note_activity(&mut tx, ticket_id).await?;
     if input.is_public {
         db::tickets::set_awaits_reply(&mut tx, ticket_id, false).await?;
+        db::ticket_clocks::note_first_reply(&mut tx, ticket_id).await?;
+        refresh_clock(&mut tx, ticket_id).await?;
     } else {
+        let told = input.mentioned_ids.clone();
+        tell_staff::in_words(&mut tx, author, ticket_id, told, &input.body).await?;
         db::tickets::touch(&mut tx, ticket_id).await?;
     }
     let (created, _) = db::ticket_entries::find(&mut tx, id)

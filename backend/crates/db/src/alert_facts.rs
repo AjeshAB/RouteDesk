@@ -47,6 +47,7 @@ impl FactRow {
                 isp: self.isp.unwrap_or_default(),
                 what: self.what,
                 amount,
+                ..AlertWords::default()
             },
         }
     }

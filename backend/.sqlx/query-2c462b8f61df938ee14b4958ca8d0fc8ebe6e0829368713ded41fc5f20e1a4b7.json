@@ -1,0 +1,155 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT teams.id, teams.name, teams.description,\n                  teams.lead_role_id, lead_roles.name AS \"lead_role_name?\",\n                  teams.employee_role_id, employee_roles.name AS \"employee_role_name?\",\n                  teams.is_active, teams.sharing, teams.shares_with_leads, teams.skips_away,\n                  (SELECT count(*) FROM team_members\n                   WHERE team_id = teams.id) AS \"member_count!\"\n           FROM teams\n           LEFT JOIN roles AS lead_roles ON lead_roles.id = teams.lead_role_id\n           LEFT JOIN roles AS employee_roles ON employee_roles.id = teams.employee_role_id\n           WHERE $1::uuid[] IS NULL OR teams.id = ANY($1)\n           ORDER BY teams.is_active DESC, lower(teams.name)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lead_role_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "lead_role_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "lead_role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "employee_role_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "employee_role_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "employee_role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "sharing",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "sharing"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "shares_with_leads",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "shares_with_leads"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "skips_away",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "skips_away"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "member_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "2c462b8f61df938ee14b4958ca8d0fc8ebe6e0829368713ded41fc5f20e1a4b7"
+}
