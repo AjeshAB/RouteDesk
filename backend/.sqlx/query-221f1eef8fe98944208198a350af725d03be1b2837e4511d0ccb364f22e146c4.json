@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"count!\"\n           FROM users\n           WHERE ($1::text IS NULL\n                  OR strpos(lower(full_name), lower($1)) > 0\n                  OR strpos(email, lower($1)) > 0)\n             AND ($2::boolean IS NULL OR is_active = $2)\n             AND ($3::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_roles WHERE user_id = users.id AND role_id = $3))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "221f1eef8fe98944208198a350af725d03be1b2837e4511d0ccb364f22e146c4"
+}

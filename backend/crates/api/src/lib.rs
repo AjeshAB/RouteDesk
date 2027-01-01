@@ -1,0 +1,18 @@
+//! RouteDesk's HTTP API.
+//!
+//! This crate translates between HTTP and the use cases in `services`. Handlers
+//! read the request, call one service and shape the answer. They contain no
+//! business rules and no permission checks of their own.
+
+mod cookies;
+mod error;
+mod extractors;
+mod middleware;
+mod openapi;
+mod router;
+mod routes;
+mod state;
+
+pub use openapi::openapi_document;
+pub use router::build_router;
+pub use state::{AppState, HttpSettings};

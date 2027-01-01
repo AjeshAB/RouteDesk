@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+
+import { ButtonLink } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { RequirePermission } from "@/features/access/require-permission";
+import { RoleSetList } from "@/features/role-sets/role-set-list";
+import { RoleList } from "@/features/roles/role-list";
+import { requirePortal } from "@/lib/auth/current-user.server";
+import { can } from "@/lib/auth/permissions";
+
+export const metadata: Metadata = { title: "Roles" };
+
+/** Roles and role sets. */
+export default async function RolesPage() {
+  const user = await requirePortal("operations");
+  return (
+    <RequirePermission permission="roles.view">
+      <PageHeader
+        title="Roles"
+        description="A role decides what people can do in each module."
+        actions={
+          can(user, "roles.create") && (
+            <ButtonLink look="primary" href="/operations/roles/new">
+              New role
+            </ButtonLink>
+          )
+        }
+      />
+      <RoleList />
+      <RoleSetList />
+    </RequirePermission>
+  );
+}

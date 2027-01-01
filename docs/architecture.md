@@ -1,0 +1,59 @@
+# Architecture
+
+```mermaid
+flowchart LR
+    Browser -->|pages and /api| Next[Frontend: Next.js]
+    Next -->|/api passed on| API[API: Axum]
+    API --> DB[(PostgreSQL)]
+    API -.->|today: written to the log| Mail[Mail server]
+```
+
+The browser only talks to the frontend server, which passes `/api` on to the backend. Everything is on one site, so the session cookie stays simple and no cross-site access has to be allowed.
+
+## Backend
+
+A Cargo workspace. Each crate may only use the ones below it:
+
+| Crate | Job |
+| --- | --- |
+| `api` | HTTP: routes, cookies, error format, API description |
+| `services` | Use cases: permission checks, rules, transactions |
+| `db` | SQL, one file per record type |
+| `integrations` | Outside systems behind traits. Today: email |
+| `domain` | Rules and record types, without SQL or HTTP |
+| `common` | Settings, password hashing, random secrets |
+
+The monitoring worker will be another program next to `api` that uses the same `services`.
+
+## Login and sessions
+
+1. The login endpoint checks the password (Argon2id) and creates a session with a random 256-bit secret.
+2. The browser keeps the secret in a cookie that scripts cannot read. The database keeps only its hash.
+3. Every request looks up the session, the account and the roles. That costs a few small queries, and means that revoking a device, deactivating a user or changing a role works from the very next request.
+4. Using a session renews it. It ends after 24 hours without use or 30 days in total. Both limits are settings.
+
+Other protections:
+
+- Five failed logins for one email from one address pause that combination for 15 minutes. Higher limits apply per email and per address.
+- Login and "forgot password" answer the same way whether or not an account exists.
+- Reset links work once, for 30 minutes, at most three per hour and account.
+- Changing a password logs out the other devices. Resetting it logs out all of them.
+- Requests that change data are refused if they come from another website.
+
+New users and users whose password an administrator resets get a temporary password. Until they replace it, the API refuses everything else.
+
+## Roles and permissions
+
+- A **module** is an area of the product, such as Tickets. It has **actions**, such as view, edit and assign. Each action is a permission with a key like `tickets.assign`.
+- The list of modules lives in code, in `domain/src/access/catalogue`, because a permission only means something where code checks it.
+- A **role** is any selection of permissions, stored in the database. It belongs to one portal. A user can have several roles of the same portal and may do everything that any of them allows.
+- A **role set** is a named bundle of roles. Applying it copies its roles to the user, so changing the set later does not change people.
+
+The database starts with one role per line of the product's role table. They are ordinary roles that can be changed or deleted, except **Admin**, which always has every permission, including those of modules added later.
+
+Rules that keep this safe:
+
+- People can only give out, change or remove access that they have themselves. The same goes for managing users: someone with fewer permissions cannot reset an Admin's password.
+- Only an Admin can manage Admins, and the last active Admin cannot be removed.
+- Nobody can change their own roles or deactivate themselves.
+- Permissions for modules that are not built yet can already be given. They take effect when the module arrives.

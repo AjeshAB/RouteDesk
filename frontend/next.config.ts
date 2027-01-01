@@ -1,0 +1,28 @@
+import type { NextConfig } from "next";
+
+const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8080";
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  /**
+   * The browser only ever talks to this server, which passes API calls on. That
+   * keeps the session cookie on one site and makes CORS unnecessary.
+   */
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

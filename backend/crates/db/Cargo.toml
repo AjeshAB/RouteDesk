@@ -1,0 +1,16 @@
+[package]
+name = "db"
+description = "PostgreSQL access: one repository file per record type."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true
+domain.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

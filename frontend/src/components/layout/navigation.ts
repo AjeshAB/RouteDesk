@@ -1,0 +1,79 @@
+import {
+  House,
+  MonitorSmartphone,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+import type { CurrentUserResponse, Portal } from "@/lib/api/generated";
+import { can, type Permission } from "@/lib/auth/permissions";
+
+/** One entry in the sidebar. */
+export interface NavigationItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  /** Needed to see the entry. Leave out for pages everyone in the portal has. */
+  permission?: Permission;
+}
+
+/** Entries under one heading. */
+export interface NavigationGroup {
+  label: string;
+  items: NavigationItem[];
+}
+
+/**
+ * The menu of each portal. Add a module's entry here once its pages exist, so
+ * the menu never leads nowhere.
+ */
+const NAVIGATION: Record<Portal, NavigationGroup[]> = {
+  customer: [
+    {
+      label: "Overview",
+      items: [{ label: "Home", href: "/customer", icon: House }],
+    },
+  ],
+  operations: [
+    {
+      label: "Overview",
+      items: [{ label: "Home", href: "/operations", icon: House }],
+    },
+    {
+      label: "Administration",
+      items: [
+        {
+          label: "Users",
+          href: "/operations/users",
+          icon: Users,
+          permission: "users.view",
+        },
+        {
+          label: "Roles",
+          href: "/operations/roles",
+          icon: ShieldCheck,
+          permission: "roles.view",
+        },
+        {
+          label: "Logged-in devices",
+          href: "/operations/devices",
+          icon: MonitorSmartphone,
+          permission: "devices.view",
+        },
+      ],
+    },
+  ],
+};
+
+/** The menu for one person, without what they cannot open. */
+export function navigationFor(user: CurrentUserResponse): NavigationGroup[] {
+  return NAVIGATION[user.portal]
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !item.permission || can(user, item.permission),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}

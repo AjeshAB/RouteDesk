@@ -1,0 +1,12 @@
+# Local settings hold real credentials and must never be committed.
+.env
+.env.local
+
+# Build output and dependencies
+target/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+.DS_Store

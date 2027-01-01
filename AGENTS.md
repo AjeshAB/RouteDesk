@@ -1,0 +1,62 @@
+# Working in this repository
+
+These rules apply to everyone who changes code here, people and AI agents alike. Read [docs/architecture.md](docs/architecture.md) first.
+
+## Structure
+
+- **One thing per file.** One endpoint, one use case, one component or one group of closely related helpers. No catch-all files such as `utils` or `helpers`.
+- **Features have the same name in every layer.** Users live in `domain/src/users`, `db/src/users.rs`, `services/src/users`, `api/src/routes/users` and `frontend/src/features/users`.
+- **Backend requests pass through fixed layers:** route, service, repository.
+  - `api` routes read the request, call one service and shape the answer. No rules, no permission checks.
+  - `services` check permission first, apply the rules and own the transaction. No SQL, no HTTP.
+  - `db` holds all SQL. No rules.
+  - `domain` holds the rules as plain code, without SQL or HTTP.
+- **Frontend pages in `src/app` only put components together.** Logic goes in `src/features/<feature>`, and parts used by several features in `src/components/ui`.
+- **Reuse before adding.** Look in `domain/src/shared`, `services/src/shared` and `components/ui` first. When something is needed a second time, move it to a shared place instead of copying it.
+
+## Comments
+
+- Every module, public function, type and component has a doc comment that says what it does and, where it is not obvious, why.
+- Comments inside code explain reasons, not what the next line does.
+
+## Security
+
+- Every service that acts for a person takes an `Actor` and starts with `actor.require(...)`. Hiding a button is never the protection.
+- Anyone handing out access must pass `require_can_grant`, so nobody can give away more than they have.
+- Customer requests must be limited to that customer's own organisations, in the service.
+- Never log, return or commit passwords, tokens or real customer data. `LogMailer` is the one deliberate exception, for development.
+- Every change to a record writes to the change log in the same transaction.
+
+## Common tasks
+
+**Add a module or permission.** Add a file in `backend/crates/domain/src/access/catalogue/` and list it in `mod.rs`. The role editor picks it up by itself. When its pages exist, add them to `frontend/src/components/layout/navigation.ts`.
+
+**Change the database.** Add a new numbered file in `backend/migrations`. Never edit one that has been merged.
+
+**Change a query.** Run `cargo sqlx prepare --workspace -- --all-targets` in `backend` and commit `.sqlx`.
+
+**Change an endpoint.** Run `npm run api:generate` in `frontend` and commit the result. Never edit `src/lib/api/generated` by hand.
+
+## Checks
+
+All of these must pass before a pull request is ready:
+
+```sh
+cd backend
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace          # needs PostgreSQL
+
+cd frontend
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Business rules need unit tests. Endpoints need tests in `backend/crates/api/tests` against a real database, including access by someone without the permission.
+
+## Language
+
+Text on screen is plain and short, in full sentences, with British spelling ("organisation"). Error messages say what happened and what to do next.

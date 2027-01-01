@@ -1,0 +1,112 @@
+//! A small stand-in for a browser: sends JSON and remembers the session cookie.
+
+use axum::{
+    Router,
+    body::{Body, to_bytes},
+    http::{Request, header},
+};
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+/// One device.
+pub struct TestClient {
+    router: Router,
+    cookie: Option<String>,
+    /// IP address the requests appear to come from.
+    pub ip: String,
+    /// Origin the requests claim to come from.
+    pub origin: String,
+}
+
+/// An answer from the API.
+#[derive(Debug)]
+pub struct TestResponse {
+    /// HTTP status.
+    pub status: u16,
+    /// JSON body, or null if there was none.
+    pub body: Value,
+}
+
+impl TestResponse {
+    /// Fails the test unless the status is as expected. Returns the body.
+    #[track_caller]
+    pub fn expect(self, status: u16) -> Value {
+        assert_eq!(self.status, status, "unexpected answer: {}", self.body);
+        self.body
+    }
+}
+
+impl TestClient {
+    pub(super) fn new(router: Router) -> Self {
+        Self {
+            router,
+            cookie: None,
+            ip: "203.0.113.1".to_owned(),
+            origin: "http://app.test".to_owned(),
+        }
+    }
+
+    /// Sends a request. Pass `Value::Null` for no body.
+    pub async fn send(&mut self, method: &str, path: &str, body: Value) -> TestResponse {
+        let mut request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::ORIGIN, &self.origin)
+            .header("x-forwarded-for", &self.ip);
+        if let Some(cookie) = &self.cookie {
+            request = request.header(header::COOKIE, cookie);
+        }
+        let body = if body.is_null() {
+            Body::empty()
+        } else {
+            request = request.header(header::CONTENT_TYPE, "application/json");
+            Body::from(body.to_string())
+        };
+
+        let response = self
+            .router
+            .clone()
+            .oneshot(request.body(body).unwrap())
+            .await
+            .unwrap();
+        if let Some(cookie) = response.headers().get(header::SET_COOKIE) {
+            let pair = cookie.to_str().unwrap().split(';').next().unwrap();
+            self.cookie = Some(pair.to_owned());
+        }
+        let status = response.status().as_u16();
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        TestResponse {
+            status,
+            body: serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        }
+    }
+
+    /// Sends a GET request.
+    pub async fn get(&mut self, path: &str) -> TestResponse {
+        self.send("GET", path, Value::Null).await
+    }
+
+    /// Sends a POST request.
+    pub async fn post(&mut self, path: &str, body: Value) -> TestResponse {
+        self.send("POST", path, body).await
+    }
+
+    /// Sends a PUT request.
+    pub async fn put(&mut self, path: &str, body: Value) -> TestResponse {
+        self.send("PUT", path, body).await
+    }
+
+    /// Sends a DELETE request.
+    pub async fn delete(&mut self, path: &str) -> TestResponse {
+        self.send("DELETE", path, Value::Null).await
+    }
+
+    /// Logs in.
+    pub async fn login(&mut self, email: &str, password: &str) -> TestResponse {
+        self.post(
+            "/api/auth/login",
+            json!({ "email": email, "password": password }),
+        )
+        .await
+    }
+}
