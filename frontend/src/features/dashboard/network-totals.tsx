@@ -1,3 +1,4 @@
+import { StatGrid } from "@/components/ui/stat-grid";
 import { StatTile } from "@/components/ui/stat-tile";
 import type { CustomerDashboard } from "@/lib/api/generated";
 
@@ -11,7 +12,7 @@ export function NetworkTotals({ dashboard }: { dashboard: CustomerDashboard }) {
   const offline = affected.filter((site) => site.status === "down");
   const unmonitored = summary.unmonitored + summary.waiting;
   return (
-    <dl className="[&>div]:border-line [&>div]:bg-panel [&>div]:rounded-panel grid grid-cols-2 gap-3 xl:grid-cols-5 [&>div]:border">
+    <StatGrid columns={5}>
       <StatTile label="Locations" value={sites.length} />
       <StatTile
         label="Links"
@@ -35,6 +36,6 @@ export function NetworkTotals({ dashboard }: { dashboard: CustomerDashboard }) {
         value={affected.length}
         note={`${offline.length} offline, ${affected.length - offline.length} on backup`}
       />
-    </dl>
+    </StatGrid>
   );
 }

@@ -39,6 +39,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs
 - A dashboard for customers, which refreshes by itself: a map of their locations with a search, where a link is down, the best and worst links and locations of the last 30 days, a forecast for each link from its own past, all links with latency, quality and uptime, and recent tickets
 - The same dashboard with sample data at `/demo`, for showing it to people without a login
+- A short dashboard for staff on the operations home page, which refreshes by itself: how many tickets are open, paused, late and assigned to you, and the tickets that are not closed, the one due first at the top
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
 - A history of who changed what
