@@ -3464,6 +3464,151 @@
         }
       }
     },
+    "/api/projects/{id}/site-import": {
+      "post": {
+        "tags": [
+          "site_imports"
+        ],
+        "summary": "Adds the locations and links of a spreadsheet, or nothing if it has mistakes.",
+        "operationId": "import_sites",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiFile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCounts"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/site-import/preview": {
+      "post": {
+        "tags": [
+          "site_imports"
+        ],
+        "summary": "Checks a filled-in spreadsheet. Saves nothing.",
+        "operationId": "preview_import",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiFile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/site-import/template": {
+      "get": {
+        "tags": [
+          "site_imports"
+        ],
+        "summary": "Downloads the spreadsheet to fill in.",
+        "operationId": "get_import_template",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{id}/upcoming-invoices": {
       "get": {
         "tags": [
@@ -5014,6 +5159,11 @@
           }
         }
       },
+      "ApiFile": {
+        "type": "string",
+        "format": "binary",
+        "description": "A file. The route sets how large it can be with `DefaultBodyLimit`."
+      },
       "Audience": {
         "type": "string",
         "description": "Which portals an action makes sense in.",
@@ -6349,6 +6499,126 @@
             "type": "integer",
             "format": "int64",
             "description": "Line number."
+          }
+        }
+      },
+      "ImportCounts": {
+        "type": "object",
+        "description": "How many records an import adds.",
+        "required": [
+          "locations",
+          "links"
+        ],
+        "properties": {
+          "links": {
+            "type": "integer",
+            "description": "New links.",
+            "minimum": 0
+          },
+          "locations": {
+            "type": "integer",
+            "description": "New locations.",
+            "minimum": 0
+          }
+        }
+      },
+      "ImportPreview": {
+        "type": "object",
+        "description": "The outcome of checking a file. Nothing is saved.",
+        "required": [
+          "counts",
+          "rows",
+          "problems",
+          "problem_count",
+          "ignored_columns"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ImportCounts",
+            "description": "What would be added."
+          },
+          "ignored_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Headers of columns that RouteDesk does not know and leaves out."
+          },
+          "problem_count": {
+            "type": "integer",
+            "description": "How many mistakes there are in total.",
+            "minimum": 0
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            },
+            "description": "The first mistakes. The file can be imported only if there are none."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            },
+            "description": "What each row without mistakes does."
+          }
+        }
+      },
+      "ImportProblem": {
+        "type": "object",
+        "description": "A mistake in a cell.",
+        "required": [
+          "row",
+          "column",
+          "message"
+        ],
+        "properties": {
+          "column": {
+            "type": "string",
+            "description": "Header of the column."
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong and what to do."
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of the row in the spreadsheet.",
+            "minimum": 0
+          }
+        }
+      },
+      "ImportRow": {
+        "type": "object",
+        "description": "What one row does.",
+        "required": [
+          "row",
+          "location_name",
+          "location"
+        ],
+        "properties": {
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The link that it adds, such as \"Jio (Primary)\"."
+          },
+          "location": {
+            "$ref": "#/components/schemas/RowLocation",
+            "description": "Where that location comes from."
+          },
+          "location_name": {
+            "type": "string",
+            "description": "Name of the location."
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of the row in the spreadsheet.",
+            "minimum": 0
           }
         }
       },
@@ -9152,6 +9422,15 @@
             "description": "Portal the role opens."
           }
         }
+      },
+      "RowLocation": {
+        "type": "string",
+        "description": "Where the location of a row comes from.",
+        "enum": [
+          "new",
+          "same_file",
+          "existing"
+        ]
       },
       "Seller": {
         "allOf": [

@@ -26,6 +26,7 @@ mod projects;
 mod role_sets;
 mod roles;
 mod sellers;
+mod site_imports;
 mod support;
 mod tax_categories;
 mod users;

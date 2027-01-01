@@ -41,3 +41,7 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **Custom fields cannot hold passwords.** They would be stored and shown in plain text. Passwords belong to a link's logins, which are encrypted.
 
 **Custom fields are hidden, not deleted.** What was filled in stays readable in the history and comes back when the field is shown again.
+
+**An import saves everything or nothing.** With half a file saved, someone would have to find out which half before trying again. A file holds at most 500 rows, so that saving it fits well within one request.
+
+**One row per link in the import.** Two sheets, one for locations and one for links, would be tidier as data but harder to fill in. People have such lists with one row per line already.

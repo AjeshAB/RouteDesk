@@ -76,6 +76,15 @@ impl Stage {
     pub fn is_end(self) -> bool {
         matches!(self, Self::NotFeasible | Self::Terminated)
     }
+
+    /// The stored forms of all stages at which a link is over.
+    pub fn end_keys() -> Vec<String> {
+        Self::ALL
+            .into_iter()
+            .filter(|stage| stage.is_end())
+            .map(|stage| stage.as_str().to_owned())
+            .collect()
+    }
 }
 
 impl FromStr for Stage {

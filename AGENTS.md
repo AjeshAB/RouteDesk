@@ -11,7 +11,7 @@ These rules apply to everyone who changes code here, people and AI agents alike.
   - `services` check permission first, apply the rules and own the transaction. No SQL, no HTTP.
   - `db` holds all SQL. No rules.
   - `domain` holds the rules as plain code, without SQL or HTTP.
-  - `documents` draws PDF files from records that a service loaded.
+  - `documents` draws PDF files and spreadsheets from records that a service loaded, and reads spreadsheets.
 - **Frontend pages in `src/app` only put components together.** Logic goes in `src/features/<feature>`, and parts used by several features in `src/components/ui`.
 - **Reuse before adding.** Look in `domain/src/shared`, `services/src/shared` and `components/ui` first. When something is needed a second time, move it to a shared place instead of copying it.
 

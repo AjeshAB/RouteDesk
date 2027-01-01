@@ -17,6 +17,7 @@ import { HistoryPanel } from "@/features/history/history-panel";
 import { InvoiceList } from "@/features/invoices/invoice-list";
 import { UpcomingInvoicesPanel } from "@/features/invoices/upcoming-invoices-panel";
 import { LocationList } from "@/features/locations/location-list";
+import { ImportButton } from "@/features/site-imports/import-button";
 
 import { ProjectStatusBadge } from "./project-status";
 import { useDeleteProject } from "./use-delete-project";
@@ -71,11 +72,14 @@ export function ProjectPage({ id }: { id: string }) {
           title="Locations"
           projectId={id}
           actions={
-            canAddLocation && (
-              <ButtonLink href={`/operations/locations/new?project=${id}`}>
-                Add location
-              </ButtonLink>
-            )
+            <>
+              <ImportButton projectId={id} />
+              {canAddLocation && (
+                <ButtonLink href={`/operations/locations/new?project=${id}`}>
+                  Add location
+                </ButtonLink>
+              )}
+            </>
           }
         />
       )}

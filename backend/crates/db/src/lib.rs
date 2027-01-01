@@ -40,6 +40,7 @@ pub mod role_sets;
 pub mod roles;
 pub mod sellers;
 pub mod sessions;
+pub mod site_imports;
 pub mod tax_categories;
 pub mod users;
 

@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT locations.id, locations.name,\n                  array_remove(array_agg(links.role_id), NULL) AS \"role_ids!\",\n                  array_remove(array_agg(links.circuit_id), NULL) AS \"circuit_ids!\"\n           FROM locations\n           LEFT JOIN links ON links.location_id = locations.id AND links.stage <> ALL($2)\n           WHERE locations.project_id = $1\n           GROUP BY locations.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "role_ids!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "circuit_ids!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "06101c19f10a7288e4984249a9f32ea149286cea9d110ca48b1da2d5e1c1587e"
+}
