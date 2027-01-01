@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO alert_rules (event, project_id, location_id, link_id, settings)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (event, project_id, location_id, link_id)\n         DO UPDATE SET settings = EXCLUDED.settings\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "alert_rules",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f1f3247a37b7641a0e0a88dfffc7234e60785513b16c9173752116192eb22b08"
+}

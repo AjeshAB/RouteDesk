@@ -27,6 +27,343 @@ export type ActionResponse = {
 };
 
 /**
+ * An alert as the people see it who were told.
+ */
+export type Alert = {
+    /**
+     * When it stopped being true. Empty while it lasts.
+     */
+    closed_at?: string | null;
+    /**
+     * What happened.
+     */
+    event: AlertEvent;
+    /**
+     * Alert id.
+     */
+    id: string;
+    /**
+     * The invoice, if it is about one.
+     */
+    invoice_id?: string | null;
+    /**
+     * Whether the person has seen it.
+     */
+    is_read: boolean;
+    /**
+     * The link, unless it is about more than one.
+     */
+    link_id?: string | null;
+    /**
+     * The location, unless it is about the whole project.
+     */
+    location_id?: string | null;
+    /**
+     * Text.
+     */
+    message: string;
+    /**
+     * When it was first noticed.
+     */
+    opened_at: string;
+    /**
+     * The project it is about.
+     */
+    project_id: string;
+    /**
+     * Title.
+     */
+    subject: string;
+    /**
+     * Since when.
+     */
+    taken_at?: string | null;
+    /**
+     * Who takes care of it, which stops reminders.
+     */
+    taken_by_name?: string | null;
+};
+
+/**
+ * Something that can be set about an event.
+ */
+export type AlertCondition = 'checks' | 'minutes' | 'latency_ms' | 'loss_percent' | 'drops' | 'days_late' | 'days_before' | 'days_after';
+
+/**
+ * The values of an event's conditions. Others are left empty.
+ */
+export type AlertConditions = {
+    /**
+     * Failed or bad checks in a row.
+     */
+    checks?: number | null;
+    /**
+     * Days after a date, smallest first.
+     */
+    days_after?: Array<number>;
+    /**
+     * Days before a date, largest first.
+     */
+    days_before?: Array<number>;
+    /**
+     * Days after the promised date.
+     */
+    days_late?: number | null;
+    /**
+     * Times that a link went down.
+     */
+    drops?: number | null;
+    /**
+     * Slowest answer that is still fine, in milliseconds.
+     */
+    latency_ms?: number | null;
+    /**
+     * Share of lost packets that is still fine, in percent.
+     */
+    loss_percent?: number | null;
+    /**
+     * Minutes that it lasts, or in which drops are counted.
+     */
+    minutes?: number | null;
+};
+
+/**
+ * What happens when nobody takes care of an alert.
+ */
+export type AlertEscalation = {
+    /**
+     * Minutes after the first message.
+     */
+    after_minutes: number;
+    /**
+     * Who is told then.
+     */
+    recipients: AlertRecipients;
+};
+
+/**
+ * Something that people can be told about.
+ */
+export type AlertEvent = 'link_down' | 'link_up' | 'site_down' | 'on_backup' | 'link_weak' | 'link_unstable' | 'installation_late' | 'date_ending' | 'isp_payment_due' | 'invoice_due';
+
+/**
+ * What the program knows about an event.
+ */
+export type AlertEventInfo = {
+    /**
+     * What can be set about it.
+     */
+    conditions: Array<AlertCondition>;
+    /**
+     * Text of the message, unless the rule has its own.
+     */
+    default_message: string;
+    /**
+     * Title of the message, unless the rule has its own.
+     */
+    default_subject: string;
+    /**
+     * When it happens.
+     */
+    description: string;
+    /**
+     * The event.
+     */
+    event: AlertEvent;
+    /**
+     * Whether it goes on until somebody fixes it. Only then do reminders make
+     * sense.
+     */
+    is_lasting: boolean;
+    /**
+     * Name shown to people.
+     */
+    label: string;
+    /**
+     * The part of RouteDesk that will report it. Empty if it is reported today.
+     */
+    waits_for?: string | null;
+};
+
+/**
+ * The record that a rule or a pause belongs to.
+ */
+export type AlertOwner = {
+    /**
+     * Its id. Empty for the company.
+     */
+    id?: string | null;
+    /**
+     * Kind of record.
+     */
+    kind: AlertOwnerKind;
+};
+
+/**
+ * How far a rule reaches, widest first.
+ */
+export type AlertOwnerKind = 'company' | 'project' | 'location' | 'link';
+
+/**
+ * A time in which nobody is told about a record. What is still true afterwards
+ * is sent when it ends.
+ */
+export type AlertPause = {
+    /**
+     * Who started it. Empty if their account is gone.
+     */
+    actor_name?: string | null;
+    /**
+     * When it ends by itself.
+     */
+    ends_at: string;
+    /**
+     * Pause id.
+     */
+    id: string;
+    /**
+     * What it applies to.
+     */
+    owner: AlertOwner;
+    /**
+     * Why.
+     */
+    reason?: string | null;
+};
+
+/**
+ * What a person enters to start one.
+ */
+export type AlertPauseInput = {
+    /**
+     * When it ends by itself.
+     */
+    ends_at: string;
+    /**
+     * Why.
+     */
+    reason?: string | null;
+};
+
+/**
+ * The people that a rule tells.
+ *
+ * Only staff can be chosen as users or roles. Customers are reached through the
+ * contacts of their own project, so nobody hears about somebody else's.
+ */
+export type AlertRecipients = {
+    /**
+     * Contacts of the project, location and link whose purpose has one of these
+     * words in it, such as "billing".
+     */
+    contact_purposes?: Array<string>;
+    /**
+     * Any other addresses.
+     */
+    emails?: Array<string>;
+    /**
+     * For invoices: the addresses to which the invoice goes.
+     */
+    invoice_emails?: boolean;
+    /**
+     * Everyone with one of these staff roles.
+     */
+    role_ids?: Array<string>;
+    /**
+     * These members of staff.
+     */
+    user_ids?: Array<string>;
+};
+
+/**
+ * Everything that can be set about an event.
+ */
+export type AlertRuleInput = {
+    /**
+     * Whether it goes out by email.
+     */
+    by_email: boolean;
+    /**
+     * How bad or how near it has to be.
+     */
+    conditions?: AlertConditions;
+    escalation?: AlertEscalation | null;
+    /**
+     * Whether anybody is told at all.
+     */
+    is_on: boolean;
+    /**
+     * Text of the message. Empty for the standard one.
+     */
+    message?: string | null;
+    /**
+     * Whether staff see it in RouteDesk.
+     */
+    on_screen: boolean;
+    /**
+     * Who is told.
+     */
+    recipients?: AlertRecipients;
+    /**
+     * Minutes between reminders, for events that go on.
+     */
+    repeat_minutes?: number | null;
+    /**
+     * Title of the message. Empty for the standard one.
+     */
+    subject?: string | null;
+    window?: AlertWindow | null;
+};
+
+/**
+ * Days and hours, in the time zone of the place that the alert is about.
+ */
+export type AlertWindow = {
+    /**
+     * Days of the week, from 1 for Monday to 7 for Sunday.
+     */
+    days: Array<number>;
+    /**
+     * When it opens.
+     */
+    from: string;
+    /**
+     * What happens to alerts at other times.
+     */
+    outside: OutsideWindow;
+    /**
+     * When it closes. Earlier than `from` if it goes on past midnight.
+     */
+    to: string;
+};
+
+/**
+ * A page of alerts, and how many are new.
+ */
+export type AlertsResponse = {
+    /**
+     * The alerts, newest first.
+     */
+    items: Array<Alert>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * How many there are on all pages.
+     */
+    total: number;
+    /**
+     * How many are still true and were not seen, on all pages.
+     */
+    unread: number;
+};
+
+/**
  * Which portals an action makes sense in.
  */
 export type Audience = 'both' | 'operations' | 'customer';
@@ -640,6 +977,54 @@ export type CurrentUserResponse = {
 };
 
 /**
+ * A field that an administrator added.
+ */
+export type CustomField = CustomFieldInput & {
+    /**
+     * Field id.
+     */
+    id: string;
+    /**
+     * The kind of record it belongs to.
+     */
+    record: RecordKind;
+    /**
+     * What it holds. Never changes, because stored values would stop fitting.
+     */
+    type: FieldType;
+};
+
+/**
+ * What an administrator can change about their field.
+ */
+export type CustomFieldInput = {
+    /**
+     * The heading it stands under: a built-in one, or `extra`.
+     */
+    group_key: string;
+    /**
+     * Whether customers must not see it.
+     */
+    is_internal: boolean;
+    /**
+     * Name shown to people. Unique within the kind of record.
+     */
+    label: string;
+    /**
+     * The possible values of a choice.
+     */
+    options?: Array<string>;
+    /**
+     * Whether it is shown and required.
+     */
+    rule: FieldRule;
+    /**
+     * Unit of a number, such as `ms`. Often empty.
+     */
+    unit?: string;
+};
+
+/**
  * How often a charge repeats: a price per month that is invoiced every three
  * months has `price_every` 1 and `bill_every` 3.
  */
@@ -670,7 +1055,7 @@ export type CycleUnit = 'once' | 'day' | 'month';
 /**
  * Field keys and their values. Holds only what was filled in.
  *
- * Values are strings, numbers or booleans, as described by the catalogue.
+ * Values are strings, numbers or booleans, as described by [`RecordFields`].
  */
 export type Details = {
     [key: string]: unknown;
@@ -723,9 +1108,27 @@ export type DeviceResponse = {
 };
 
 /**
+ * The rule that counts for a record, and where it comes from.
+ */
+export type EffectiveAlertRule = {
+    /**
+     * The event.
+     */
+    event: AlertEventInfo;
+    /**
+     * The rule.
+     */
+    rule: AlertRuleInput;
+    /**
+     * Where the rule was set: on the record itself, or further up.
+     */
+    source: AlertOwner;
+};
+
+/**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
 
 /**
  * A router, modem, SIM card or other device.
@@ -788,51 +1191,14 @@ export type ErrorBody = {
 };
 
 /**
- * One optional detail of a record.
+ * Whether a detail is shown, and from when it is required.
  */
-export type Field = {
+export type FieldRule = {
     /**
-     * Whether customers must not see it.
+     * Whether forms and pages show it. A hidden detail keeps its values.
      */
-    is_internal: boolean;
-    /**
-     * Stored name. Unique within a kind of record. Never change it.
-     */
-    key: string;
-    /**
-     * Name shown to people.
-     */
-    label: string;
-    /**
-     * The possible values of a choice.
-     */
-    options: Array<string>;
-    /**
-     * What it holds.
-     */
-    type: FieldType;
-    /**
-     * Unit shown behind the label, such as `ms`. Often empty.
-     */
-    unit: string;
-};
-
-/**
- * Fields under one heading.
- */
-export type FieldGroupResponse = {
-    /**
-     * Its fields, in order.
-     */
-    fields: Array<Field>;
-    /**
-     * Stable name of the group.
-     */
-    key: string;
-    /**
-     * Heading.
-     */
-    label: string;
+    is_shown: boolean;
+    required_from?: RequiredFrom | null;
 };
 
 /**
@@ -1592,6 +1958,24 @@ export type NewContactRequest = {
 };
 
 /**
+ * A new field.
+ */
+export type NewCustomField = {
+    /**
+     * Everything that can change later.
+     */
+    field: CustomFieldInput;
+    /**
+     * The kind of record it belongs to.
+     */
+    record: RecordKind;
+    /**
+     * What it holds.
+     */
+    type: FieldType;
+};
+
+/**
  * A new link.
  */
 export type NewLink = {
@@ -1640,6 +2024,11 @@ export type NewLocation = {
      */
     project_id: string;
 };
+
+/**
+ * What happens to an alert outside the window.
+ */
+export type OutsideWindow = 'hold' | 'drop';
 
 /**
  * One page of a list.
@@ -2435,13 +2824,97 @@ export type RateSetInput = {
 };
 
 /**
- * The optional details of one kind of record.
+ * Somebody who can be chosen.
  */
-export type RecordFieldsResponse = {
+export type RecipientOption = {
+    /**
+     * Id of the role or user.
+     */
+    id: string;
+    /**
+     * Its name.
+     */
+    name: string;
+};
+
+/**
+ * Everybody who can be chosen.
+ */
+export type RecipientOptions = {
+    /**
+     * Staff roles.
+     */
+    roles: Array<RecipientOption>;
+    /**
+     * Active members of staff.
+     */
+    users: Array<RecipientOption>;
+};
+
+/**
+ * One optional detail, built in or added by an administrator.
+ */
+export type RecordField = {
+    /**
+     * Id of the field if an administrator added it.
+     */
+    custom_id?: string | null;
+    /**
+     * Whether customers must not see it.
+     */
+    is_internal: boolean;
+    /**
+     * Stored name. Unique within a kind of record.
+     */
+    key: string;
+    /**
+     * Name shown to people.
+     */
+    label: string;
+    /**
+     * The possible values of a choice.
+     */
+    options: Array<string>;
+    /**
+     * Whether it is shown and required.
+     */
+    rule: FieldRule;
+    /**
+     * What it holds.
+     */
+    type: FieldType;
+    /**
+     * Unit shown behind the label, such as `ms`. Often empty.
+     */
+    unit: string;
+};
+
+/**
+ * Fields under one heading.
+ */
+export type RecordFieldGroup = {
+    /**
+     * Its fields, in order.
+     */
+    fields: Array<RecordField>;
+    /**
+     * Stable name of the group.
+     */
+    key: string;
+    /**
+     * Heading.
+     */
+    label: string;
+};
+
+/**
+ * Every optional detail of one kind of record.
+ */
+export type RecordFields = {
     /**
      * Its fields, by heading.
      */
-    groups: Array<FieldGroupResponse>;
+    groups: Array<RecordFieldGroup>;
     /**
      * Kind of record.
      */
@@ -2466,6 +2939,11 @@ export type Region = {
      */
     name: string;
 };
+
+/**
+ * From when a detail has to be filled in.
+ */
+export type RequiredFrom = 'start' | 'feasibility' | 'ordered' | 'installation' | 'noc_check' | 'live';
 
 /**
  * The link and the new password.
@@ -2945,6 +3423,262 @@ export type UserRequest = {
     role_ids: Array<string>;
 };
 
+export type ListAlertPausesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: AlertOwnerKind;
+        /**
+         * Its id. Leave out for the company.
+         */
+        owner_id?: string;
+    };
+    url: '/api/alert-pauses';
+};
+
+export type ListAlertPausesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListAlertPausesError = ListAlertPausesErrors[keyof ListAlertPausesErrors];
+
+export type ListAlertPausesResponses = {
+    200: Array<AlertPause>;
+};
+
+export type ListAlertPausesResponse = ListAlertPausesResponses[keyof ListAlertPausesResponses];
+
+export type StartAlertPauseData = {
+    body: AlertPauseInput;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: AlertOwnerKind;
+        /**
+         * Its id. Leave out for the company.
+         */
+        owner_id?: string;
+    };
+    url: '/api/alert-pauses';
+};
+
+export type StartAlertPauseErrors = {
+    '4XX': ErrorBody;
+};
+
+export type StartAlertPauseError = StartAlertPauseErrors[keyof StartAlertPauseErrors];
+
+export type StartAlertPauseResponses = {
+    204: void;
+};
+
+export type StartAlertPauseResponse = StartAlertPauseResponses[keyof StartAlertPauseResponses];
+
+export type EndAlertPauseData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/alert-pauses/{id}';
+};
+
+export type EndAlertPauseErrors = {
+    '4XX': ErrorBody;
+};
+
+export type EndAlertPauseError = EndAlertPauseErrors[keyof EndAlertPauseErrors];
+
+export type EndAlertPauseResponses = {
+    204: void;
+};
+
+export type EndAlertPauseResponse = EndAlertPauseResponses[keyof EndAlertPauseResponses];
+
+export type ListRecipientOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/alert-recipients';
+};
+
+export type ListRecipientOptionsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListRecipientOptionsError = ListRecipientOptionsErrors[keyof ListRecipientOptionsErrors];
+
+export type ListRecipientOptionsResponses = {
+    200: RecipientOptions;
+};
+
+export type ListRecipientOptionsResponse = ListRecipientOptionsResponses[keyof ListRecipientOptionsResponses];
+
+export type ListAlertRulesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: AlertOwnerKind;
+        /**
+         * Its id. Leave out for the company.
+         */
+        owner_id?: string;
+    };
+    url: '/api/alert-rules';
+};
+
+export type ListAlertRulesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListAlertRulesError = ListAlertRulesErrors[keyof ListAlertRulesErrors];
+
+export type ListAlertRulesResponses = {
+    200: Array<EffectiveAlertRule>;
+};
+
+export type ListAlertRulesResponse = ListAlertRulesResponses[keyof ListAlertRulesResponses];
+
+export type ResetAlertRuleData = {
+    body?: never;
+    path: {
+        event: AlertEvent;
+    };
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: AlertOwnerKind;
+        /**
+         * Its id. Leave out for the company.
+         */
+        owner_id?: string;
+    };
+    url: '/api/alert-rules/{event}';
+};
+
+export type ResetAlertRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ResetAlertRuleError = ResetAlertRuleErrors[keyof ResetAlertRuleErrors];
+
+export type ResetAlertRuleResponses = {
+    204: void;
+};
+
+export type ResetAlertRuleResponse = ResetAlertRuleResponses[keyof ResetAlertRuleResponses];
+
+export type SetAlertRuleData = {
+    body: AlertRuleInput;
+    path: {
+        event: AlertEvent;
+    };
+    query: {
+        /**
+         * Kind of record.
+         */
+        owner_kind: AlertOwnerKind;
+        /**
+         * Its id. Leave out for the company.
+         */
+        owner_id?: string;
+    };
+    url: '/api/alert-rules/{event}';
+};
+
+export type SetAlertRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetAlertRuleError = SetAlertRuleErrors[keyof SetAlertRuleErrors];
+
+export type SetAlertRuleResponses = {
+    204: void;
+};
+
+export type SetAlertRuleResponse = SetAlertRuleResponses[keyof SetAlertRuleResponses];
+
+export type ListAlertsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only those that are still true.
+         */
+        only_open?: boolean;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, 100 at most.
+         */
+        page_size?: number;
+    };
+    url: '/api/alerts';
+};
+
+export type ListAlertsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListAlertsError = ListAlertsErrors[keyof ListAlertsErrors];
+
+export type ListAlertsResponses = {
+    200: AlertsResponse;
+};
+
+export type ListAlertsResponse = ListAlertsResponses[keyof ListAlertsResponses];
+
+export type ReadAlertsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/alerts/read';
+};
+
+export type ReadAlertsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ReadAlertsError = ReadAlertsErrors[keyof ReadAlertsErrors];
+
+export type ReadAlertsResponses = {
+    204: void;
+};
+
+export type ReadAlertsResponse = ReadAlertsResponses[keyof ReadAlertsResponses];
+
+export type TakeAlertData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/alerts/{id}/take';
+};
+
+export type TakeAlertErrors = {
+    '4XX': ErrorBody;
+};
+
+export type TakeAlertError = TakeAlertErrors[keyof TakeAlertErrors];
+
+export type TakeAlertResponses = {
+    204: void;
+};
+
+export type TakeAlertResponse = TakeAlertResponses[keyof TakeAlertResponses];
+
 export type ChangePasswordData = {
     body: ChangePasswordRequest;
     path?: never;
@@ -3361,6 +4095,46 @@ export type RevealPasswordResponses = {
 
 export type RevealPasswordResponse = RevealPasswordResponses[keyof RevealPasswordResponses];
 
+export type CreateCustomFieldData = {
+    body: NewCustomField;
+    path?: never;
+    query?: never;
+    url: '/api/custom-fields';
+};
+
+export type CreateCustomFieldErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateCustomFieldError = CreateCustomFieldErrors[keyof CreateCustomFieldErrors];
+
+export type CreateCustomFieldResponses = {
+    201: CustomField;
+};
+
+export type CreateCustomFieldResponse = CreateCustomFieldResponses[keyof CreateCustomFieldResponses];
+
+export type UpdateCustomFieldData = {
+    body: CustomFieldInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/custom-fields/{id}';
+};
+
+export type UpdateCustomFieldErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateCustomFieldError = UpdateCustomFieldErrors[keyof UpdateCustomFieldErrors];
+
+export type UpdateCustomFieldResponses = {
+    200: CustomField;
+};
+
+export type UpdateCustomFieldResponse = UpdateCustomFieldResponses[keyof UpdateCustomFieldResponses];
+
 export type ListDevicesData = {
     body?: never;
     path?: never;
@@ -3470,10 +4244,32 @@ export type ListFieldsErrors = {
 export type ListFieldsError = ListFieldsErrors[keyof ListFieldsErrors];
 
 export type ListFieldsResponses = {
-    200: Array<RecordFieldsResponse>;
+    200: Array<RecordFields>;
 };
 
 export type ListFieldsResponse = ListFieldsResponses[keyof ListFieldsResponses];
+
+export type SetFieldRuleData = {
+    body: FieldRule;
+    path: {
+        record: RecordKind;
+        key: string;
+    };
+    query?: never;
+    url: '/api/fields/{record}/{key}';
+};
+
+export type SetFieldRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetFieldRuleError = SetFieldRuleErrors[keyof SetFieldRuleErrors];
+
+export type SetFieldRuleResponses = {
+    200: FieldRule;
+};
+
+export type SetFieldRuleResponse = SetFieldRuleResponses[keyof SetFieldRuleResponses];
 
 export type HealthData = {
     body?: never;

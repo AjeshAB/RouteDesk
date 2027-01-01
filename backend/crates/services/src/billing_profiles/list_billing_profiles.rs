@@ -7,7 +7,7 @@ use domain::{
 };
 use uuid::Uuid;
 
-use crate::{AppContext, ServiceResult, projects::load_project};
+use crate::{AppContext, ServiceResult, projects::load_project, shared::hide_from_customer};
 
 /// Lists the billing profiles of a project. Customers get them without internal
 /// details.
@@ -20,10 +20,7 @@ pub async fn list_billing_profiles(
     let mut conn = ctx.pool.acquire().await?;
     load_project(&mut conn, actor, project_id).await?;
     let mut profiles = db::billing_profiles::list(&mut conn, project_id).await?;
-    if actor.is_customer() {
-        for profile in &mut profiles {
-            profile.details.hide_internal(RecordKind::BillingProfile);
-        }
-    }
+    let details = profiles.iter_mut().map(|profile| &mut profile.details);
+    hide_from_customer(&mut conn, actor, RecordKind::BillingProfile, details).await?;
     Ok(profiles)
 }

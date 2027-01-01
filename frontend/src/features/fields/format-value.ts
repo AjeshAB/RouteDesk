@@ -1,9 +1,9 @@
-import type { Field } from "@/lib/api/generated";
+import type { RecordField } from "@/lib/api/generated";
 import { formatDate } from "@/lib/format/date";
 
 /** Writes the value of a detail the way people read it. */
 export function formatValue(
-  field: Pick<Field, "type" | "unit">,
+  field: Pick<RecordField, "type" | "unit">,
   value: unknown,
 ): string {
   if (value === undefined || value === null || value === "") return "";

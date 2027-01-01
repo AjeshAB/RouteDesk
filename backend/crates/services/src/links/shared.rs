@@ -2,6 +2,7 @@
 
 use domain::{
     access::Actor,
+    fields::RecordKind,
     links::{Link, LinkInput},
     lists::ListKey,
     shared::DomainError,
@@ -11,7 +12,7 @@ use uuid::Uuid;
 
 use crate::{
     ServiceError, ServiceResult,
-    shared::{explain_constraint, load_choice},
+    shared::{explain_constraint, load_choice, load_fields},
 };
 
 /// Loads a link, if the person can see its project. Others are told that it does
@@ -42,7 +43,8 @@ pub(super) async fn check_input(
     conn: &mut PgConnection,
     input: LinkInput,
 ) -> ServiceResult<LinkInput> {
-    let input = input.checked()?;
+    let fields = load_fields(conn, RecordKind::Link).await?;
+    let input = input.checked(&fields)?;
     load_choice(
         conn,
         "connection_type_id",

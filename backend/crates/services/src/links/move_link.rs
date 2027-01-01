@@ -5,12 +5,18 @@ use db::link_stages::NewStageEvent;
 use domain::{
     access::Actor,
     change_log::{ChangeAction, Changes, EntityType},
+    fields::RecordKind,
     links::{Link, Stage, StageChange},
+    shared::DomainError,
 };
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::shared::{load_link, load_link_locked, require_role_free};
-use crate::{AppContext, ServiceResult, shared::record_change};
+use crate::{
+    AppContext, ServiceResult,
+    shared::{load_fields, record_change},
+};
 
 /// Takes a link one step further, or back.
 ///
@@ -27,6 +33,7 @@ pub async fn move_link(
     let before = load_link_locked(&mut tx, actor, id).await?;
     let (change, step) = change.checked(before.stage, today)?;
     actor.require(step.permission)?;
+    require_details(&mut tx, &before, step.to).await?;
     if before.stage.is_end() {
         // Its role may have gone to another link in the meantime.
         require_role_free(&mut tx, before.location_id, before.role_id, Some(id)).await?;
@@ -64,4 +71,23 @@ pub async fn move_link(
     .await?;
     tx.commit().await?;
     Ok(after)
+}
+
+/// Refuses a step towards a working link while details that an administrator
+/// requires by then are missing. Steps back and endings are always possible.
+async fn require_details(conn: &mut PgConnection, link: &Link, to: Stage) -> ServiceResult<()> {
+    let is_step_ahead = link.stage.step_to_live() < to.step_to_live();
+    if !is_step_ahead || link.stage.step_to_live().is_none() {
+        return Ok(());
+    }
+    let fields = load_fields(conn, RecordKind::Link).await?;
+    let missing = fields.missing_at(to, &link.details);
+    if missing.is_empty() {
+        return Ok(());
+    }
+    Err(DomainError::Conflict(format!(
+        "Edit the link and fill in these details first: {}.",
+        missing.join(", ")
+    ))
+    .into())
 }

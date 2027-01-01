@@ -4,17 +4,26 @@
 //! `&mut PgConnection`, so the caller decides what belongs in one transaction.
 //! No business rules live here.
 
+mod alert_owner;
 mod constraint;
 mod pool;
 mod stored;
 
+pub mod alert_emails;
+pub mod alert_facts;
+pub mod alert_pauses;
+pub mod alert_recipients;
+pub mod alert_rules;
+pub mod alerts;
 pub mod billing_profiles;
 pub mod change_log;
 pub mod charges;
 pub mod contacts;
 pub mod countries;
+pub mod custom_fields;
 pub mod equipment;
 pub mod failed_logins;
+pub mod field_settings;
 pub mod invoice_lines;
 pub mod invoices;
 pub mod isps;

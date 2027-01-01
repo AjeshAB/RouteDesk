@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO field_settings (id, record, key, is_shown, required_from)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (record, key) DO UPDATE\n         SET is_shown = EXCLUDED.is_shown, required_from = EXCLUDED.required_from\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "field_settings",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9fbdf521fd1dba5ebd90428bf3003d8886970af15ba4413f56eff44f926d3dbc"
+}

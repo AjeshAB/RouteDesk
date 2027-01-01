@@ -7,6 +7,7 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
+import { AlertRulesPanel } from "@/features/alerts/alert-rules-panel";
 import { useCan } from "@/features/auth/current-user-provider";
 import { BillingProfilesPanel } from "@/features/billing-profiles/billing-profiles-panel";
 import { ChargesPanel } from "@/features/charges/charges-panel";
@@ -88,6 +89,7 @@ export function ProjectPage({ id }: { id: string }) {
           <InvoiceList title="Invoices" projectId={id} />
         </>
       )}
+      <AlertRulesPanel owner={{ kind: "project", id }} />
       <HistoryPanel entityType="project" id={id} />
     </>
   );

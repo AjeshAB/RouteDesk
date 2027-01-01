@@ -64,6 +64,13 @@ impl Stage {
         }
     }
 
+    /// How far along the way to a working link this is. `None` for stages that
+    /// are not on it.
+    pub fn step_to_live(self) -> Option<usize> {
+        let path = &Self::ALL[..6];
+        path.iter().position(|stage| *stage == self)
+    }
+
     /// Whether the link is over. It then no longer takes up its role, so that
     /// another link can become Primary.
     pub fn is_end(self) -> bool {

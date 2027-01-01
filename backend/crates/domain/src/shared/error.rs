@@ -40,6 +40,6 @@ pub enum DomainError {
 impl DomainError {
     /// Shorthand for a validation error on a single field.
     pub fn field(name: &'static str, message: impl Into<String>) -> Self {
-        Self::Validation(FieldErrors::from([(name, message.into())]))
+        Self::Validation(FieldErrors::from([(name.into(), message.into())]))
     }
 }

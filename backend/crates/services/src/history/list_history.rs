@@ -4,8 +4,8 @@ use domain::{
     access::{
         Actor,
         catalogue::{
-            charges, customer_invoices, devices, isps, links, locations, projects, roles, settings,
-            users,
+            alerts, charges, customer_invoices, devices, isps, links, locations, projects, roles,
+            settings, users,
         },
     },
     change_log::{EntityType, HistoryEntry},
@@ -40,7 +40,11 @@ pub async fn list_history(
         EntityType::Price => charges::VIEW,
         EntityType::Cost => charges::VIEW_COSTS,
         EntityType::Invoice => customer_invoices::VIEW,
-        EntityType::ListOption | EntityType::Seller | EntityType::TaxCategory => settings::VIEW,
+        EntityType::AlertRule | EntityType::AlertPause => alerts::VIEW,
+        EntityType::ListOption
+        | EntityType::Field
+        | EntityType::Seller
+        | EntityType::TaxCategory => settings::VIEW,
     })?;
     let mut conn = ctx.pool.acquire().await?;
     let (entries, total) = db::change_log::list(&mut conn, entity_type, entity_id, page).await?;

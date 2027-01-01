@@ -1,9 +1,8 @@
-import type { Details, Field } from "@/lib/api/generated";
+import type { Details, RecordField } from "@/lib/api/generated";
+
+import { isFilled } from "./is-filled";
 
 /** How many of these fields hold a value. "No" and 0 are values. */
-export function countFilled(fields: Field[], details: Details): number {
-  return fields.filter(({ key }) => {
-    const value = details[key];
-    return value !== undefined && value !== null && value !== "";
-  }).length;
+export function countFilled(fields: RecordField[], details: Details): number {
+  return fields.filter((field) => isFilled(field, details)).length;
 }

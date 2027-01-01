@@ -7,6 +7,7 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
+import { AlertRulesPanel } from "@/features/alerts/alert-rules-panel";
 import { useCan } from "@/features/auth/current-user-provider";
 import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
@@ -81,6 +82,7 @@ export function LocationPage({ id }: { id: string }) {
       <ChargesPanel owner={{ kind: "location", id }} />
       <ContactsPanel owner={{ kind: "location", id }} canEdit={canEdit} />
       <DetailsView record="location" details={location.details} />
+      <AlertRulesPanel owner={{ kind: "location", id }} />
       <HistoryPanel entityType="location" id={id} />
     </>
   );

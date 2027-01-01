@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO alert_users (alert_id, user_id) SELECT $1, unnest($2::uuid[])\n         ON CONFLICT (alert_id, user_id) DO UPDATE SET read_at = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e242ca6a924cf3051fe4115ac57dbafa1aa00c6ddd35b79caf9edef8d9aceede"
+}

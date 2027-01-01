@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE alerts\n         SET taken_by = CASE WHEN taken_at IS NULL THEN $2 ELSE taken_by END,\n             taken_at = coalesce(taken_at, now())\n         WHERE id = $1\n           AND EXISTS (SELECT 1 FROM alert_users WHERE alert_id = $1 AND user_id = $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dd08130f37881776a6570f5999dce434c9b1a61bf99d86b76a0743bf34017107"
+}

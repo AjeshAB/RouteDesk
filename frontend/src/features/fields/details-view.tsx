@@ -7,6 +7,7 @@ import type { Details, RecordKind } from "@/lib/api/generated";
 
 import { countFilled } from "./count-filled";
 import { formatValue } from "./format-value";
+import { isFilled } from "./is-filled";
 import { useRecordFields } from "./use-record-fields";
 
 /** The optional details of a record that are filled in, by heading. */
@@ -21,6 +22,9 @@ export function DetailsView({
   const groups = useRecordFields(record);
   const fields = groups.flatMap((group) => group.fields);
   const filled = countFilled(fields, details);
+  const missing = fields.filter(
+    (field) => field.rule.required_from && !isFilled(field, details),
+  );
   if (fields.length === 0 || (filled === 0 && !isStaff)) return null;
 
   return (
@@ -31,6 +35,11 @@ export function DetailsView({
         isStaff ? `${filled} of ${fields.length} filled in.` : undefined
       }
     >
+      {isStaff && missing.length > 0 && (
+        <p className="text-warn">
+          Still needed: {missing.map((field) => field.label).join(", ")}.
+        </p>
+      )}
       {groups
         .filter((group) => countFilled(group.fields, details) > 0)
         .map((group) => (

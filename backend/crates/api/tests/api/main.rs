@@ -6,11 +6,13 @@
 // A failed unwrap is how a test's set-up reports a problem.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+mod alerts;
 mod auth;
 mod billing_profiles;
 mod charges;
 mod contacts;
 mod devices;
+mod fields;
 mod history;
 mod invoices;
 mod isps;

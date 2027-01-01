@@ -9,6 +9,446 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/alert-pauses": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Lists the running pauses that reach a record.",
+        "operationId": "list_alert_pauses",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id. Leave out for the company.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertPause"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Keeps alerts about a record quiet for a while.",
+        "operationId": "start_alert_pause",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id. Leave out for the company.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertPauseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alert-pauses/{id}": {
+      "delete": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Ends a pause now.",
+        "operationId": "end_alert_pause",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alert-recipients": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Lists the staff and staff roles that a rule can name.",
+        "operationId": "list_recipient_options",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientOptions"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alert-rules": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Lists the rule that counts for each event, and where it was set.",
+        "operationId": "list_alert_rules",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id. Leave out for the company.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EffectiveAlertRule"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alert-rules/{event}": {
+      "put": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Sets the rule of a record for an event.",
+        "operationId": "set_alert_rule",
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertEvent"
+            }
+          },
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id. Leave out for the company.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Removes the rule of a record, so that the one further up counts again.",
+        "operationId": "reset_alert_rule",
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertEvent"
+            }
+          },
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AlertOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id. Leave out for the company.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Lists the alerts that you were told about.",
+        "operationId": "list_alerts",
+        "parameters": [
+          {
+            "name": "only_open",
+            "in": "query",
+            "description": "Only those that are still true.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, 100 at most.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/read": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Marks all of your alerts as seen.",
+        "operationId": "read_alerts",
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}/take": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Says that you take care of an alert, which stops its reminders.",
+        "operationId": "take_alert",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/change-password": {
       "post": {
         "tags": [
@@ -753,6 +1193,95 @@
         }
       }
     },
+    "/api/custom-fields": {
+      "post": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Adds a field to a kind of record.",
+        "operationId": "create_custom_field",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCustomField"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomField"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/custom-fields/{id}": {
+      "put": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Renames, moves, hides or requires a field that an administrator added.",
+        "operationId": "update_custom_field",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFieldInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomField"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/devices": {
       "get": {
         "tags": [
@@ -930,7 +1459,7 @@
     "/api/fields": {
       "get": {
         "tags": [
-          "reference"
+          "fields"
         ],
         "summary": "Describes the optional details of every kind of record. Forms are built from it.",
         "operationId": "list_fields",
@@ -941,8 +1470,65 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RecordFieldsResponse"
+                    "$ref": "#/components/schemas/RecordFields"
                   }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fields/{record}/{key}": {
+      "put": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Shows, hides or requires a built-in field.",
+        "operationId": "set_field_rule",
+        "parameters": [
+          {
+            "name": "record",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RecordKind"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldRule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRule"
                 }
               }
             }
@@ -3859,6 +4445,575 @@
           }
         }
       },
+      "Alert": {
+        "type": "object",
+        "description": "An alert as the people see it who were told.",
+        "required": [
+          "id",
+          "event",
+          "project_id",
+          "subject",
+          "message",
+          "is_read",
+          "opened_at"
+        ],
+        "properties": {
+          "closed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it stopped being true. Empty while it lasts."
+          },
+          "event": {
+            "$ref": "#/components/schemas/AlertEvent",
+            "description": "What happened."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Alert id."
+          },
+          "invoice_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The invoice, if it is about one."
+          },
+          "is_read": {
+            "type": "boolean",
+            "description": "Whether the person has seen it."
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The link, unless it is about more than one."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location, unless it is about the whole project."
+          },
+          "message": {
+            "type": "string",
+            "description": "Text."
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was first noticed."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The project it is about."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Title."
+          },
+          "taken_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Since when."
+          },
+          "taken_by_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who takes care of it, which stops reminders."
+          }
+        }
+      },
+      "AlertCondition": {
+        "type": "string",
+        "description": "Something that can be set about an event.",
+        "enum": [
+          "checks",
+          "minutes",
+          "latency_ms",
+          "loss_percent",
+          "drops",
+          "days_late",
+          "days_before",
+          "days_after"
+        ]
+      },
+      "AlertConditions": {
+        "type": "object",
+        "description": "The values of an event's conditions. Others are left empty.",
+        "properties": {
+          "checks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Failed or bad checks in a row.",
+            "default": null,
+            "minimum": 0
+          },
+          "days_after": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "Days after a date, smallest first.",
+            "default": []
+          },
+          "days_before": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "Days before a date, largest first.",
+            "default": []
+          },
+          "days_late": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days after the promised date.",
+            "default": null,
+            "minimum": 0
+          },
+          "drops": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Times that a link went down.",
+            "default": null,
+            "minimum": 0
+          },
+          "latency_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Slowest answer that is still fine, in milliseconds.",
+            "default": null,
+            "minimum": 0
+          },
+          "loss_percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Share of lost packets that is still fine, in percent.",
+            "default": null,
+            "minimum": 0
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Minutes that it lasts, or in which drops are counted.",
+            "default": null,
+            "minimum": 0
+          }
+        }
+      },
+      "AlertEscalation": {
+        "type": "object",
+        "description": "What happens when nobody takes care of an alert.",
+        "required": [
+          "after_minutes",
+          "recipients"
+        ],
+        "properties": {
+          "after_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minutes after the first message.",
+            "minimum": 0
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/AlertRecipients",
+            "description": "Who is told then."
+          }
+        }
+      },
+      "AlertEvent": {
+        "type": "string",
+        "description": "Something that people can be told about.",
+        "enum": [
+          "link_down",
+          "link_up",
+          "site_down",
+          "on_backup",
+          "link_weak",
+          "link_unstable",
+          "installation_late",
+          "date_ending",
+          "isp_payment_due",
+          "invoice_due"
+        ]
+      },
+      "AlertEventInfo": {
+        "type": "object",
+        "description": "What the program knows about an event.",
+        "required": [
+          "event",
+          "label",
+          "description",
+          "is_lasting",
+          "conditions",
+          "default_subject",
+          "default_message"
+        ],
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertCondition"
+            },
+            "description": "What can be set about it."
+          },
+          "default_message": {
+            "type": "string",
+            "description": "Text of the message, unless the rule has its own."
+          },
+          "default_subject": {
+            "type": "string",
+            "description": "Title of the message, unless the rule has its own."
+          },
+          "description": {
+            "type": "string",
+            "description": "When it happens."
+          },
+          "event": {
+            "$ref": "#/components/schemas/AlertEvent",
+            "description": "The event."
+          },
+          "is_lasting": {
+            "type": "boolean",
+            "description": "Whether it goes on until somebody fixes it. Only then do reminders make\nsense."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people."
+          },
+          "waits_for": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The part of RouteDesk that will report it. Empty if it is reported today."
+          }
+        }
+      },
+      "AlertOwner": {
+        "type": "object",
+        "description": "The record that a rule or a pause belongs to.",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Its id. Empty for the company."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AlertOwnerKind",
+            "description": "Kind of record."
+          }
+        }
+      },
+      "AlertOwnerKind": {
+        "type": "string",
+        "description": "How far a rule reaches, widest first.",
+        "enum": [
+          "company",
+          "project",
+          "location",
+          "link"
+        ]
+      },
+      "AlertPause": {
+        "type": "object",
+        "description": "A time in which nobody is told about a record. What is still true afterwards\nis sent when it ends.",
+        "required": [
+          "id",
+          "owner",
+          "ends_at"
+        ],
+        "properties": {
+          "actor_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who started it. Empty if their account is gone."
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends by itself."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Pause id."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/AlertOwner",
+            "description": "What it applies to."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why."
+          }
+        }
+      },
+      "AlertPauseInput": {
+        "type": "object",
+        "description": "What a person enters to start one.",
+        "required": [
+          "ends_at"
+        ],
+        "properties": {
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends by itself."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why."
+          }
+        }
+      },
+      "AlertRecipients": {
+        "type": "object",
+        "description": "The people that a rule tells.\n\nOnly staff can be chosen as users or roles. Customers are reached through the\ncontacts of their own project, so nobody hears about somebody else's.",
+        "properties": {
+          "contact_purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contacts of the project, location and link whose purpose has one of these\nwords in it, such as \"billing\".",
+            "default": []
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Any other addresses.",
+            "default": []
+          },
+          "invoice_emails": {
+            "type": "boolean",
+            "description": "For invoices: the addresses to which the invoice goes.",
+            "default": false
+          },
+          "role_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Everyone with one of these staff roles.",
+            "default": []
+          },
+          "user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "These members of staff.",
+            "default": []
+          }
+        }
+      },
+      "AlertRuleInput": {
+        "type": "object",
+        "description": "Everything that can be set about an event.",
+        "required": [
+          "is_on",
+          "on_screen",
+          "by_email"
+        ],
+        "properties": {
+          "by_email": {
+            "type": "boolean",
+            "description": "Whether it goes out by email."
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/AlertConditions",
+            "description": "How bad or how near it has to be."
+          },
+          "escalation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlertEscalation",
+                "description": "Who is told next, for events that go on."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_on": {
+            "type": "boolean",
+            "description": "Whether anybody is told at all."
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text of the message. Empty for the standard one."
+          },
+          "on_screen": {
+            "type": "boolean",
+            "description": "Whether staff see it in RouteDesk."
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/AlertRecipients",
+            "description": "Who is told."
+          },
+          "repeat_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Minutes between reminders, for events that go on.",
+            "minimum": 0
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Title of the message. Empty for the standard one."
+          },
+          "window": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlertWindow",
+                "description": "When people want to be told. Empty for any time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "AlertWindow": {
+        "type": "object",
+        "description": "Days and hours, in the time zone of the place that the alert is about.",
+        "required": [
+          "days",
+          "from",
+          "to",
+          "outside"
+        ],
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "Days of the week, from 1 for Monday to 7 for Sunday."
+          },
+          "from": {
+            "type": "string",
+            "description": "When it opens."
+          },
+          "outside": {
+            "$ref": "#/components/schemas/OutsideWindow",
+            "description": "What happens to alerts at other times."
+          },
+          "to": {
+            "type": "string",
+            "description": "When it closes. Earlier than `from` if it goes on past midnight."
+          }
+        }
+      },
+      "AlertsResponse": {
+        "type": "object",
+        "description": "A page of alerts, and how many are new.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "unread"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "description": "The alerts, newest first."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many there are on all pages."
+          },
+          "unread": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many are still true and were not seen, on all pages."
+          }
+        }
+      },
       "Audience": {
         "type": "string",
         "description": "Which portals an action makes sense in.",
@@ -4790,6 +5945,77 @@
           }
         }
       },
+      "CustomField": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CustomFieldInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "record",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Field id."
+              },
+              "record": {
+                "$ref": "#/components/schemas/RecordKind",
+                "description": "The kind of record it belongs to."
+              },
+              "type": {
+                "$ref": "#/components/schemas/FieldType",
+                "description": "What it holds. Never changes, because stored values would stop fitting."
+              }
+            }
+          }
+        ],
+        "description": "A field that an administrator added."
+      },
+      "CustomFieldInput": {
+        "type": "object",
+        "description": "What an administrator can change about their field.",
+        "required": [
+          "label",
+          "group_key",
+          "is_internal",
+          "rule"
+        ],
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "description": "The heading it stands under: a built-in one, or `extra`."
+          },
+          "is_internal": {
+            "type": "boolean",
+            "description": "Whether customers must not see it."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people. Unique within the kind of record."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values of a choice."
+          },
+          "rule": {
+            "$ref": "#/components/schemas/FieldRule",
+            "description": "Whether it is shown and required."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of a number, such as `ms`. Often empty."
+          }
+        }
+      },
       "Cycle": {
         "type": "object",
         "description": "How often a charge repeats: a price per month that is invoiced every three\nmonths has `price_every` 1 and `bill_every` 3.",
@@ -4831,7 +6057,7 @@
       },
       "Details": {
         "type": "object",
-        "description": "Field keys and their values. Holds only what was filled in.\n\nValues are strings, numbers or booleans, as described by the catalogue.",
+        "description": "Field keys and their values. Holds only what was filled in.\n\nValues are strings, numbers or booleans, as described by [`RecordFields`].",
         "additionalProperties": {},
         "propertyNames": {
           "type": "string"
@@ -4901,6 +6127,29 @@
           }
         }
       },
+      "EffectiveAlertRule": {
+        "type": "object",
+        "description": "The rule that counts for a record, and where it comes from.",
+        "required": [
+          "event",
+          "source",
+          "rule"
+        ],
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/AlertEventInfo",
+            "description": "The event."
+          },
+          "rule": {
+            "$ref": "#/components/schemas/AlertRuleInput",
+            "description": "The rule."
+          },
+          "source": {
+            "$ref": "#/components/schemas/AlertOwner",
+            "description": "Where the rule was set: on the record itself, or further up."
+          }
+        }
+      },
       "EntityType": {
         "type": "string",
         "description": "Kind of record that changed.",
@@ -4914,6 +6163,9 @@
           "isp",
           "link",
           "list_option",
+          "field",
+          "alert_rule",
+          "alert_pause",
           "price",
           "cost",
           "invoice",
@@ -5006,70 +6258,27 @@
           }
         }
       },
-      "Field": {
+      "FieldRule": {
         "type": "object",
-        "description": "One optional detail of a record.",
+        "description": "Whether a detail is shown, and from when it is required.",
         "required": [
-          "key",
-          "label",
-          "type",
-          "unit",
-          "options",
-          "is_internal"
+          "is_shown"
         ],
         "properties": {
-          "is_internal": {
+          "is_shown": {
             "type": "boolean",
-            "description": "Whether customers must not see it."
+            "description": "Whether forms and pages show it. A hidden detail keeps its values."
           },
-          "key": {
-            "type": "string",
-            "description": "Stored name. Unique within a kind of record. Never change it."
-          },
-          "label": {
-            "type": "string",
-            "description": "Name shown to people."
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The possible values of a choice."
-          },
-          "type": {
-            "$ref": "#/components/schemas/FieldType",
-            "description": "What it holds."
-          },
-          "unit": {
-            "type": "string",
-            "description": "Unit shown behind the label, such as `ms`. Often empty."
-          }
-        }
-      },
-      "FieldGroupResponse": {
-        "type": "object",
-        "description": "Fields under one heading.",
-        "required": [
-          "key",
-          "label",
-          "fields"
-        ],
-        "properties": {
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Field"
-            },
-            "description": "Its fields, in order."
-          },
-          "key": {
-            "type": "string",
-            "description": "Stable name of the group."
-          },
-          "label": {
-            "type": "string",
-            "description": "Heading."
+          "required_from": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RequiredFrom",
+                "description": "From when it has to be filled in. Empty if it is always optional."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -6236,6 +7445,29 @@
           }
         }
       },
+      "NewCustomField": {
+        "type": "object",
+        "description": "A new field.",
+        "required": [
+          "record",
+          "type",
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/CustomFieldInput",
+            "description": "Everything that can change later."
+          },
+          "record": {
+            "$ref": "#/components/schemas/RecordKind",
+            "description": "The kind of record it belongs to."
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType",
+            "description": "What it holds."
+          }
+        }
+      },
       "NewLink": {
         "type": "object",
         "description": "A new link.",
@@ -6304,6 +7536,14 @@
             "description": "The project."
           }
         }
+      },
+      "OutsideWindow": {
+        "type": "string",
+        "description": "What happens to an alert outside the window.",
+        "enum": [
+          "hold",
+          "drop"
+        ]
       },
       "Page_DeviceResponse": {
         "type": "object",
@@ -7554,9 +8794,132 @@
           }
         }
       },
-      "RecordFieldsResponse": {
+      "RecipientOption": {
         "type": "object",
-        "description": "The optional details of one kind of record.",
+        "description": "Somebody who can be chosen.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the role or user."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          }
+        }
+      },
+      "RecipientOptions": {
+        "type": "object",
+        "description": "Everybody who can be chosen.",
+        "required": [
+          "roles",
+          "users"
+        ],
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientOption"
+            },
+            "description": "Staff roles."
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientOption"
+            },
+            "description": "Active members of staff."
+          }
+        }
+      },
+      "RecordField": {
+        "type": "object",
+        "description": "One optional detail, built in or added by an administrator.",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "unit",
+          "options",
+          "is_internal",
+          "rule"
+        ],
+        "properties": {
+          "custom_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Id of the field if an administrator added it."
+          },
+          "is_internal": {
+            "type": "boolean",
+            "description": "Whether customers must not see it."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stored name. Unique within a kind of record."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values of a choice."
+          },
+          "rule": {
+            "$ref": "#/components/schemas/FieldRule",
+            "description": "Whether it is shown and required."
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType",
+            "description": "What it holds."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit shown behind the label, such as `ms`. Often empty."
+          }
+        }
+      },
+      "RecordFieldGroup": {
+        "type": "object",
+        "description": "Fields under one heading.",
+        "required": [
+          "key",
+          "label",
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordField"
+            },
+            "description": "Its fields, in order."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable name of the group."
+          },
+          "label": {
+            "type": "string",
+            "description": "Heading."
+          }
+        }
+      },
+      "RecordFields": {
+        "type": "object",
+        "description": "Every optional detail of one kind of record.",
         "required": [
           "record",
           "groups"
@@ -7565,7 +8928,7 @@
           "groups": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FieldGroupResponse"
+              "$ref": "#/components/schemas/RecordFieldGroup"
             },
             "description": "Its fields, by heading."
           },
@@ -7604,6 +8967,18 @@
             "description": "Name."
           }
         }
+      },
+      "RequiredFrom": {
+        "type": "string",
+        "description": "From when a detail has to be filled in.",
+        "enum": [
+          "start",
+          "feasibility",
+          "ordered",
+          "installation",
+          "noc_check",
+          "live"
+        ]
       },
       "ResetPasswordRequest": {
         "type": "object",

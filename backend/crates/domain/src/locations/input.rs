@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::LocationStatus;
 use crate::{
-    fields::{Details, RecordKind},
+    fields::{Details, RecordFields},
     places::Country,
     shared::{DomainError, Validator, tidy, tidy_required},
 };
@@ -54,7 +54,11 @@ pub struct LocationInput {
 
 impl LocationInput {
     /// Cleans and checks the input. `country` is the chosen country, if it exists.
-    pub fn checked(self, country: Option<&Country>) -> Result<Self, DomainError> {
+    pub fn checked(
+        self,
+        country: Option<&Country>,
+        fields: &RecordFields,
+    ) -> Result<Self, DomainError> {
         let mut validator = Validator::default();
         let input = Self {
             name: tidy_required(&self.name),
@@ -62,7 +66,7 @@ impl LocationInput {
             city: tidy(self.city),
             region_code: tidy(self.region_code),
             postal_code: tidy(self.postal_code),
-            details: self.details.checked(RecordKind::Location, &mut validator)?,
+            details: self.details.checked(fields, &mut validator)?,
             ..self
         };
         let knows_region = |code: &String| {

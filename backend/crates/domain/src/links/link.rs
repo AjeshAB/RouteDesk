@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use super::Stage;
 use crate::{
-    fields::{Details, RecordKind},
+    fields::{Details, RecordFields},
     shared::{DomainError, Validator, tidy},
 };
 
@@ -107,12 +107,12 @@ pub struct LinkInput {
 }
 
 impl LinkInput {
-    /// Cleans and checks the input.
-    pub fn checked(self) -> Result<Self, DomainError> {
+    /// Cleans and checks the input. `fields` are those of this kind of record.
+    pub fn checked(self, fields: &RecordFields) -> Result<Self, DomainError> {
         let mut validator = Validator::default();
         let input = Self {
             circuit_id: tidy(self.circuit_id),
-            details: self.details.checked(RecordKind::Link, &mut validator)?,
+            details: self.details.checked(fields, &mut validator)?,
             ..self
         };
         let is_speed = |value: Option<i32>| value.is_none_or(|mbps| mbps > 0);

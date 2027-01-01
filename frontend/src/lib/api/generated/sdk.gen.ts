@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPaymentData, AddPaymentErrors, AddPaymentResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateChargeData, CreateChargeErrors, CreateChargeResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateDueInvoicesData, CreateDueInvoicesErrors, CreateDueInvoicesResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateIspData, CreateIspErrors, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateSellerData, CreateSellerErrors, CreateSellerResponses, CreateTaxCategoryData, CreateTaxCategoryErrors, CreateTaxCategoryResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreditInvoiceData, CreditInvoiceErrors, CreditInvoiceResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteChargeData, DeleteChargeErrors, DeleteChargeResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteDraftData, DeleteDraftErrors, DeleteDraftResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteIspData, DeleteIspErrors, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeletePaymentData, DeletePaymentErrors, DeletePaymentResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, DeleteSellerData, DeleteSellerErrors, DeleteSellerResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetIspData, GetIspErrors, GetIspResponses, GetLinkData, GetLinkErrors, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthResponses, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListChargesData, ListChargesErrors, ListChargesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListSellersData, ListSellersErrors, ListSellersResponses, ListTaxCategoriesData, ListTaxCategoriesErrors, ListTaxCategoriesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, PreviewInvoicesData, PreviewInvoicesErrors, PreviewInvoicesResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, SetTaxRatesData, SetTaxRatesErrors, SetTaxRatesResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateChargeData, UpdateChargeErrors, UpdateChargeResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateIspData, UpdateIspErrors, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateSellerData, UpdateSellerErrors, UpdateSellerResponses, UpdateTaxCategoryData, UpdateTaxCategoryErrors, UpdateTaxCategoryResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { AddPaymentData, AddPaymentErrors, AddPaymentResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateBillingProfileData, CreateBillingProfileErrors, CreateBillingProfileResponses, CreateChargeData, CreateChargeErrors, CreateChargeResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCredentialData, CreateCredentialErrors, CreateCredentialResponses, CreateCustomFieldData, CreateCustomFieldErrors, CreateCustomFieldResponses, CreateDueInvoicesData, CreateDueInvoicesErrors, CreateDueInvoicesResponses, CreateEquipmentData, CreateEquipmentErrors, CreateEquipmentResponses, CreateIspData, CreateIspErrors, CreateIspResponses, CreateLinkData, CreateLinkErrors, CreateLinkResponses, CreateListOptionData, CreateListOptionErrors, CreateListOptionResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateRoleSetData, CreateRoleSetErrors, CreateRoleSetResponses, CreateSellerData, CreateSellerErrors, CreateSellerResponses, CreateTaxCategoryData, CreateTaxCategoryErrors, CreateTaxCategoryResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreditInvoiceData, CreditInvoiceErrors, CreditInvoiceResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteBillingProfileData, DeleteBillingProfileErrors, DeleteBillingProfileResponses, DeleteChargeData, DeleteChargeErrors, DeleteChargeResponses, DeleteContactData, DeleteContactErrors, DeleteContactResponses, DeleteCredentialData, DeleteCredentialErrors, DeleteCredentialResponses, DeleteDraftData, DeleteDraftErrors, DeleteDraftResponses, DeleteEquipmentData, DeleteEquipmentErrors, DeleteEquipmentResponses, DeleteIspData, DeleteIspErrors, DeleteIspResponses, DeleteLinkData, DeleteLinkErrors, DeleteLinkResponses, DeleteLocationData, DeleteLocationErrors, DeleteLocationResponses, DeletePaymentData, DeletePaymentErrors, DeletePaymentResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteRoleSetData, DeleteRoleSetErrors, DeleteRoleSetResponses, DeleteSellerData, DeleteSellerErrors, DeleteSellerResponses, EndAlertPauseData, EndAlertPauseErrors, EndAlertPauseResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetIspData, GetIspErrors, GetIspResponses, GetLinkData, GetLinkErrors, GetLinkResponses, GetLocationData, GetLocationErrors, GetLocationResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthResponses, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListAlertPausesData, ListAlertPausesErrors, ListAlertPausesResponses, ListAlertRulesData, ListAlertRulesErrors, ListAlertRulesResponses, ListAlertsData, ListAlertsErrors, ListAlertsResponses, ListBillingProfilesData, ListBillingProfilesErrors, ListBillingProfilesResponses, ListChargesData, ListChargesErrors, ListChargesResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCountriesData, ListCountriesErrors, ListCountriesResponses, ListCredentialsData, ListCredentialsErrors, ListCredentialsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListEquipmentData, ListEquipmentErrors, ListEquipmentResponses, ListFieldsData, ListFieldsErrors, ListFieldsResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListIspsData, ListIspsErrors, ListIspsResponses, ListLinksData, ListLinksErrors, ListLinksResponses, ListLinkStagesData, ListLinkStagesErrors, ListLinkStagesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListModulesData, ListModulesErrors, ListModulesResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRecipientOptionsData, ListRecipientOptionsErrors, ListRecipientOptionsResponses, ListRolesData, ListRolesErrors, ListRoleSetsData, ListRoleSetsErrors, ListRoleSetsResponses, ListRolesResponses, ListSellersData, ListSellersErrors, ListSellersResponses, ListTaxCategoriesData, ListTaxCategoriesErrors, ListTaxCategoriesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveLinkData, MoveLinkErrors, MoveLinkResponses, PreviewInvoicesData, PreviewInvoicesErrors, PreviewInvoicesResponses, ReadAlertsData, ReadAlertsErrors, ReadAlertsResponses, ResetAlertRuleData, ResetAlertRuleErrors, ResetAlertRuleResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, RevealPasswordData, RevealPasswordErrors, RevealPasswordResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, SetAlertRuleData, SetAlertRuleErrors, SetAlertRuleResponses, SetFieldRuleData, SetFieldRuleErrors, SetFieldRuleResponses, SetTaxRatesData, SetTaxRatesErrors, SetTaxRatesResponses, StartAlertPauseData, StartAlertPauseErrors, StartAlertPauseResponses, TakeAlertData, TakeAlertErrors, TakeAlertResponses, UpdateBillingProfileData, UpdateBillingProfileErrors, UpdateBillingProfileResponses, UpdateChargeData, UpdateChargeErrors, UpdateChargeResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCredentialData, UpdateCredentialErrors, UpdateCredentialResponses, UpdateCustomFieldData, UpdateCustomFieldErrors, UpdateCustomFieldResponses, UpdateEquipmentData, UpdateEquipmentErrors, UpdateEquipmentResponses, UpdateIspData, UpdateIspErrors, UpdateIspResponses, UpdateLinkData, UpdateLinkErrors, UpdateLinkResponses, UpdateListOptionData, UpdateListOptionErrors, UpdateListOptionResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateRoleSetData, UpdateRoleSetErrors, UpdateRoleSetResponses, UpdateSellerData, UpdateSellerErrors, UpdateSellerResponses, UpdateTaxCategoryData, UpdateTaxCategoryErrors, UpdateTaxCategoryResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,70 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * Lists the running pauses that reach a record.
+ */
+export const listAlertPauses = <ThrowOnError extends boolean = false>(options: Options<ListAlertPausesData, ThrowOnError>): RequestResult<ListAlertPausesResponses, ListAlertPausesErrors, ThrowOnError> => (options.client ?? client).get<ListAlertPausesResponses, ListAlertPausesErrors, ThrowOnError>({ url: '/api/alert-pauses', ...options });
+
+/**
+ * Keeps alerts about a record quiet for a while.
+ */
+export const startAlertPause = <ThrowOnError extends boolean = false>(options: Options<StartAlertPauseData, ThrowOnError>): RequestResult<StartAlertPauseResponses, StartAlertPauseErrors, ThrowOnError> => (options.client ?? client).post<StartAlertPauseResponses, StartAlertPauseErrors, ThrowOnError>({
+    url: '/api/alert-pauses',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Ends a pause now.
+ */
+export const endAlertPause = <ThrowOnError extends boolean = false>(options: Options<EndAlertPauseData, ThrowOnError>): RequestResult<EndAlertPauseResponses, EndAlertPauseErrors, ThrowOnError> => (options.client ?? client).delete<EndAlertPauseResponses, EndAlertPauseErrors, ThrowOnError>({ url: '/api/alert-pauses/{id}', ...options });
+
+/**
+ * Lists the staff and staff roles that a rule can name.
+ */
+export const listRecipientOptions = <ThrowOnError extends boolean = false>(options?: Options<ListRecipientOptionsData, ThrowOnError>): RequestResult<ListRecipientOptionsResponses, ListRecipientOptionsErrors, ThrowOnError> => (options?.client ?? client).get<ListRecipientOptionsResponses, ListRecipientOptionsErrors, ThrowOnError>({ url: '/api/alert-recipients', ...options });
+
+/**
+ * Lists the rule that counts for each event, and where it was set.
+ */
+export const listAlertRules = <ThrowOnError extends boolean = false>(options: Options<ListAlertRulesData, ThrowOnError>): RequestResult<ListAlertRulesResponses, ListAlertRulesErrors, ThrowOnError> => (options.client ?? client).get<ListAlertRulesResponses, ListAlertRulesErrors, ThrowOnError>({ url: '/api/alert-rules', ...options });
+
+/**
+ * Removes the rule of a record, so that the one further up counts again.
+ */
+export const resetAlertRule = <ThrowOnError extends boolean = false>(options: Options<ResetAlertRuleData, ThrowOnError>): RequestResult<ResetAlertRuleResponses, ResetAlertRuleErrors, ThrowOnError> => (options.client ?? client).delete<ResetAlertRuleResponses, ResetAlertRuleErrors, ThrowOnError>({ url: '/api/alert-rules/{event}', ...options });
+
+/**
+ * Sets the rule of a record for an event.
+ */
+export const setAlertRule = <ThrowOnError extends boolean = false>(options: Options<SetAlertRuleData, ThrowOnError>): RequestResult<SetAlertRuleResponses, SetAlertRuleErrors, ThrowOnError> => (options.client ?? client).put<SetAlertRuleResponses, SetAlertRuleErrors, ThrowOnError>({
+    url: '/api/alert-rules/{event}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lists the alerts that you were told about.
+ */
+export const listAlerts = <ThrowOnError extends boolean = false>(options?: Options<ListAlertsData, ThrowOnError>): RequestResult<ListAlertsResponses, ListAlertsErrors, ThrowOnError> => (options?.client ?? client).get<ListAlertsResponses, ListAlertsErrors, ThrowOnError>({ url: '/api/alerts', ...options });
+
+/**
+ * Marks all of your alerts as seen.
+ */
+export const readAlerts = <ThrowOnError extends boolean = false>(options?: Options<ReadAlertsData, ThrowOnError>): RequestResult<ReadAlertsResponses, ReadAlertsErrors, ThrowOnError> => (options?.client ?? client).post<ReadAlertsResponses, ReadAlertsErrors, ThrowOnError>({ url: '/api/alerts/read', ...options });
+
+/**
+ * Says that you take care of an alert, which stops its reminders.
+ */
+export const takeAlert = <ThrowOnError extends boolean = false>(options: Options<TakeAlertData, ThrowOnError>): RequestResult<TakeAlertResponses, TakeAlertErrors, ThrowOnError> => (options.client ?? client).post<TakeAlertResponses, TakeAlertErrors, ThrowOnError>({ url: '/api/alerts/{id}/take', ...options });
 
 /**
  * Changes the signed-in person's password and logs out their other devices.
@@ -191,6 +255,30 @@ export const updateCredential = <ThrowOnError extends boolean = false>(options: 
 export const revealPassword = <ThrowOnError extends boolean = false>(options: Options<RevealPasswordData, ThrowOnError>): RequestResult<RevealPasswordResponses, RevealPasswordErrors, ThrowOnError> => (options.client ?? client).post<RevealPasswordResponses, RevealPasswordErrors, ThrowOnError>({ url: '/api/credentials/{id}/reveal', ...options });
 
 /**
+ * Adds a field to a kind of record.
+ */
+export const createCustomField = <ThrowOnError extends boolean = false>(options: Options<CreateCustomFieldData, ThrowOnError>): RequestResult<CreateCustomFieldResponses, CreateCustomFieldErrors, ThrowOnError> => (options.client ?? client).post<CreateCustomFieldResponses, CreateCustomFieldErrors, ThrowOnError>({
+    url: '/api/custom-fields',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Renames, moves, hides or requires a field that an administrator added.
+ */
+export const updateCustomField = <ThrowOnError extends boolean = false>(options: Options<UpdateCustomFieldData, ThrowOnError>): RequestResult<UpdateCustomFieldResponses, UpdateCustomFieldErrors, ThrowOnError> => (options.client ?? client).put<UpdateCustomFieldResponses, UpdateCustomFieldErrors, ThrowOnError>({
+    url: '/api/custom-fields/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Lists the devices that are logged in, most recently used first.
  */
 export const listDevices = <ThrowOnError extends boolean = false>(options?: Options<ListDevicesData, ThrowOnError>): RequestResult<ListDevicesResponses, ListDevicesErrors, ThrowOnError> => (options?.client ?? client).get<ListDevicesResponses, ListDevicesErrors, ThrowOnError>({ url: '/api/devices', ...options });
@@ -221,6 +309,18 @@ export const updateEquipment = <ThrowOnError extends boolean = false>(options: O
  * Describes the optional details of every kind of record. Forms are built from it.
  */
 export const listFields = <ThrowOnError extends boolean = false>(options?: Options<ListFieldsData, ThrowOnError>): RequestResult<ListFieldsResponses, ListFieldsErrors, ThrowOnError> => (options?.client ?? client).get<ListFieldsResponses, ListFieldsErrors, ThrowOnError>({ url: '/api/fields', ...options });
+
+/**
+ * Shows, hides or requires a built-in field.
+ */
+export const setFieldRule = <ThrowOnError extends boolean = false>(options: Options<SetFieldRuleData, ThrowOnError>): RequestResult<SetFieldRuleResponses, SetFieldRuleErrors, ThrowOnError> => (options.client ?? client).put<SetFieldRuleResponses, SetFieldRuleErrors, ThrowOnError>({
+    url: '/api/fields/{record}/{key}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Says whether the API is running and can reach its database.

@@ -33,3 +33,11 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **No invoice without a state.** If the state of a site is missing, the project shows what to fill in. Guessing would put the wrong tax on a legal document.
 
 **Ending a link does not change invoices that exist.** If it was paid in advance, someone decides whether to give money back, and writes a credit note.
+
+**The closest alert rule counts as a whole.** Mixing single settings from the company, the project and the link would make it hard to see who is really told. A record either follows the rule above it or has a complete one of its own.
+
+**New alert rules tell only staff, on screen.** Customers get emails only after someone chooses them as recipients. Nobody should email customers by surprise after an update.
+
+**Custom fields cannot hold passwords.** They would be stored and shown in plain text. Passwords belong to a link's logins, which are encrypted.
+
+**Custom fields are hidden, not deleted.** What was filled in stays readable in the history and comes back when the field is shown again.

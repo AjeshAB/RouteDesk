@@ -14,6 +14,7 @@
 //! - [`shared`]: validation, paging and the common error type
 
 pub mod access;
+pub mod alerts;
 pub mod change_log;
 pub mod charges;
 pub mod contacts;

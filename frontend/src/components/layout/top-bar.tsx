@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 
+import { AlertBell } from "@/features/alerts/alert-bell";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
 import { useLogout } from "@/features/auth/use-logout";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export function TopBar() {
           </span>
         </span>
       </span>
+      {user.portal === "operations" && <AlertBell />}
       <Link
         href="/change-password"
         className="text-ink-soft inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"

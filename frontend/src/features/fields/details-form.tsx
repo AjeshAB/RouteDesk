@@ -20,8 +20,8 @@ interface DetailsFormProps {
 /**
  * Inputs for every optional detail of a record, folded up by heading.
  *
- * The list comes from the backend, so a field that is added there appears here
- * by itself.
+ * The list comes from the backend, so a field that is added there or on the
+ * settings page appears here by itself.
  */
 export function DetailsForm({
   record,
@@ -41,16 +41,19 @@ export function DetailsForm({
   return (
     <Panel
       title="More details"
-      description="All of these are optional. Fill in what you know and add the rest later."
+      description="Fill in what you know and add the rest later. Only fields marked as required are needed."
     >
       <div>
         {groups.map((group) => {
-          const hasError = group.fields.some((field) => errors[field.key]);
+          const needsAttention = group.fields.some(
+            (field) =>
+              errors[field.key] || field.rule.required_from === "start",
+          );
           return (
             <details
               key={group.key}
-              // Opens by itself if something inside needs attention.
-              open={hasError || undefined}
+              // Opens by itself if something inside is wrong or has to be filled in.
+              open={needsAttention || undefined}
               className="group border-line border-t last:border-b"
             >
               <summary className="flex min-h-12 items-center gap-3 font-medium">

@@ -1,0 +1,145 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT concat_ws(':', 'installation', facts.link_id, date) AS \"key!\",\n                  project_id, location_id AS \"location_id?\", link_id AS \"link_id?\",\n                  NULL::uuid AS invoice_id, time_zone, today AS \"today!\", date AS \"date!\",\n                  project, location AS \"location?\", link AS \"link?\", isp AS \"isp?\",\n                  '' AS \"what!\"\n           FROM (\n               SELECT locations.project_id, locations.id AS location_id, links.id AS link_id,\n                      countries.time_zone,\n                      (now() AT TIME ZONE countries.time_zone)::date AS today,\n                      (links.details ->> 'promised_date')::date AS date,\n                      projects.name AS project, locations.name AS location, links.code AS link,\n                      isps.name AS isp\n               FROM links\n               JOIN locations ON locations.id = links.location_id\n               JOIN projects ON projects.id = locations.project_id\n               JOIN countries ON countries.code = locations.country_code\n               JOIN isps ON isps.id = links.isp_id\n               WHERE links.live_on IS NULL AND links.details ? 'promised_date'\n                 AND links.stage IN ('requested', 'feasibility', 'ordered', 'installation',\n                                     'noc_check')\n           ) AS facts\n           WHERE date < today",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "link_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "invoice_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "time_zone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "countries",
+            "name": "time_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "date!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "project",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "location?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "link?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "isp?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "what!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9d719a6fa555607809609f0186ef8223d8a986031c06b6000dbce6e8debbcd00"
+}

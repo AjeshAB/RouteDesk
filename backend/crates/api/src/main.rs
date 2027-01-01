@@ -31,6 +31,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     };
 
     tokio::spawn(api::run_billing_timer(state.ctx.clone()));
+    tokio::spawn(api::run_alert_timer(state.ctx.clone()));
 
     let listener = tokio::net::TcpListener::bind(config.bind_address).await?;
     tracing::info!(address = %config.bind_address, "API is ready");

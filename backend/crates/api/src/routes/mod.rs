@@ -1,10 +1,12 @@
 //! Endpoints: one folder per feature, one file per endpoint.
 
+mod alerts;
 mod auth;
 mod billing_profiles;
 mod charges;
 mod contacts;
 mod devices;
+mod fields;
 mod health;
 mod history;
 mod invoices;
@@ -32,6 +34,7 @@ use crate::{openapi::ApiInfo, state::AppState};
 pub fn router() -> OpenApiRouter<AppState> {
     let features = OpenApiRouter::new()
         .routes(routes!(health::health))
+        .merge(alerts::router())
         .merge(auth::router())
         .merge(modules::router())
         .merge(role_sets::router())
@@ -40,6 +43,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(billing_profiles::router())
         .merge(charges::router())
         .merge(contacts::router())
+        .merge(fields::router())
         .merge(history::router())
         .merge(invoices::router())
         .merge(isps::router())

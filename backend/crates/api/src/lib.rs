@@ -4,6 +4,7 @@
 //! read the request, call one service and shape the answer. They contain no
 //! business rules and no permission checks of their own.
 
+mod alert_timer;
 mod billing_timer;
 mod cookies;
 mod error;
@@ -14,6 +15,7 @@ mod router;
 mod routes;
 mod state;
 
+pub use alert_timer::run_alert_timer;
 pub use billing_timer::run_billing_timer;
 pub use openapi::openapi_document;
 pub use router::build_router;

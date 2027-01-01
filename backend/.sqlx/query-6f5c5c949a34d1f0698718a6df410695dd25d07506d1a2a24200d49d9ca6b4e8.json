@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT key, is_shown, required_from FROM field_settings WHERE record = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_settings",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "is_shown",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "field_settings",
+            "name": "is_shown"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "required_from",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_settings",
+            "name": "required_from"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "6f5c5c949a34d1f0698718a6df410695dd25d07506d1a2a24200d49d9ca6b4e8"
+}

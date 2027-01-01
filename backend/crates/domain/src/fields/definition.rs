@@ -1,35 +1,33 @@
-//! The shape of a field.
+//! The shape of a field that is built in.
 
-use serde::Serialize;
-use utoipa::ToSchema;
+use crate::shared::stored_enum;
 
-/// What a field holds, and so which input it gets.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum FieldType {
-    /// One line of text.
-    Text,
-    /// Several lines of text.
-    LongText,
-    /// A number, not negative.
-    Number,
-    /// A day, `YYYY-MM-DD`.
-    Date,
-    /// One of the field's options.
-    Choice,
-    /// Yes or no.
-    YesNo,
+stored_enum! {
+    /// What a field holds, and so which input it gets.
+    pub enum FieldType {
+        /// One line of text.
+        Text = "text",
+        /// Several lines of text.
+        LongText = "long_text",
+        /// A number, not negative.
+        Number = "number",
+        /// A day, `YYYY-MM-DD`.
+        Date = "date",
+        /// One of the field's options.
+        Choice = "choice",
+        /// Yes or no.
+        YesNo = "yes_no",
+    }
 }
 
-/// One optional detail of a record.
-#[derive(Debug, Clone, Copy, Serialize, ToSchema)]
+/// One optional detail of a record, as the catalogue describes it.
+#[derive(Debug, Clone, Copy)]
 pub struct Field {
     /// Stored name. Unique within a kind of record. Never change it.
     pub key: &'static str,
     /// Name shown to people.
     pub label: &'static str,
     /// What it holds.
-    #[serde(rename = "type")]
     pub field_type: FieldType,
     /// Unit shown behind the label, such as `ms`. Often empty.
     pub unit: &'static str,
@@ -97,8 +95,8 @@ impl Field {
     }
 }
 
-/// Fields under one heading.
-#[derive(Debug, Clone, Copy, Serialize, ToSchema)]
+/// Built-in fields under one heading.
+#[derive(Debug, Clone, Copy)]
 pub struct FieldGroup {
     /// Stable name of the group.
     pub key: &'static str,
