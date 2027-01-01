@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "WITH checks AS (\n               SELECT link_id, sum(checks) AS checks, sum(failed_checks) AS failed_checks,\n                      sum(sent) AS sent, sum(received) AS received,\n                      sum(latency_sum_ms) AS latency_sum_ms, min(min_ms) AS min_ms,\n                      max(max_ms) AS max_ms, sum(jitter_sum_ms) AS jitter_sum_ms,\n                      sum(jitter_checks) AS jitter_checks\n               FROM link_check_slots WHERE slot_start >= $1 GROUP BY link_id\n           ), periods AS (\n               SELECT link_id, period.status,\n                      greatest(0, extract(epoch FROM coalesce(ended_at, last_checked_at)\n                          - greatest(started_at, $1)))::bigint AS seconds\n               FROM link_status_periods AS period JOIN link_monitors USING (link_id)\n               WHERE ended_at IS NULL OR ended_at > $1\n           ), times AS (\n               SELECT link_id, sum(seconds)::bigint AS monitored,\n                      coalesce(sum(seconds) FILTER (WHERE status = 'down'), 0)::bigint AS down,\n                      coalesce(sum(seconds) FILTER (WHERE status = 'weak'), 0)::bigint AS weak,\n                      count(*) FILTER (WHERE status = 'down') AS outages,\n                      coalesce(max(seconds) FILTER (WHERE status = 'down'), 0) AS longest\n               FROM periods GROUP BY link_id\n           )\n           SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.name AS location_name, projects.name AS project_name,\n                  checks AS \"checks!\", failed_checks AS \"failed_checks!\", sent AS \"sent!\",\n                  received AS \"received!\", latency_sum_ms AS \"latency_sum_ms!\", min_ms, max_ms,\n                  jitter_sum_ms AS \"jitter_sum_ms!\", jitter_checks AS \"jitter_checks!\",\n                  coalesce(monitored, 0) AS \"monitored!\", coalesce(down, 0) AS \"down!\",\n                  coalesce(weak, 0) AS \"weak!\", coalesce(outages, 0) AS \"outages!\",\n                  coalesce(longest, 0) AS \"longest!\", count(*) OVER () AS \"total!\"\n           FROM checks\n           JOIN links ON links.id = checks.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           LEFT JOIN times ON times.link_id = links.id\n           WHERE ($3::uuid IS NULL OR locations.project_id = $3)\n             AND ($4::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects\n                  WHERE user_id = $4 AND project_id = locations.project_id))\n           ORDER BY CASE $2\n                        WHEN 'outages' THEN outages::double precision\n                        WHEN 'latency' THEN latency_sum_ms / nullif(received, 0)\n                        WHEN 'loss' THEN (sent - received)::double precision / nullif(sent, 0)\n                        ELSE down::double precision / nullif(monitored, 0)\n                    END DESC NULLS LAST,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $5 OFFSET $6",
+  "query": "SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.name AS location_name, projects.name AS project_name,\n                  checks AS \"checks!\", failed_checks AS \"failed_checks!\", sent AS \"sent!\",\n                  received AS \"received!\", latency_sum_ms AS \"latency_sum_ms!\", min_ms, max_ms,\n                  jitter_sum_ms AS \"jitter_sum_ms!\", jitter_checks AS \"jitter_checks!\",\n                  monitored AS \"monitored!\", down AS \"down!\", weak AS \"weak!\",\n                  outages AS \"outages!\", longest AS \"longest!\", count(*) OVER () AS \"total!\"\n           FROM link_figures($1, ARRAY(\n                SELECT find_monitored_links($3, $4, $5, $6, $7, $8, $9, $10))) AS figures\n           JOIN links ON links.id = figures.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           ORDER BY CASE $2\n                        WHEN 'outages' THEN outages::double precision\n                        WHEN 'latency' THEN latency_sum_ms / nullif(received, 0)\n                        WHEN 'loss' THEN (sent - received)::double precision / nullif(sent, 0)\n                        ELSE down::double precision / nullif(monitored, 0)\n                    END DESC NULLS LAST,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $11 OFFSET $12",
   "describe": {
     "columns": [
       {
@@ -164,7 +164,13 @@
       "Left": [
         "Timestamptz",
         "Text",
+        "Text",
         "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
         "Uuid",
         "Int8",
         "Int8"
@@ -194,5 +200,5 @@
       null
     ]
   },
-  "hash": "a6fb2e3183fc6b49f3bbf86f2029ef51e89cd1e6f4e2ee8674d6f56fc0e8bb67"
+  "hash": "3994289748cd703b93792d641a499471d624d9ce5b389e612c580ed36c6b6128"
 }

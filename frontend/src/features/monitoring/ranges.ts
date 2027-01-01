@@ -8,3 +8,6 @@ export const RANGES: { value: AnalyticsRange; label: string }[] = [
   { value: "quarter", label: "90 days" },
   { value: "year", label: "1 year" },
 ];
+
+/** A year of every link at once would take too long to add up. */
+export const REPORT_RANGES = RANGES.filter(({ value }) => value !== "year");

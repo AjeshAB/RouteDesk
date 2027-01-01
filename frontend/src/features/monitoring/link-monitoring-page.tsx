@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { ChoiceTabs } from "@/components/ui/choice-tabs";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
@@ -17,7 +18,7 @@ import { MonitorDialog } from "./monitor-dialog";
 import { MonitoringFacts } from "./monitoring-facts";
 import { PingButton } from "./ping-button";
 import { PingLog } from "./ping-log";
-import { RangeTabs } from "./range-tabs";
+import { RANGES } from "./ranges";
 import { useLinkMonitoring } from "./use-link-monitoring";
 
 /** Page body for the uptime and the pings of one link, in both portals. */
@@ -52,7 +53,12 @@ export function LinkMonitoringPage({ id }: { id: string }) {
       <Panel title="Right now">
         <MonitoringFacts monitoring={monitoring} />
       </Panel>
-      <RangeTabs value={range} onChange={setRange} />
+      <ChoiceTabs
+        label="Time"
+        options={RANGES}
+        value={range}
+        onChange={setRange}
+      />
       <LinkAnalyticsView linkId={id} range={range} limits={monitoring.limits} />
       <PingLog linkId={id} />
       {isEditing && (

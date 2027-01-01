@@ -8,8 +8,8 @@ use domain::{
     alerts::AlertTarget,
     fields::Details,
     monitoring::{
-        LinkStatus, MonitorFilter, MonitorInput, MonitorState, MonitorSummary, MonitorTarget,
-        MonitoredLink, MonitoringStatus, RecentCheck, Streak, first_static_address,
+        LinkStatus, LiveSort, MonitorFilter, MonitorInput, MonitorState, MonitorSummary,
+        MonitorTarget, MonitoredLink, MonitoringStatus, RecentCheck, Streak, first_static_address,
     },
     shared::PageRequest,
 };
@@ -217,11 +217,13 @@ pub async fn find(conn: &mut PgConnection, link_id: Uuid) -> sqlx::Result<LinkMo
     })
 }
 
-/// Lists links with their latest checks, those with problems first, and counts
-/// how many there are on all pages.
+/// Lists links with their latest checks, and counts how many there are on all
+/// pages.
 pub async fn list(
     conn: &mut PgConnection,
     filter: &MonitorFilter,
+    status: Option<MonitoringStatus>,
+    sort: LiveSort,
     page: PageRequest,
 ) -> sqlx::Result<(Vec<MonitoredLink>, i64)> {
     let rows = sqlx::query!(
@@ -245,28 +247,34 @@ pub async fn list(
            JOIN projects ON projects.id = locations.project_id
            JOIN isps ON isps.id = links.isp_id
            LEFT JOIN list_options AS roles ON roles.id = links.role_id
+           LEFT JOIN link_checks AS latest ON latest.link_id = links.id
+                AND latest.checked_at = last_checked_at AND monitoring.status <> 'unmonitored'
            WHERE links.stage NOT IN ('terminated', 'not_feasible')
-             AND ($1::text IS NULL OR strpos(
-                  lower(concat_ws(' ', links.code, links.circuit_id, isps.name, locations.name,
-                                  projects.name, own_address, static_ipv4)), lower($1)) > 0)
-             AND ($2::text IS NULL OR monitoring.status = $2)
-             AND ($3::uuid IS NULL OR locations.project_id = $3)
-             AND ($4::uuid IS NULL OR links.location_id = $4)
-             AND ($5::uuid IS NULL OR EXISTS (
-                  SELECT 1 FROM user_projects
-                  WHERE user_id = $5 AND project_id = locations.project_id))
-           ORDER BY array_position(ARRAY['down', 'weak', 'up', 'waiting', 'unmonitored'],
-                                   monitoring.status),
+             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, $8))
+             AND ($9::text IS NULL OR monitoring.status = $9)
+           ORDER BY CASE WHEN $10 = 'problems' THEN
+                        array_position(ARRAY['down', 'weak', 'up', 'waiting', 'unmonitored'],
+                                       monitoring.status) END,
                     -- The newest problem first. Links that work are listed by place.
-                    CASE WHEN monitoring.status IN ('down', 'weak')
+                    CASE WHEN $10 = 'problems' AND monitoring.status IN ('down', 'weak')
                          THEN monitoring.status_since END DESC,
+                    CASE WHEN $10 = 'duration' AND monitoring.status <> 'unmonitored'
+                         THEN monitoring.status_since END NULLS LAST,
+                    CASE $10 WHEN 'latency' THEN latest.avg_ms
+                             WHEN 'loss' THEN (latest.sent - latest.received)::real / latest.sent
+                    END DESC NULLS LAST,
                     lower(projects.name), lower(locations.name), links.code
-           LIMIT $6 OFFSET $7"#,
+           LIMIT $11 OFFSET $12"#,
         filter.search,
-        filter.status.map(MonitoringStatus::as_str),
         filter.project_id,
         filter.location_id,
+        filter.isp_id,
+        filter.role_id,
+        filter.connection_type_id,
+        filter.region,
         filter.visible_to,
+        status.map(MonitoringStatus::as_str),
+        sort.as_str(),
         page.limit(),
         page.offset()
     )
@@ -310,7 +318,7 @@ pub async fn list(
 /// Counts links by status. `longest_gap_minutes` is how long checks may be late.
 pub async fn summary(
     conn: &mut PgConnection,
-    visible_to: Option<Uuid>,
+    filter: &MonitorFilter,
     longest_gap_minutes: i64,
 ) -> sqlx::Result<MonitorSummary> {
     let row = sqlx::query!(
@@ -322,15 +330,19 @@ pub async fn summary(
                   max(last_checked_at) FILTER (WHERE monitoring.status <> 'unmonitored')
                       AS last_checked_at,
                   coalesce(max(last_checked_at) FILTER (WHERE monitoring.status <> 'unmonitored')
-                      < now() - make_interval(mins => $2::bigint::integer), TRUE) AS "is_late!"
+                      < now() - make_interval(mins => $9::bigint::integer), TRUE) AS "is_late!"
            FROM link_monitoring AS monitoring
            JOIN links ON links.id = monitoring.link_id
-           JOIN locations ON locations.id = links.location_id
            WHERE links.stage NOT IN ('terminated', 'not_feasible')
-             AND ($1::uuid IS NULL OR EXISTS (
-                  SELECT 1 FROM user_projects
-                  WHERE user_id = $1 AND project_id = locations.project_id))"#,
-        visible_to,
+             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, $8))"#,
+        filter.search,
+        filter.project_id,
+        filter.location_id,
+        filter.isp_id,
+        filter.role_id,
+        filter.connection_type_id,
+        filter.region,
+        filter.visible_to,
         longest_gap_minutes
     )
     .fetch_one(conn)

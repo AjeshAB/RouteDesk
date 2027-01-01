@@ -3,10 +3,9 @@
 use chrono::Utc;
 use domain::{
     access::{Actor, catalogue::monitoring},
-    monitoring::{AnalyticsRange, LinkReportRow, ReportSort},
+    monitoring::{AnalyticsRange, LinkReportRow, MonitorFilter, ReportSort},
     shared::{Page, PageRequest},
 };
-use uuid::Uuid;
 
 use crate::{AppContext, ServiceResult};
 
@@ -17,13 +16,16 @@ pub async fn list_uptime_report(
     actor: &Actor,
     range: AnalyticsRange,
     sort: ReportSort,
-    project_id: Option<Uuid>,
+    filter: MonitorFilter,
     page: PageRequest,
 ) -> ServiceResult<Page<LinkReportRow>> {
     actor.require(monitoring::VIEW)?;
+    let filter = MonitorFilter {
+        visible_to: actor.limited_to(),
+        ..filter
+    };
     let from = range.start(Utc::now());
     let mut conn = ctx.pool.acquire().await?;
-    let (links, total) =
-        db::link_report::list(&mut conn, from, sort, project_id, actor.limited_to(), page).await?;
+    let (links, total) = db::link_report::list(&mut conn, from, sort, &filter, page).await?;
     Ok(Page::new(links, total, page))
 }

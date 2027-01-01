@@ -18,6 +18,7 @@ import { HistoryPanel } from "@/features/history/history-panel";
 import { InvoiceList } from "@/features/invoices/invoice-list";
 import { UpcomingInvoicesPanel } from "@/features/invoices/upcoming-invoices-panel";
 import { LocationList } from "@/features/locations/location-list";
+import { ProjectStatusPanel } from "@/features/monitoring/project-status-panel";
 import { ImportButton } from "@/features/site-imports/import-button";
 import { PlaceTickets } from "@/features/tickets/place-tickets";
 
@@ -69,6 +70,7 @@ export function ProjectPage({ id }: { id: string }) {
           </>
         }
       />
+      <ProjectStatusPanel projectId={id} />
       {canSeeLocations && (
         <LocationList
           title="Locations"

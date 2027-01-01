@@ -29,7 +29,7 @@ A platform for managing internet connections across many customer sites: live li
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
 - Alerts for late installations, ending contracts and warranties, and unpaid invoices, with rules for the company, a project, a location or a link
 - Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
-- An uptime report that puts the worst links first, and alerts for links and locations that are down or weak
+- Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
 - Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
