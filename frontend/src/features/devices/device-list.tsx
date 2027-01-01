@@ -90,14 +90,17 @@ export function DeviceList() {
 
   return (
     <Panel>
-      <SearchInput
-        label="Search by name, email or IP address"
-        value={search}
-        onChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-      />
+      {/* As a row, because the box would grow in a column. */}
+      <div className="flex">
+        <SearchInput
+          label="Search by name, email or IP address"
+          value={search}
+          onChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+        />
+      </div>
       {devices.isPending && <Loading />}
       <ErrorAlert error={devices.error} />
       {devices.data && (
