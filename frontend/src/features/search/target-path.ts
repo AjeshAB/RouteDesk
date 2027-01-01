@@ -7,6 +7,8 @@ const FOLDERS: Record<SearchPage, string> = {
   isp: "isps",
   ticket: "tickets",
   invoice: "invoices",
+  isp_payment: "isp-payments",
+  expense: "expenses",
   user: "users",
   team: "teams",
   role: "roles",

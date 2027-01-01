@@ -25,6 +25,7 @@ export function describeAction(action: string): string {
 const AMOUNTS = new Set([
   "amount",
   "withheld",
+  "refunded",
   "net",
   "tax",
   "total",

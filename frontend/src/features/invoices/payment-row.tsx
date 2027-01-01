@@ -1,11 +1,11 @@
 "use client";
 
 import { DeleteButton } from "@/components/ui/delete-button";
+import { PAYMENT_METHODS } from "@/features/payment-methods/payment-methods";
 import type { Payment } from "@/lib/api/generated";
 import { formatDate } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 
-import { PAYMENT_METHODS } from "./payment-methods";
 import { useDeletePayment } from "./use-delete-payment";
 
 /** One payment. */
