@@ -30,6 +30,8 @@ pub enum EntityType {
     Link,
     /// A choice in an editable list.
     ListOption,
+    /// A field of a form.
+    Field,
     /// What a customer pays for a project, location or link. Has the id of that
     /// record, but a history of its own, because not everyone may see prices.
     Price,
@@ -56,6 +58,7 @@ impl EntityType {
             Self::Isp => "isp",
             Self::Link => "link",
             Self::ListOption => "list_option",
+            Self::Field => "field",
             Self::Price => "price",
             Self::Cost => "cost",
             Self::Invoice => "invoice",

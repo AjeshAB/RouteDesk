@@ -3,12 +3,16 @@
 use domain::{
     access::{Actor, catalogue::isps},
     change_log::{ChangeAction, Changes, EntityType},
+    fields::RecordKind,
     isps::{Isp, IspInput},
 };
 use uuid::Uuid;
 
 use super::shared::{explain_name_taken, load_isp};
-use crate::{AppContext, ServiceResult, shared::record_change};
+use crate::{
+    AppContext, ServiceResult,
+    shared::{load_fields, record_change},
+};
 
 /// Stores changed details.
 pub async fn update_isp(
@@ -18,8 +22,8 @@ pub async fn update_isp(
     input: IspInput,
 ) -> ServiceResult<Isp> {
     actor.require(isps::EDIT)?;
-    let input = input.checked()?;
     let mut tx = ctx.pool.begin().await?;
+    let input = input.checked(&load_fields(&mut tx, RecordKind::Isp).await?)?;
     let before = load_isp(&mut tx, id).await?;
     db::isps::update(&mut tx, id, &input)
         .await

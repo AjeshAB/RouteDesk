@@ -2,6 +2,7 @@
 
 use domain::{
     access::Actor,
+    fields::RecordKind,
     lists::ListKey,
     locations::{Location, LocationInput},
     shared::DomainError,
@@ -9,7 +10,10 @@ use domain::{
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::{ServiceError, ServiceResult, shared::load_choice};
+use crate::{
+    ServiceError, ServiceResult,
+    shared::{load_choice, load_fields},
+};
 
 /// Loads a location, if the person can see its project. Others are told that it
 /// does not exist.
@@ -28,7 +32,8 @@ pub(super) async fn check_input(
     input: LocationInput,
 ) -> ServiceResult<LocationInput> {
     let country = db::countries::find(conn, &input.country_code).await?;
-    let input = input.checked(country.as_ref())?;
+    let fields = load_fields(conn, RecordKind::Location).await?;
+    let input = input.checked(country.as_ref(), &fields)?;
     load_choice(conn, "type_id", ListKey::LocationType, input.type_id).await?;
     load_choice(conn, "product_id", ListKey::Product, input.product_id).await?;
     Ok(input)

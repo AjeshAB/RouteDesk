@@ -70,7 +70,7 @@ impl Changes {
 }
 
 /// Groups of fields inside a record that are compared one by one.
-const PARTS: [&str; 3] = ["details", "rules", "cycle"];
+const PARTS: [&str; 4] = ["details", "rules", "cycle", "rule"];
 
 /// Lists a record's filled-in fields, with those of its parts next to them.
 fn flatten<T: Serialize>(record: Option<&T>) -> Map<String, Value> {

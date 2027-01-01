@@ -753,6 +753,95 @@
         }
       }
     },
+    "/api/custom-fields": {
+      "post": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Adds a field to a kind of record.",
+        "operationId": "create_custom_field",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCustomField"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomField"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/custom-fields/{id}": {
+      "put": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Renames, moves, hides or requires a field that an administrator added.",
+        "operationId": "update_custom_field",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFieldInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomField"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/devices": {
       "get": {
         "tags": [
@@ -930,7 +1019,7 @@
     "/api/fields": {
       "get": {
         "tags": [
-          "reference"
+          "fields"
         ],
         "summary": "Describes the optional details of every kind of record. Forms are built from it.",
         "operationId": "list_fields",
@@ -941,8 +1030,65 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RecordFieldsResponse"
+                    "$ref": "#/components/schemas/RecordFields"
                   }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fields/{record}/{key}": {
+      "put": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Shows, hides or requires a built-in field.",
+        "operationId": "set_field_rule",
+        "parameters": [
+          {
+            "name": "record",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RecordKind"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldRule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRule"
                 }
               }
             }
@@ -4790,6 +4936,77 @@
           }
         }
       },
+      "CustomField": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CustomFieldInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "record",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Field id."
+              },
+              "record": {
+                "$ref": "#/components/schemas/RecordKind",
+                "description": "The kind of record it belongs to."
+              },
+              "type": {
+                "$ref": "#/components/schemas/FieldType",
+                "description": "What it holds. Never changes, because stored values would stop fitting."
+              }
+            }
+          }
+        ],
+        "description": "A field that an administrator added."
+      },
+      "CustomFieldInput": {
+        "type": "object",
+        "description": "What an administrator can change about their field.",
+        "required": [
+          "label",
+          "group_key",
+          "is_internal",
+          "rule"
+        ],
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "description": "The heading it stands under: a built-in one, or `extra`."
+          },
+          "is_internal": {
+            "type": "boolean",
+            "description": "Whether customers must not see it."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people. Unique within the kind of record."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values of a choice."
+          },
+          "rule": {
+            "$ref": "#/components/schemas/FieldRule",
+            "description": "Whether it is shown and required."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of a number, such as `ms`. Often empty."
+          }
+        }
+      },
       "Cycle": {
         "type": "object",
         "description": "How often a charge repeats: a price per month that is invoiced every three\nmonths has `price_every` 1 and `bill_every` 3.",
@@ -4831,7 +5048,7 @@
       },
       "Details": {
         "type": "object",
-        "description": "Field keys and their values. Holds only what was filled in.\n\nValues are strings, numbers or booleans, as described by the catalogue.",
+        "description": "Field keys and their values. Holds only what was filled in.\n\nValues are strings, numbers or booleans, as described by [`RecordFields`].",
         "additionalProperties": {},
         "propertyNames": {
           "type": "string"
@@ -4914,6 +5131,7 @@
           "isp",
           "link",
           "list_option",
+          "field",
           "price",
           "cost",
           "invoice",
@@ -5006,70 +5224,27 @@
           }
         }
       },
-      "Field": {
+      "FieldRule": {
         "type": "object",
-        "description": "One optional detail of a record.",
+        "description": "Whether a detail is shown, and from when it is required.",
         "required": [
-          "key",
-          "label",
-          "type",
-          "unit",
-          "options",
-          "is_internal"
+          "is_shown"
         ],
         "properties": {
-          "is_internal": {
+          "is_shown": {
             "type": "boolean",
-            "description": "Whether customers must not see it."
+            "description": "Whether forms and pages show it. A hidden detail keeps its values."
           },
-          "key": {
-            "type": "string",
-            "description": "Stored name. Unique within a kind of record. Never change it."
-          },
-          "label": {
-            "type": "string",
-            "description": "Name shown to people."
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The possible values of a choice."
-          },
-          "type": {
-            "$ref": "#/components/schemas/FieldType",
-            "description": "What it holds."
-          },
-          "unit": {
-            "type": "string",
-            "description": "Unit shown behind the label, such as `ms`. Often empty."
-          }
-        }
-      },
-      "FieldGroupResponse": {
-        "type": "object",
-        "description": "Fields under one heading.",
-        "required": [
-          "key",
-          "label",
-          "fields"
-        ],
-        "properties": {
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Field"
-            },
-            "description": "Its fields, in order."
-          },
-          "key": {
-            "type": "string",
-            "description": "Stable name of the group."
-          },
-          "label": {
-            "type": "string",
-            "description": "Heading."
+          "required_from": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RequiredFrom",
+                "description": "From when it has to be filled in. Empty if it is always optional."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -6233,6 +6408,29 @@
           "owner": {
             "$ref": "#/components/schemas/ContactOwner",
             "description": "The record."
+          }
+        }
+      },
+      "NewCustomField": {
+        "type": "object",
+        "description": "A new field.",
+        "required": [
+          "record",
+          "type",
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/CustomFieldInput",
+            "description": "Everything that can change later."
+          },
+          "record": {
+            "$ref": "#/components/schemas/RecordKind",
+            "description": "The kind of record it belongs to."
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType",
+            "description": "What it holds."
           }
         }
       },
@@ -7554,9 +7752,89 @@
           }
         }
       },
-      "RecordFieldsResponse": {
+      "RecordField": {
         "type": "object",
-        "description": "The optional details of one kind of record.",
+        "description": "One optional detail, built in or added by an administrator.",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "unit",
+          "options",
+          "is_internal",
+          "rule"
+        ],
+        "properties": {
+          "custom_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Id of the field if an administrator added it."
+          },
+          "is_internal": {
+            "type": "boolean",
+            "description": "Whether customers must not see it."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stored name. Unique within a kind of record."
+          },
+          "label": {
+            "type": "string",
+            "description": "Name shown to people."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values of a choice."
+          },
+          "rule": {
+            "$ref": "#/components/schemas/FieldRule",
+            "description": "Whether it is shown and required."
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType",
+            "description": "What it holds."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit shown behind the label, such as `ms`. Often empty."
+          }
+        }
+      },
+      "RecordFieldGroup": {
+        "type": "object",
+        "description": "Fields under one heading.",
+        "required": [
+          "key",
+          "label",
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordField"
+            },
+            "description": "Its fields, in order."
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable name of the group."
+          },
+          "label": {
+            "type": "string",
+            "description": "Heading."
+          }
+        }
+      },
+      "RecordFields": {
+        "type": "object",
+        "description": "Every optional detail of one kind of record.",
         "required": [
           "record",
           "groups"
@@ -7565,7 +7843,7 @@
           "groups": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FieldGroupResponse"
+              "$ref": "#/components/schemas/RecordFieldGroup"
             },
             "description": "Its fields, by heading."
           },
@@ -7604,6 +7882,18 @@
             "description": "Name."
           }
         }
+      },
+      "RequiredFrom": {
+        "type": "string",
+        "description": "From when a detail has to be filled in.",
+        "enum": [
+          "start",
+          "feasibility",
+          "ordered",
+          "installation",
+          "noc_check",
+          "live"
+        ]
       },
       "ResetPasswordRequest": {
         "type": "object",

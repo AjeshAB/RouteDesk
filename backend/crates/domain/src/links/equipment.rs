@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    fields::{Details, RecordKind},
+    fields::{Details, RecordFields},
     shared::{DomainError, Validator},
 };
 
@@ -35,12 +35,10 @@ pub struct EquipmentInput {
 }
 
 impl EquipmentInput {
-    /// Cleans and checks the input.
-    pub fn checked(self) -> Result<Self, DomainError> {
+    /// Cleans and checks the input. `fields` are those of this kind of record.
+    pub fn checked(self, fields: &RecordFields) -> Result<Self, DomainError> {
         let mut validator = Validator::default();
-        let details = self
-            .details
-            .checked(RecordKind::Equipment, &mut validator)?;
+        let details = self.details.checked(fields, &mut validator)?;
         validator.finish()?;
         Ok(Self { details, ..self })
     }

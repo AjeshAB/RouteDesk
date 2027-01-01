@@ -7,7 +7,7 @@ use domain::{
     shared::{Page, PageRequest},
 };
 
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, shared::hide_from_customer};
 
 /// Lists projects that match the filter, one page at a time.
 ///
@@ -25,10 +25,7 @@ pub async fn list_projects(
     };
     let mut conn = ctx.pool.acquire().await?;
     let (mut projects, total) = db::projects::list(&mut conn, &filter, page).await?;
-    if actor.is_customer() {
-        for project in &mut projects {
-            project.details.hide_internal(RecordKind::Project);
-        }
-    }
+    let details = projects.iter_mut().map(|project| &mut project.details);
+    hide_from_customer(&mut conn, actor, RecordKind::Project, details).await?;
     Ok(Page::new(projects, total, page))
 }

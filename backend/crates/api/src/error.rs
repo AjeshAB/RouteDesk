@@ -1,14 +1,12 @@
 //! The one shape in which the API reports errors.
 
-use std::collections::BTreeMap;
-
 use axum::{
     Json,
     extract::rejection::{JsonRejection, PathRejection, QueryRejection},
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use domain::shared::DomainError;
+use domain::shared::{DomainError, FieldErrors};
 use serde::Serialize;
 use services::ServiceError;
 use utoipa::ToSchema;
@@ -23,7 +21,7 @@ pub struct ErrorBody {
     /// Messages per field, when input was not valid.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<BTreeMap<String, String>>)]
-    pub fields: Option<BTreeMap<&'static str, String>>,
+    pub fields: Option<FieldErrors>,
 }
 
 /// An error on its way to the caller.

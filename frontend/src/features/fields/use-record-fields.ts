@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { unwrap } from "@/lib/api/client";
 import {
   listFields,
-  type FieldGroupResponse,
+  type RecordFieldGroup,
   type RecordKind,
 } from "@/lib/api/generated";
 
@@ -12,13 +12,19 @@ export function useAllFields() {
   return useQuery({
     queryKey: ["fields"],
     queryFn: () => unwrap(listFields()),
-    // Changes only when a new version of the API is installed.
+    // Changes only when somebody edits the settings, which reloads it.
     staleTime: Infinity,
   });
 }
 
-/** The optional details of one kind of record, by heading. */
-export function useRecordFields(record: RecordKind): FieldGroupResponse[] {
+/** The details that forms and pages of one kind of record show, by heading. */
+export function useRecordFields(record: RecordKind): RecordFieldGroup[] {
   const fields = useAllFields();
-  return fields.data?.find((item) => item.record === record)?.groups ?? [];
+  const groups = fields.data?.find((item) => item.record === record)?.groups;
+  return (groups ?? [])
+    .map((group) => ({
+      ...group,
+      fields: group.fields.filter((field) => field.rule.is_shown),
+    }))
+    .filter((group) => group.fields.length > 0);
 }

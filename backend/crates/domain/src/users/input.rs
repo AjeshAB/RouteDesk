@@ -72,7 +72,7 @@ mod tests {
             panic!("expected a validation error");
         };
         assert_eq!(
-            fields.keys().copied().collect::<Vec<_>>(),
+            fields.keys().collect::<Vec<_>>(),
             ["email", "full_name", "role_ids"]
         );
     }

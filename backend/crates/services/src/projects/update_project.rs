@@ -3,12 +3,16 @@
 use domain::{
     access::{Actor, catalogue::projects},
     change_log::{ChangeAction, Changes, EntityType},
+    fields::RecordKind,
     projects::{Project, ProjectInput},
 };
 use uuid::Uuid;
 
 use super::shared::{explain_name_taken, load_project};
-use crate::{AppContext, ServiceResult, shared::record_change};
+use crate::{
+    AppContext, ServiceResult,
+    shared::{load_fields, record_change},
+};
 
 /// Stores changed details.
 pub async fn update_project(
@@ -18,8 +22,8 @@ pub async fn update_project(
     input: ProjectInput,
 ) -> ServiceResult<Project> {
     actor.require(projects::EDIT)?;
-    let input = input.checked()?;
     let mut tx = ctx.pool.begin().await?;
+    let input = input.checked(&load_fields(&mut tx, RecordKind::Project).await?)?;
     let before = load_project(&mut tx, actor, id).await?;
     db::projects::update(&mut tx, id, &input)
         .await

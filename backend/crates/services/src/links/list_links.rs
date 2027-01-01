@@ -7,7 +7,7 @@ use domain::{
     shared::{Page, PageRequest},
 };
 
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, shared::hide_from_customer};
 
 /// Lists links that match the filter, one page at a time.
 ///
@@ -25,10 +25,7 @@ pub async fn list_links(
     };
     let mut conn = ctx.pool.acquire().await?;
     let (mut links, total) = db::links::list(&mut conn, &filter, page).await?;
-    if actor.is_customer() {
-        for link in &mut links {
-            link.details.hide_internal(RecordKind::Link);
-        }
-    }
+    let details = links.iter_mut().map(|link| &mut link.details);
+    hide_from_customer(&mut conn, actor, RecordKind::Link, details).await?;
     Ok(Page::new(links, total, page))
 }

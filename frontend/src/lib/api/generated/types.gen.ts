@@ -640,6 +640,54 @@ export type CurrentUserResponse = {
 };
 
 /**
+ * A field that an administrator added.
+ */
+export type CustomField = CustomFieldInput & {
+    /**
+     * Field id.
+     */
+    id: string;
+    /**
+     * The kind of record it belongs to.
+     */
+    record: RecordKind;
+    /**
+     * What it holds. Never changes, because stored values would stop fitting.
+     */
+    type: FieldType;
+};
+
+/**
+ * What an administrator can change about their field.
+ */
+export type CustomFieldInput = {
+    /**
+     * The heading it stands under: a built-in one, or `extra`.
+     */
+    group_key: string;
+    /**
+     * Whether customers must not see it.
+     */
+    is_internal: boolean;
+    /**
+     * Name shown to people. Unique within the kind of record.
+     */
+    label: string;
+    /**
+     * The possible values of a choice.
+     */
+    options?: Array<string>;
+    /**
+     * Whether it is shown and required.
+     */
+    rule: FieldRule;
+    /**
+     * Unit of a number, such as `ms`. Often empty.
+     */
+    unit?: string;
+};
+
+/**
  * How often a charge repeats: a price per month that is invoiced every three
  * months has `price_every` 1 and `bill_every` 3.
  */
@@ -670,7 +718,7 @@ export type CycleUnit = 'once' | 'day' | 'month';
 /**
  * Field keys and their values. Holds only what was filled in.
  *
- * Values are strings, numbers or booleans, as described by the catalogue.
+ * Values are strings, numbers or booleans, as described by [`RecordFields`].
  */
 export type Details = {
     [key: string]: unknown;
@@ -725,7 +773,7 @@ export type DeviceResponse = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'field' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
 
 /**
  * A router, modem, SIM card or other device.
@@ -788,51 +836,14 @@ export type ErrorBody = {
 };
 
 /**
- * One optional detail of a record.
+ * Whether a detail is shown, and from when it is required.
  */
-export type Field = {
+export type FieldRule = {
     /**
-     * Whether customers must not see it.
+     * Whether forms and pages show it. A hidden detail keeps its values.
      */
-    is_internal: boolean;
-    /**
-     * Stored name. Unique within a kind of record. Never change it.
-     */
-    key: string;
-    /**
-     * Name shown to people.
-     */
-    label: string;
-    /**
-     * The possible values of a choice.
-     */
-    options: Array<string>;
-    /**
-     * What it holds.
-     */
-    type: FieldType;
-    /**
-     * Unit shown behind the label, such as `ms`. Often empty.
-     */
-    unit: string;
-};
-
-/**
- * Fields under one heading.
- */
-export type FieldGroupResponse = {
-    /**
-     * Its fields, in order.
-     */
-    fields: Array<Field>;
-    /**
-     * Stable name of the group.
-     */
-    key: string;
-    /**
-     * Heading.
-     */
-    label: string;
+    is_shown: boolean;
+    required_from?: RequiredFrom | null;
 };
 
 /**
@@ -1589,6 +1600,24 @@ export type NewContactRequest = {
      * The record.
      */
     owner: ContactOwner;
+};
+
+/**
+ * A new field.
+ */
+export type NewCustomField = {
+    /**
+     * Everything that can change later.
+     */
+    field: CustomFieldInput;
+    /**
+     * The kind of record it belongs to.
+     */
+    record: RecordKind;
+    /**
+     * What it holds.
+     */
+    type: FieldType;
 };
 
 /**
@@ -2435,13 +2464,69 @@ export type RateSetInput = {
 };
 
 /**
- * The optional details of one kind of record.
+ * One optional detail, built in or added by an administrator.
  */
-export type RecordFieldsResponse = {
+export type RecordField = {
+    /**
+     * Id of the field if an administrator added it.
+     */
+    custom_id?: string | null;
+    /**
+     * Whether customers must not see it.
+     */
+    is_internal: boolean;
+    /**
+     * Stored name. Unique within a kind of record.
+     */
+    key: string;
+    /**
+     * Name shown to people.
+     */
+    label: string;
+    /**
+     * The possible values of a choice.
+     */
+    options: Array<string>;
+    /**
+     * Whether it is shown and required.
+     */
+    rule: FieldRule;
+    /**
+     * What it holds.
+     */
+    type: FieldType;
+    /**
+     * Unit shown behind the label, such as `ms`. Often empty.
+     */
+    unit: string;
+};
+
+/**
+ * Fields under one heading.
+ */
+export type RecordFieldGroup = {
+    /**
+     * Its fields, in order.
+     */
+    fields: Array<RecordField>;
+    /**
+     * Stable name of the group.
+     */
+    key: string;
+    /**
+     * Heading.
+     */
+    label: string;
+};
+
+/**
+ * Every optional detail of one kind of record.
+ */
+export type RecordFields = {
     /**
      * Its fields, by heading.
      */
-    groups: Array<FieldGroupResponse>;
+    groups: Array<RecordFieldGroup>;
     /**
      * Kind of record.
      */
@@ -2466,6 +2551,11 @@ export type Region = {
      */
     name: string;
 };
+
+/**
+ * From when a detail has to be filled in.
+ */
+export type RequiredFrom = 'start' | 'feasibility' | 'ordered' | 'installation' | 'noc_check' | 'live';
 
 /**
  * The link and the new password.
@@ -3361,6 +3451,46 @@ export type RevealPasswordResponses = {
 
 export type RevealPasswordResponse = RevealPasswordResponses[keyof RevealPasswordResponses];
 
+export type CreateCustomFieldData = {
+    body: NewCustomField;
+    path?: never;
+    query?: never;
+    url: '/api/custom-fields';
+};
+
+export type CreateCustomFieldErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateCustomFieldError = CreateCustomFieldErrors[keyof CreateCustomFieldErrors];
+
+export type CreateCustomFieldResponses = {
+    201: CustomField;
+};
+
+export type CreateCustomFieldResponse = CreateCustomFieldResponses[keyof CreateCustomFieldResponses];
+
+export type UpdateCustomFieldData = {
+    body: CustomFieldInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/custom-fields/{id}';
+};
+
+export type UpdateCustomFieldErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateCustomFieldError = UpdateCustomFieldErrors[keyof UpdateCustomFieldErrors];
+
+export type UpdateCustomFieldResponses = {
+    200: CustomField;
+};
+
+export type UpdateCustomFieldResponse = UpdateCustomFieldResponses[keyof UpdateCustomFieldResponses];
+
 export type ListDevicesData = {
     body?: never;
     path?: never;
@@ -3470,10 +3600,32 @@ export type ListFieldsErrors = {
 export type ListFieldsError = ListFieldsErrors[keyof ListFieldsErrors];
 
 export type ListFieldsResponses = {
-    200: Array<RecordFieldsResponse>;
+    200: Array<RecordFields>;
 };
 
 export type ListFieldsResponse = ListFieldsResponses[keyof ListFieldsResponses];
+
+export type SetFieldRuleData = {
+    body: FieldRule;
+    path: {
+        record: RecordKind;
+        key: string;
+    };
+    query?: never;
+    url: '/api/fields/{record}/{key}';
+};
+
+export type SetFieldRuleErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetFieldRuleError = SetFieldRuleErrors[keyof SetFieldRuleErrors];
+
+export type SetFieldRuleResponses = {
+    200: FieldRule;
+};
+
+export type SetFieldRuleResponse = SetFieldRuleResponses[keyof SetFieldRuleResponses];
 
 export type HealthData = {
     body?: never;

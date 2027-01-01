@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use crate::{
     charges::BillingRules,
-    fields::{Details, RecordKind},
+    fields::{Details, RecordFields},
     places::Country,
     shared::{DomainError, Validator, tidy, tidy_required},
     users::{looks_like_email, normalise_email},
@@ -79,7 +79,11 @@ impl BillingProfileInput {
     ///
     /// The format of the tax number is checked by the database, which holds the
     /// pattern.
-    pub fn checked(self, country: Option<&Country>) -> Result<Self, DomainError> {
+    pub fn checked(
+        self,
+        country: Option<&Country>,
+        fields: &RecordFields,
+    ) -> Result<Self, DomainError> {
         let mut validator = Validator::default();
         let input = Self {
             legal_name: tidy_required(&self.legal_name),
@@ -98,9 +102,7 @@ impl BillingProfileInput {
                 .map(|email| normalise_email(email))
                 .filter(|email| !email.is_empty())
                 .collect(),
-            details: self
-                .details
-                .checked(RecordKind::BillingProfile, &mut validator)?,
+            details: self.details.checked(fields, &mut validator)?,
             rules: self.rules,
             country_code: self.country_code,
         };
@@ -152,7 +154,11 @@ impl BillingProfileInput {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::places::Region;
+    use crate::{fields::RecordKind, places::Region};
+
+    fn fields() -> RecordFields {
+        RecordFields::new(RecordKind::BillingProfile, &[], &[])
+    }
 
     fn india() -> Country {
         Country {
@@ -190,7 +196,9 @@ mod tests {
 
     #[test]
     fn tidies_input_and_takes_the_currency_of_the_country() {
-        let profile = input("32aaaca 1234a1z5").checked(Some(&india())).unwrap();
+        let profile = input("32aaaca 1234a1z5")
+            .checked(Some(&india()), &fields())
+            .unwrap();
         assert_eq!(profile.tax_number.as_deref(), Some("32AAACA1234A1Z5"));
         assert_eq!(profile.currency.as_deref(), Some("INR"));
         assert_eq!(profile.invoice_emails, ["bills@acme.in"]);
@@ -198,6 +206,10 @@ mod tests {
 
     #[test]
     fn refuses_a_tax_number_of_another_state() {
-        assert!(input("33AAACA1234A1Z5").checked(Some(&india())).is_err());
+        assert!(
+            input("33AAACA1234A1Z5")
+                .checked(Some(&india()), &fields())
+                .is_err()
+        );
     }
 }

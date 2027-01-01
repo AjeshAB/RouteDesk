@@ -3,11 +3,13 @@
 import { SelectField } from "@/components/ui/select-field";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
-import type { Field } from "@/lib/api/generated";
+import type { RecordField } from "@/lib/api/generated";
 import { toNumber } from "@/lib/format/to-number";
 
+import { describeRequirement } from "./requirement";
+
 interface DetailInputProps {
-  field: Field;
+  field: RecordField;
   value: unknown;
   error?: string;
   onChange: (value: unknown) => void;
@@ -18,6 +20,15 @@ const YES_NO = [
   { value: "no", label: "No" },
 ];
 
+/** Says whether the detail is needed, and who sees it. */
+function hintFor({ rule, is_internal }: RecordField): string | undefined {
+  const hints = [
+    rule.required_from && `${describeRequirement(rule.required_from)}.`,
+    is_internal && "Only staff can see this.",
+  ];
+  return hints.filter(Boolean).join(" ") || undefined;
+}
+
 /** The input that fits the type of a detail. */
 export function DetailInput({
   field,
@@ -27,7 +38,7 @@ export function DetailInput({
 }: DetailInputProps) {
   const shared = {
     label: field.unit ? `${field.label} (${field.unit})` : field.label,
-    hint: field.is_internal ? "Only staff can see this." : undefined,
+    hint: hintFor(field),
     error,
   };
   switch (field.type) {

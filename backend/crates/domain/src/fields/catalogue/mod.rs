@@ -1,6 +1,8 @@
 //! Which details each kind of record has: the single source of truth.
 //!
-//! To add a detail, add a line to the file of its record. To offer choices that
+//! To add a detail for everyone, add a line to the file of its record. A detail
+//! that only one company wants is a custom field, which an administrator adds on
+//! the settings page. To offer choices that
 //! an administrator can extend, use a list instead (`domain::lists`). Passwords
 //! never belong here: they are stored encrypted, as a link's logins.
 
@@ -11,27 +13,25 @@ mod link;
 mod location;
 mod project;
 
-use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
+use super::FieldGroup;
+use crate::shared::stored_enum;
 
-use super::{Field, FieldGroup};
-
-/// A kind of record that has optional details.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum RecordKind {
-    /// A customer.
-    Project,
-    /// Who invoices are addressed to.
-    BillingProfile,
-    /// A site.
-    Location,
-    /// An internet provider.
-    Isp,
-    /// An internet link.
-    Link,
-    /// A device on a link.
-    Equipment,
+stored_enum! {
+    /// A kind of record that has optional details.
+    pub enum RecordKind {
+        /// A customer.
+        Project = "project",
+        /// Who invoices are addressed to.
+        BillingProfile = "billing_profile",
+        /// A site.
+        Location = "location",
+        /// An internet provider.
+        Isp = "isp",
+        /// An internet link.
+        Link = "link",
+        /// A device on a link.
+        Equipment = "equipment",
+    }
 }
 
 impl RecordKind {
@@ -55,14 +55,6 @@ impl RecordKind {
             Self::Link => link::GROUPS,
             Self::Equipment => equipment::GROUPS,
         }
-    }
-
-    /// Finds a field by its stored name.
-    pub fn field(self, key: &str) -> Option<&'static Field> {
-        self.groups()
-            .iter()
-            .flat_map(|group| group.fields)
-            .find(|field| field.key == key)
     }
 }
 

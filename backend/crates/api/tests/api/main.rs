@@ -11,6 +11,7 @@ mod billing_profiles;
 mod charges;
 mod contacts;
 mod devices;
+mod fields;
 mod history;
 mod invoices;
 mod isps;

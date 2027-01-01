@@ -6,7 +6,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    fields::{Details, RecordKind},
+    fields::{Details, RecordFields},
     shared::{DomainError, Validator, tidy_required},
 };
 
@@ -38,12 +38,12 @@ pub struct IspInput {
 }
 
 impl IspInput {
-    /// Cleans and checks the input.
-    pub fn checked(self) -> Result<Self, DomainError> {
+    /// Cleans and checks the input. `fields` are those of this kind of record.
+    pub fn checked(self, fields: &RecordFields) -> Result<Self, DomainError> {
         let mut validator = Validator::default();
         let name = tidy_required(&self.name);
         validator.text("name", &name, 80);
-        let details = self.details.checked(RecordKind::Isp, &mut validator)?;
+        let details = self.details.checked(fields, &mut validator)?;
         validator.finish()?;
         Ok(Self {
             name,

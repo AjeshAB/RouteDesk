@@ -13,6 +13,7 @@ pub mod billing_profiles;
 pub mod charges;
 pub mod contacts;
 pub mod devices;
+pub mod fields;
 pub mod history;
 pub mod invoices;
 pub mod isps;

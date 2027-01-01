@@ -2,13 +2,18 @@
 
 use domain::{
     access::Actor,
+    fields::RecordKind,
     projects::{BillingProfile, BillingProfileInput},
     shared::DomainError,
 };
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::{ServiceError, ServiceResult, projects::load_project, shared::explain_constraint};
+use crate::{
+    ServiceError, ServiceResult,
+    projects::load_project,
+    shared::{explain_constraint, load_fields},
+};
 
 /// Loads a billing profile, if the person can see its project.
 pub(super) async fn load_billing_profile(
@@ -58,7 +63,8 @@ pub(super) async fn check_input(
     input: BillingProfileInput,
 ) -> ServiceResult<BillingProfileInput> {
     let country = db::countries::find(conn, &input.country_code).await?;
-    let input = input.checked(country.as_ref())?;
+    let fields = load_fields(conn, RecordKind::BillingProfile).await?;
+    let input = input.checked(country.as_ref(), &fields)?;
     if let (Some(country), Some(number)) = (&country, &input.tax_number)
         && !db::countries::tax_number_fits(conn, country, number).await?
     {

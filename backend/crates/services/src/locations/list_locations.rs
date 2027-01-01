@@ -7,7 +7,7 @@ use domain::{
     shared::{Page, PageRequest},
 };
 
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, shared::hide_from_customer};
 
 /// Lists locations that match the filter, one page at a time.
 ///
@@ -25,10 +25,7 @@ pub async fn list_locations(
     };
     let mut conn = ctx.pool.acquire().await?;
     let (mut locations, total) = db::locations::list(&mut conn, &filter, page).await?;
-    if actor.is_customer() {
-        for location in &mut locations {
-            location.details.hide_internal(RecordKind::Location);
-        }
-    }
+    let details = locations.iter_mut().map(|location| &mut location.details);
+    hide_from_customer(&mut conn, actor, RecordKind::Location, details).await?;
     Ok(Page::new(locations, total, page))
 }

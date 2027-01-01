@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { RequirePermission } from "@/features/access/require-permission";
 import { ListSettings } from "@/features/lists/list-settings";
@@ -15,6 +16,11 @@ export default function SettingsPage() {
       <PageHeader
         title="Settings"
         description="Your company, tax rates, and the choices that forms offer."
+        actions={
+          <ButtonLink href="/operations/settings/fields">
+            Form fields
+          </ButtonLink>
+        }
       />
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <SellersPanel />

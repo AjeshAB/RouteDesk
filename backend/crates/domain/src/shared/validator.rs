@@ -1,11 +1,11 @@
 //! Collects every field problem, so a form can show them all at once.
 
-use std::collections::BTreeMap;
+use std::{borrow::Cow, collections::BTreeMap};
 
 use super::DomainError;
 
 /// Field name to the message shown beside that field.
-pub type FieldErrors = BTreeMap<&'static str, String>;
+pub type FieldErrors = BTreeMap<Cow<'static, str>, String>;
 
 /// Runs checks one after another and reports all failures together.
 #[derive(Default)]
@@ -16,10 +16,15 @@ pub struct Validator {
 impl Validator {
     /// Records `message` for `field` unless `is_valid`. The first message per
     /// field wins.
-    pub fn check(&mut self, field: &'static str, is_valid: bool, message: &str) -> &mut Self {
+    pub fn check(
+        &mut self,
+        field: impl Into<Cow<'static, str>>,
+        is_valid: bool,
+        message: &str,
+    ) -> &mut Self {
         if !is_valid {
             self.errors
-                .entry(field)
+                .entry(field.into())
                 .or_insert_with(|| message.to_owned());
         }
         self
