@@ -2,15 +2,14 @@
 
 import { FormDialog } from "@/components/ui/form-dialog";
 import { MoneyField } from "@/components/ui/money-field";
-import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
+import { PaymentMethodSelect } from "@/features/payment-methods/payment-method-select";
 import { ApiError } from "@/lib/api/api-error";
 import type { Invoice, PaymentMethod } from "@/lib/api/generated";
 import { today } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 import { useFormState } from "@/lib/use-form-state";
 
-import { PAYMENT_METHODS } from "./payment-methods";
 import { useAddPayment } from "./use-add-payment";
 
 /** Records money that arrived for an invoice. */
@@ -75,14 +74,9 @@ export function PaymentDialog({
         value={values.paid_on}
         onChange={(day) => setValue("paid_on", day)}
       />
-      <SelectField
-        label="Paid by"
-        options={Object.entries(PAYMENT_METHODS).map(([value, label]) => ({
-          value,
-          label,
-        }))}
+      <PaymentMethodSelect
         value={values.method}
-        onChange={(method) => setValue("method", method as PaymentMethod)}
+        onChange={(method) => setValue("method", method)}
       />
       <TextField
         label="Reference"

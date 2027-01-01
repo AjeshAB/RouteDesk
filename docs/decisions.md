@@ -124,6 +124,18 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 
 **Blue for neutral states, although the product is emerald.** "Planned" in emerald would look the same as "Active" in green.
 
+**ISP payments start from a list of what is due.** Typing in each payment from nothing would leave gaps that nobody sees. Ticking what was paid keeps the days complete, and what is missing stays on the list as late.
+
+**A rejected payment is final.** Bringing it back could pay for days that another payment covers by now. Recording it again checks that.
+
+**"Nothing to pay" is a record of its own.** Free months, and months that were paid before RouteDesk was used, have to leave the list without an invented amount.
+
+**Reports leave out tax.** GST passes through the company, so a margin with tax would be wrong. Expenses count in full, because most receipts are too small to claim the tax back.
+
+**In a report by payment date, an invoice counts once it is paid in full.** A part payment does not say which lines it is for.
+
+**Alerts about ISP payments reach back 31 days.** Otherwise the first costs of an old link would send a message for every month since it started.
+
 **Open core: MIT, and a folder for paid features.** Anyone can use, change and host the core. A separate folder makes it plain which licence applies to a file. Contributors keep their copyright and sign nothing, because MIT already allows the core to be used together with paid code.
 
 **Self-hosting builds the images on the server.** Ready-made images would be quicker to install, but have to be published and kept safe. They can follow with the first numbered release.

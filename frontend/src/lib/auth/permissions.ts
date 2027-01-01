@@ -14,3 +14,11 @@ export function can(
 ): boolean {
   return user.permissions.includes(permission);
 }
+
+/** Whether one of these is enough to show something. */
+export function canAny(
+  user: Pick<CurrentUserResponse, "permissions">,
+  permissions: readonly Permission[],
+): boolean {
+  return permissions.some((permission) => can(user, permission));
+}

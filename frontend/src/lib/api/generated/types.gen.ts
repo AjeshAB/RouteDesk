@@ -822,6 +822,20 @@ export type Country = {
 };
 
 /**
+ * The line and what is asked back for it.
+ */
+export type CreateIspRefundRequest = {
+    /**
+     * Line of the payment.
+     */
+    line_id: string;
+    /**
+     * The refund.
+     */
+    refund: IspRefundInput;
+};
+
+/**
  * Details of a new role.
  */
 export type CreateRoleRequest = {
@@ -1274,6 +1288,11 @@ export type Cycle = {
 export type CycleUnit = 'once' | 'day' | 'month';
 
 /**
+ * The day that decides whether an entry is in the range.
+ */
+export type DateBasis = 'due' | 'paid' | 'activation' | 'commencement';
+
+/**
  * Field keys and their values. Holds only what was filled in.
  *
  * Values are strings, numbers or booleans, as described by [`RecordFields`].
@@ -1349,7 +1368,12 @@ export type EffectiveAlertRule = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'isp_payment' | 'expense' | 'seller' | 'tax_category';
+
+/**
+ * Where an entry comes from.
+ */
+export type EntryKind = 'invoice' | 'credit_note' | 'isp_payment' | 'isp_due' | 'isp_refund' | 'location_expense' | 'office_expense';
 
 /**
  * A router, modem, SIM card or other device.
@@ -1409,6 +1433,158 @@ export type ErrorBody = {
      * Plain message for people.
      */
     message: string;
+};
+
+/**
+ * Money that was spent.
+ */
+export type Expense = ExpenseInput & {
+    /**
+     * When it was entered.
+     */
+    created_at: string;
+    /**
+     * Who entered it.
+     */
+    created_by_name?: string | null;
+    /**
+     * Number of files, such as screenshots and bills.
+     */
+    file_count: number;
+    /**
+     * Expense id.
+     */
+    id: string;
+    /**
+     * Name of the location.
+     */
+    location_name?: string | null;
+    /**
+     * Project of the location.
+     */
+    project_id?: string | null;
+    /**
+     * Name of that project.
+     */
+    project_name?: string | null;
+    /**
+     * Name of its type.
+     */
+    type_name: string;
+};
+
+/**
+ * What a person enters for an expense.
+ */
+export type ExpenseInput = {
+    /**
+     * Amount with tax, in hundredths (paise).
+     */
+    amount: number;
+    /**
+     * Three-letter currency code.
+     */
+    currency: string;
+    /**
+     * What it was for, in words.
+     */
+    description: string;
+    /**
+     * What it is for. Cannot be changed later.
+     */
+    kind: ExpenseKind;
+    /**
+     * The location. Required for that kind, and only used there.
+     */
+    location_id?: string | null;
+    /**
+     * How it was paid.
+     */
+    method: PaymentMethod;
+    /**
+     * Who received the money.
+     */
+    paid_to?: string | null;
+    /**
+     * Transaction or bill number.
+     */
+    reference?: string | null;
+    /**
+     * Day on which the money was spent.
+     */
+    spent_on: string;
+    /**
+     * Its type, from the list for its kind.
+     */
+    type_id: string;
+};
+
+/**
+ * What an expense is for. Each kind has its own types and permissions.
+ */
+export type ExpenseKind = 'office' | 'location';
+
+/**
+ * Sums above a list of expenses.
+ */
+export type ExpenseSummary = {
+    /**
+     * Sums for each currency.
+     */
+    totals: Array<ExpenseTotal>;
+    /**
+     * The list split by type, largest first.
+     */
+    types: Array<ExpenseTypeTotal>;
+};
+
+/**
+ * Expenses in one currency, in hundredths (paise). All filters count, but the
+ * three fixed spans of time leave out the days that were chosen.
+ */
+export type ExpenseTotal = {
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * The month before.
+     */
+    last_month: number;
+    /**
+     * Everything in the list.
+     */
+    listed: number;
+    /**
+     * Since the first of this month.
+     */
+    this_month: number;
+    /**
+     * Since the start of the financial year.
+     */
+    this_year: number;
+};
+
+/**
+ * Expenses of one type in one currency.
+ */
+export type ExpenseTypeTotal = {
+    /**
+     * Sum in hundredths (paise).
+     */
+    amount: number;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * The type.
+     */
+    type_id: string;
+    /**
+     * Its name.
+     */
+    type_name: string;
 };
 
 /**
@@ -1908,6 +2084,148 @@ export type Isp = {
 };
 
 /**
+ * A period of a charge that an ISP was not paid for yet.
+ */
+export type IspDue = {
+    /**
+     * The charge.
+     */
+    charge_id: string;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * What it is for, in words.
+     */
+    description: string;
+    /**
+     * Day by which to pay.
+     */
+    due_on: string;
+    /**
+     * Whether nothing was ever paid for this charge.
+     */
+    is_first: boolean;
+    /**
+     * Whether that day has passed.
+     */
+    is_overdue: boolean;
+    /**
+     * Who is paid. Empty for costs of a whole location or project.
+     */
+    isp_id?: string | null;
+    /**
+     * Name of who is paid.
+     */
+    isp_name?: string | null;
+    /**
+     * Code of the link.
+     */
+    link_code?: string | null;
+    /**
+     * Link it is for.
+     */
+    link_id?: string | null;
+    /**
+     * Day on which the link went live.
+     */
+    live_on?: string | null;
+    /**
+     * Location it is for.
+     */
+    location_id?: string | null;
+    /**
+     * Name of the location.
+     */
+    location_name?: string | null;
+    /**
+     * Expected amount before tax, in hundredths (paise).
+     */
+    net: number;
+    /**
+     * Last day that is paid for.
+     */
+    period_end: string;
+    /**
+     * First day that is paid for.
+     */
+    period_start: string;
+    /**
+     * Project it is for.
+     */
+    project_id: string;
+    /**
+     * Name of the project.
+     */
+    project_name: string;
+    /**
+     * First day of the charge.
+     */
+    starts_on: string;
+    /**
+     * Expected tax.
+     */
+    tax: number;
+    /**
+     * What it is for, from the list of charge types.
+     */
+    type_id: string;
+};
+
+/**
+ * What is due in one currency, with tax.
+ */
+export type IspDueTotal = {
+    /**
+     * Amount that falls due from today on.
+     */
+    coming: number;
+    /**
+     * Number of periods that it is for.
+     */
+    coming_count: number;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * Amount that should have been paid already, in hundredths (paise).
+     */
+    overdue: number;
+    /**
+     * Number of periods that it is for.
+     */
+    overdue_count: number;
+};
+
+/**
+ * One page of what is due, with the sums of all pages.
+ */
+export type IspDuesResponse = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<IspDue>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+    /**
+     * What they come to, for each currency.
+     */
+    totals: Array<IspDueTotal>;
+};
+
+/**
  * What a person enters for an ISP. Only the name is required.
  */
 export type IspInput = {
@@ -1923,6 +2241,300 @@ export type IspInput = {
      * Unique name.
      */
     name: string;
+};
+
+/**
+ * A payment in a list.
+ */
+export type IspPayment = {
+    /**
+     * Number of the ISP's invoice.
+     */
+    bill_number?: string | null;
+    /**
+     * Date of the ISP's invoice.
+     */
+    billed_on?: string | null;
+    /**
+     * When it was entered.
+     */
+    created_at: string;
+    /**
+     * Who entered it.
+     */
+    created_by_name?: string | null;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * Whether the ISP's invoice was added as a file.
+     */
+    has_bill: boolean;
+    /**
+     * Payment id.
+     */
+    id: string;
+    /**
+     * Who was paid.
+     */
+    isp_id?: string | null;
+    /**
+     * Name of who was paid.
+     */
+    isp_name?: string | null;
+    /**
+     * Number of lines.
+     */
+    line_count: number;
+    method?: PaymentMethod | null;
+    /**
+     * Before tax, in hundredths (paise).
+     */
+    net: number;
+    /**
+     * Internal note.
+     */
+    note?: string | null;
+    /**
+     * Day on which it was paid, or settled without a payment.
+     */
+    paid_on: string;
+    /**
+     * Projects and locations it was for.
+     */
+    places: string;
+    /**
+     * Why it was waived or rejected.
+     */
+    reason?: string | null;
+    /**
+     * Transaction or cheque number.
+     */
+    reference?: string | null;
+    /**
+     * Money that came back.
+     */
+    refunded: number;
+    /**
+     * Whether it counts.
+     */
+    status: IspPaymentStatus;
+    /**
+     * What it was for, in a few words.
+     */
+    summary: string;
+    /**
+     * Tax.
+     */
+    tax: number;
+    /**
+     * Income tax that we held back (TDS). The ISP received this much less.
+     */
+    withheld: number;
+};
+
+/**
+ * A payment with everything about it.
+ */
+export type IspPaymentDetails = IspPayment & {
+    /**
+     * What it was for.
+     */
+    lines: Array<IspPaymentLine>;
+    /**
+     * Refunds, oldest first.
+     */
+    refunds: Array<IspRefund>;
+};
+
+/**
+ * What a person enters for a payment.
+ */
+export type IspPaymentInput = {
+    /**
+     * Number of the ISP's invoice.
+     */
+    bill_number?: string | null;
+    /**
+     * Date of the ISP's invoice.
+     */
+    billed_on?: string | null;
+    /**
+     * Who was paid.
+     */
+    isp_id: string;
+    /**
+     * What it was for. When a payment is changed, these are its lines in the same
+     * order.
+     */
+    lines: Array<IspPaymentLineInput>;
+    /**
+     * How it was paid.
+     */
+    method: PaymentMethod;
+    /**
+     * Internal note.
+     */
+    note?: string | null;
+    /**
+     * Day on which it was paid.
+     */
+    paid_on: string;
+    /**
+     * Transaction or cheque number.
+     */
+    reference?: string | null;
+    /**
+     * Income tax that we held back (TDS), in hundredths.
+     */
+    withheld?: number;
+};
+
+/**
+ * One charge and period that was paid.
+ */
+export type IspPaymentLine = IspPaymentLineInput & {
+    /**
+     * What it was for, in words.
+     */
+    description: string;
+    /**
+     * Day by which it had to be paid.
+     */
+    due_on: string;
+    /**
+     * Line id.
+     */
+    id: string;
+    /**
+     * Link.
+     */
+    link_id?: string | null;
+    /**
+     * Project, location and link.
+     */
+    place: string;
+    /**
+     * Project.
+     */
+    project_id: string;
+};
+
+/**
+ * What a person enters for one charge.
+ */
+export type IspPaymentLineInput = PaidPeriod & {
+    /**
+     * Before tax, in hundredths (paise).
+     */
+    net: number;
+    /**
+     * Tax.
+     */
+    tax: number;
+};
+
+/**
+ * Whether a payment counts.
+ */
+export type IspPaymentStatus = 'paid' | 'waived' | 'rejected';
+
+/**
+ * A refund for one line of a payment.
+ */
+export type IspRefund = IspRefundInput & {
+    /**
+     * When it was entered.
+     */
+    created_at: string;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * What was paid for.
+     */
+    description: string;
+    /**
+     * Refund id.
+     */
+    id: string;
+    /**
+     * Name of the ISP.
+     */
+    isp_name?: string | null;
+    /**
+     * The line of that payment.
+     */
+    line_id: string;
+    /**
+     * The payment it belongs to.
+     */
+    payment_id: string;
+    /**
+     * Project, location and link.
+     */
+    place: string;
+};
+
+/**
+ * What a person enters for a refund.
+ */
+export type IspRefundInput = {
+    /**
+     * Amount with tax, in hundredths (paise).
+     */
+    amount: number;
+    /**
+     * Why the ISP should pay it back.
+     */
+    reason: string;
+    /**
+     * Transaction number.
+     */
+    reference?: string | null;
+    /**
+     * Day on which the ISP was asked.
+     */
+    requested_on: string;
+    /**
+     * Day on which the money arrived or the ISP refused.
+     */
+    settled_on?: string | null;
+    /**
+     * Where it stands.
+     */
+    status: IspRefundStatus;
+};
+
+/**
+ * Where a refund stands.
+ */
+export type IspRefundStatus = 'requested' | 'received' | 'refused';
+
+/**
+ * Why a payment does not count.
+ */
+export type IspRejectionInput = {
+    /**
+     * The reason.
+     */
+    reason: string;
+};
+
+/**
+ * What a person enters if there is nothing to pay.
+ */
+export type IspWaiverInput = {
+    /**
+     * What needs no payment.
+     */
+    periods: Array<PaidPeriod>;
+    /**
+     * Why, such as "Paid before we used RouteDesk".
+     */
+    reason: string;
 };
 
 /**
@@ -2314,7 +2926,12 @@ export type LinkTotals = {
 /**
  * Which list a choice belongs to.
  */
-export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type' | 'charge_type' | 'file_type';
+export type ListKey = 'location_type' | 'product' | 'link_role' | 'connection_type' | 'equipment_type' | 'charge_type' | 'file_type' | 'office_expense_type' | 'location_expense_type';
+
+/**
+ * What the program itself knows about a choice, whatever people call it.
+ */
+export type ListMeaning = 'isp_bill' | 'payment_proof';
 
 /**
  * One choice in a list.
@@ -2340,6 +2957,7 @@ export type ListOption = {
      * The list it belongs to.
      */
     list: ListKey;
+    meaning?: ListMeaning | null;
     /**
      * Place in the list, lowest first.
      */
@@ -3128,6 +3746,61 @@ export type PageDeviceResponse = {
 /**
  * One page of a list.
  */
+export type PageExpense = {
+    /**
+     * Money that was spent.
+     */
+    items: Array<ExpenseInput & {
+        /**
+         * When it was entered.
+         */
+        created_at: string;
+        /**
+         * Who entered it.
+         */
+        created_by_name?: string | null;
+        /**
+         * Number of files, such as screenshots and bills.
+         */
+        file_count: number;
+        /**
+         * Expense id.
+         */
+        id: string;
+        /**
+         * Name of the location.
+         */
+        location_name?: string | null;
+        /**
+         * Project of the location.
+         */
+        project_id?: string | null;
+        /**
+         * Name of that project.
+         */
+        project_name?: string | null;
+        /**
+         * Name of its type.
+         */
+        type_name: string;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
 export type PageHistoryEntry = {
     /**
      * Rows on this page.
@@ -3244,6 +3917,169 @@ export type PageInvoice = {
          * With tax.
          */
         total: number;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageIspPayment = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Number of the ISP's invoice.
+         */
+        bill_number?: string | null;
+        /**
+         * Date of the ISP's invoice.
+         */
+        billed_on?: string | null;
+        /**
+         * When it was entered.
+         */
+        created_at: string;
+        /**
+         * Who entered it.
+         */
+        created_by_name?: string | null;
+        /**
+         * Currency code.
+         */
+        currency: string;
+        /**
+         * Whether the ISP's invoice was added as a file.
+         */
+        has_bill: boolean;
+        /**
+         * Payment id.
+         */
+        id: string;
+        /**
+         * Who was paid.
+         */
+        isp_id?: string | null;
+        /**
+         * Name of who was paid.
+         */
+        isp_name?: string | null;
+        /**
+         * Number of lines.
+         */
+        line_count: number;
+        method?: PaymentMethod | null;
+        /**
+         * Before tax, in hundredths (paise).
+         */
+        net: number;
+        /**
+         * Internal note.
+         */
+        note?: string | null;
+        /**
+         * Day on which it was paid, or settled without a payment.
+         */
+        paid_on: string;
+        /**
+         * Projects and locations it was for.
+         */
+        places: string;
+        /**
+         * Why it was waived or rejected.
+         */
+        reason?: string | null;
+        /**
+         * Transaction or cheque number.
+         */
+        reference?: string | null;
+        /**
+         * Money that came back.
+         */
+        refunded: number;
+        /**
+         * Whether it counts.
+         */
+        status: IspPaymentStatus;
+        /**
+         * What it was for, in a few words.
+         */
+        summary: string;
+        /**
+         * Tax.
+         */
+        tax: number;
+        /**
+         * Income tax that we held back (TDS). The ISP received this much less.
+         */
+        withheld: number;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageIspRefund = {
+    /**
+     * A refund for one line of a payment.
+     */
+    items: Array<IspRefundInput & {
+        /**
+         * When it was entered.
+         */
+        created_at: string;
+        /**
+         * Currency code.
+         */
+        currency: string;
+        /**
+         * What was paid for.
+         */
+        description: string;
+        /**
+         * Refund id.
+         */
+        id: string;
+        /**
+         * Name of the ISP.
+         */
+        isp_name?: string | null;
+        /**
+         * The line of that payment.
+         */
+        line_id: string;
+        /**
+         * The payment it belongs to.
+         */
+        payment_id: string;
+        /**
+         * Project, location and link.
+         */
+        place: string;
     }>;
     /**
      * This page's number, starting at 1.
@@ -3751,6 +4587,102 @@ export type PageProject = {
 /**
  * One page of a list.
  */
+export type PageReportEntry = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Day on which the link went live.
+         */
+        activated_on?: string | null;
+        /**
+         * First day of the price or cost.
+         */
+        commenced_on?: string | null;
+        /**
+         * Currency code.
+         */
+        currency: string;
+        /**
+         * What it is for.
+         */
+        description: string;
+        /**
+         * Day by which it has to be paid.
+         */
+        due_on: string;
+        /**
+         * ISP of the link, or who was paid.
+         */
+        isp_id?: string | null;
+        /**
+         * Name of the ISP.
+         */
+        isp_name?: string | null;
+        /**
+         * Where it comes from.
+         */
+        kind: EntryKind;
+        /**
+         * Code of the link.
+         */
+        link_code?: string | null;
+        /**
+         * Location.
+         */
+        location_id?: string | null;
+        /**
+         * Name of the location.
+         */
+        location_name?: string | null;
+        /**
+         * Before tax, in hundredths (paise). Negative for a credit note or a refund.
+         * For expenses the whole amount, because their tax is not recorded.
+         */
+        net: number;
+        /**
+         * Number of the invoice or bill.
+         */
+        number?: string | null;
+        /**
+         * Day on which it was paid in full.
+         */
+        paid_on?: string | null;
+        /**
+         * Project.
+         */
+        project_id?: string | null;
+        /**
+         * Name of the project.
+         */
+        project_name?: string | null;
+        /**
+         * The invoice, payment or expense. Empty for what is only due.
+         */
+        record_id?: string | null;
+        /**
+         * Tax.
+         */
+        tax: number;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
 export type PageTicket = {
     /**
      * Rows on this page.
@@ -4036,6 +4968,24 @@ export type PageUser = {
      * Rows across all pages.
      */
     total: number;
+};
+
+/**
+ * A stretch of time of one charge.
+ */
+export type PaidPeriod = {
+    /**
+     * The charge.
+     */
+    charge_id: string;
+    /**
+     * Last day.
+     */
+    period_end: string;
+    /**
+     * First day.
+     */
+    period_start: string;
 };
 
 /**
@@ -4449,7 +5399,7 @@ export type RecordOwner = {
 /**
  * Kind of record that contacts and files can belong to.
  */
-export type RecordOwnerKind = 'project' | 'location' | 'isp' | 'link' | 'ticket';
+export type RecordOwnerKind = 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'isp_payment' | 'expense';
 
 /**
  * A state or union territory.
@@ -4466,9 +5416,152 @@ export type Region = {
 };
 
 /**
+ * Income or a cost.
+ */
+export type ReportEntry = {
+    /**
+     * Day on which the link went live.
+     */
+    activated_on?: string | null;
+    /**
+     * First day of the price or cost.
+     */
+    commenced_on?: string | null;
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * What it is for.
+     */
+    description: string;
+    /**
+     * Day by which it has to be paid.
+     */
+    due_on: string;
+    /**
+     * ISP of the link, or who was paid.
+     */
+    isp_id?: string | null;
+    /**
+     * Name of the ISP.
+     */
+    isp_name?: string | null;
+    /**
+     * Where it comes from.
+     */
+    kind: EntryKind;
+    /**
+     * Code of the link.
+     */
+    link_code?: string | null;
+    /**
+     * Location.
+     */
+    location_id?: string | null;
+    /**
+     * Name of the location.
+     */
+    location_name?: string | null;
+    /**
+     * Before tax, in hundredths (paise). Negative for a credit note or a refund.
+     * For expenses the whole amount, because their tax is not recorded.
+     */
+    net: number;
+    /**
+     * Number of the invoice or bill.
+     */
+    number?: string | null;
+    /**
+     * Day on which it was paid in full.
+     */
+    paid_on?: string | null;
+    /**
+     * Project.
+     */
+    project_id?: string | null;
+    /**
+     * Name of the project.
+     */
+    project_name?: string | null;
+    /**
+     * The invoice, payment or expense. Empty for what is only due.
+     */
+    record_id?: string | null;
+    /**
+     * Tax.
+     */
+    tax: number;
+};
+
+/**
+ * The sums of one project, location, ISP or month.
+ */
+export type ReportGroup = ReportSums & {
+    /**
+     * Its project, for a location.
+     */
+    context?: string | null;
+    /**
+     * The same for every report: an id or a month such as "2027-01". Empty for
+     * entries that belong to none.
+     */
+    key: string;
+    /**
+     * What it is called.
+     */
+    label: string;
+};
+
+/**
+ * What a report is added up by.
+ */
+export type ReportGrouping = 'project' | 'location' | 'isp' | 'month';
+
+/**
+ * The sums of a report.
+ */
+export type ReportResponse = {
+    /**
+     * The same split into groups.
+     */
+    groups: Array<ReportGroup>;
+    /**
+     * Everything, for each currency.
+     */
+    totals: Array<ReportSums>;
+};
+
+/**
  * What a report puts first.
  */
 export type ReportSort = 'uptime' | 'outages' | 'latency' | 'loss';
+
+/**
+ * Income and costs before tax in one currency, in hundredths (paise).
+ */
+export type ReportSums = {
+    /**
+     * Currency code.
+     */
+    currency: string;
+    /**
+     * Expenses of locations and the office.
+     */
+    expenses: number;
+    /**
+     * Invoices less credit notes.
+     */
+    income: number;
+    /**
+     * What ISPs cost, less refunds.
+     */
+    isp_costs: number;
+    /**
+     * Income less all costs.
+     */
+    margin: number;
+};
 
 /**
  * From when a detail has to be filled in.
@@ -4766,13 +5859,13 @@ export type SearchHit = {
 /**
  * A kind of record that the search finds.
  */
-export type SearchKind = 'project' | 'location' | 'link' | 'isp' | 'ticket' | 'invoice' | 'contact' | 'ticket_entry' | 'file' | 'equipment' | 'login' | 'billing_profile' | 'charge' | 'user' | 'team' | 'role';
+export type SearchKind = 'project' | 'location' | 'link' | 'isp' | 'ticket' | 'invoice' | 'isp_payment' | 'expense' | 'contact' | 'ticket_entry' | 'file' | 'equipment' | 'login' | 'billing_profile' | 'charge' | 'user' | 'team' | 'role';
 
 /**
  * A page about one record. What has no page of its own, such as a contact,
  * opens the page of the record it belongs to.
  */
-export type SearchPage = 'project' | 'location' | 'link' | 'isp' | 'ticket' | 'invoice' | 'user' | 'team' | 'role';
+export type SearchPage = 'project' | 'location' | 'link' | 'isp' | 'ticket' | 'invoice' | 'isp_payment' | 'expense' | 'user' | 'team' | 'role';
 
 /**
  * The fact that a match was found by, if its name does not show it.
@@ -7653,6 +8746,192 @@ export type UpdateEquipmentResponses = {
 
 export type UpdateEquipmentResponse = UpdateEquipmentResponses[keyof UpdateEquipmentResponses];
 
+export type ListExpensesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Which kind of expenses.
+         */
+        kind: ExpenseKind;
+        /**
+         * Part of a description, name, reference, location or project.
+         */
+        search?: string;
+        /**
+         * Only this type.
+         */
+        type_id?: string;
+        /**
+         * Only for this project.
+         */
+        project_id?: string;
+        /**
+         * Only for this location.
+         */
+        location_id?: string;
+        /**
+         * Only from this day on.
+         */
+        from?: string;
+        /**
+         * Only until this day.
+         */
+        to?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/expenses';
+};
+
+export type ListExpensesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListExpensesError = ListExpensesErrors[keyof ListExpensesErrors];
+
+export type ListExpensesResponses = {
+    200: PageExpense;
+};
+
+export type ListExpensesResponse = ListExpensesResponses[keyof ListExpensesResponses];
+
+export type CreateExpenseData = {
+    body: ExpenseInput;
+    path?: never;
+    query?: never;
+    url: '/api/expenses';
+};
+
+export type CreateExpenseErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateExpenseError = CreateExpenseErrors[keyof CreateExpenseErrors];
+
+export type CreateExpenseResponses = {
+    201: Expense;
+};
+
+export type CreateExpenseResponse = CreateExpenseResponses[keyof CreateExpenseResponses];
+
+export type SummariseExpensesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Which kind of expenses.
+         */
+        kind: ExpenseKind;
+        /**
+         * Part of a description, name, reference, location or project.
+         */
+        search?: string;
+        /**
+         * Only this type.
+         */
+        type_id?: string;
+        /**
+         * Only for this project.
+         */
+        project_id?: string;
+        /**
+         * Only for this location.
+         */
+        location_id?: string;
+        /**
+         * Only from this day on.
+         */
+        from?: string;
+        /**
+         * Only until this day.
+         */
+        to?: string;
+    };
+    url: '/api/expenses/summary';
+};
+
+export type SummariseExpensesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SummariseExpensesError = SummariseExpensesErrors[keyof SummariseExpensesErrors];
+
+export type SummariseExpensesResponses = {
+    200: ExpenseSummary;
+};
+
+export type SummariseExpensesResponse = SummariseExpensesResponses[keyof SummariseExpensesResponses];
+
+export type DeleteExpenseData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/expenses/{id}';
+};
+
+export type DeleteExpenseErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteExpenseError = DeleteExpenseErrors[keyof DeleteExpenseErrors];
+
+export type DeleteExpenseResponses = {
+    204: void;
+};
+
+export type DeleteExpenseResponse = DeleteExpenseResponses[keyof DeleteExpenseResponses];
+
+export type GetExpenseData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/expenses/{id}';
+};
+
+export type GetExpenseErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetExpenseError = GetExpenseErrors[keyof GetExpenseErrors];
+
+export type GetExpenseResponses = {
+    200: Expense;
+};
+
+export type GetExpenseResponse = GetExpenseResponses[keyof GetExpenseResponses];
+
+export type UpdateExpenseData = {
+    body: ExpenseInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/expenses/{id}';
+};
+
+export type UpdateExpenseErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateExpenseError = UpdateExpenseErrors[keyof UpdateExpenseErrors];
+
+export type UpdateExpenseResponses = {
+    200: Expense;
+};
+
+export type UpdateExpenseResponse = UpdateExpenseResponses[keyof UpdateExpenseResponses];
+
 export type ListFieldsData = {
     body?: never;
     path?: never;
@@ -8047,6 +9326,327 @@ export type GetInvoicePdfResponses = {
 };
 
 export type GetInvoicePdfResponse = GetInvoicePdfResponses[keyof GetInvoicePdfResponses];
+
+export type ListIspDuesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Words in the name of the ISP, project, location, link or charge.
+         */
+        search?: string;
+        /**
+         * Only this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only this project.
+         */
+        project_id?: string;
+        /**
+         * Only this link.
+         */
+        link_id?: string;
+        /**
+         * Only this type of charge.
+         */
+        type_id?: string;
+        /**
+         * How many days ahead to look, up to 400. -1 lists only what is late. 30 if left
+         * out.
+         */
+        days?: number;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/isp-dues';
+};
+
+export type ListIspDuesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListIspDuesError = ListIspDuesErrors[keyof ListIspDuesErrors];
+
+export type ListIspDuesResponses = {
+    200: IspDuesResponse;
+};
+
+export type ListIspDuesResponse = ListIspDuesResponses[keyof ListIspDuesResponses];
+
+export type WaiveIspDuesData = {
+    body: IspWaiverInput;
+    path?: never;
+    query?: never;
+    url: '/api/isp-dues/waive';
+};
+
+export type WaiveIspDuesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type WaiveIspDuesError = WaiveIspDuesErrors[keyof WaiveIspDuesErrors];
+
+export type WaiveIspDuesResponses = {
+    204: void;
+};
+
+export type WaiveIspDuesResponse = WaiveIspDuesResponses[keyof WaiveIspDuesResponses];
+
+export type ListIspPaymentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a reference, bill number, ISP, project, location or link code.
+         */
+        search?: string;
+        /**
+         * Only with this status.
+         */
+        status?: IspPaymentStatus;
+        /**
+         * Only to this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only for this project.
+         */
+        project_id?: string;
+        /**
+         * Only for this link.
+         */
+        link_id?: string;
+        /**
+         * Only for this type of charge.
+         */
+        type_id?: string;
+        /**
+         * Only from this day on.
+         */
+        from?: string;
+        /**
+         * Only until this day.
+         */
+        to?: string;
+        /**
+         * Only those without the ISP's invoice as a file.
+         */
+        is_bill_missing?: boolean;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/isp-payments';
+};
+
+export type ListIspPaymentsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListIspPaymentsError = ListIspPaymentsErrors[keyof ListIspPaymentsErrors];
+
+export type ListIspPaymentsResponses = {
+    200: PageIspPayment;
+};
+
+export type ListIspPaymentsResponse = ListIspPaymentsResponses[keyof ListIspPaymentsResponses];
+
+export type CreateIspPaymentData = {
+    body: IspPaymentInput;
+    path?: never;
+    query?: never;
+    url: '/api/isp-payments';
+};
+
+export type CreateIspPaymentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateIspPaymentError = CreateIspPaymentErrors[keyof CreateIspPaymentErrors];
+
+export type CreateIspPaymentResponses = {
+    201: IspPaymentDetails;
+};
+
+export type CreateIspPaymentResponse = CreateIspPaymentResponses[keyof CreateIspPaymentResponses];
+
+export type GetIspPaymentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isp-payments/{id}';
+};
+
+export type GetIspPaymentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetIspPaymentError = GetIspPaymentErrors[keyof GetIspPaymentErrors];
+
+export type GetIspPaymentResponses = {
+    200: IspPaymentDetails;
+};
+
+export type GetIspPaymentResponse = GetIspPaymentResponses[keyof GetIspPaymentResponses];
+
+export type UpdateIspPaymentData = {
+    body: IspPaymentInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isp-payments/{id}';
+};
+
+export type UpdateIspPaymentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateIspPaymentError = UpdateIspPaymentErrors[keyof UpdateIspPaymentErrors];
+
+export type UpdateIspPaymentResponses = {
+    200: IspPaymentDetails;
+};
+
+export type UpdateIspPaymentResponse = UpdateIspPaymentResponses[keyof UpdateIspPaymentResponses];
+
+export type CreateIspRefundData = {
+    body: CreateIspRefundRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isp-payments/{id}/refunds';
+};
+
+export type CreateIspRefundErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateIspRefundError = CreateIspRefundErrors[keyof CreateIspRefundErrors];
+
+export type CreateIspRefundResponses = {
+    201: IspRefund;
+};
+
+export type CreateIspRefundResponse = CreateIspRefundResponses[keyof CreateIspRefundResponses];
+
+export type RejectIspPaymentData = {
+    body: IspRejectionInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isp-payments/{id}/reject';
+};
+
+export type RejectIspPaymentErrors = {
+    '4XX': ErrorBody;
+};
+
+export type RejectIspPaymentError = RejectIspPaymentErrors[keyof RejectIspPaymentErrors];
+
+export type RejectIspPaymentResponses = {
+    200: IspPaymentDetails;
+};
+
+export type RejectIspPaymentResponse = RejectIspPaymentResponses[keyof RejectIspPaymentResponses];
+
+export type ListIspRefundsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a reason, reference, ISP, project, location or link code.
+         */
+        search?: string;
+        /**
+         * Only with this status.
+         */
+        status?: IspRefundStatus;
+        /**
+         * Only from this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/isp-refunds';
+};
+
+export type ListIspRefundsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListIspRefundsError = ListIspRefundsErrors[keyof ListIspRefundsErrors];
+
+export type ListIspRefundsResponses = {
+    200: PageIspRefund;
+};
+
+export type ListIspRefundsResponse = ListIspRefundsResponses[keyof ListIspRefundsResponses];
+
+export type DeleteIspRefundData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isp-refunds/{id}';
+};
+
+export type DeleteIspRefundErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteIspRefundError = DeleteIspRefundErrors[keyof DeleteIspRefundErrors];
+
+export type DeleteIspRefundResponses = {
+    204: void;
+};
+
+export type DeleteIspRefundResponse = DeleteIspRefundResponses[keyof DeleteIspRefundResponses];
+
+export type UpdateIspRefundData = {
+    body: IspRefundInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/isp-refunds/{id}';
+};
+
+export type UpdateIspRefundErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateIspRefundError = UpdateIspRefundErrors[keyof UpdateIspRefundErrors];
+
+export type UpdateIspRefundResponses = {
+    200: IspRefund;
+};
+
+export type UpdateIspRefundResponse = UpdateIspRefundResponses[keyof UpdateIspRefundResponses];
 
 export type ListIspsData = {
     body?: never;
@@ -9285,6 +10885,142 @@ export type PreviewInvoicesResponses = {
 };
 
 export type PreviewInvoicesResponse = PreviewInvoicesResponses[keyof PreviewInvoicesResponses];
+
+export type GetReportData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Which day decides whether something is in the report.
+         */
+        basis: DateBasis;
+        /**
+         * First day.
+         */
+        from?: string;
+        /**
+         * Last day.
+         */
+        to?: string;
+        /**
+         * Only this project.
+         */
+        project_id?: string;
+        /**
+         * Only this ISP.
+         */
+        isp_id?: string;
+        /**
+         * What the sums are for.
+         */
+        group_by: ReportGrouping;
+    };
+    url: '/api/reports/finance';
+};
+
+export type GetReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetReportError = GetReportErrors[keyof GetReportErrors];
+
+export type GetReportResponses = {
+    200: ReportResponse;
+};
+
+export type GetReportResponse = GetReportResponses[keyof GetReportResponses];
+
+export type ListReportEntriesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Which day decides whether something is in the report.
+         */
+        basis: DateBasis;
+        /**
+         * First day.
+         */
+        from?: string;
+        /**
+         * Last day.
+         */
+        to?: string;
+        /**
+         * Only this project.
+         */
+        project_id?: string;
+        /**
+         * Only this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/reports/finance/entries';
+};
+
+export type ListReportEntriesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListReportEntriesError = ListReportEntriesErrors[keyof ListReportEntriesErrors];
+
+export type ListReportEntriesResponses = {
+    200: PageReportEntry;
+};
+
+export type ListReportEntriesResponse = ListReportEntriesResponses[keyof ListReportEntriesResponses];
+
+export type ExportReportData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Which day decides whether something is in the report.
+         */
+        basis: DateBasis;
+        /**
+         * First day.
+         */
+        from?: string;
+        /**
+         * Last day.
+         */
+        to?: string;
+        /**
+         * Only this project.
+         */
+        project_id?: string;
+        /**
+         * Only this ISP.
+         */
+        isp_id?: string;
+        /**
+         * What the sums are for.
+         */
+        group_by: ReportGrouping;
+    };
+    url: '/api/reports/finance/export';
+};
+
+export type ExportReportErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ExportReportError = ExportReportErrors[keyof ExportReportErrors];
+
+export type ExportReportResponses = {
+    200: Array<number>;
+};
+
+export type ExportReportResponse = ExportReportResponses[keyof ExportReportResponses];
 
 export type ListRoleSetsData = {
     body?: never;

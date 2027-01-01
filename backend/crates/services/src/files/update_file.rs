@@ -3,7 +3,7 @@
 use domain::{
     access::Actor,
     change_log::{ChangeAction, Changes},
-    files::{FileInput, StoredFile},
+    files::{FileAudience, FileInput, StoredFile},
     lists::ListKey,
     shared::DomainError,
 };
@@ -24,7 +24,11 @@ pub async fn update_file(
 ) -> ServiceResult<StoredFile> {
     let mut tx = ctx.pool.begin().await?;
     let (before, owner) = load_file(&mut tx, actor, id, OwnerAccess::Edit).await?;
-    let input = input.checked(before.format)?;
+    let mut input = input.checked(before.format)?;
+    if owner.kind.is_internal() {
+        // What we pay is never shown to customers, whatever was asked for.
+        input.audience = FileAudience::Staff;
+    }
     load_choice(&mut tx, "type_id", ListKey::FileType, input.type_id).await?;
     db::files::update(&mut tx, id, &input).await?;
     let (after, _) = db::files::find(&mut tx, id)

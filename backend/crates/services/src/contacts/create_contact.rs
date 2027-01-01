@@ -4,7 +4,7 @@ use domain::{
     access::Actor,
     change_log::{ChangeAction, Changes},
     contacts::{Contact, ContactInput},
-    shared::{DomainError, RecordOwner, RecordOwnerKind},
+    shared::{DomainError, RecordOwner},
 };
 use uuid::Uuid;
 
@@ -20,10 +20,9 @@ pub async fn create_contact(
     owner: RecordOwner,
     input: ContactInput,
 ) -> ServiceResult<Contact> {
-    if owner.kind == RecordOwnerKind::Ticket {
+    if !owner.kind.has_contacts() {
         return Err(DomainError::Conflict(
-            "A ticket has no contacts of its own. Add the person to its location instead."
-                .to_owned(),
+            "This has no contacts of its own. Add the person to its location instead.".to_owned(),
         )
         .into());
     }

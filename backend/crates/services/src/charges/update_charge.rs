@@ -3,7 +3,7 @@
 use domain::{
     access::{Actor, catalogue::charges},
     change_log::{ChangeAction, Changes},
-    charges::{Charge, ChargeInput, CycleUnit},
+    charges::{Charge, ChargeInput, ChargeSide, CycleUnit},
     shared::DomainError,
 };
 use uuid::Uuid;
@@ -38,7 +38,7 @@ pub async fn update_charge(
     Ok(after)
 }
 
-/// Refuses changes that would contradict invoices that exist.
+/// Refuses changes that would contradict invoices or payments that exist.
 fn require_change_fits(before: &Charge, input: &ChargeInput) -> Result<(), DomainError> {
     let old = &before.details;
     if input.side != old.side {
@@ -50,16 +50,23 @@ fn require_change_fits(before: &Charge, input: &ChargeInput) -> Result<(), Domai
     if before.billed_until.is_none() {
         return Ok(());
     }
+    let is_cost = old.side == ChargeSide::Isp;
     if old.cycle.unit == CycleUnit::Once {
-        return Err(DomainError::Conflict(
+        let message = if is_cost {
+            "This was paid already. Reject the payment first, or add another charge."
+        } else {
             "This was invoiced already. Take it back with a credit note, or add another charge."
-                .to_owned(),
-        ));
+        };
+        return Err(DomainError::Conflict(message.to_owned()));
     }
     if input.cycle.unit == CycleUnit::Once || input.starts_on != old.starts_on {
         return Err(DomainError::field(
             "starts_on",
-            "This was invoiced already, so its start stays. End it and add another charge instead.",
+            if is_cost {
+                "This was paid already, so its start stays. End it and add another charge instead."
+            } else {
+                "This was invoiced already, so its start stays. End it and add another charge instead."
+            },
         ));
     }
     Ok(())

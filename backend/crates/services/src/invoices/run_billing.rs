@@ -9,8 +9,11 @@ use domain::{
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use super::shared::{billing_today, issue_draft, load_billing_data};
-use crate::{AppContext, ServiceError, ServiceResult, shared::record_change};
+use super::shared::{issue_draft, load_billing_data};
+use crate::{
+    AppContext, ServiceError, ServiceResult,
+    shared::{company_day, record_change},
+};
 
 /// What a billing run did.
 #[derive(Debug, Default)]
@@ -59,7 +62,7 @@ pub(super) async fn bill_project(
 ) -> ServiceResult<BillingRun> {
     db::invoices::lock_project(conn, project_id).await?;
     let data = load_billing_data(conn, project_id).await?;
-    let today = billing_today(conn, &data).await?;
+    let today = company_day(conn).await?.today;
     let plan = plan_invoices(&data, today, today);
     let mut run = BillingRun {
         created: Vec::new(),

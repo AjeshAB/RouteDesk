@@ -24,4 +24,6 @@ pub struct SearchScope {
     pub audiences: Vec<String>,
     /// The sides of charges that the person sees, in the stored form.
     pub charge_sides: Vec<String>,
+    /// The kinds of expenses that the person sees, in the stored form.
+    pub expense_kinds: Vec<String>,
 }

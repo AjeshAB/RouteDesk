@@ -75,15 +75,11 @@ export function ChargeTable({
         </>
       ),
     },
-    ...(isCustomer
-      ? [
-          {
-            header: "Invoiced until",
-            render: (charge: Charge) =>
-              charge.billed_until ? formatDate(charge.billed_until) : "Not yet",
-          },
-        ]
-      : []),
+    {
+      header: isCustomer ? "Invoiced until" : "Paid until",
+      render: (charge) =>
+        charge.billed_until ? formatDate(charge.billed_until) : "Not yet",
+    },
     ...(canEdit
       ? [
           {

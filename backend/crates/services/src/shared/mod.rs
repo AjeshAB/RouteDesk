@@ -1,6 +1,7 @@
 //! Helpers used by several services.
 
 mod author;
+mod company_day;
 mod constraint_errors;
 mod fields;
 mod list_choice;
@@ -9,6 +10,7 @@ mod record_change;
 mod record_owner;
 
 pub(crate) use author::Author;
+pub(crate) use company_day::company_day;
 pub(crate) use constraint_errors::{explain_constraint, explain_constraints};
 pub(crate) use fields::{hide_from_customer, load_fields};
 pub(crate) use list_choice::load_choice;

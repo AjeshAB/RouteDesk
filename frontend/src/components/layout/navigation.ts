@@ -2,7 +2,9 @@ import {
   Activity,
   Cable,
   ChartNoAxesColumn,
+  ChartPie,
   FolderKanban,
+  HandCoins,
   House,
   MapPin,
   MonitorSmartphone,
@@ -13,11 +15,12 @@ import {
   Ticket,
   UsersRound,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
 import type { CurrentUserResponse, Portal } from "@/lib/api/generated";
-import { can, type Permission } from "@/lib/auth/permissions";
+import { can, canAny, type Permission } from "@/lib/auth/permissions";
 
 /** One entry in the sidebar. */
 export interface NavigationItem {
@@ -26,6 +29,8 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** Needed to see the entry. Leave out for pages everyone in the portal has. */
   permission?: Permission;
+  /** For pages with several parts, where access to one of them is enough. */
+  anyPermission?: readonly Permission[];
 }
 
 /** Entries under one heading. */
@@ -165,6 +170,24 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           icon: ReceiptText,
           permission: "customer_invoices.view",
         },
+        {
+          label: "ISP payments",
+          href: "/operations/isp-payments",
+          icon: HandCoins,
+          permission: "isp_payments.view",
+        },
+        {
+          label: "Expenses",
+          href: "/operations/expenses",
+          icon: Wallet,
+          anyPermission: ["office_expenses.view", "location_expenses.view"],
+        },
+        {
+          label: "Reports",
+          href: "/operations/reports",
+          icon: ChartPie,
+          permission: "reports.view",
+        },
       ],
     },
     {
@@ -211,7 +234,9 @@ export function navigationFor(user: CurrentUserResponse): NavigationGroup[] {
     .map((group) => ({
       ...group,
       items: group.items.filter(
-        (item) => !item.permission || can(user, item.permission),
+        (item) =>
+          (!item.permission || can(user, item.permission)) &&
+          (!item.anyPermission || canAny(user, item.anyPermission)),
       ),
     }))
     .filter((group) => group.items.length > 0);
