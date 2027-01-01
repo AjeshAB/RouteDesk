@@ -12,7 +12,7 @@ export default function MonitoringPage() {
     <RequirePermission permission="monitoring.view">
       <PageHeader
         title="Live monitoring"
-        description="Your links, pinged once a minute. Problems come first."
+        description="Your links, pinged once a minute."
       />
       <LiveView />
     </RequirePermission>

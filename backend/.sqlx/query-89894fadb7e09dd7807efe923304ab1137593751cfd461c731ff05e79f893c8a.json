@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.project_id, projects.name AS project_name, links.location_id,\n                  locations.name AS location_name, monitoring.status AS \"status!\",\n                  monitoring.status_since AS \"status_since?\", own_address AS \"own_address?\",\n                  static_ipv4 AS \"static_ipv4?\", last_checked_at AS \"last_checked_at?\",\n                  last_replied_at AS \"last_replied_at?\",\n                  (SELECT coalesce(jsonb_agg(jsonb_build_array(checked_at, avg_ms,\n                              (sent - received) * 100.0 / greatest(sent, 1))\n                              ORDER BY checked_at), '[]')\n                   FROM (SELECT checked_at, avg_ms, sent, received FROM link_checks\n                         WHERE link_id = links.id AND monitoring.status <> 'unmonitored'\n                         ORDER BY checked_at DESC LIMIT 30) AS latest)\n                      AS \"recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>\",\n                  count(*) OVER () AS \"total!\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND ($1::text IS NULL OR strpos(\n                  lower(concat_ws(' ', links.code, links.circuit_id, isps.name, locations.name,\n                                  projects.name, own_address, static_ipv4)), lower($1)) > 0)\n             AND ($2::text IS NULL OR monitoring.status = $2)\n             AND ($3::uuid IS NULL OR locations.project_id = $3)\n             AND ($4::uuid IS NULL OR links.location_id = $4)\n             AND ($5::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects\n                  WHERE user_id = $5 AND project_id = locations.project_id))\n           ORDER BY array_position(ARRAY['down', 'weak', 'up', 'waiting', 'unmonitored'],\n                                   monitoring.status),\n                    -- The newest problem first. Links that work are listed by place.\n                    CASE WHEN monitoring.status IN ('down', 'weak')\n                         THEN monitoring.status_since END DESC,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $6 OFFSET $7",
+  "query": "SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.project_id, projects.name AS project_name, links.location_id,\n                  locations.name AS location_name, monitoring.status AS \"status!\",\n                  monitoring.status_since AS \"status_since?\", own_address AS \"own_address?\",\n                  static_ipv4 AS \"static_ipv4?\", last_checked_at AS \"last_checked_at?\",\n                  last_replied_at AS \"last_replied_at?\",\n                  (SELECT coalesce(jsonb_agg(jsonb_build_array(checked_at, avg_ms,\n                              (sent - received) * 100.0 / greatest(sent, 1))\n                              ORDER BY checked_at), '[]')\n                   FROM (SELECT checked_at, avg_ms, sent, received FROM link_checks\n                         WHERE link_id = links.id AND monitoring.status <> 'unmonitored'\n                         ORDER BY checked_at DESC LIMIT 30) AS latest)\n                      AS \"recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>\",\n                  count(*) OVER () AS \"total!\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           LEFT JOIN link_checks AS latest ON latest.link_id = links.id\n                AND latest.checked_at = last_checked_at AND monitoring.status <> 'unmonitored'\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, $8))\n             AND ($9::text IS NULL OR monitoring.status = $9)\n           ORDER BY CASE WHEN $10 = 'problems' THEN\n                        array_position(ARRAY['down', 'weak', 'up', 'waiting', 'unmonitored'],\n                                       monitoring.status) END,\n                    -- The newest problem first. Links that work are listed by place.\n                    CASE WHEN $10 = 'problems' AND monitoring.status IN ('down', 'weak')\n                         THEN monitoring.status_since END DESC,\n                    CASE WHEN $10 = 'duration' AND monitoring.status <> 'unmonitored'\n                         THEN monitoring.status_since END NULLS LAST,\n                    CASE $10 WHEN 'latency' THEN latest.avg_ms\n                             WHEN 'loss' THEN (latest.sent - latest.received)::real / latest.sent\n                    END DESC NULLS LAST,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $11 OFFSET $12",
   "describe": {
     "columns": [
       {
@@ -173,10 +173,15 @@
     "parameters": {
       "Left": [
         "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
         "Text",
         "Uuid",
-        "Uuid",
-        "Uuid",
+        "Text",
+        "Text",
         "Int8",
         "Int8"
       ]
@@ -200,5 +205,5 @@
       null
     ]
   },
-  "hash": "708027d753d2018690ec6963c72fbdadd254ae0a78b282dfb776775158ff414f"
+  "hash": "89894fadb7e09dd7807efe923304ab1137593751cfd461c731ff05e79f893c8a"
 }

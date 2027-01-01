@@ -301,6 +301,8 @@ async fn each_action_needs_its_permission_and_customers_see_only_their_links(poo
         "/api/monitoring/links".to_owned(),
         "/api/monitoring/summary".to_owned(),
         "/api/monitoring/report?range=day&sort=loss".to_owned(),
+        "/api/monitoring/groups?by=project&range=day&sort=loss".to_owned(),
+        "/api/monitoring/filters".to_owned(),
         format!("/api/links/{link}/monitoring"),
         format!("/api/links/{link}/analytics?range=day"),
         format!("/api/links/{link}/checks"),
@@ -337,7 +339,153 @@ async fn each_action_needs_its_permission_and_customers_see_only_their_links(poo
     assert_eq!(stranger.get(&reads[0]).await.expect(200)["total"], 0);
     assert_eq!(stranger.get(&reads[1]).await.expect(200)["up"], 0);
     assert_eq!(stranger.get(&reads[2]).await.expect(200)["total"], 0);
-    for path in &reads[3..] {
+    assert_eq!(stranger.get(&reads[3]).await.expect(200)["total"], 0);
+    for path in &reads[5..] {
         stranger.get(path).await.expect(404);
     }
+}
+
+/// Names of the groups with their links down, weak, up and unmonitored.
+async fn groups(client: &mut TestClient, query: &str) -> Vec<(String, [i64; 4])> {
+    let path = format!("/api/monitoring/groups?range=day&{query}");
+    let list = client.get(&path).await.expect(200);
+    list["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|group| {
+            let counts = ["down", "weak", "up", "unmonitored"];
+            (
+                group["name"].as_str().unwrap().to_owned(),
+                counts.map(|status| group[status].as_i64().unwrap()),
+            )
+        })
+        .collect()
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn links_can_be_filtered_sorted_and_added_up_by_project(pool: PgPool) {
+    let app = TestApp::new(pool);
+    let mut admin = app.admin().await;
+    let (acme, kochi, _) = add_monitored_link(&mut admin).await;
+    add_live_link(&mut admin, kochi, "Secondary", "203.0.113.20").await;
+    let beta = add_project(&mut admin, "Beta").await;
+    let calicut = add_location(&mut admin, beta, "Calicut").await;
+    add_live_link(&mut admin, calicut, "Primary", "203.0.113.30").await;
+    crate::support::add_link(&mut admin, calicut, "Backup").await;
+    sqlx::query("UPDATE locations SET region_code = 'KL' WHERE id = $1")
+        .bind(calicut)
+        .execute(&app.pool)
+        .await
+        .unwrap();
+    app.pinger.answer(ip(REFERENCE), &GOOD);
+    app.pinger.answer(ip(ADDRESS), &[Some(30.0)]);
+    app.pinger.answer(ip("203.0.113.20"), &[Some(10.0)]);
+    for minute in (0..5).rev() {
+        check(&app, Utc::now() - TimeDelta::minutes(minute)).await;
+    }
+
+    let all = [
+        ("Beta".to_owned(), [1, 0, 0, 1]),
+        ("Acme".to_owned(), [0, 0, 2, 0]),
+    ];
+    assert_eq!(groups(&mut admin, "by=project&sort=problems").await, all);
+    let mut by_name = all.clone();
+    by_name.reverse();
+    assert_eq!(groups(&mut admin, "by=project&sort=name").await, by_name);
+    // A status picks the groups, but they still count all of their links.
+    assert_eq!(
+        groups(&mut admin, "by=project&sort=name&status=down").await,
+        all[..1]
+    );
+    assert_eq!(
+        groups(&mut admin, "by=isp&sort=uptime").await,
+        [("Jio".to_owned(), [1, 0, 2, 1])]
+    );
+    let places = admin
+        .get("/api/monitoring/groups?range=day&by=location&sort=latency")
+        .await
+        .expect(200);
+    assert_eq!(places["items"][0]["name"], "Kochi");
+    assert_eq!(places["items"][0]["project_name"], "Acme");
+    assert_eq!(places["items"][0]["avg_ms"], 20.0);
+    assert_eq!(places["items"][0]["uptime_percent"], 100.0);
+    assert_eq!(places["items"][1]["uptime_percent"], 0.0);
+
+    let choices = admin.get("/api/monitoring/filters").await.expect(200);
+    assert_eq!(choices["projects"].as_array().unwrap().len(), 2);
+    assert_eq!(choices["locations"][0]["name"], "Calicut");
+    assert_eq!(
+        choices["regions"],
+        json!([{ "value": "IN-KL", "label": "Kerala" }])
+    );
+    let role = choices["roles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|role| role["label"] == "Primary")
+        .unwrap();
+    let role = role["value"].as_str().unwrap();
+    let isp = choices["isps"][0]["value"].as_str().unwrap();
+
+    // The list, the counts and the report follow the same filters.
+    for (filter, links, checked) in [
+        (format!("project_id={acme}"), 2, 2),
+        (format!("location_id={calicut}"), 2, 1),
+        (format!("role_id={role}"), 2, 2),
+        (format!("isp_id={isp}"), 4, 3),
+        ("region=IN-KL".to_owned(), 2, 1),
+        (format!("project_id={acme}&role_id={role}"), 1, 1),
+        ("search=113.20".to_owned(), 1, 1),
+    ] {
+        let list = admin
+            .get(&format!("/api/monitoring/links?{filter}"))
+            .await
+            .expect(200);
+        assert_eq!(list["total"], links, "{filter}");
+        let summary = admin
+            .get(&format!("/api/monitoring/summary?{filter}"))
+            .await
+            .expect(200);
+        let counted: i64 = ["down", "weak", "up", "waiting", "unmonitored"]
+            .iter()
+            .map(|status| summary[status].as_i64().unwrap())
+            .sum();
+        assert_eq!(counted, links, "{filter}");
+        let report = admin
+            .get(&format!(
+                "/api/monitoring/report?range=day&sort=uptime&{filter}"
+            ))
+            .await
+            .expect(200);
+        assert_eq!(report["total"], checked, "{filter}");
+    }
+    for (sort, first) in [
+        ("problems", "203.0.113.30"),
+        ("latency", ADDRESS),
+        ("loss", "203.0.113.30"),
+        ("name", ADDRESS),
+    ] {
+        let list = admin
+            .get(&format!("/api/monitoring/links?sort={sort}"))
+            .await
+            .expect(200);
+        assert_eq!(list["items"][0]["address"], first, "{sort}");
+    }
+
+    // Customers only find out about their own projects, also by asking for others.
+    let mut owner = app.customer_of("owner@example.com", &[acme]).await;
+    assert_eq!(
+        groups(&mut owner, "by=project&sort=name").await,
+        by_name[..1]
+    );
+    assert!(
+        groups(&mut owner, &format!("by=isp&sort=name&project_id={beta}"))
+            .await
+            .is_empty()
+    );
+    let own = owner.get("/api/monitoring/filters").await.expect(200);
+    assert_eq!(own["projects"].as_array().unwrap().len(), 1);
+    assert_eq!(own["locations"].as_array().unwrap().len(), 1);
+    assert_eq!(own["regions"], json!([]));
 }

@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE monitoring.status = 'down') AS \"down!\",\n                  count(*) FILTER (WHERE monitoring.status = 'weak') AS \"weak!\",\n                  count(*) FILTER (WHERE monitoring.status = 'up') AS \"up!\",\n                  count(*) FILTER (WHERE monitoring.status = 'waiting') AS \"waiting!\",\n                  count(*) FILTER (WHERE monitoring.status = 'unmonitored') AS \"unmonitored!\",\n                  max(last_checked_at) FILTER (WHERE monitoring.status <> 'unmonitored')\n                      AS last_checked_at,\n                  coalesce(max(last_checked_at) FILTER (WHERE monitoring.status <> 'unmonitored')\n                      < now() - make_interval(mins => $9::bigint::integer), TRUE) AS \"is_late!\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, $8))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "down!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "weak!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "up!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "unmonitored!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_checked_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_late!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a18fa5181d9576df7d9869eb5470885a12274c8b9a5f51746b582c5e5be11c67"
+}

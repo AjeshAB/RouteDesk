@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_agg(DISTINCT jsonb_build_array(projects.id, projects.name))\n                      AS \"projects: Pairs\",\n                  jsonb_agg(DISTINCT jsonb_build_array(locations.id, locations.name, projects.id))\n                      AS \"locations: Json<Vec<(Uuid, String, Uuid)>>\",\n                  jsonb_agg(DISTINCT jsonb_build_array(\n                      regions.country_code || '-' || regions.code, regions.name))\n                      FILTER (WHERE regions.code IS NOT NULL) AS \"regions: Pairs\",\n                  jsonb_agg(DISTINCT jsonb_build_array(isps.id, isps.name)) AS \"isps: Pairs\",\n                  jsonb_agg(DISTINCT jsonb_build_array(roles.id, roles.label))\n                      FILTER (WHERE roles.id IS NOT NULL) AS \"roles: Pairs\",\n                  jsonb_agg(DISTINCT jsonb_build_array(types.id, types.label))\n                      FILTER (WHERE types.id IS NOT NULL) AS \"types: Pairs\"\n           FROM links\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN regions ON regions.country_code = locations.country_code\n                AND regions.code = locations.region_code\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           LEFT JOIN list_options AS types ON types.id = links.connection_type_id\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND ($1::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects\n                  WHERE user_id = $1 AND project_id = projects.id))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "projects: Pairs",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "locations: Json<Vec<(Uuid, String, Uuid)>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "regions: Pairs",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "isps: Pairs",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "roles: Pairs",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "types: Pairs",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3a45cd195fe4c20e9da0716a3893cc3bb55182efb6bc651964868cf309352cf2"
+}

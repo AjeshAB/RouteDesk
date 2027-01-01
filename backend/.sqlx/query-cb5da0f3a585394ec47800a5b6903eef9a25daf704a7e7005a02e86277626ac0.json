@@ -1,0 +1,197 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH found AS (\n               SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, $8) AS link_id\n           ), totals AS (\n               SELECT CASE $9 WHEN 'project' THEN projects.id WHEN 'isp' THEN isps.id\n                              ELSE locations.id END AS id,\n                      min(CASE $9 WHEN 'project' THEN projects.name WHEN 'isp' THEN isps.name\n                                  ELSE locations.name END) AS name,\n                      CASE WHEN $9 = 'location' THEN min(projects.name) END AS project_name,\n                      count(DISTINCT locations.id) AS locations,\n                      count(*) FILTER (WHERE monitoring.status = 'down') AS down_now,\n                      count(*) FILTER (WHERE monitoring.status = 'weak') AS weak_now,\n                      count(*) FILTER (WHERE monitoring.status = 'up') AS up_now,\n                      count(*) FILTER (WHERE monitoring.status = 'waiting') AS waiting_now,\n                      count(*) FILTER (WHERE monitoring.status = 'unmonitored')\n                          AS unmonitored_now,\n                      count(*) FILTER (WHERE monitoring.status = $10) AS with_status,\n                      coalesce(sum(checks), 0)::bigint AS checks,\n                      coalesce(sum(failed_checks), 0)::bigint AS failed_checks,\n                      coalesce(sum(sent), 0)::bigint AS sent,\n                      coalesce(sum(received), 0)::bigint AS received,\n                      coalesce(sum(latency_sum_ms), 0) AS latency_sum_ms,\n                      min(min_ms) AS min_ms, max(max_ms) AS max_ms,\n                      coalesce(sum(jitter_sum_ms), 0) AS jitter_sum_ms,\n                      coalesce(sum(jitter_checks), 0)::bigint AS jitter_checks,\n                      coalesce(sum(monitored), 0)::bigint AS monitored,\n                      coalesce(sum(down), 0)::bigint AS down,\n                      coalesce(sum(weak), 0)::bigint AS weak,\n                      coalesce(sum(outages), 0)::bigint AS outages,\n                      coalesce(max(longest), 0) AS longest\n               FROM found\n               JOIN links ON links.id = found.link_id\n               JOIN link_monitoring AS monitoring ON monitoring.link_id = links.id\n               JOIN locations ON locations.id = links.location_id\n               JOIN projects ON projects.id = locations.project_id\n               JOIN isps ON isps.id = links.isp_id\n               LEFT JOIN link_figures($11, ARRAY(SELECT link_id FROM found)) AS figures\n                    ON figures.link_id = links.id\n               WHERE links.stage NOT IN ('terminated', 'not_feasible')\n               GROUP BY 1\n           )\n           SELECT id AS \"id!\", name AS \"name!\", project_name, locations AS \"locations!\",\n                  down_now AS \"down_now!\", weak_now AS \"weak_now!\", up_now AS \"up_now!\",\n                  waiting_now AS \"waiting_now!\", unmonitored_now AS \"unmonitored_now!\",\n                  checks AS \"checks!\", failed_checks AS \"failed_checks!\", sent AS \"sent!\",\n                  received AS \"received!\", latency_sum_ms AS \"latency_sum_ms!\", min_ms, max_ms,\n                  jitter_sum_ms AS \"jitter_sum_ms!\", jitter_checks AS \"jitter_checks!\",\n                  monitored AS \"monitored!\", down AS \"down!\", weak AS \"weak!\",\n                  outages AS \"outages!\", longest AS \"longest!\", count(*) OVER () AS \"total!\"\n           FROM totals\n           WHERE $10::text IS NULL OR with_status > 0\n           ORDER BY CASE $12\n                        WHEN 'problems' THEN down_now::double precision\n                        WHEN 'uptime' THEN down::double precision / nullif(monitored, 0)\n                        WHEN 'outages' THEN outages::double precision\n                        WHEN 'latency' THEN latency_sum_ms / nullif(received, 0)\n                        WHEN 'loss' THEN (sent - received)::double precision / nullif(sent, 0)\n                    END DESC NULLS LAST,\n                    CASE WHEN $12 = 'problems' THEN weak_now END DESC,\n                    lower(name), lower(project_name), id\n           LIMIT $13 OFFSET $14",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "project_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "locations!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "down_now!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "weak_now!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "up_now!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "waiting_now!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "unmonitored_now!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "failed_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "sent!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "received!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "latency_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "min_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "max_ms",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "jitter_sum_ms!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "jitter_checks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "monitored!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "down!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "weak!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "outages!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "longest!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 23,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "cb5da0f3a585394ec47800a5b6903eef9a25daf704a7e7005a02e86277626ac0"
+}

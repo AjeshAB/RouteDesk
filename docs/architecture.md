@@ -120,6 +120,7 @@ flowchart LR
 - **Uptime** is the time not down, divided by the time that was monitored. Time in which nobody checked, such as after the worker stopped, counts for neither side. So does a check in which the server itself was offline.
 - Figures over a day come from the single checks, and longer ones from the half hours. They are half hours because Indian time is not a whole number of hours from UTC.
 - `api` opens and closes alerts from the status, with the timer that handles all other alerts.
+- The live view, the counts, the reports and the totals by project, location or ISP all choose their links with the SQL function `find_monitored_links`, and add up checks with `link_figures`. A new filter is added there once. The uptime of a project is the average of its links.
 - Customers see the figures of their own links. Like everywhere, the service passes `actor.limited_to()` to the query.
 
 ## Login and sessions

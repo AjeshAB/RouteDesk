@@ -67,21 +67,6 @@ pub struct MonitoredLink {
     pub recent: Vec<RecentCheck>,
 }
 
-/// Limits a list of monitored links. Empty fields do not limit anything.
-#[derive(Debug, Clone, Default)]
-pub struct MonitorFilter {
-    /// Part of a code, circuit, IP address, location, project or ISP.
-    pub search: Option<String>,
-    /// Only links with this status.
-    pub status: Option<MonitoringStatus>,
-    /// Only links of this project.
-    pub project_id: Option<Uuid>,
-    /// Only links at this location.
-    pub location_id: Option<Uuid>,
-    /// Only links that this customer login can see.
-    pub visible_to: Option<Uuid>,
-}
-
 /// How many links there are of each status.
 #[derive(Debug, Clone, Default, Serialize, ToSchema)]
 pub struct MonitorSummary {
