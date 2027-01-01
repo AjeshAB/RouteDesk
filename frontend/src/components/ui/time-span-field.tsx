@@ -8,6 +8,12 @@ import { Field } from "./field";
 import { Select } from "./select";
 import { TextInput } from "./text-input";
 
+/** What the number counts, by how many minutes it stands for. */
+const UNITS = [
+  { value: "1", label: "minutes" },
+  { value: "60", label: "hours" },
+];
+
 interface TimeSpanFieldProps {
   label: string;
   hint?: string;
@@ -43,17 +49,15 @@ export function TimeSpanField({
           />
           <Select
             aria-label={`Unit of ${label}`}
-            value={size}
-            onChange={(event) => {
-              const next = Number(event.target.value);
+            options={UNITS}
+            value={String(size)}
+            onChange={(unit) => {
+              const next = Number(unit);
               setSize(next);
               // The number stays and means something else, as people expect.
               if (value) onChange(Math.round((value / size) * next));
             }}
-          >
-            <option value={1}>minutes</option>
-            <option value={60}>hours</option>
-          </Select>
+          />
         </div>
       )}
     </Field>

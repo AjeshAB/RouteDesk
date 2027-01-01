@@ -2,30 +2,34 @@
 
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import type { ListKey } from "@/lib/api/generated";
 
 import { LIST_NAMES } from "./list-names";
 import { ListPanel } from "./list-panel";
 import { useListOptions } from "./use-list-options";
 
-/** Every list that an administrator can extend. */
+const LISTS = Object.keys(LIST_NAMES) as ListKey[];
+
+/** The lists that an administrator can extend, each on its own tab. */
 export function ListSettings() {
-  const options = useListOptions();
+  const { data: options, error } = useListOptions();
+  if (!options) return error ? <ErrorAlert error={error} /> : <Loading />;
   return (
-    <>
-      <ErrorAlert error={options.error} />
-      {options.isPending && <Loading />}
-      {options.data && (
-        <div className="grid items-start gap-4 xl:grid-cols-2">
-          {(Object.keys(LIST_NAMES) as ListKey[]).map((list) => (
-            <ListPanel
-              key={list}
-              list={list}
-              options={options.data.filter((option) => option.list === list)}
-            />
-          ))}
-        </div>
-      )}
-    </>
+    <SectionTabs
+      label="Lists"
+      param="list"
+      sections={LISTS.map((list) => ({
+        key: list,
+        label: LIST_NAMES[list].title,
+        content: (
+          <ListPanel
+            key={list}
+            list={list}
+            options={options.filter((option) => option.list === list)}
+          />
+        ),
+      }))}
+    />
   );
 }

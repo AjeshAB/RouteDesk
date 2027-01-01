@@ -33,17 +33,13 @@ export function NotifyInputs({
       <Select
         aria-label="Leads of a team"
         value={value.leads_of ?? ""}
-        onChange={(event) =>
-          onChange({ ...value, leads_of: event.target.value || null })
-        }
-      >
-        <option value="">No Leads</option>
-        {teams.map((team) => (
-          <option key={team.value} value={team.value}>
-            Leads of {team.label}
-          </option>
-        ))}
-      </Select>
+        onChange={(id) => onChange({ ...value, leads_of: id || null })}
+        emptyLabel="No Leads"
+        options={teams.map((team) => ({
+          value: team.value,
+          label: `Leads of ${team.label}`,
+        }))}
+      />
       <MultiSelect
         label="Other people"
         placeholder="No other people"

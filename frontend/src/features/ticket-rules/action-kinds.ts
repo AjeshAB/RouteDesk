@@ -13,6 +13,11 @@ export const ACTION_KINDS: Record<RuleAction["kind"], string> = {
   notify: "Tell colleagues",
 };
 
+/** The kinds as entries of a drop-down list. */
+export const ACTION_OPTIONS = Object.entries(ACTION_KINDS).map(
+  ([value, label]) => ({ value, label }),
+);
+
 /** A new action, which still needs its values. */
 export function startAction(kind: RuleAction["kind"]): RuleAction {
   switch (kind) {

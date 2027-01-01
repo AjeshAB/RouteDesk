@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
+
+/** What the browser allows does not change while the page is open. */
+const neverChanges = () => () => {};
 
 /**
  * Shows an element alone on the whole screen, as a wall display wants it, and
@@ -17,10 +25,16 @@ export function useFullScreen(ref: RefObject<HTMLElement | null>) {
     document.addEventListener("fullscreenchange", follow);
     return () => document.removeEventListener("fullscreenchange", follow);
   }, [ref]);
+  const isPossible = useSyncExternalStore(
+    neverChanges,
+    () => document.fullscreenEnabled,
+    // The server cannot know, so the button comes a moment later.
+    () => false,
+  );
   return {
     isFull,
     /** Whether the browser allows it at all, which some phones do not. */
-    isPossible: typeof document !== "undefined" && document.fullscreenEnabled,
+    isPossible,
     toggle: () => {
       if (document.fullscreenElement) void document.exitFullscreen();
       else void ref.current?.requestFullscreen();

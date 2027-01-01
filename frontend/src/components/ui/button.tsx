@@ -12,9 +12,10 @@ const LOOKS: Record<Look, string> = {
   quiet: "text-ink-soft hover:bg-well",
 };
 
-function look(name: Look, className?: string) {
+/** The classes of a button, for other parts that should look like one. */
+export function buttonLook(name: Look, className?: string) {
   return classNames(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50",
     LOOKS[name],
     className,
   );
@@ -40,7 +41,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || isBusy}
-      className={look(name, className)}
+      className={buttonLook(name, className)}
       {...rest}
     >
       {isBusy ? "Please wait…" : children}
@@ -58,5 +59,5 @@ export function ButtonLink({
   className,
   ...rest
 }: ButtonLinkProps) {
-  return <Link className={look(name, className)} {...rest} />;
+  return <Link className={buttonLook(name, className)} {...rest} />;
 }

@@ -1,43 +1,61 @@
 import {
   Activity,
+  BellRing,
+  Building2,
   Cable,
   ChartNoAxesColumn,
   ChartPie,
+  Clock,
   FolderKanban,
   HandCoins,
   House,
+  LayoutDashboard,
+  ListChecks,
+  Mail,
+  MailCheck,
   MapPin,
+  MessageSquareText,
   MonitorSmartphone,
+  Network,
+  Percent,
+  Plus,
   RadioTower,
   ReceiptText,
   Settings,
   ShieldCheck,
+  SquarePen,
+  Tags,
   Ticket,
   Tv,
   UsersRound,
   Users,
   Wallet,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
 import type { CurrentUserResponse, Portal } from "@/lib/api/generated";
 import { can, canAny, type Permission } from "@/lib/auth/permissions";
 
-/** One entry in the sidebar. */
+/** One page in the menu of an area. */
 export interface NavigationItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Heading above it, for areas with many pages. */
+  group?: string;
   /** Needed to see the entry. Leave out for pages everyone in the portal has. */
   permission?: Permission;
   /** For pages with several parts, where access to one of them is enough. */
   anyPermission?: readonly Permission[];
 }
 
-/** Entries under one heading. */
-export interface NavigationGroup {
-  /** Left out for the first group, whose entries need no heading. */
-  label?: string;
+/** A main part of the product: an icon in the first bar, its pages in the second. */
+export interface NavigationArea {
+  label: string;
+  icon: LucideIcon;
+  /** Stands apart from the others, at the end of the bar. */
+  isApart?: boolean;
   items: NavigationItem[];
 }
 
@@ -45,21 +63,34 @@ export interface NavigationGroup {
  * The menu of each portal. Add a module's entry here once its pages exist, so
  * the menu never leads nowhere.
  */
-const NAVIGATION: Record<Portal, NavigationGroup[]> = {
+const NAVIGATION: Record<Portal, NavigationArea[]> = {
   customer: [
     {
+      label: "Home",
+      icon: House,
+      items: [{ label: "Dashboard", href: "/customer", icon: LayoutDashboard }],
+    },
+    {
+      label: "Tickets",
+      icon: Ticket,
       items: [
-        { label: "Home", href: "/customer", icon: House },
         {
-          label: "Tickets",
+          label: "All tickets",
           href: "/customer/tickets",
           icon: Ticket,
           permission: "tickets.view",
+        },
+        {
+          label: "New ticket",
+          href: "/customer/tickets/new",
+          icon: Plus,
+          permission: "tickets.create",
         },
       ],
     },
     {
       label: "Network",
+      icon: Network,
       items: [
         {
           label: "Locations",
@@ -77,6 +108,7 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
     },
     {
       label: "Monitoring",
+      icon: Activity,
       items: [
         {
           label: "Live view",
@@ -94,6 +126,7 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
     },
     {
       label: "Billing",
+      icon: ReceiptText,
       items: [
         {
           label: "Invoices",
@@ -106,18 +139,34 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
   ],
   operations: [
     {
+      label: "Home",
+      icon: House,
       items: [
-        { label: "Home", href: "/operations", icon: House },
+        { label: "Overview", href: "/operations", icon: LayoutDashboard },
+        { label: "Alerts", href: "/operations/alerts", icon: BellRing },
+      ],
+    },
+    {
+      label: "Tickets",
+      icon: Ticket,
+      items: [
         {
-          label: "Tickets",
+          label: "All tickets",
           href: "/operations/tickets",
           icon: Ticket,
           permission: "tickets.view",
+        },
+        {
+          label: "New ticket",
+          href: "/operations/tickets/new",
+          icon: Plus,
+          permission: "tickets.create",
         },
       ],
     },
     {
       label: "Network",
+      icon: Network,
       items: [
         {
           label: "Projects",
@@ -147,6 +196,7 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
     },
     {
       label: "Monitoring",
+      icon: Activity,
       items: [
         {
           label: "Live view",
@@ -170,6 +220,7 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
     },
     {
       label: "Finance",
+      icon: Wallet,
       items: [
         {
           label: "Invoices",
@@ -198,7 +249,8 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
       ],
     },
     {
-      label: "Administration",
+      label: "People",
+      icon: Users,
       items: [
         {
           label: "Users",
@@ -224,11 +276,89 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           icon: MonitorSmartphone,
           permission: "devices.view",
         },
+      ],
+    },
+    {
+      label: "Settings",
+      icon: Settings,
+      isApart: true,
+      items: [
         {
-          label: "Settings",
+          label: "Company",
           href: "/operations/settings",
-          icon: Settings,
+          icon: Building2,
+          group: "General",
           permission: "settings.view",
+        },
+        {
+          label: "Tax rates",
+          href: "/operations/settings/taxes",
+          icon: Percent,
+          group: "General",
+          permission: "settings.view",
+        },
+        {
+          label: "Choice lists",
+          href: "/operations/settings/lists",
+          icon: ListChecks,
+          group: "General",
+          permission: "settings.view",
+        },
+        {
+          label: "Form fields",
+          href: "/operations/settings/fields",
+          icon: SquarePen,
+          group: "General",
+          permission: "settings.view",
+        },
+        {
+          label: "Alert rules",
+          href: "/operations/settings/alerts",
+          icon: BellRing,
+          group: "General",
+          permission: "alerts.view",
+        },
+        {
+          label: "Email reports",
+          href: "/operations/settings/email-reports",
+          icon: MailCheck,
+          group: "General",
+          permission: "alerts.view",
+        },
+        {
+          label: "Statuses and types",
+          href: "/operations/settings/tickets",
+          icon: Tags,
+          group: "Tickets",
+          permission: "tickets.configure",
+        },
+        {
+          label: "Time targets",
+          href: "/operations/settings/tickets/times",
+          icon: Clock,
+          group: "Tickets",
+          permission: "tickets.configure",
+        },
+        {
+          label: "Rules",
+          href: "/operations/settings/tickets/rules",
+          icon: Workflow,
+          group: "Tickets",
+          permission: "tickets.configure",
+        },
+        {
+          label: "Saved replies",
+          href: "/operations/settings/tickets/replies",
+          icon: MessageSquareText,
+          group: "Tickets",
+          permission: "tickets.configure",
+        },
+        {
+          label: "Emails",
+          href: "/operations/settings/tickets/emails",
+          icon: Mail,
+          group: "Tickets",
+          permission: "tickets.configure",
         },
       ],
     },
@@ -236,15 +366,15 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
 };
 
 /** The menu for one person, without what they cannot open. */
-export function navigationFor(user: CurrentUserResponse): NavigationGroup[] {
+export function navigationFor(user: CurrentUserResponse): NavigationArea[] {
   return NAVIGATION[user.portal]
-    .map((group) => ({
-      ...group,
-      items: group.items.filter(
+    .map((area) => ({
+      ...area,
+      items: area.items.filter(
         (item) =>
           (!item.permission || can(user, item.permission)) &&
           (!item.anyPermission || canAny(user, item.anyPermission)),
       ),
     }))
-    .filter((group) => group.items.length > 0);
+    .filter((area) => area.items.length > 0);
 }

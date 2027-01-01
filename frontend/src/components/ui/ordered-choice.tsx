@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Checkbox } from "./checkbox";
-import type { SelectOption } from "./select-field";
+import type { SelectOption } from "./select-option";
 
 interface OrderedChoiceProps {
   legend: string;

@@ -19,7 +19,7 @@ export function SiteList({ sites, onSelect }: SiteListProps) {
   }
   return (
     <>
-      <ul className="-mx-2 flex max-h-72 flex-col overflow-y-auto xl:max-h-[26rem]">
+      <ul className="-mx-2 flex max-h-72 flex-col overflow-y-auto xl:max-h-[22rem]">
         {sites.slice(0, MOST).map((site) => {
           const state = siteState(site);
           return (

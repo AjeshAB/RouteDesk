@@ -35,17 +35,12 @@ export function ActionInput({ value, onChange }: ActionInputProps) {
       aria-label={label}
       required
       value={chosen}
-      onChange={(event) => onChange(build(event.target.value))}
-    >
-      <option value="">Choose</option>
-      {options
-        .filter((option) => !option.isOld || option.value === chosen)
-        .map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-    </Select>
+      onChange={(id) => onChange(build(id))}
+      emptyLabel="Choose"
+      options={options.filter(
+        (option) => !option.isOld || option.value === chosen,
+      )}
+    />
   );
   switch (value.kind) {
     case "priority":

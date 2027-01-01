@@ -26,7 +26,7 @@ export function SearchButton() {
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
         onClick={() => setIsOpen(true)}
-        className="rounded-control border-line-strong text-ink-muted hover:bg-well flex min-h-11 min-w-0 flex-1 basis-56 items-center gap-2 border px-3.5 text-left sm:max-w-sm"
+        className="rounded-control border-line-strong text-ink-muted hover:bg-well flex min-h-11 min-w-0 flex-1 basis-56 items-center gap-2 border px-3.5 text-left md:max-w-xs lg:min-h-9"
       >
         <Search size={18} aria-hidden className="shrink-0" />
         <span className="flex-1 truncate">Search everything</span>

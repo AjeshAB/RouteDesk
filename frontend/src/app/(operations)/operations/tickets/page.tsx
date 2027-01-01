@@ -21,11 +21,6 @@ export default async function TicketsPage() {
         actions={
           <>
             <MyAbsence />
-            {can(user, "tickets.configure") && (
-              <ButtonLink href="/operations/settings/tickets">
-                Ticket settings
-              </ButtonLink>
-            )}
             {can(user, "tickets.create") && (
               <ButtonLink look="primary" href="/operations/tickets/new">
                 New ticket

@@ -13,7 +13,7 @@ export function AnalyticsFigures({ analytics }: { analytics: LinkAnalytics }) {
       : null;
   return (
     <Panel title="Summary">
-      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatTile
           label="Uptime"
           value={formatUptime(totals.uptime_percent)}

@@ -3,14 +3,14 @@
 import { useRouter } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
-import { DeleteButton } from "@/components/ui/delete-button";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { useCan } from "@/features/auth/current-user-provider";
-import { ContactsPanel } from "@/features/contacts/contacts-panel";
+import { contactsAndFiles } from "@/features/contacts/contacts-and-files";
 import { DetailsView } from "@/features/fields/details-view";
-import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { LinkList } from "@/features/links/link-list";
 
@@ -36,17 +36,19 @@ export function IspPage({ id }: { id: string }) {
         }
         actions={
           <>
-            {canDelete && (
-              <DeleteButton
-                noun="ISP"
-                name={isp.name}
-                removal={removal}
-                onDeleted={() => router.push("/operations/isps")}
-              >
-                Its contacts and files are removed too. An ISP that has links
-                cannot be deleted, but you can stop offering it.
-              </DeleteButton>
-            )}
+            <MoreMenu
+              label="More for this ISP"
+              deletion={
+                canDelete && {
+                  noun: "ISP",
+                  name: isp.name,
+                  removal,
+                  onDeleted: () => router.push("/operations/isps"),
+                  children:
+                    "Its contacts and files are removed too. An ISP that has links cannot be deleted, but you can stop offering it.",
+                }
+              }
+            />
             {canEdit && (
               <ButtonLink look="primary" href={`/operations/isps/${id}/edit`}>
                 Edit
@@ -55,11 +57,28 @@ export function IspPage({ id }: { id: string }) {
           </>
         }
       />
-      <ContactsPanel owner={{ kind: "isp", id }} canEdit={canEdit} />
-      <FilesPanel owner={{ kind: "isp", id }} canEdit={canEdit} />
-      <DetailsView record="isp" details={isp.details} />
-      {canSeeLinks && <LinkList title="Links" ispId={id} />}
-      <HistoryPanel entityType="isp" id={id} />
+      <SectionTabs
+        label="Parts of this ISP"
+        sections={[
+          {
+            key: "links",
+            label: "Links",
+            isHidden: !canSeeLinks,
+            content: <LinkList title="Links" ispId={id} />,
+          },
+          contactsAndFiles({ owner: { kind: "isp", id }, canEdit }),
+          {
+            key: "details",
+            label: "Details",
+            content: <DetailsView record="isp" details={isp.details} />,
+          },
+          {
+            key: "history",
+            label: "History",
+            content: <HistoryPanel entityType="isp" id={id} />,
+          },
+        ]}
+      />
     </>
   );
 }

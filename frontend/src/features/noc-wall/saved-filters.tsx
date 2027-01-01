@@ -47,32 +47,25 @@ export function SavedFilters({ filters, onChange }: SavedFiltersProps) {
         aria-label="Saved filter"
         className="sm:max-w-64"
         value={chosen?.id ?? ""}
-        onChange={(event) => {
-          const next = list.find(({ id }) => id === event.target.value);
+        onChange={(id) => {
+          const next = list.find((item) => item.id === id);
           if (next) choose(next);
           else onChange(NO_WALL_FILTERS);
         }}
-      >
-        <option value="">All projects</option>
-        {shared.length > 0 && (
-          <optgroup label="Shared">
-            {shared.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-        {own.length > 0 && (
-          <optgroup label="Mine">
-            {own.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </Select>
+        emptyLabel="All projects"
+        options={[
+          ...shared.map(({ id, name }) => ({
+            value: id,
+            label: name,
+            group: "Shared",
+          })),
+          ...own.map(({ id, name }) => ({
+            value: id,
+            label: name,
+            group: "Mine",
+          })),
+        ]}
+      />
       {chosen && canChange && isChanged(filters, chosen.settings) && (
         <Button onClick={() => setDialog("change")}>Update saved filter</Button>
       )}

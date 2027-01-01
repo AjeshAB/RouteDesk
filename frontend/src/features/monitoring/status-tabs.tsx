@@ -24,7 +24,7 @@ export function StatusTabs({ summary, value, onChange }: StatusTabsProps) {
     <div
       role="group"
       aria-label="Show links by status"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5"
     >
       {STATUS_ORDER.map((status) => {
         const { label, tone, meaning } = STATUSES[status];
@@ -35,7 +35,7 @@ export function StatusTabs({ summary, value, onChange }: StatusTabsProps) {
             type="button"
             aria-pressed={isChosen}
             onClick={() => onChange(isChosen ? "" : status)}
-            className="rounded-panel border-line bg-panel hover:bg-well aria-pressed:border-brand aria-pressed:ring-brand flex flex-col items-start border px-4 py-3 text-left aria-pressed:ring-1"
+            className="rounded-panel border-line bg-panel hover:bg-well aria-pressed:border-brand aria-pressed:ring-brand flex flex-col items-start border px-4 py-2 text-left aria-pressed:ring-1"
           >
             <span className="flex items-center gap-2 font-medium">
               <span
@@ -44,10 +44,12 @@ export function StatusTabs({ summary, value, onChange }: StatusTabsProps) {
               />
               {label}
             </span>
-            <span className="block text-3xl font-semibold tracking-tight [font-variant-numeric:normal]">
+            <span className="block text-2xl font-semibold tracking-tight [font-variant-numeric:normal]">
               {summary?.[status] ?? "–"}
             </span>
-            <span className="text-ink-muted block text-sm">{meaning}</span>
+            <span className="text-ink-muted hidden text-sm sm:block">
+              {meaning}
+            </span>
           </button>
         );
       })}

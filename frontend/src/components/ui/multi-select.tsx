@@ -1,11 +1,12 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useRef } from "react";
 
 import { Checkbox } from "./checkbox";
-import type { SelectOption } from "./select-field";
+import { POPUP_LOOK } from "./popup-look";
+import type { SelectOption } from "./select-option";
 import { CONTROL_LOOK } from "./text-input";
+import { usePopup } from "./use-popup";
 
 interface MultiSelectProps {
   /** Read by screen readers. */
@@ -25,59 +26,57 @@ export function MultiSelect({
   value,
   onChange,
 }: MultiSelectProps) {
-  const ref = useRef<HTMLDetailsElement>(null);
+  const { isOpen, triggerProps, popupProps } = usePopup({
+    onOpened: (popup) => popup.querySelector("input")?.focus(),
+  });
   const chosen = value.map(
     (item) => options.find((option) => option.value === item)?.label ?? item,
   );
-  const close = () => ref.current?.removeAttribute("open");
   return (
-    <details
-      ref={ref}
-      className="relative w-full min-w-0"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        close();
-        ref.current?.querySelector("summary")?.focus();
-      }}
-    >
-      <summary
+    <div className="relative w-full min-w-0">
+      <button
+        type="button"
+        aria-haspopup="dialog"
         aria-label={`${label}: ${chosen.join(", ") || placeholder}`}
-        className={`${CONTROL_LOOK} flex list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden`}
+        {...triggerProps}
+        className={`${CONTROL_LOOK} flex items-center justify-between gap-2 text-left`}
       >
         <span
           className={chosen.length ? "truncate" : "text-ink-muted truncate"}
         >
           {chosen.join(", ") || placeholder}
         </span>
-        <ChevronDown size={16} aria-hidden className="shrink-0" />
-      </summary>
-      {/* Takes focus, so that a click between two entries does not close it. */}
+        <ChevronDown
+          size={16}
+          aria-hidden
+          className="text-ink-muted shrink-0"
+        />
+      </button>
       <div
-        tabIndex={-1}
-        className="rounded-control border-line bg-panel absolute z-20 mt-1 max-h-64 w-full min-w-56 overflow-y-auto border px-3 py-1 shadow-lg"
+        role="dialog"
+        aria-label={label}
+        {...popupProps}
+        className={`${POPUP_LOOK} px-3`}
       >
-        {options.length === 0 && (
+        {isOpen && options.length === 0 && (
           <p className="text-ink-muted py-2">There is nothing to choose yet.</p>
         )}
-        {options.map((option) => (
-          <Checkbox
-            key={option.value}
-            label={option.label}
-            isChecked={value.includes(option.value)}
-            onChange={(isChecked) =>
-              onChange(
-                isChecked
-                  ? [...value, option.value]
-                  : value.filter((item) => item !== option.value),
-              )
-            }
-          />
-        ))}
+        {isOpen &&
+          options.map((option) => (
+            <Checkbox
+              key={option.value}
+              label={option.label}
+              isChecked={value.includes(option.value)}
+              onChange={(isChecked) =>
+                onChange(
+                  isChecked
+                    ? [...value, option.value]
+                    : value.filter((item) => item !== option.value),
+                )
+              }
+            />
+          ))}
       </div>
-    </details>
+    </div>
   );
 }

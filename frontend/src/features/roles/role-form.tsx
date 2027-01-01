@@ -18,6 +18,12 @@ import { PermissionMatrix } from "./permission-matrix";
 import { modulesForPortal, type Selection } from "./permission-selection";
 import { useSaveRole } from "./use-save-role";
 
+/** The portals, as entries of a drop-down list. */
+const PORTALS = [
+  { value: "operations", label: "Operations" },
+  { value: "customer", label: "Customer" },
+];
+
 interface RoleFormProps {
   modules: ModuleResponse[];
   /** The role to change, or to copy from. */
@@ -121,11 +127,9 @@ export function RoleForm({
                 {...control}
                 disabled={isReadOnly || mode === "edit"}
                 value={portal}
-                onChange={(event) => changePortal(event.target.value as Portal)}
-              >
-                <option value="operations">Operations</option>
-                <option value="customer">Customer</option>
-              </Select>
+                onChange={(next) => changePortal(next as Portal)}
+                options={PORTALS}
+              />
             )}
           </Field>
         </div>
@@ -154,7 +158,7 @@ export function RoleForm({
       </Panel>
 
       <ErrorAlert error={error} />
-      <div className="flex justify-end gap-2">
+      <div className="rounded-control border-line bg-panel sticky bottom-3 z-10 flex justify-end gap-2 border p-2 shadow-md">
         <ButtonLink href="/operations/roles">
           {isReadOnly ? "Back to roles" : "Cancel"}
         </ButtonLink>

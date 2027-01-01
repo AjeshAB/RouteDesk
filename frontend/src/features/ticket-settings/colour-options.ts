@@ -1,4 +1,4 @@
-import type { SelectOption } from "@/components/ui/select-field";
+import type { SelectOption } from "@/components/ui/select-option";
 import type { TicketColour } from "@/lib/api/generated";
 
 const NAMES: Record<TicketColour, string> = {

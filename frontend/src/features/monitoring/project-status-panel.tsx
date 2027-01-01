@@ -50,7 +50,7 @@ function Status({ projectId }: { projectId: string }) {
       {group && (
         <>
           <StatusCounts group={group} />
-          <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <StatTile
               label="Uptime, 30 days"
               value={formatUptime(group.uptime_percent)}

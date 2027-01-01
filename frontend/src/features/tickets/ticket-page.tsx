@@ -1,16 +1,18 @@
 "use client";
 
+import { Merge } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { DeleteButton } from "@/components/ui/delete-button";
+import { ButtonLink } from "@/components/ui/button";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { TextLink } from "@/components/ui/text-link";
 import { useCan } from "@/features/auth/current-user-provider";
 import { DetailsView } from "@/features/fields/details-view";
@@ -57,20 +59,31 @@ export function TicketPage({ id }: { id: string }) {
                 <Badge tone="warn">Customer waits for an answer</Badge>
               </span>
             )}
-            {canDelete && (
-              <DeleteButton
-                noun="ticket"
-                name={ticket.code}
-                removal={removal}
-                onDeleted={() => router.push("/operations/tickets")}
-              >
-                Its timeline and files are removed too. To keep them, close the
-                ticket instead.
-              </DeleteButton>
-            )}
-            {canEdit && !ticket.merged_into_id && (
-              <Button onClick={() => setIsMerging(true)}>Merge</Button>
-            )}
+            <MoreMenu
+              label="More for this ticket"
+              items={
+                canEdit && !ticket.merged_into_id
+                  ? [
+                      {
+                        label: "Merge into another ticket",
+                        icon: Merge,
+                        onSelect: () => setIsMerging(true),
+                      },
+                    ]
+                  : []
+              }
+              deletion={
+                canDelete && {
+                  noun: "ticket",
+                  name: ticket.code,
+                  removal,
+                  onDeleted: () => router.push("/operations/tickets"),
+                  children:
+                    "Its timeline and files are removed too. To keep them, close the ticket instead.",
+                }
+              }
+            />
+
             {canEdit && (
               <ButtonLink
                 look="primary"
@@ -105,7 +118,6 @@ export function TicketPage({ id }: { id: string }) {
           <AssigneesPanel ticket={ticket} />
           <EmailAddressesPanel ticket={ticket} canEdit={canEdit} />
           <TagsPanel ticket={ticket} canEdit={canEdit} />
-          <TicketFacts ticket={ticket} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {ticket.follows_link && ticket.link_id && canSeeLinks && (
@@ -118,12 +130,37 @@ export function TicketPage({ id }: { id: string }) {
               </p>
             </Panel>
           )}
-          <TimelinePanel ticket={ticket} canEdit={canEdit} />
-          <FilesPanel owner={{ kind: "ticket", id }} canEdit={canEdit} />
-          <DetailsView
-            record="ticket"
-            details={ticket.details}
-            hiddenKeys={type?.hidden_fields}
+          <TicketFacts ticket={ticket} />
+          <SectionTabs
+            label="Parts of this ticket"
+            sections={[
+              {
+                key: "timeline",
+                label: "Timeline",
+                content: <TimelinePanel ticket={ticket} canEdit={canEdit} />,
+              },
+              {
+                key: "files",
+                label: "Files",
+                content: (
+                  <FilesPanel
+                    owner={{ kind: "ticket", id }}
+                    canEdit={canEdit}
+                  />
+                ),
+              },
+              {
+                key: "details",
+                label: "Details",
+                content: (
+                  <DetailsView
+                    record="ticket"
+                    details={ticket.details}
+                    hiddenKeys={type?.hidden_fields}
+                  />
+                ),
+              },
+            ]}
           />
         </div>
       </div>

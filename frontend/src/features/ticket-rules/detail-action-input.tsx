@@ -22,17 +22,10 @@ export function DetailActionInput({ value, onChange }: DetailActionInputProps) {
         aria-label="Detail"
         required
         value={key}
-        onChange={(event) =>
-          onChange(event.target.value ? { [event.target.value]: null } : {})
-        }
-      >
-        <option value="">Choose a detail</option>
-        {fields.map((item) => (
-          <option key={item.key} value={item.key}>
-            {item.label}
-          </option>
-        ))}
-      </Select>
+        onChange={(chosen) => onChange(chosen ? { [chosen]: null } : {})}
+        emptyLabel="Choose a detail"
+        options={fields.map((item) => ({ value: item.key, label: item.label }))}
+      />
       {field && (
         <DetailInput
           field={field}

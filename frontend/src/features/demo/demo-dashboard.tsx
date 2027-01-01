@@ -34,13 +34,15 @@ export default function DemoDashboard() {
         <DashboardView
           dashboard={sample.dashboard}
           performance={sample.performance}
-        />
-        <RecentTickets
-          tickets={sample.tickets.filter(
-            (ticket) => !group || ticket.status_group === group,
-          )}
-          group={group}
-          onGroup={setGroup}
+          tickets={
+            <RecentTickets
+              tickets={sample.tickets.filter(
+                (ticket) => !group || ticket.status_group === group,
+              )}
+              group={group}
+              onGroup={setGroup}
+            />
+          }
         />
       </SampleContext>
     </CurrentUserProvider>

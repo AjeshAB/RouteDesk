@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { RequirePermission } from "@/features/access/require-permission";
 import { RoleSetList } from "@/features/role-sets/role-set-list";
 import { RoleList } from "@/features/roles/role-list";
@@ -26,8 +27,13 @@ export default async function RolesPage() {
           )
         }
       />
-      <RoleList />
-      <RoleSetList />
+      <SectionTabs
+        label="Show"
+        sections={[
+          { key: "roles", label: "Roles", content: <RoleList /> },
+          { key: "sets", label: "Role sets", content: <RoleSetList /> },
+        ]}
+      />
     </RequirePermission>
   );
 }

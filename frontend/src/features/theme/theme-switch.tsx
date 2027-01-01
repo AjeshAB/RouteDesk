@@ -1,15 +1,8 @@
 "use client";
 
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
-
-import { THEMES, type Theme } from "./theme";
+import { THEMES } from "./theme";
+import { THEME_LOOKS } from "./theme-looks";
 import { useTheme } from "./theme-provider";
-
-const LOOKS: Record<Theme, { label: string; icon: LucideIcon }> = {
-  light: { label: "Light", icon: Sun },
-  system: { label: "Same as this device", icon: Monitor },
-  dark: { label: "Dark", icon: Moon },
-};
 
 /** Chooses between light, dark and whatever the device uses. */
 export function ThemeSwitch() {
@@ -21,7 +14,7 @@ export function ThemeSwitch() {
       className="bg-well rounded-control flex gap-0.5 p-1"
     >
       {THEMES.map((option) => {
-        const { label, icon: Icon } = LOOKS[option];
+        const { label, icon: Icon } = THEME_LOOKS[option];
         return (
           <button
             key={option}

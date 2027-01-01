@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "./select";
-import type { SelectOption } from "./select-field";
+import type { SelectOption } from "./select-option";
 
 interface FilterSelectProps {
   /** Names the filter for screen readers. */
@@ -18,24 +18,15 @@ interface FilterSelectProps {
 export function FilterSelect({
   label,
   anyLabel,
-  options,
-  value,
-  onChange,
   className = "sm:max-w-52",
+  ...select
 }: FilterSelectProps) {
   return (
     <Select
       aria-label={label}
+      emptyLabel={anyLabel}
       className={className}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      <option value="">{anyLabel}</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
+      {...select}
+    />
   );
 }

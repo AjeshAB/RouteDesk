@@ -8,6 +8,7 @@ import { FactList } from "@/components/ui/fact-list";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
+import { SectionTabs } from "@/components/ui/section-tabs";
 import { useCan } from "@/features/auth/current-user-provider";
 import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
@@ -93,13 +94,34 @@ export function IspPaymentPage({ id }: { id: string }) {
         />
         <PaymentLines payment={payment} canOpenLinks={canOpenLinks} />
       </Panel>
-      {isPaid && <RefundsPanel payment={payment} />}
-      <FilesPanel
-        owner={{ kind: "isp_payment", id }}
-        canEdit={canEdit}
-        canAdd={canEdit || canCreate}
+      <SectionTabs
+        label="Parts of this payment"
+        sections={[
+          {
+            key: "files",
+            label: "Files",
+            content: (
+              <FilesPanel
+                owner={{ kind: "isp_payment", id }}
+                canEdit={canEdit}
+                canAdd={canEdit || canCreate}
+              />
+            ),
+          },
+          {
+            key: "refunds",
+            label: "Refunds",
+            isHidden: !isPaid,
+            content: <RefundsPanel payment={payment} />,
+          },
+          {
+            key: "history",
+            label: "History",
+            content: <HistoryPanel entityType="isp_payment" id={id} />,
+          },
+        ]}
       />
-      <HistoryPanel entityType="isp_payment" id={id} />
+
       {open === "edit" && (
         <EditPaymentDialog payment={payment} onClose={() => setOpen(null)} />
       )}

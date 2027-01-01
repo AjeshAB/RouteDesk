@@ -23,7 +23,8 @@ export default async function CustomerHomePage() {
         }
       />
       {hasDashboard ? <CustomerDashboard /> : <AccessSummary />}
-      {can(user, "tickets.view") && <CustomerRecentTickets />}
+      {/* The dashboard has the tickets in one of its parts. */}
+      {!hasDashboard && can(user, "tickets.view") && <CustomerRecentTickets />}
     </>
   );
 }

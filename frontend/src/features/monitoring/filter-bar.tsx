@@ -1,7 +1,8 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { ListFilter } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -21,7 +22,10 @@ interface FilterBarProps {
   choices?: UseQueryResult<MonitorFilterChoices>;
 }
 
-/** The search and the filters that the live view and the report share. */
+/**
+ * The search and the filters that the live view and the report share. The lists
+ * stay folded up until someone wants them, so that the links come first.
+ */
 export function FilterBar({
   filters,
   onChange,
@@ -62,9 +66,9 @@ export function FilterBar({
       options: data?.connection_types,
     },
   ] as const;
-  const isFiltered = Object.keys(NO_FILTERS).some(
-    (name) => filters[name as keyof MonitoringFilters] !== "",
-  );
+  // The search is always in view, so it does not count here.
+  const chosen = lists.filter(({ name }) => filters[name] !== "").length;
+  const [isOpen, setIsOpen] = useState(chosen > 0);
   return (
     <>
       <ErrorAlert error={choices.error} />
@@ -75,34 +79,40 @@ export function FilterBar({
           onChange={(search) => onChange({ search })}
         />
         {children}
-      </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
-        {lists.map(
-          ({ name, label, anyLabel, options = [] }) =>
-            // A list with one entry would change nothing.
-            (options.length > 1 || filters[name]) && (
-              <FilterSelect
-                key={name}
-                className="w-full"
-                label={label}
-                anyLabel={anyLabel}
-                options={options}
-                value={filters[name]}
-                onChange={(value) =>
-                  onChange({
-                    [name]: value,
-                    // A location belongs to one project.
-                    ...(name === "project" && { location: "" }),
-                  })
-                }
-              />
-            ),
+        <Button aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+          <ListFilter size={16} aria-hidden />
+          Filters{chosen > 0 && ` (${chosen})`}
+        </Button>
+        {(chosen > 0 || filters.search !== "") && (
+          <Button look="quiet" onClick={() => onChange(NO_FILTERS)}>
+            Clear
+          </Button>
         )}
       </div>
-      {isFiltered && (
-        <Button className="self-start" onClick={() => onChange(NO_FILTERS)}>
-          Clear filters
-        </Button>
+      {isOpen && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          {lists.map(
+            ({ name, label, anyLabel, options = [] }) =>
+              // A list with one entry would change nothing.
+              (options.length > 1 || filters[name]) && (
+                <FilterSelect
+                  key={name}
+                  className="w-full"
+                  label={label}
+                  anyLabel={anyLabel}
+                  options={options}
+                  value={filters[name]}
+                  onChange={(value) =>
+                    onChange({
+                      [name]: value,
+                      // A location belongs to one project.
+                      ...(name === "project" && { location: "" }),
+                    })
+                  }
+                />
+              ),
+          )}
+        </div>
       )}
     </>
   );

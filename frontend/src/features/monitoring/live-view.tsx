@@ -64,26 +64,21 @@ export function LiveView() {
         value={filters.status as MonitoringStatus | ""}
         onChange={(status) => setFilters({ status })}
       />
-      <ChoiceTabs
-        label="Show"
-        options={VIEWS}
-        value={view}
-        onChange={(view) => setFilters({ view, sort: "problems" })}
-      />
       <Panel>
+        <ChoiceTabs
+          label="Show"
+          options={VIEWS}
+          value={view}
+          onChange={(view) => setFilters({ view, sort: "problems" })}
+        />
         <FilterBar filters={filters} onChange={setFilters}>
           <Select
             aria-label="Order"
             className="sm:max-w-64"
             value={filters.sort}
-            onChange={(event) => setFilters({ sort: event.target.value })}
-          >
-            {sorts.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
+            onChange={(sort) => setFilters({ sort })}
+            options={sorts}
+          />
         </FilterBar>
         {view === "link" ? (
           <LiveLinks

@@ -11,14 +11,17 @@ export function AlertBell() {
   return (
     <Link
       href="/operations/alerts"
-      className="text-ink-soft inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline"
+      aria-label={unread > 0 ? `Alerts, ${unread} new` : "Alerts"}
+      title="Alerts"
+      className="text-ink-soft hover:bg-well relative grid size-11 shrink-0 place-items-center rounded-[10px] lg:size-9"
     >
       <Bell size={18} aria-hidden />
-      Alerts
       {unread > 0 && (
-        <span className="bg-bad text-on-bad rounded-full px-2 text-sm font-semibold">
-          {unread}
-          <span className="sr-only"> new</span>
+        <span
+          aria-hidden
+          className="bg-bad text-on-bad absolute -top-0.5 -right-0.5 min-w-4.5 rounded-full px-1 text-center text-xs font-semibold"
+        >
+          {unread > 99 ? "99+" : unread}
         </span>
       )}
     </Link>

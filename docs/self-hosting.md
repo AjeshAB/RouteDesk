@@ -37,7 +37,7 @@ On `localhost` the browser warns about the certificate, because nobody outside k
 
 Until you connect a mail server, RouteDesk writes its emails to the log, also those with links to reset a password. Show them with `docker compose logs api`, and let nobody else read this log.
 
-Fill in the `SMTP_*` settings and `MAIL_FROM` in `.env` to send emails. To turn emails from customers into tickets, fill in the `IMAP_*` settings of the same mailbox as well. Then run `docker compose up -d`. In RouteDesk, Settings > Ticket settings > Emails shows whether it works and sends you a test.
+Fill in the `SMTP_*` settings and `MAIL_FROM` in `.env` to send emails. To turn emails from customers into tickets, fill in the `IMAP_*` settings of the same mailbox as well. Then run `docker compose up -d`. In RouteDesk, Settings > Emails shows whether it works and sends you a test.
 
 Nothing goes to customers about tickets until you switch it on there.
 

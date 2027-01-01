@@ -21,7 +21,7 @@ export function FactList({
   if (known.length === 0) return null;
   return (
     <dl
-      className={`grid gap-x-6 gap-y-4 ${isNarrow ? "" : "sm:grid-cols-2 xl:grid-cols-3"}`}
+      className={`grid gap-x-6 gap-y-3 ${isNarrow ? "" : "grid-cols-2 xl:grid-cols-3"}`}
     >
       {known.map(({ label, value }) => (
         <div key={label} className="min-w-0">
