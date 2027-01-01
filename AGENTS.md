@@ -23,13 +23,16 @@ These rules apply to everyone who changes code here, people and AI agents alike.
 
 - Every service that acts for a person takes an `Actor` and starts with `actor.require(...)`. Hiding a button is never the protection.
 - Anyone handing out access must pass `require_can_grant`, so nobody can give away more than they have.
-- Customer requests must be limited to that customer's own organisations, in the service.
+- Customer requests must be limited to that customer's own projects, in the service. Pass `actor.limited_to()` to the query, which then leaves out the rest.
 - Never log, return or commit passwords, tokens or real customer data. `LogMailer` is the one deliberate exception, for development.
+- Passwords of routers, Wi-Fi and portals are stored with `SecretBox` and read one at a time through `link_credentials::reveal_password`, which records who looked.
 - Every change to a record writes to the change log in the same transaction.
 
 ## Common tasks
 
 **Add a module or permission.** Add a file in `backend/crates/domain/src/access/catalogue/` and list it in `mod.rs`. The role editor picks it up by itself. When its pages exist, add them to `frontend/src/components/layout/navigation.ts`.
+
+**Add an optional detail** to a project, location, ISP, link or device. Add one line in `backend/crates/domain/src/fields/catalogue/`. The form, the page, the checks and the history pick it up. Mark it `.internal()` if customers must not see it. Never change the key of an existing one.
 
 **Change the database.** Add a new numbered file in `backend/migrations`. Never edit one that has been merged.
 

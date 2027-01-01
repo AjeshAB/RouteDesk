@@ -1,6 +1,11 @@
 import {
+  Cable,
+  FolderKanban,
   House,
+  MapPin,
   MonitorSmartphone,
+  RadioTower,
+  Settings,
   ShieldCheck,
   Users,
   type LucideIcon,
@@ -34,11 +39,57 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
       label: "Overview",
       items: [{ label: "Home", href: "/customer", icon: House }],
     },
+    {
+      label: "Network",
+      items: [
+        {
+          label: "Locations",
+          href: "/customer/locations",
+          icon: MapPin,
+          permission: "locations.view",
+        },
+        {
+          label: "Links",
+          href: "/customer/links",
+          icon: Cable,
+          permission: "links.view",
+        },
+      ],
+    },
   ],
   operations: [
     {
       label: "Overview",
       items: [{ label: "Home", href: "/operations", icon: House }],
+    },
+    {
+      label: "Network",
+      items: [
+        {
+          label: "Projects",
+          href: "/operations/projects",
+          icon: FolderKanban,
+          permission: "projects.view",
+        },
+        {
+          label: "Locations",
+          href: "/operations/locations",
+          icon: MapPin,
+          permission: "locations.view",
+        },
+        {
+          label: "ISP links",
+          href: "/operations/links",
+          icon: Cable,
+          permission: "links.view",
+        },
+        {
+          label: "ISPs",
+          href: "/operations/isps",
+          icon: RadioTower,
+          permission: "isps.view",
+        },
+      ],
     },
     {
       label: "Administration",
@@ -60,6 +111,12 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
           href: "/operations/devices",
           icon: MonitorSmartphone,
           permission: "devices.view",
+        },
+        {
+          label: "Settings",
+          href: "/operations/settings",
+          icon: Settings,
+          permission: "settings.view",
         },
       ],
     },

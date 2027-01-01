@@ -21,9 +21,34 @@ A Cargo workspace. Each crate may only use the ones below it:
 | `db` | SQL, one file per record type |
 | `integrations` | Outside systems behind traits. Today: email |
 | `domain` | Rules and record types, without SQL or HTTP |
-| `common` | Settings, password hashing, random secrets |
+| `common` | Settings, password hashing, encryption, random secrets |
 
 The monitoring worker will be another program next to `api` that uses the same `services`.
+
+## Projects, locations and links
+
+```mermaid
+flowchart TD
+    Project --> Location --> Link
+    Project --> Billing[Billing profiles]
+    Location -.->|invoices go to| Billing
+    Link --> Equipment
+    Link --> Logins[Logins and passwords]
+    Link --> Stages[Stage history]
+    ISP --> Link
+    Customer[Customer login] -.->|sees| Project
+```
+
+- A **project** is one customer. A customer login is linked to one or more projects and sees nothing else. Staff see all of them.
+- A **location** is a site. A **link** is one internet connection there, from one ISP.
+- **Contacts** can belong to a project, a location, an ISP or a link.
+- What a link is for (Primary, Secondary and so on) is a choice from an editable list. A role can be limited to one running link per location.
+
+**Optional details.** Only names are required. Everything else, such as the installer's phone or the fibre box position, is described once in `domain/src/fields/catalogue` and stored as JSON next to the record. The frontend builds its forms from `GET /api/fields`. Internal details are removed before a customer gets a record.
+
+**Stages.** A link moves from *requested* through *feasibility check*, *waiting for approval*, *installation* and *network check* to *live*. `domain/src/links/stage.rs` lists every step and the permission it needs, so the person who asks for a link is not the one who approves its order. A link that works already can start as live.
+
+**Stored passwords.** Each is encrypted with AES-256-GCM, using the key in `SECRETS_KEY`, and tied to its own record so that it cannot be swapped with another. They live in a table of their own, never appear in lists or the history, and are sent only when someone with permission asks for one. That is recorded. Wi-Fi passwords have a separate permission, because more people need them.
 
 ## Login and sessions
 

@@ -15,3 +15,11 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **ESLint 9 and TypeScript 5.9.** The lint rules that Next.js brings along support ESLint up to 9 (`eslint-plugin-react`) and TypeScript up to 6.0 (`typescript-eslint`). Move up when they do.
 
 **Password length instead of forced symbols.** At least 12 characters and no other pattern rules. Forced symbols lead to predictable passwords.
+
+**Optional details as JSON, described in code.** A link has about 65 details that nobody has to fill in, and the list will keep growing. A column for each would need a migration, a query, an API field and an input every time. Anything that is searched, sorted, counted or calculated with is still a real column.
+
+**Input types of the domain are the request bodies.** For projects and everything below them, `LocationInput` and its like are read directly from the request, and the service calls `.checked()`. A second, equal type in `api` would only be copied. Responses follow the same rule, because the records hold no secrets.
+
+**Passwords for routers are encrypted, not hashed.** People have to read them again. The key is in the settings and not in the database, so a stolen backup is not enough. Each row notes which key was used, so that keys can be changed later.
+
+**Countries, states and tax numbers are data.** India is filled in. Another country is a few rows, not new code.

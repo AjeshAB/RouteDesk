@@ -10,8 +10,14 @@ A platform for managing internet connections across many customer sites: live li
 - Login, logout, automatic session renewal, forgotten and changed passwords
 - Users, with one or more roles each
 - Roles with any mix of permissions, chosen module by module, and role sets
+- Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
+- Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
+- Everything about a link from the first request to its end: about 65 optional details, equipment, contacts and a stage that moves from request to live
+- Wi-Fi, router and portal passwords, encrypted, with a record of everyone who looked at one
+- ISPs with their support contacts, and a settings page for the lists that forms offer
+- A customer portal where customers see their own locations and links, without internal notes or passwords
 - Logged-in devices, which an administrator can log out from a distance
-- A change log in the database for users, roles, role sets and revoked logins
+- A history of who changed what
 
 Emails are not sent yet. They are written to the API's log, including password reset links. See [Connecting a mail server](backend/README.md#connecting-a-mail-server).
 
@@ -26,6 +32,7 @@ docker compose up -d
 # 2. API, on http://localhost:8080
 cd backend
 cp .env.example .env
+openssl rand -hex 32                # put the result after SECRETS_KEY= in .env
 cargo run --bin create_admin -- you@example.com "Your Name"   # prints a temporary password
 cargo run
 
@@ -52,4 +59,5 @@ Open <http://localhost:3000> and log in with the temporary password. The API cre
 
 - Serve the site over HTTPS and set `COOKIE_SECURE=true`.
 - Put a reverse proxy in front of the frontend, and do not expose the API or the frontend server directly. `TRUSTED_PROXY_HOPS` in [`backend/.env.example`](backend/.env.example) explains why.
+- Give the live site its own `SECRETS_KEY`, and keep a copy somewhere safe, apart from the database backups. Without it the stored Wi-Fi and router passwords cannot be read again.
 - Connect a mail server. Until then, anyone who can read the API's log can use the reset links in it.
