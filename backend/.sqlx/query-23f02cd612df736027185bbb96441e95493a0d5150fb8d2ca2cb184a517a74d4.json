@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH records AS (SELECT id, 'project' AS page, id AS page_id, id AS project_id, name AS title, code,\n                NULL AS context, status, NULL::text[] AS fact_keys, NULL::text[] AS fact_values, details, created_at\n         FROM projects),\n             allowed AS (\n                 SELECT *, concat_ws(\n                     -- A line for each value, so that two never read as one.\n                     E'\\n', code, title, context, array_to_string(fact_values, E'\\n'),\n                     (SELECT string_agg(value, E'\\n') FROM jsonb_each_text(details)\n                      WHERE key = ANY ($6::text[]))) AS searched\n                 FROM records\n                 WHERE page = ANY ($5::text[])\n                   AND ($4::uuid IS NULL OR EXISTS (\n                        SELECT 1 FROM user_projects\n                        WHERE user_id = $4 AND project_id = records.project_id))\n             ),\n             matching AS (\n                 SELECT *, CASE\n                     WHEN code ILIKE $2 OR title ILIKE $2 THEN 0\n                     WHEN code ILIKE $2 || '%' OR title ILIKE $2 || '%' THEN 1\n                     WHEN title ILIKE '%' || $2 || '%' THEN 2\n                     WHEN concat_ws(' ', code, title, context) ILIKE ALL ($1::text[]) THEN 3\n                     ELSE 4\n                 END AS rank\n                 FROM allowed\n                 WHERE CASE WHEN $7::boolean\n                            THEN concat_ws(E'\\n', searched, translate(searched, ' -():', ''))\n                            ELSE searched\n                       END ILIKE ALL ($1::text[])\n             ),\n             best AS (\n                 SELECT *, count(*) OVER () AS total FROM matching\n                 ORDER BY rank, created_at DESC, id\n                 LIMIT $3\n             )\n             SELECT id AS \"id!\", page AS \"page!\", page_id AS \"page_id!\", title AS \"title!\",\n                    code AS \"code?\", context AS \"context?\", status AS \"status?\",\n                    coalesce(jsonb_strip_nulls(jsonb_object(fact_keys, fact_values)), '{}')\n                        AS \"facts!: crate::search::found_query::Facts\",\n                    coalesce((SELECT jsonb_object_agg(key, value) FROM jsonb_each_text(details)\n                              WHERE key = ANY ($6::text[])), '{}')\n                        AS \"details!: crate::search::found_query::Facts\",\n                    rank AS \"rank!\", total AS \"total!\"\n             FROM best\n             ORDER BY rank, created_at DESC, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "page!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "page_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "context?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "facts!: crate::search::found_query::Facts",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "details!: crate::search::found_query::Facts",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "rank!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int8",
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "23f02cd612df736027185bbb96441e95493a0d5150fb8d2ca2cb184a517a74d4"
+}

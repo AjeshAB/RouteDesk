@@ -29,6 +29,7 @@ mod password_reset;
 mod projects;
 mod role_sets;
 mod roles;
+mod search;
 mod sellers;
 mod site_imports;
 mod support;

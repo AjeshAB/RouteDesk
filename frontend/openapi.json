@@ -5370,6 +5370,58 @@
         }
       }
     },
+    "/api/search": {
+      "get": {
+        "tags": [
+          "search"
+        ],
+        "summary": "Searches every record that the person can open, by any of its details.",
+        "operationId": "search_everything",
+        "parameters": [
+          {
+            "name": "text",
+            "in": "query",
+            "description": "At least 2 characters. A match has every word, in any of its fields.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Returns more matches, of this kind only.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SearchKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchGroup"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sellers": {
       "get": {
         "tags": [
@@ -14862,6 +14914,163 @@
           "same_file",
           "existing"
         ]
+      },
+      "SearchGroup": {
+        "type": "object",
+        "description": "Matches of one kind, best first.",
+        "required": [
+          "kind",
+          "total",
+          "hits"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "description": "The best ones."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SearchKind",
+            "description": "What they are."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many there are, which can be more than `hits` holds."
+          }
+        }
+      },
+      "SearchHit": {
+        "type": "object",
+        "description": "One match.",
+        "required": [
+          "id",
+          "target",
+          "title"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its code or number, if it has one."
+          },
+          "context": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it belongs, such as the project and location of a link."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the record that matched."
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SearchReason",
+                "description": "Why it matched."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it stands: the stored status of a project or location, the stage of\na link, the name of a ticket's status, or `inactive` for what is switched\noff."
+          },
+          "target": {
+            "$ref": "#/components/schemas/SearchTarget",
+            "description": "The page to open for it."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its name."
+          }
+        }
+      },
+      "SearchKind": {
+        "type": "string",
+        "description": "A kind of record that the search finds.",
+        "enum": [
+          "project",
+          "location",
+          "link",
+          "isp",
+          "ticket",
+          "invoice",
+          "contact",
+          "ticket_entry",
+          "file",
+          "equipment",
+          "login",
+          "billing_profile",
+          "charge",
+          "user",
+          "team",
+          "role"
+        ]
+      },
+      "SearchPage": {
+        "type": "string",
+        "description": "A page about one record. What has no page of its own, such as a contact,\nopens the page of the record it belongs to.",
+        "enum": [
+          "project",
+          "location",
+          "link",
+          "isp",
+          "ticket",
+          "invoice",
+          "user",
+          "team",
+          "role"
+        ]
+      },
+      "SearchReason": {
+        "type": "object",
+        "description": "The fact that a match was found by, if its name does not show it.",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What it is called, such as \"Circuit ID\"."
+          },
+          "value": {
+            "type": "string",
+            "description": "Its value. Only the part around the word if it is long."
+          }
+        }
+      },
+      "SearchTarget": {
+        "type": "object",
+        "description": "The page that a match opens.",
+        "required": [
+          "page",
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of its record."
+          },
+          "page": {
+            "$ref": "#/components/schemas/SearchPage",
+            "description": "Kind of page."
+          }
+        }
       },
       "SearchTicketsRequest": {
         "type": "object",

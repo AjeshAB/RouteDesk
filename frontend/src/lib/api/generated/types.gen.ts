@@ -4548,6 +4548,96 @@ export type RoleSummary = {
 export type RowLocation = 'new' | 'same_file' | 'existing';
 
 /**
+ * Matches of one kind, best first.
+ */
+export type SearchGroup = {
+    /**
+     * The best ones.
+     */
+    hits: Array<SearchHit>;
+    /**
+     * What they are.
+     */
+    kind: SearchKind;
+    /**
+     * How many there are, which can be more than `hits` holds.
+     */
+    total: number;
+};
+
+/**
+ * One match.
+ */
+export type SearchHit = {
+    /**
+     * Its code or number, if it has one.
+     */
+    code?: string | null;
+    /**
+     * Where it belongs, such as the project and location of a link.
+     */
+    context?: string | null;
+    /**
+     * Id of the record that matched.
+     */
+    id: string;
+    reason?: SearchReason | null;
+    /**
+     * Where it stands: the stored status of a project or location, the stage of
+     * a link, the name of a ticket's status, or `inactive` for what is switched
+     * off.
+     */
+    status?: string | null;
+    /**
+     * The page to open for it.
+     */
+    target: SearchTarget;
+    /**
+     * Its name.
+     */
+    title: string;
+};
+
+/**
+ * A kind of record that the search finds.
+ */
+export type SearchKind = 'project' | 'location' | 'link' | 'isp' | 'ticket' | 'invoice' | 'contact' | 'ticket_entry' | 'file' | 'equipment' | 'login' | 'billing_profile' | 'charge' | 'user' | 'team' | 'role';
+
+/**
+ * A page about one record. What has no page of its own, such as a contact,
+ * opens the page of the record it belongs to.
+ */
+export type SearchPage = 'project' | 'location' | 'link' | 'isp' | 'ticket' | 'invoice' | 'user' | 'team' | 'role';
+
+/**
+ * The fact that a match was found by, if its name does not show it.
+ */
+export type SearchReason = {
+    /**
+     * What it is called, such as "Circuit ID".
+     */
+    label: string;
+    /**
+     * Its value. Only the part around the word if it is long.
+     */
+    value: string;
+};
+
+/**
+ * The page that a match opens.
+ */
+export type SearchTarget = {
+    /**
+     * Id of its record.
+     */
+    id: string;
+    /**
+     * Kind of page.
+     */
+    page: SearchPage;
+};
+
+/**
  * Which tickets to list. Sent as a body, because filters are too long for an
  * address.
  */
@@ -8941,6 +9031,34 @@ export type UpdateRoleResponses = {
 };
 
 export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
+
+export type SearchEverythingData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * At least 2 characters. A match has every word, in any of its fields.
+         */
+        text: string;
+        /**
+         * Returns more matches, of this kind only.
+         */
+        kind?: SearchKind;
+    };
+    url: '/api/search';
+};
+
+export type SearchEverythingErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SearchEverythingError = SearchEverythingErrors[keyof SearchEverythingErrors];
+
+export type SearchEverythingResponses = {
+    200: Array<SearchGroup>;
+};
+
+export type SearchEverythingResponse = SearchEverythingResponses[keyof SearchEverythingResponses];
 
 export type ListSellersData = {
     body?: never;
