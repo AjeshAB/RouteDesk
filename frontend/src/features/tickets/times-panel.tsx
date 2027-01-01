@@ -27,7 +27,7 @@ export function TimesPanel({ ticket }: { ticket: Ticket }) {
         facts={[
           {
             label: "First reply due",
-            value: replyDue && !repliedAt && formatDateTime(replyDue),
+            value: replyDue && !repliedAt ? formatDateTime(replyDue) : null,
           },
           {
             label: "First reply",

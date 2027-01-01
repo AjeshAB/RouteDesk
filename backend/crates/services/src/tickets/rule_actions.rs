@@ -144,7 +144,19 @@ pub(super) async fn apply_action(
                 told.extend(before.assignees.iter().map(|person| person.id));
             }
             let text = write_for_ticket(text, &before, SUPPORT);
+            let mut people = db::ticket_assignees::list_candidates(conn, None).await?;
+            people.retain(|person| told.contains(&person.id));
+            if people.is_empty() {
+                return Err(DomainError::Conflict(
+                    "Nobody was told, because nobody fits what the rule says.".to_owned(),
+                )
+                .into());
+            }
+            let names: Vec<_> = people.iter().map(|it| it.full_name.as_str()).collect();
+            let note = TicketEntryInput::note(format!("Told {}: {text}", names.join(", ")));
+            let told = people.iter().map(|person| person.id).collect();
             tell_staff::in_words(conn, author, ticket_id, told, &text).await?;
+            write_entry(conn, author, ticket_id, note).await?;
         }
     }
     let after = find(conn, ticket_id).await?;

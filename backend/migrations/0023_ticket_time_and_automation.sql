@@ -240,9 +240,18 @@ VALUES (gen_random_uuid(), 'Due soon and late', TRUE, 9,
       "query": {"conditions": [{"field": "time_state", "operator": "is_any_of",
                                 "values": ["soon", "late"]}],
                 "sort": {"field": "due_at", "is_descending": false}},
-      "columns": ["due_at", "status", "priority", "type", "project", "location", "team",
+      "columns": ["time_state", "status", "priority", "type", "project", "location", "team",
                   "assignees"],
-      "card_fields": ["due_at", "priority", "type", "project", "assignees"]}');
+      "card_fields": ["time_state", "priority", "type", "project", "assignees"]}');
+
+-- Lists of open tickets show the time that is left. Tickets that wait or are
+-- done have none.
+UPDATE ticket_views
+SET settings = jsonb_set(jsonb_set(settings,
+        '{columns}', jsonb_insert(settings -> 'columns', '{0}', '"time_state"', TRUE)),
+        '{card_fields}', settings -> 'card_fields' || '"time_state"')
+WHERE is_shared AND NOT settings -> 'columns' ? 'time_state'
+  AND name IN ('Not done', 'Board', 'My tickets', 'My teams', 'Unassigned', 'Customer waits');
 
 -- A rule does several things at once, and the timeline shows them in order.
 ALTER TABLE change_log ALTER COLUMN created_at SET DEFAULT clock_timestamp();

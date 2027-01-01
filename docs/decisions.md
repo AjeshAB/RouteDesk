@@ -102,6 +102,16 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 
 **When a ticket changes to another customer, its replies and files become internal.** They were meant for the first customer.
 
+**Time targets store dates, not only durations.** "Late" has to be a filter and an order for thousands of tickets. Counting working hours for each row on every look would be slow, and the same sum would be needed in SQL and in Rust.
+
+**Rules cannot start each other.** Two rules that answer each other would go on for ever, and nobody could tell why a ticket changed. One event, one pass through the list, each step in the timeline with the name of its rule.
+
+**A reply from a rule does not count as the first reply.** The target is about a person who has looked at the problem. An automatic "thank you" would make every target look met.
+
+**Silence is counted in plain hours.** "Nobody wrote for a day" is easier to understand than nine working hours, and a rule can add a condition if nights should not count.
+
+**An outage gets one ticket.** While a ticket for the link is open, a new outage is written in it. A ticket that was closed while the link was still down does not come back until the next outage.
+
 **Timeline entries start as internal.** A note that goes to the customer by mistake does more harm than a reply that has to be sent again.
 
 **Light and dark colours side by side, with CSS `light-dark()`.** Each colour name holds both values in one line of `globals.css`, so neither can be forgotten and components need no `dark:` classes. The build rewrites it for browsers that do not know it yet.

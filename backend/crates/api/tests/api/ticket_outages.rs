@@ -35,7 +35,7 @@ async fn tickets(client: &mut TestClient, link: Uuid) -> Vec<Value> {
     found["items"].as_array().unwrap().clone()
 }
 
-/// The notes in a timeline, oldest first.
+/// The notes in a timeline that no rule wrote, oldest first.
 async fn notes(client: &mut TestClient, ticket: &Value) -> Vec<String> {
     let path = format!("/api/tickets/{}/timeline", id_of(ticket));
     let timeline = client.get(&path).await.expect(200);
@@ -43,6 +43,7 @@ async fn notes(client: &mut TestClient, ticket: &Value) -> Vec<String> {
     let bodies = items
         .iter()
         .rev()
+        .filter(|it| it["rule_name"].is_null())
         .filter_map(|it| it["entry"]["body"].as_str());
     bodies.map(str::to_owned).collect()
 }

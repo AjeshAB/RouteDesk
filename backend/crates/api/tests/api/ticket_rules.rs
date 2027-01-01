@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use crate::support::{
     TestApp, TestClient, add_live_link, add_location, add_project, add_ticket, condition, id_of,
-    status_change, ticket_details, ticket_option,
+    join, status_change, ticket_details, ticket_option,
 };
 
 async fn add_rule(client: &mut TestClient, name: &str, trigger: &str, more: Value) -> Uuid {
@@ -250,6 +250,32 @@ async fn the_rule_at_the_start_looks_at_other_links(pool: PgPool) {
     let helped = ticket(&mut admin, helped).await;
     assert_eq!(helped["priority_name"], "Low");
     assert_eq!(helped["other_link_works"], true);
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn a_rule_tells_colleagues_and_says_so(pool: PgPool) {
+    let app = TestApp::new(pool);
+    let mut admin = app.admin().await;
+    let mut lead = app
+        .signed_in_with("lead@example.com", &["tickets.view", "tickets.edit"])
+        .await;
+    let kind = ticket_option(&mut admin, "types", "General request").await;
+    let team = &kind["default_team_id"];
+    join(&app, team, "lead@example.com", "lead").await;
+    let tell = json!({ "actions": [
+        { "kind": "notify", "leads_of": team, "text": "{ticket} needs you" },
+        { "kind": "notify", "leads_of": null, "assignees": true, "text": "Look" },
+    ]});
+    add_rule(&mut admin, "Tell", "created", tell).await;
+    let id = add_ticket(&mut admin, "General request", "Hello").await;
+    let code = ticket(&mut admin, id).await["code"].clone();
+    let text = format!("{} needs you", code.as_str().unwrap());
+    let done = deeds(&mut admin, id).await;
+    assert!(done[0].1.ends_with(&format!(": {text}")), "{done:?}");
+    assert!(done[1].1.contains("Nobody was told"), "{done:?}");
+    services::alerts::run_alerts(&app.ctx).await.unwrap();
+    let alerts = lead.get("/api/alerts").await.expect(200).to_string();
+    assert!(alerts.contains(&text), "{alerts}");
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]

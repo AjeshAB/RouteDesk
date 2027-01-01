@@ -27,7 +27,7 @@ export function HoursField({ value, error, onChange }: HoursFieldProps) {
       type="time"
       required
       aria-label={`${label}: work ${side === "from" ? "starts" : "ends"}`}
-      className="max-w-32"
+      className="max-w-38"
       value={shortTime(span[side])}
       onChange={(event) => change(span, { [side]: event.target.value })}
     />
@@ -58,7 +58,10 @@ export function HoursField({ value, error, onChange }: HoursFieldProps) {
               />
               <div className="flex flex-col gap-1.5">
                 {spans.map((span, index) => (
-                  <div key={index} className="flex items-center gap-2">
+                  <div
+                    key={index}
+                    className="flex flex-wrap items-center gap-2"
+                  >
                     {time(span, "from", label)}
                     <span className="text-ink-muted">to</span>
                     {time(span, "to", label)}
