@@ -5,12 +5,20 @@ import { classNames } from "@/lib/class-names";
 interface PanelProps {
   title?: string;
   description?: string;
+  /** Buttons on the right of the title. */
+  actions?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
 /** A white rounded box, the basic surface of every page. */
-export function Panel({ title, description, className, children }: PanelProps) {
+export function Panel({
+  title,
+  description,
+  actions,
+  className,
+  children,
+}: PanelProps) {
   return (
     <section
       className={classNames(
@@ -19,9 +27,12 @@ export function Panel({ title, description, className, children }: PanelProps) {
       )}
     >
       {title && (
-        <header>
-          <h2 className="text-lg font-semibold">{title}</h2>
-          {description && <p className="text-ink-muted">{description}</p>}
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">{title}</h2>
+            {description && <p className="text-ink-muted">{description}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </header>
       )}
       {children}

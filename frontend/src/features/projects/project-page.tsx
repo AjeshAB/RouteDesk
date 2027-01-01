@@ -1,0 +1,83 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
+import { ButtonLink } from "@/components/ui/button";
+import { DeleteButton } from "@/components/ui/delete-button";
+import { ErrorAlert } from "@/components/ui/error-alert";
+import { Loading } from "@/components/ui/loading";
+import { PageHeader } from "@/components/ui/page-header";
+import { useCan } from "@/features/auth/current-user-provider";
+import { BillingProfilesPanel } from "@/features/billing-profiles/billing-profiles-panel";
+import { ContactsPanel } from "@/features/contacts/contacts-panel";
+import { DetailsView } from "@/features/fields/details-view";
+import { HistoryPanel } from "@/features/history/history-panel";
+import { LocationList } from "@/features/locations/location-list";
+
+import { ProjectStatusBadge } from "./project-status";
+import { useDeleteProject } from "./use-delete-project";
+import { useProject } from "./use-project";
+
+/** Page body for a project, with everything that belongs to it. */
+export function ProjectPage({ id }: { id: string }) {
+  const router = useRouter();
+  const { data: project, error } = useProject(id);
+  const removal = useDeleteProject(id);
+  const canEdit = useCan("projects.edit");
+  const canDelete = useCan("projects.delete");
+  const canSeeLocations = useCan("locations.view");
+  const canAddLocation = useCan("locations.create");
+
+  if (!project) return error ? <ErrorAlert error={error} /> : <Loading />;
+  return (
+    <>
+      <PageHeader
+        title={project.name}
+        description={`Project ${project.code}`}
+        actions={
+          <>
+            <span className="self-center">
+              <ProjectStatusBadge status={project.status} />
+            </span>
+            {canDelete && (
+              <DeleteButton
+                noun="project"
+                name={project.name}
+                removal={removal}
+                onDeleted={() => router.push("/operations/projects")}
+              >
+                Its contacts and billing profiles are removed too. A project
+                that still has locations cannot be deleted.
+              </DeleteButton>
+            )}
+            {canEdit && (
+              <ButtonLink
+                look="primary"
+                href={`/operations/projects/${id}/edit`}
+              >
+                Edit
+              </ButtonLink>
+            )}
+          </>
+        }
+      />
+      {canSeeLocations && (
+        <LocationList
+          title="Locations"
+          projectId={id}
+          actions={
+            canAddLocation && (
+              <ButtonLink href={`/operations/locations/new?project=${id}`}>
+                Add location
+              </ButtonLink>
+            )
+          }
+        />
+      )}
+      <DetailsView record="project" details={project.details} />
+      <ContactsPanel owner={{ kind: "project", id }} canEdit={canEdit} />
+      <BillingProfilesPanel projectId={id} canEdit={canEdit} />
+      <HistoryPanel entityType="project" id={id} />
+    </>
+  );
+}

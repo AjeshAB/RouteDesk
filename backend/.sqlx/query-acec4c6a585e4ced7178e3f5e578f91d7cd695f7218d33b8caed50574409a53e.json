@@ -1,0 +1,271 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT links.id, links.code, locations.project_id, projects.name AS project_name,\n                  links.location_id, locations.name AS location_name,\n                  links.isp_id, isps.name AS isp_name,\n                  links.role_id, roles.label AS \"role_name?\",\n                  links.connection_type_id, types.label AS \"connection_type_name?\",\n                  links.circuit_id, links.download_mbps, links.upload_mbps,\n                  links.stage, links.live_on, links.terminated_on,\n                  links.details AS \"details: Json<Details>\", links.created_at,\n                  count(*) OVER () AS \"total!\"\n           FROM links\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           LEFT JOIN list_options AS types ON types.id = links.connection_type_id\n           WHERE ($1::uuid IS NULL OR links.id = $1)\n             AND ($2::text IS NULL OR strpos(\n                  lower(concat_ws(' ', links.code, links.circuit_id, isps.name, locations.name,\n                                  projects.name, links.details ->> 'static_ipv4')), lower($2)) > 0)\n             AND ($3::uuid IS NULL OR locations.project_id = $3)\n             AND ($4::uuid IS NULL OR links.location_id = $4)\n             AND ($5::uuid IS NULL OR links.isp_id = $5)\n             AND ($6::text IS NULL OR links.stage = $6)\n             AND ($7::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects\n                  WHERE user_id = $7 AND project_id = locations.project_id))\n           ORDER BY lower(projects.name), lower(locations.name), locations.id,\n                    roles.position NULLS LAST, links.code\n           LIMIT $8 OFFSET $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "project_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "location_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "isp_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "isp_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "isp_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "role_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "role_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "connection_type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "connection_type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "connection_type_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "circuit_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "circuit_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "download_mbps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "download_mbps"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "upload_mbps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "upload_mbps"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "stage",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "stage"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "live_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "live_on"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "terminated_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "terminated_on"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "details: Json<Details>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "acec4c6a585e4ced7178e3f5e578f91d7cd695f7218d33b8caed50574409a53e"
+}

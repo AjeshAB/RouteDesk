@@ -8,7 +8,7 @@ pub fn normalise_email(raw: &str) -> String {
 
 /// A light check that catches typing mistakes. Only a message that arrives can
 /// prove an address is real, so this does not try to be exhaustive.
-pub(super) fn looks_like_email(email: &str) -> bool {
+pub(crate) fn looks_like_email(email: &str) -> bool {
     let Some((name, host)) = email.split_once('@') else {
         return false;
     };

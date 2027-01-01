@@ -7,9 +7,18 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod auth;
+mod billing_profiles;
+mod contacts;
 mod devices;
+mod history;
+mod isps;
+mod link_credentials;
+mod links;
+mod lists;
+mod locations;
 mod modules;
 mod password_reset;
+mod projects;
 mod role_sets;
 mod roles;
 mod support;

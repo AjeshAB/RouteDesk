@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE list_options SET label = $2, position = $3, is_active = $4, is_single = $5\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "21c0da7b1dee4090a0f4d9fc6c759a2f4dd00dcd2fa2e5f8e96bd604435889b2"
+}

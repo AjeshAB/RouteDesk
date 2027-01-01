@@ -15,6 +15,7 @@ pub mod dashboard;
 mod definition;
 pub mod devices;
 pub mod isp_payments;
+pub mod isps;
 pub mod links;
 pub mod location_expenses;
 pub mod locations;
@@ -22,9 +23,11 @@ pub mod monitoring;
 pub mod network_accounts;
 pub mod noc_wall;
 pub mod office_expenses;
-pub mod organisations;
+pub mod projects;
+
 pub mod reports;
 pub mod roles;
+pub mod settings;
 pub mod ticket_reports;
 pub mod tickets;
 pub mod users;
@@ -34,9 +37,10 @@ pub use definition::{Action, Audience, Module, ModuleGroup};
 /// Every module, in the order people see them.
 pub const MODULES: &[Module] = &[
     dashboard::MODULE,
-    organisations::MODULE,
+    projects::MODULE,
     locations::MODULE,
     links::MODULE,
+    isps::MODULE,
     monitoring::MODULE,
     noc_wall::MODULE,
     tickets::MODULE,
@@ -48,6 +52,7 @@ pub const MODULES: &[Module] = &[
     reports::MODULE,
     users::MODULE,
     roles::MODULE,
+    settings::MODULE,
     network_accounts::MODULE,
     devices::MODULE,
 ];

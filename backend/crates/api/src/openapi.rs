@@ -1,13 +1,18 @@
 //! The description of the API that the frontend's client is generated from.
 
+use domain::change_log::EntityType;
 use utoipa::OpenApi;
 
 /// General information. The endpoints are added by the router.
 #[derive(OpenApi)]
-#[openapi(info(
-    title = "RouteDesk API",
-    description = "Signed-in endpoints use the session cookie set by the login endpoint."
-))]
+#[openapi(
+    info(
+        title = "RouteDesk API",
+        description = "Signed-in endpoints use the session cookie set by the login endpoint."
+    ),
+    // Only used in a query string, where the router does not find it by itself.
+    components(schemas(EntityType))
+)]
 pub struct ApiInfo;
 
 /// Returns the complete description as formatted JSON.

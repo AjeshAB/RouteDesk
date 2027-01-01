@@ -11,6 +11,8 @@ import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
 import { applyRoleSet } from "@/features/role-sets/apply-role-set";
+import { useCan } from "@/features/auth/current-user-provider";
+import { ProjectPicker } from "@/features/projects/project-picker";
 import { RolePicker } from "@/features/roles/role-picker";
 import { ApiError } from "@/lib/api/api-error";
 import type {
@@ -33,7 +35,7 @@ interface UserFormProps {
   onSubmit: (details: UserRequest) => void;
 }
 
-/** Name, email, status and roles of a user. */
+/** Name, email, status, roles and projects of a user. */
 export function UserForm({
   roles,
   roleSets,
@@ -49,6 +51,12 @@ export function UserForm({
   const [isActive, setIsActive] = useState(user?.is_active ?? true);
   const [roleIds, setRoleIds] = useState(
     user?.roles.map((role) => role.id) ?? [],
+  );
+  const [projects, setProjects] = useState(user?.projects ?? []);
+  const canSeeProjects = useCan("projects.view");
+  // Staff see every project, so only customers are limited to some.
+  const isCustomer = roles.some(
+    (role) => role.portal === "customer" && roleIds.includes(role.id),
   );
   const isAccessLocked = isReadOnly || isOwnAccount;
   const error = rawError ? ApiError.from(rawError) : null;
@@ -67,6 +75,7 @@ export function UserForm({
       email,
       is_active: isActive,
       role_ids: roleIds,
+      project_ids: isCustomer ? projects.map((project) => project.id) : [],
     });
   }
 
@@ -156,6 +165,22 @@ export function UserForm({
           <p className="text-bad text-sm">{error.fields.role_ids}</p>
         )}
       </Panel>
+
+      {isCustomer && (
+        <Panel
+          title="Projects"
+          description="This customer sees only what belongs to these projects."
+        >
+          <ProjectPicker
+            selected={projects}
+            isDisabled={isAccessLocked || !canSeeProjects}
+            onChange={setProjects}
+          />
+          {error?.fields.project_ids && (
+            <p className="text-bad text-sm">{error.fields.project_ids}</p>
+          )}
+        </Panel>
+      )}
 
       <ErrorAlert error={error} />
       <div className="flex justify-end gap-2">

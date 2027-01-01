@@ -47,6 +47,22 @@ impl Actor {
         }
     }
 
+    /// The user id to limit records to, or `None` for staff, who see all of them.
+    ///
+    /// Customers only ever see projects that are linked to their login. Every
+    /// query that a customer can reach takes this value.
+    pub fn limited_to(&self) -> Option<Uuid> {
+        match self.portal {
+            Portal::Customer => Some(self.user_id),
+            Portal::Operations => None,
+        }
+    }
+
+    /// Whether the person is a customer, who must not see internal notes.
+    pub fn is_customer(&self) -> bool {
+        self.portal == Portal::Customer
+    }
+
     /// Stops with an error if `granted` holds anything this person lacks.
     ///
     /// Without this rule, someone who may only edit roles could give themselves

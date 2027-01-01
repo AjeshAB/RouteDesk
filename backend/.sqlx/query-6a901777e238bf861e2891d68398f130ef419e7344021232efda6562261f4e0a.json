@@ -1,0 +1,300 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT locations.id, locations.code, locations.project_id,\n                  projects.name AS project_name, locations.billing_profile_id,\n                  billing_profiles.legal_name AS \"billing_profile_name?\", locations.name,\n                  locations.type_id, types.label AS \"type_name?\",\n                  locations.product_id, products.label AS \"product_name?\",\n                  locations.status, locations.address, locations.city, locations.country_code,\n                  locations.region_code, regions.name AS \"region_name?\", locations.postal_code,\n                  locations.latitude, locations.longitude,\n                  locations.details AS \"details: Json<Details>\", locations.created_at,\n                  (SELECT count(*) FROM links WHERE location_id = locations.id) AS \"link_count!\",\n                  count(*) OVER () AS \"total!\"\n           FROM locations\n           JOIN projects ON projects.id = locations.project_id\n           LEFT JOIN billing_profiles ON billing_profiles.id = locations.billing_profile_id\n           LEFT JOIN list_options AS types ON types.id = locations.type_id\n           LEFT JOIN list_options AS products ON products.id = locations.product_id\n           LEFT JOIN regions ON regions.country_code = locations.country_code\n                            AND regions.code = locations.region_code\n           WHERE ($1::uuid IS NULL OR locations.id = $1)\n             AND ($2::text IS NULL OR strpos(\n                  lower(concat_ws(' ', locations.name, locations.code, locations.city,\n                                  locations.address, projects.name)), lower($2)) > 0)\n             AND ($3::uuid IS NULL OR locations.project_id = $3)\n             AND ($4::text IS NULL OR locations.status = $4)\n             AND ($5::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM user_projects\n                  WHERE user_id = $5 AND project_id = locations.project_id))\n           ORDER BY lower(projects.name), lower(locations.name), locations.id\n           LIMIT $6 OFFSET $7",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "project_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "billing_profile_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "billing_profile_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "billing_profile_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "billing_profiles",
+            "name": "legal_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "type_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "product_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "address"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "city",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "city"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "country_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "country_code"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "region_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "region_code"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "region_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "regions",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "postal_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "postal_code"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "latitude",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "latitude"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "longitude",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "longitude"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "details: Json<Details>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "link_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 23,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "6a901777e238bf861e2891d68398f130ef419e7344021232efda6562261f4e0a"
+}

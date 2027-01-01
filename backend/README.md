@@ -7,6 +7,7 @@ The API, in Rust with Axum and PostgreSQL. See [docs/architecture.md](../docs/ar
 ```sh
 docker compose up -d        # in the repository root
 cp .env.example .env        # every setting is explained in the file
+openssl rand -hex 32        # put the result after SECRETS_KEY= in .env
 cargo run --bin create_admin -- you@example.com "Your Name"
 cargo run
 ```
@@ -31,9 +32,10 @@ The last one needs `cargo install sqlx-cli --no-default-features --features post
 ```
 migrations/            numbered SQL files, applied in order
 crates/
-  common/              settings, password hashing, random secrets
+  common/              settings, password hashing, encryption, random secrets
   domain/              rules and record types
     src/access/        modules, permissions and the signed-in person
+    src/fields/        the optional details of every kind of record
   db/                  SQL, one file per record type
   integrations/        email
   services/            use cases, one file each
@@ -68,6 +70,8 @@ Emails go through the `Mailer` trait in `crates/integrations/src/mail`. `LogMail
 ## Common problems
 
 **`setting DATABASE_URL is missing`**: copy `.env.example` to `.env`, and run commands from the `backend` folder.
+
+**`setting SECRETS_KEY is missing`**: run `openssl rand -hex 32` and put the result after `SECRETS_KEY=` in `.env`. Keep the same key afterwards. Passwords stored with another key cannot be read.
 
 **A changed query does not compile with "no cached data"**: start the database, or run the `prepare` command above.
 

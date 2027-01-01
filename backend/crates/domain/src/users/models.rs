@@ -20,6 +20,15 @@ pub struct RoleSummary {
     pub is_protected: bool,
 }
 
+/// A project as shown on a customer's login.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+pub struct UserProject {
+    /// Project id.
+    pub id: Uuid,
+    /// Project name.
+    pub name: String,
+}
+
 /// A person who can log in. Never carries the password hash.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct User {
@@ -39,6 +48,9 @@ pub struct User {
     pub created_at: DateTime<Utc>,
     /// Their roles, by name.
     pub roles: Vec<RoleSummary>,
+    /// The projects a customer login can see, by name. Empty for staff, who are
+    /// not limited to projects.
+    pub projects: Vec<UserProject>,
 }
 
 /// Limits a list of users. Empty fields do not limit anything.

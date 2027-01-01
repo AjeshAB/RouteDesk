@@ -3,6 +3,7 @@
 use std::net::{Ipv4Addr, SocketAddr};
 
 use super::env_reader::{ConfigError, parsed_or, required};
+use crate::security::SecretBox;
 
 /// Every setting the backend uses. `backend/.env.example` explains each one.
 #[derive(Clone)]
@@ -18,6 +19,8 @@ pub struct AppConfig {
     /// Number of our reverse proxies that add to `X-Forwarded-For`. The frontend
     /// server does not count, because it only passes the header on.
     pub trusted_proxy_hops: usize,
+    /// Encrypts stored Wi-Fi and router passwords.
+    pub secret_box: SecretBox,
     /// Hours without use after which a session ends.
     pub session_idle_hours: u32,
     /// Days after which a session always ends.
@@ -40,6 +43,12 @@ impl AppConfig {
             // Defaults to the safe value, so forgetting it in production does no harm.
             cookie_secure: parsed_or("COOKIE_SECURE", true)?,
             trusted_proxy_hops: parsed_or("TRUSTED_PROXY_HOPS", 0)?,
+            secret_box: SecretBox::from_hex(&required("SECRETS_KEY")?).map_err(|error| {
+                ConfigError::Invalid {
+                    name: "SECRETS_KEY",
+                    reason: error.to_string(),
+                }
+            })?,
             session_idle_hours: parsed_or("SESSION_IDLE_HOURS", 24)?,
             session_max_days: parsed_or("SESSION_MAX_DAYS", 30)?,
         })

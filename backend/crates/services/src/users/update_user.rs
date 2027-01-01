@@ -3,7 +3,6 @@
 use domain::{
     access::{Actor, catalogue::users},
     change_log::{ChangeAction, ChangeEntry, Changes, EntityType},
-    roles::Role,
     shared::DomainError,
     users::{User, UserInput},
 };
@@ -11,10 +10,12 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::{
-    access_rules::{load_picked_roles, require_can_manage, require_can_manage_user},
-    create_user::email_taken,
+    access_rules::{
+        load_picked_roles, require_can_manage, require_can_manage_user, require_projects_fit,
+    },
+    create_user::{explain_failed_write, project_names},
 };
-use crate::{AppContext, ServiceResult, shared::explain_constraint};
+use crate::{AppContext, ServiceResult};
 
 /// Stores changed details. Deactivating a user logs out all their devices.
 pub async fn update_user(
@@ -36,10 +37,11 @@ pub async fn update_user(
     }
     require_can_manage_user(&mut tx, actor, id).await?;
     require_can_manage(actor, &new_roles)?;
+    require_projects_fit(actor, input, &new_roles)?;
 
     db::users::update(&mut tx, id, input)
         .await
-        .map_err(|error| explain_constraint(error, "users_email_unique", email_taken()))?;
+        .map_err(explain_failed_write)?;
     if db::users::count_active_admins(&mut tx).await? == 0 {
         return Err(DomainError::Conflict(
             "This is the last active Admin. Make someone else an Admin first.".to_owned(),
@@ -49,11 +51,10 @@ pub async fn update_user(
     if !input.is_active {
         db::sessions::revoke_for_user(&mut tx, id, None).await?;
     }
-    record_changes(&mut tx, actor, &before, input, &new_roles).await?;
-
     let after = db::users::find(&mut tx, id)
         .await?
         .ok_or(DomainError::NotFound("The user"))?;
+    record_changes(&mut tx, actor, &before, &after).await?;
     tx.commit().await?;
     Ok(after)
 }
@@ -71,25 +72,24 @@ fn require_own_access_unchanged(before: &User, input: &UserInput) -> Result<(), 
     Ok(())
 }
 
+/// Names of a user's roles, for the change log.
+fn role_names(user: &User) -> Vec<&str> {
+    user.roles.iter().map(|role| role.name.as_str()).collect()
+}
+
 /// Writes the differences to the change log, if there are any.
 async fn record_changes(
     conn: &mut PgConnection,
     actor: &Actor,
     before: &User,
-    input: &UserInput,
-    new_roles: &[Role],
+    after: &User,
 ) -> ServiceResult<()> {
-    // Sorted, because the two lists come from queries that order them differently.
-    let mut old_names: Vec<&str> = before.roles.iter().map(|role| role.name.as_str()).collect();
-    let mut new_names: Vec<&str> = new_roles.iter().map(|role| role.name.as_str()).collect();
-    old_names.sort_unstable();
-    new_names.sort_unstable();
-
     let changes = Changes::default()
-        .compare("email", &before.email, &input.email)
-        .compare("full_name", &before.full_name, &input.full_name)
-        .compare("is_active", &before.is_active, &input.is_active)
-        .compare("roles", &old_names, &new_names);
+        .compare("email", &before.email, &after.email)
+        .compare("full_name", &before.full_name, &after.full_name)
+        .compare("is_active", &before.is_active, &after.is_active)
+        .compare("roles", &role_names(before), &role_names(after))
+        .compare("projects", &project_names(before), &project_names(after));
     if changes.is_empty() {
         return Ok(());
     }

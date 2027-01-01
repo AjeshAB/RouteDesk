@@ -11,11 +11,8 @@ use domain::{
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use super::access_rules::{load_picked_roles, require_can_manage};
-use crate::{
-    AppContext, ServiceError, ServiceResult,
-    shared::{explain_constraint, passwords},
-};
+use super::access_rules::{load_picked_roles, require_can_manage, require_projects_fit};
+use crate::{AppContext, ServiceError, ServiceResult, shared::passwords};
 
 /// A new user and the password to pass on to them.
 pub struct CreatedUser {
@@ -35,6 +32,7 @@ pub async fn create_user(
     let mut tx = ctx.pool.begin().await?;
     let roles = load_picked_roles(&mut tx, input).await?;
     require_can_manage(actor, &roles)?;
+    require_projects_fit(actor, input, &roles)?;
     let created = store_user(&mut tx, Some(actor.user_id), input, &roles).await?;
     tx.commit().await?;
     Ok(created)
@@ -53,8 +51,11 @@ pub(super) async fn store_user(
 
     db::users::insert(conn, id, input, &hash)
         .await
-        .map_err(|error| explain_constraint(error, "users_email_unique", email_taken()))?;
+        .map_err(explain_failed_write)?;
 
+    let user = db::users::find(conn, id)
+        .await?
+        .ok_or(DomainError::NotFound("The user"))?;
     let role_names: Vec<&str> = roles.iter().map(|role| role.name.as_str()).collect();
     db::change_log::insert(
         conn,
@@ -67,21 +68,34 @@ pub(super) async fn store_user(
                 .initial("email", &input.email)
                 .initial("full_name", &input.full_name)
                 .initial("is_active", &input.is_active)
-                .initial("roles", &role_names),
+                .initial("roles", &role_names)
+                .compare("projects", &Vec::new(), &project_names(&user)),
         },
     )
     .await?;
-
-    let user = db::users::find(conn, id)
-        .await?
-        .ok_or(DomainError::NotFound("The user"))?;
     Ok(CreatedUser {
         user,
         temporary_password,
     })
 }
 
-/// The message for an email that is in use.
-pub(super) fn email_taken() -> DomainError {
-    DomainError::field("email", "Another user already has this email address.")
+/// Names of the projects a user can see, for the change log.
+pub(super) fn project_names(user: &User) -> Vec<&str> {
+    user.projects
+        .iter()
+        .map(|project| project.name.as_str())
+        .collect()
+}
+
+/// Explains why the database refused to store a user.
+pub(super) fn explain_failed_write(error: sqlx::Error) -> ServiceError {
+    match db::violated_constraint(&error) {
+        Some("users_email_unique") => {
+            DomainError::field("email", "Another user already has this email address.").into()
+        }
+        Some("user_projects_project_id_fkey") => {
+            DomainError::field("project_ids", "A chosen project no longer exists.").into()
+        }
+        _ => error.into(),
+    }
 }

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE links\n         SET isp_id = $2, role_id = $3, connection_type_id = $4, circuit_id = $5,\n             download_mbps = $6, upload_mbps = $7, details = $8, updated_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4",
+        "Int4",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5e47591159a60b0d67860084718bca6329394022b1ac86288661e20360d8d599"
+}

@@ -9,7 +9,18 @@ mod error;
 mod shared;
 
 pub mod auth;
+pub mod billing_profiles;
+pub mod contacts;
 pub mod devices;
+pub mod history;
+pub mod isps;
+pub mod link_credentials;
+pub mod link_equipment;
+pub mod links;
+pub mod lists;
+pub mod locations;
+pub mod projects;
+pub mod reference;
 pub mod role_sets;
 pub mod roles;
 pub mod users;

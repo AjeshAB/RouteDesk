@@ -16,6 +16,7 @@ domain = { path = "crates/domain" }
 db = { path = "crates/db" }
 services = { path = "crates/services" }
 
+aes-gcm = "0.11"
 argon2 = "0.6"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["macros"] }

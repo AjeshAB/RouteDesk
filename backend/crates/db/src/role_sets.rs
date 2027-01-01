@@ -9,7 +9,7 @@ use domain::{
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::roles::parse_portal;
+use crate::stored::parse_stored;
 
 /// Lists role sets by name. With `id`, only that set.
 async fn select(conn: &mut PgConnection, id: Option<Uuid>) -> sqlx::Result<Vec<RoleSet>> {
@@ -41,7 +41,7 @@ async fn select(conn: &mut PgConnection, id: Option<Uuid>) -> sqlx::Result<Vec<R
             .push(RoleSummary {
                 id: row.id,
                 name: row.name,
-                portal: parse_portal(&row.portal)?,
+                portal: parse_stored(&row.portal)?,
                 is_protected: row.is_protected,
             });
     }
