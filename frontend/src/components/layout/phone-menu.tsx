@@ -34,7 +34,7 @@ export function PhoneMenu({ areas, place }: PhoneMenuProps) {
         </button>
       </div>
       {isOpen && (
-        <nav aria-label="Main" className="divide-line divide-y pt-2">
+        <nav aria-label="Main" className="fade-in divide-line divide-y pt-2">
           {areas.map((area) => (
             <Fold
               key={area.label}

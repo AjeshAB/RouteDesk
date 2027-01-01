@@ -61,6 +61,9 @@
 
   --radius-panel: 20px;
   --radius-control: 14px;
+
+  /* Quick at the start and gentle at the end, so motion feels light. */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -101,6 +104,149 @@
   :focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
+  }
+
+  /*
+   * Some people feel unwell from movement on screen and ask their device for
+   * less. Then everything in RouteDesk appears at once, in its final place.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+}
+
+/*
+ * Motion. Short and small, so that it shows what happened without keeping
+ * anyone waiting. Pages, dialogs and menus come in, and busy parts turn.
+ */
+@layer components {
+  /* A dialog rises a little and its shade fades in. */
+  .dialog-motion[open] {
+    animation: rise-in 200ms var(--ease-soft);
+  }
+
+  .dialog-motion[open]::backdrop {
+    animation: fade-in 200ms ease-out;
+  }
+
+  /* A menu or list below a button grows out of it. */
+  .popup-motion:popover-open {
+    animation: drop-in 140ms var(--ease-soft);
+  }
+
+  /* Something that was hidden, such as the menu on phones or a message. */
+  .fade-in {
+    animation: fade-in 180ms ease-out;
+  }
+
+  /*
+   * Shown only when loading takes a moment, so that quick answers do not make
+   * the page flicker.
+   */
+  .late-fade-in {
+    animation: fade-in 200ms ease-out 250ms both;
+  }
+
+  /* Turns while work is under way. Takes the colour of the text around it. */
+  .spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: spinner-turn 700ms linear infinite;
+  }
+
+  /*
+   * The thin line at the top of the window while another page is on its way.
+   * It stays invisible for quick changes, and fills and fades when done.
+   */
+  .navigation-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    background: var(--color-brand);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease-out 100ms;
+  }
+
+  .navigation-progress[data-active] {
+    opacity: 1;
+    transition: none;
+    animation: navigation-progress 10s var(--ease-soft) 150ms both;
+  }
+
+  /* The note about a lost connection slides up from the bottom. */
+  .slide-up {
+    animation: slide-up 240ms var(--ease-soft);
+  }
+
+  /* A soft pulse on the dot of that note while the connection is lost. */
+  .pulse-dot {
+    animation: pulse-dot 1.4s ease-in-out infinite;
+  }
+
+  @keyframes spinner-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @keyframes navigation-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.9);
+    }
+  }
+
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
   }
 }
 

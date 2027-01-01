@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
+import { ConnectionNotice } from "@/features/connection/connection-notice";
 import { ApiError } from "@/lib/api/api-error";
 import { loadPage } from "@/lib/load-page";
 
@@ -39,11 +40,17 @@ function createQueryClient() {
   });
 }
 
-/** Everything that client components need around them. */
+/**
+ * Everything that client components need around them, and the note that shows
+ * while RouteDesk cannot reach its server.
+ */
 export function Providers({ children }: { children: ReactNode }) {
   // Kept in state so that each visitor gets their own on the server.
   const [queryClient] = useState(createQueryClient);
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      {children}
+      <ConnectionNotice />
+    </QueryClientProvider>
   );
 }

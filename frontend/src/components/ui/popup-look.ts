@@ -1,6 +1,6 @@
-/** The box of everything that opens below a button. */
+/** The box of everything that opens below a button. It grows out of it. */
 export const POPUP_LOOK =
-  "rounded-control border-line bg-panel text-ink fixed m-0 overflow-y-auto border p-1.5 shadow-lg";
+  "popup-motion rounded-control border-line bg-panel text-ink fixed m-0 overflow-y-auto border p-1.5 shadow-lg";
 
 /** One row in such a box. `data-active` marks the one the arrow keys are on. */
 export const POPUP_ROW_LOOK =
