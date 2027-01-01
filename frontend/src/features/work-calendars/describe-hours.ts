@@ -1,6 +1,6 @@
 import type { WorkCalendarInput } from "@/lib/api/generated";
 
-import { WEEKDAYS } from "./weekdays";
+import { WEEKDAYS } from "@/lib/format/weekdays";
 
 /** Cuts the seconds off a time such as "09:00:00". */
 export function shortTime(time: string): string {

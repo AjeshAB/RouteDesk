@@ -3,6 +3,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
+import { WeekdayCheckboxes } from "@/components/ui/weekday-checkboxes";
 import type { AlertWindow, OutsideWindow } from "@/lib/api/generated";
 
 /** Office hours, to start from. */
@@ -12,8 +13,6 @@ const OFFICE_HOURS: AlertWindow = {
   to: "18:00:00",
   outside: "hold",
 };
-
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 interface WindowInputsProps {
   value: AlertWindow | null;
@@ -37,32 +36,12 @@ export function WindowInputs({
       />
       {value && (
         <>
-          <fieldset>
-            <legend className="font-medium">Days</legend>
-            <div className="flex flex-wrap gap-x-4">
-              {DAYS.map((name, index) => {
-                const day = index + 1;
-                return (
-                  <Checkbox
-                    key={name}
-                    label={name}
-                    isChecked={value.days.includes(day)}
-                    onChange={(isChecked) =>
-                      onChange({
-                        ...value,
-                        days: isChecked
-                          ? [...value.days, day]
-                          : value.days.filter((other) => other !== day),
-                      })
-                    }
-                  />
-                );
-              })}
-            </div>
-            {errors.window_days && (
-              <p className="text-bad text-sm">{errors.window_days}</p>
-            )}
-          </fieldset>
+          <WeekdayCheckboxes
+            legend="Days"
+            error={errors.window_days}
+            value={value.days}
+            onChange={(days) => onChange({ ...value, days })}
+          />
           <div className="grid grid-cols-2 gap-4">
             <TextField
               label="From"

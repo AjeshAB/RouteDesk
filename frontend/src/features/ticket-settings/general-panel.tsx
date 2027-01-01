@@ -13,6 +13,7 @@ import { useFormState } from "@/lib/use-form-state";
 
 import { ConnectionFields } from "./connection-fields";
 import { LinkDownFields } from "./link-down-fields";
+import { PaymentTicketFields } from "./payment-ticket-fields";
 import { useSaveTicketSettings } from "./use-save-ticket-settings";
 
 /** Ticket numbers, new and reopened tickets, and tickets that follow a link. */
@@ -94,6 +95,14 @@ export function GeneralPanel({ options }: { options: TicketOptions }) {
           errors={error?.fields}
           onTypeChange={(id) => setValue("link_down_type_id", id)}
           onMinutesChange={(minutes) => setValue("link_down_minutes", minutes)}
+        />
+        <h3 className="font-semibold">Payments to ISPs</h3>
+        <PaymentTicketFields
+          types={options.types}
+          value={values}
+          errors={error?.fields}
+          onTypeChange={(id) => setValue("payment_type_id", id)}
+          onDaysChange={(days) => setValue("payment_days", days)}
         />
         <ErrorAlert error={error} />
         {save.isSuccess && <Alert tone="good">Saved.</Alert>}

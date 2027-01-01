@@ -15,7 +15,7 @@ use crate::{
 #[derive(Serialize, ToSchema)]
 pub struct TestEmailSent {
     /// The address.
-    address: String,
+    pub address: String,
 }
 
 /// Emails the person who asks for it.

@@ -10,6 +10,7 @@ mod create_ticket;
 mod delete_ticket;
 mod entry_rules;
 mod export_tickets;
+mod follow_isp_dues;
 mod follow_link;
 mod follow_outages;
 mod follow_ticket;

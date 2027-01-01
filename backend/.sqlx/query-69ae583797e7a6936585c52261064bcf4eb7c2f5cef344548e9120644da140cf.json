@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, code_prefix, new_status_id, reopen_status_id, reopen_days, connection_type_id,\n                link_down_type_id, link_down_minutes, warn_percent\n         FROM ticket_settings",
+  "query": "SELECT id, code_prefix, new_status_id, reopen_status_id, reopen_days, connection_type_id,\n                link_down_type_id, link_down_minutes, payment_type_id, payment_days, warn_percent\n         FROM ticket_settings",
   "describe": {
     "columns": [
       {
@@ -93,6 +93,28 @@
       },
       {
         "ordinal": 8,
+        "name": "payment_type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_settings",
+            "name": "payment_type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "payment_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ticket_settings",
+            "name": "payment_days"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
         "name": "warn_percent",
         "type_info": "Int4",
         "origin": {
@@ -115,8 +137,10 @@
       true,
       true,
       false,
+      true,
+      false,
       false
     ]
   },
-  "hash": "8af169a5edbefd17564cfba3a6bd380471fec07225acce87e5db9dd88f85c4d9"
+  "hash": "69ae583797e7a6936585c52261064bcf4eb7c2f5cef344548e9120644da140cf"
 }

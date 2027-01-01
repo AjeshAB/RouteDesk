@@ -3,7 +3,7 @@
 use async_trait::async_trait;
 use uuid::Uuid;
 
-/// A plain text message to one person.
+/// A message to one person.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Email {
     /// Recipient address.
@@ -12,6 +12,8 @@ pub struct Email {
     pub subject: String,
     /// Plain text body.
     pub body: String,
+    /// The same with a layout, for mail programs that show it.
+    pub html: Option<String>,
     /// Becomes part of the `Message-ID`. Answers quote it, which tells what they
     /// answer.
     pub id: Uuid,
@@ -29,6 +31,7 @@ impl Email {
             to,
             subject,
             body,
+            html: None,
             id: Uuid::now_v7(),
             earlier: Vec::new(),
             is_automatic: true,

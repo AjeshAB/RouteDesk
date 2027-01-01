@@ -1,8 +1,9 @@
-//! Files: PDF documents and spreadsheets, made and read from data that the services loaded.
+//! Files and emails: PDF documents, spreadsheets and reports, made and read from data that the services loaded.
 //!
 //! Everything is drawn by this program itself, without a browser or an outside
 //! service, so customer data stays on our own server. The fonts are in `fonts`.
 
+mod email_report;
 mod error;
 mod finance_report;
 mod format;
@@ -11,6 +12,7 @@ mod pdf;
 mod site_import;
 mod ticket_export;
 
+pub use email_report::{ReportFrame, WrittenReport, email_report};
 pub use error::DocumentError;
 pub use finance_report::finance_report;
 pub use invoice::invoice_pdf;

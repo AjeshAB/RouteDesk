@@ -23,7 +23,7 @@ A Cargo workspace. Each crate may only use the ones below it:
 | `api` | HTTP: routes, cookies, error format, API description |
 | `worker` | The monitoring program: pings links on a timer |
 | `services` | Use cases: permission checks, rules, transactions |
-| `documents` | PDF files and spreadsheets, without outside services |
+| `documents` | PDF files, spreadsheets and the emails of reports, without outside services |
 | `db` | SQL, one file per record type |
 | `integrations` | Outside systems behind traits. Today: email, file storage and pings |
 | `domain` | Rules and record types, without SQL or HTTP |
@@ -119,6 +119,7 @@ flowchart LR
 - **When a target, calendar or the warning share changes**, every open ticket is marked with `clock_is_stale` and worked out again, a few at once and the rest by the timer.
 - **Rules** are a trigger, conditions in the form of a `TicketQuery`, and actions. They act in their order and once for each event. What a rule changes never starts another rule. An action that is not possible is taken back alone and explained in the timeline, so a rule can never stop a person's work.
 - **The ticket timer** runs every minute: it works out stale clocks, raises and updates tickets for links that are down, and starts the rules that go by the time. `ticket_rule_runs` remembers what has been done. Copies of the API take turns with a database lock.
+- **ISP payments that fall due get a ticket**, one for each link, location or project. `domain/src/tickets/payment_tickets.rs` decides, and `services/src/tickets/follow_isp_dues.rs` acts on the ticket timer. `ticket_isp_dues` remembers which payment is in which ticket. A later payment becomes a note in the open ticket. Once all are recorded, the ticket closes. It names no amounts, because people who see tickets may not see costs.
 - **Messages about tickets are alerts** with a `ticket_id`. Being assigned, mentioned or a follower makes an alert for certain people, whom the rule can only add to. Customers cannot be chosen for any of them.
 
 ### Emails about tickets
@@ -235,3 +236,19 @@ flowchart LR
 - Emails are first stored together with the alert and then sent, so none is lost while the mail server is away. After a failure the wait doubles each time.
 - Alerts about live links come from their monitoring status instead of a date (`domain/src/alerts/live_alerts.rs`). The rest of the way is the same.
 - Customers are reached through the contacts of their own project, never through a role, because a role would reach all customers.
+
+## Email reports
+
+An alert is about one record. A report is a list, and goes out at a fixed time.
+
+```mermaid
+flowchart LR
+    Schedule[email_reports] --> Write[Timer, every minute]
+    Records --> Write
+    Write --> Run[email_report_runs] --> Emails[email_report_emails] --> Mailer
+```
+
+- `domain/src/email_reports/kind.rs` lists what there is. Each kind has a file there that turns records into `ReportContent`, and `documents/src/email_report.rs` writes that as HTML and plain text. To add a kind, add both there and load its records in `services/src/email_reports/build_report.rs`.
+- `schedule.rs` works out the times by the clock of the company. `handled_until` remembers how far a report got, so copies of the API and restarts never send it twice. After a break it goes out once, not once for each missed day.
+- Each address gets its own email, and a failed one is tried again like those of alerts. What was written is deleted after 30 days.
+- Setting up or previewing a report needs the permission for what is in it, besides the one for alert rules. Otherwise somebody could have figures sent to them that they cannot open.

@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::AlertEventInfo;
 use crate::{
-    shared::{Validator, tidy_required},
+    shared::{Validator, tidy_list, tidy_required},
     users::{looks_like_email, normalise_email},
 };
 
@@ -94,17 +94,6 @@ impl AlertRecipients {
         );
         self
     }
-}
-
-/// Cleans every entry and leaves out empty and repeated ones.
-fn tidy_list(list: &[String], clean: impl Fn(&str) -> String) -> Vec<String> {
-    let mut kept = Vec::new();
-    for entry in list.iter().map(|entry| clean(entry)) {
-        if !entry.is_empty() && !kept.contains(&entry) {
-            kept.push(entry);
-        }
-    }
-    kept
 }
 
 /// Somebody who can be chosen.

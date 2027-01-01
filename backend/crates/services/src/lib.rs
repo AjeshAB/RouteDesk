@@ -16,6 +16,7 @@ pub mod contacts;
 pub mod customer_tickets;
 pub mod dashboard;
 pub mod devices;
+pub mod email_reports;
 pub mod expenses;
 pub mod fields;
 pub mod files;
