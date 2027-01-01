@@ -125,6 +125,14 @@ flowchart LR
 - The live view, the counts, the reports and the totals by project, location or ISP all choose their links with the SQL function `find_monitored_links`, and add up checks with `link_figures`. A new filter is added there once. The uptime of a project is the average of its links.
 - Customers see the figures of their own links. Like everywhere, the service passes `actor.limited_to()` to the query.
 
+## Search
+
+- `GET /api/search` looks through every kind of record at once. A match has every word that was typed, in any of its facts, so "jio kochi" finds the Jio link in Kochi.
+- `domain/src/search/kind.rs` lists the kinds. Each has one query in `db/src/search`, which names its page, its project and its facts. `found_query.rs` adds the rest to all of them: the words, the order and who may see what.
+- People find what they can open. A kind is skipped if its page is closed to them, and something without a page of its own, such as a contact, follows the page of its owner. Customers are limited to their own projects, and what is internal is not even searched, because a match alone would give it away.
+- Optional details are searched if they are shown, including a company's own fields. Passwords and the content of files are never searched.
+- A result says which fact matched if its name does not show it (`domain/src/search/hit.rs`).
+
 ## Login and sessions
 
 1. The login endpoint checks the password (Argon2id) and creates a session with a random 256-bit secret.

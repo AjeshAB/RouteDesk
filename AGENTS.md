@@ -37,6 +37,8 @@ These rules apply to everyone who changes code here, people and AI agents alike.
 
 **Add an alert.** Add the event with its conditions and wording in `backend/crates/domain/src/alerts/event.rs`, and its starting rule in a migration. If it follows from dates in the records, add a query to `db/src/alert_facts.rs`. New rules must not email customers by themselves.
 
+**Make something searchable.** Optional details are searched by themselves. For another column, add it to the query of its record in `backend/crates/db/src/search`, and its name to `domain/src/search/fact_labels.rs`. Leave it out for customers if it is internal, and test that.
+
 **Change the database.** Add a new numbered file in `backend/migrations`. Never edit one that has been merged.
 
 **Change a query.** Run `cargo sqlx prepare --workspace -- --all-targets` in `backend` and commit `.sqlx`.

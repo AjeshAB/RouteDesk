@@ -2,9 +2,13 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { classNames } from "@/lib/class-names";
+
 interface DialogProps {
   title: string;
   onClose: () => void;
+  /** At the top, a window whose height changes does not jump. */
+  placement?: "centre" | "top";
   children: ReactNode;
 }
 
@@ -14,7 +18,12 @@ interface DialogProps {
  * Built on the browser's own dialog, which keeps the keyboard inside, closes on
  * Escape and returns focus afterwards.
  */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  placement = "centre",
+  children,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -33,7 +42,12 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         event.preventDefault();
         onClose();
       }}
-      className="rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto w-[min(34rem,calc(100vw-2rem))] border p-6"
+      className={classNames(
+        "rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto border p-6",
+        placement === "top"
+          ? "mt-[8vh] w-[min(44rem,calc(100vw-2rem))]"
+          : "w-[min(34rem,calc(100vw-2rem))]",
+      )}
     >
       <h2 id={titleId} className="mb-4 text-xl font-semibold">
         {title}

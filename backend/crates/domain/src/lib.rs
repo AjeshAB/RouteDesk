@@ -12,6 +12,7 @@
 //! - [`files`]: photos, invoices and other files of those records
 //! - [`lists`], [`places`]: choices offered on screen
 //! - [`site_imports`]: reading locations and links from a spreadsheet
+//! - [`search`]: one search over all of these records
 //! - [`change_log`]: what is recorded when something changes
 //! - [`shared`]: validation, paging and the common error type
 
@@ -31,6 +32,7 @@ pub mod monitoring;
 pub mod places;
 pub mod projects;
 pub mod roles;
+pub mod search;
 pub mod sellers;
 pub mod sessions;
 pub mod shared;

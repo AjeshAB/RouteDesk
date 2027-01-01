@@ -104,6 +104,10 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 
 **Timeline entries start as internal.** A note that goes to the customer by mistake does more harm than a reply that has to be sent again.
 
+**The search reads the records themselves, without an index of its own.** A second copy would have to follow every change, and would be one more place that must know who may see what. With 24,000 links and 120,000 ticket messages, a search takes about half a second, and up to one and a half for a long number. If that becomes too slow, PostgreSQL's `pg_trgm` index comes before a separate search server.
+
+**There is no permission to search.** It would only hide what the lists show anyway. The permissions of the records decide.
+
 **Light and dark colours side by side, with CSS `light-dark()`.** Each colour name holds both values in one line of `globals.css`, so neither can be forgotten and components need no `dark:` classes. The build rewrites it for browsers that do not know it yet.
 
 **Screen preferences in cookies, not in the browser's storage.** The server reads a cookie before it draws the page, so a dark page never flashes white first. Nothing has to be stored with the account.

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AlertBell } from "@/features/alerts/alert-bell";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
 import { useLogout } from "@/features/auth/use-logout";
+import { SearchButton } from "@/features/search/search-button";
 import { ThemeSwitch } from "@/features/theme/theme-switch";
 import { Button } from "@/components/ui/button";
 
@@ -29,6 +30,7 @@ export function TopBar() {
           </span>
         </span>
       </span>
+      <SearchButton />
       <ThemeSwitch />
       {user.portal === "operations" && <AlertBell />}
       <Link
