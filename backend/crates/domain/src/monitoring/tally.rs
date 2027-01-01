@@ -65,5 +65,5 @@ impl Tally {
 /// Divides, unless there is nothing to divide by.
 fn ratio(sum: f64, count: i64) -> Option<f64> {
     #[expect(clippy::cast_precision_loss, reason = "far below 2^52 checks")]
-    (count > 0).then(|| sum / count as f64)
+    (count > 0).then_some(sum / count as f64)
 }
