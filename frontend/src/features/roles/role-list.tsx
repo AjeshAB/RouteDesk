@@ -45,7 +45,7 @@ export function RoleList() {
     {
       header: "Portal",
       render: (role) => (
-        <Badge tone={role.portal === "customer" ? "brand" : "neutral"}>
+        <Badge tone={role.portal === "customer" ? "info" : "neutral"}>
           {role.portal === "customer" ? "Customer" : "Operations"}
         </Badge>
       ),

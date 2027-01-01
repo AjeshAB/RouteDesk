@@ -20,7 +20,7 @@ export function PinnedViews({ onOpen }: { onOpen: () => void }) {
           : undefined
       }
       onClick={onOpen}
-      className="rounded-control text-ink-soft hover:bg-well aria-[current=page]:bg-well aria-[current=page]:text-ink flex min-h-9 items-center truncate pr-3 pl-11 aria-[current=page]:font-semibold"
+      className="rounded-control text-ink-soft hover:bg-well aria-[current=page]:text-brand-dark flex min-h-11 items-center truncate pr-3 pl-10 text-sm aria-[current=page]:font-semibold lg:min-h-8"
     >
       {view.name}
     </Link>

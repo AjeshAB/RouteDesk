@@ -4,13 +4,13 @@ import type { Stage } from "@/lib/api/generated";
 /** What each stage is called, and its colour. */
 export const STAGES: Record<
   Stage,
-  { label: string; tone: "neutral" | "brand" | "good" | "warn" | "bad" }
+  { label: string; tone: "neutral" | "info" | "good" | "warn" | "bad" }
 > = {
-  requested: { label: "Requested", tone: "brand" },
-  feasibility: { label: "Feasibility check", tone: "brand" },
+  requested: { label: "Requested", tone: "info" },
+  feasibility: { label: "Feasibility check", tone: "info" },
   ordered: { label: "Waiting for approval", tone: "warn" },
-  installation: { label: "Installation", tone: "brand" },
-  noc_check: { label: "Network check", tone: "brand" },
+  installation: { label: "Installation", tone: "info" },
+  noc_check: { label: "Network check", tone: "info" },
   live: { label: "Live", tone: "good" },
   blocked: { label: "Blocked", tone: "bad" },
   not_feasible: { label: "Not feasible", tone: "neutral" },

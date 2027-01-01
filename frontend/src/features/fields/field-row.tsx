@@ -23,7 +23,7 @@ export function FieldRow({ field, onEdit }: FieldRowProps) {
           {field.unit && `, ${field.unit}`}
         </span>
       </span>
-      {field.custom_id && <Badge tone="brand">Your own</Badge>}
+      {field.custom_id && <Badge tone="info">Your own</Badge>}
       {field.is_internal && <Badge>Only for staff</Badge>}
       {required_from && (
         <Badge tone="warn">{describeRequirement(required_from)}</Badge>

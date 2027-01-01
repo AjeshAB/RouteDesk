@@ -50,7 +50,7 @@ export function FileRow({
             </a>
             {file.type_name && <Badge>{file.type_name}</Badge>}
             {isStaff && audience && (
-              <Badge tone={file.audience === "customer" ? "brand" : "neutral"}>
+              <Badge tone={file.audience === "customer" ? "info" : "neutral"}>
                 {audience.badge}
               </Badge>
             )}

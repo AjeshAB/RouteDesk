@@ -5,7 +5,7 @@ import type { TicketColour } from "@/lib/api/generated";
 /** Text and ground of each colour. All of them can be read by everyone. */
 const COLOURS: Record<TicketColour, string> = {
   grey: "bg-well text-ink-soft",
-  blue: "bg-brand-soft text-brand-dark",
+  blue: "bg-info-soft text-info",
   purple: "bg-tag-purple-soft text-tag-purple",
   teal: "bg-tag-teal-soft text-tag-teal",
   green: "bg-good-soft text-good",

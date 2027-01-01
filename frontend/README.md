@@ -45,7 +45,9 @@ src/
 
 **Protecting pages.** Each portal's layout calls `requirePortal`, and pages wrap their content in `RequirePermission`. This decides what people see. The API checks everything again.
 
-**The look.** Use the names from `globals.css`, such as `bg-panel` and `text-ink-muted`, not fixed colours. Strong colour is reserved for link status.
+**The look.** Use the names from `globals.css`, such as `bg-panel` and `text-ink-muted`, never fixed colours such as `text-white`. Each name holds a light and a dark colour, so dark mode works without `dark:` classes. Text on a filled `bg-brand` or `bg-bad` is `text-on-brand` or `text-on-bad`. Emerald is for actions and for what is selected, `info` (blue) for neutral states, and `good`, `warn` and `bad` for how something is doing.
+
+**Light and dark.** Pages follow the device until someone chooses a theme. The choice is kept in a cookie, so the server sends the right colours at once and the page does not flash.
 
 ## Common problems
 
