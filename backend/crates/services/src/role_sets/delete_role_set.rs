@@ -19,6 +19,7 @@ pub async fn delete_role_set(ctx: &AppContext, actor: &Actor, id: Uuid) -> Servi
         &mut tx,
         ChangeEntry {
             actor_id: Some(actor.user_id),
+            rule_name: None,
             entity_type: EntityType::RoleSet,
             entity_id: id,
             action: ChangeAction::Deleted,

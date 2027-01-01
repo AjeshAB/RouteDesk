@@ -5370,6 +5370,155 @@
         }
       }
     },
+    "/api/saved-replies": {
+      "get": {
+        "tags": [
+          "saved_replies"
+        ],
+        "summary": "Lists every saved reply.",
+        "operationId": "list_saved_replies",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedReply"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "saved_replies"
+        ],
+        "summary": "Adds a saved reply.",
+        "operationId": "create_saved_reply",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedReplyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedReply"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saved-replies/{id}": {
+      "put": {
+        "tags": [
+          "saved_replies"
+        ],
+        "summary": "Changes a saved reply.",
+        "operationId": "update_saved_reply",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedReplyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedReply"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "saved_replies"
+        ],
+        "summary": "Removes a saved reply.",
+        "operationId": "delete_saved_reply",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sellers": {
       "get": {
         "tags": [
@@ -5507,6 +5656,94 @@
         ],
         "responses": {
           "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/{id}/absence": {
+      "get": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Tells whether a member of staff is away.",
+        "operationId": "get_staff_absence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAbsence"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Notes that a member of staff is away or back.",
+        "operationId": "set_staff_absence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffAbsence"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAbsence"
+                }
+              }
+            }
+          },
           "4XX": {
             "content": {
               "application/json": {
@@ -6310,6 +6547,197 @@
         }
       }
     },
+    "/api/ticket-rules": {
+      "get": {
+        "tags": [
+          "ticket_rules"
+        ],
+        "summary": "Lists every rule.",
+        "operationId": "list_ticket_rules",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketRule"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ticket_rules"
+        ],
+        "summary": "Adds a rule.",
+        "operationId": "create_ticket_rule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketRule"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-rules/order": {
+      "put": {
+        "tags": [
+          "ticket_rules"
+        ],
+        "summary": "Puts the rules in another order.",
+        "operationId": "order_ticket_rules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRuleOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketRule"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-rules/{id}": {
+      "put": {
+        "tags": [
+          "ticket_rules"
+        ],
+        "summary": "Changes a rule.",
+        "operationId": "update_ticket_rule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketRule"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ticket_rules"
+        ],
+        "summary": "Removes a rule.",
+        "operationId": "delete_ticket_rule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ticket-settings": {
       "put": {
         "tags": [
@@ -6458,6 +6886,155 @@
               }
             }
           },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-targets": {
+      "get": {
+        "tags": [
+          "ticket_targets"
+        ],
+        "summary": "Lists every target.",
+        "operationId": "list_ticket_targets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketTarget"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ticket_targets"
+        ],
+        "summary": "Adds a target.",
+        "operationId": "create_ticket_target",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketTargetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketTarget"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-targets/{id}": {
+      "put": {
+        "tags": [
+          "ticket_targets"
+        ],
+        "summary": "Changes a target.",
+        "operationId": "update_ticket_target",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketTargetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketTarget"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ticket_targets"
+        ],
+        "summary": "Removes a target.",
+        "operationId": "delete_ticket_target",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
           "4XX": {
             "content": {
               "application/json": {
@@ -7215,6 +7792,84 @@
         }
       }
     },
+    "/api/tickets/{id}/following": {
+      "put": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lets the person follow a ticket.",
+        "operationId": "follow_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Ends that the person follows a ticket.",
+        "operationId": "unfollow_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tickets/{id}/merge": {
       "post": {
         "tags": [
@@ -7249,6 +7904,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/saved-replies": {
+      "get": {
+        "tags": [
+          "saved_replies"
+        ],
+        "summary": "Lists the saved replies, filled in for a ticket.",
+        "operationId": "list_written_replies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedReply"
+                  }
                 }
               }
             }
@@ -7682,6 +8380,155 @@
           }
         }
       }
+    },
+    "/api/work-calendars": {
+      "get": {
+        "tags": [
+          "work_calendars"
+        ],
+        "summary": "Lists every calendar.",
+        "operationId": "list_work_calendars",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkCalendar"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "work_calendars"
+        ],
+        "summary": "Adds a calendar.",
+        "operationId": "create_work_calendar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkCalendarInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkCalendar"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/work-calendars/{id}": {
+      "put": {
+        "tags": [
+          "work_calendars"
+        ],
+        "summary": "Changes a calendar.",
+        "operationId": "update_work_calendar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkCalendarInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkCalendar"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "work_calendars"
+        ],
+        "summary": "Removes a calendar.",
+        "operationId": "delete_work_calendar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7720,7 +8567,6 @@
         "required": [
           "id",
           "event",
-          "project_id",
           "subject",
           "message",
           "is_read",
@@ -7782,9 +8628,12 @@
             "description": "When it was first noticed."
           },
           "project_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid",
-            "description": "The project it is about."
+            "description": "The project it is about. Empty for a ticket about none."
           },
           "subject": {
             "type": "string",
@@ -7804,6 +8653,14 @@
               "null"
             ],
             "description": "Who takes care of it, which stops reminders."
+          },
+          "ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The ticket, if it is about one."
           }
         }
       },
@@ -7940,7 +8797,13 @@
           "installation_late",
           "date_ending",
           "isp_payment_due",
-          "invoice_due"
+          "invoice_due",
+          "ticket_assigned",
+          "ticket_status",
+          "ticket_notice",
+          "ticket_replied",
+          "ticket_due_soon",
+          "ticket_late"
         ]
       },
       "AlertEventInfo": {
@@ -7951,6 +8814,8 @@
           "label",
           "description",
           "is_lasting",
+          "is_about_tickets",
+          "is_personal",
           "conditions",
           "default_subject",
           "default_message"
@@ -7979,9 +8844,17 @@
             "$ref": "#/components/schemas/AlertEvent",
             "description": "The event."
           },
+          "is_about_tickets": {
+            "type": "boolean",
+            "description": "Whether it is about a ticket, so that the people of the ticket can be told."
+          },
           "is_lasting": {
             "type": "boolean",
             "description": "Whether it goes on until somebody fixes it. Only then do reminders make\nsense."
+          },
+          "is_personal": {
+            "type": "boolean",
+            "description": "Whether it is a message to certain people. They are always told, and the\nrule can only add more."
           },
           "label": {
             "type": "string",
@@ -8120,6 +8993,21 @@
             },
             "description": "Everyone with one of these staff roles.",
             "default": []
+          },
+          "ticket_assignees": {
+            "type": "boolean",
+            "description": "For tickets: the people who work on it, or the leads of its team while\nnobody does.",
+            "default": false
+          },
+          "ticket_followers": {
+            "type": "boolean",
+            "description": "For tickets: the people who follow it.",
+            "default": false
+          },
+          "ticket_leads": {
+            "type": "boolean",
+            "description": "For tickets: the leads of its team.",
+            "default": false
           },
           "user_ids": {
             "type": "array",
@@ -10082,6 +10970,25 @@
             "type": "integer",
             "format": "int64",
             "description": "Line number."
+          }
+        }
+      },
+      "Holiday": {
+        "type": "object",
+        "description": "A day on which nobody works.",
+        "required": [
+          "day",
+          "name"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "The day."
+          },
+          "name": {
+            "type": "string",
+            "description": "What is celebrated."
           }
         }
       },
@@ -13572,10 +14479,12 @@
                 "is_for_customer",
                 "awaits_reply",
                 "assignees",
+                "followers",
                 "tags",
                 "details",
                 "created_at",
-                "updated_at"
+                "updated_at",
+                "times"
               ],
               "properties": {
                 "assignees": {
@@ -13616,6 +14525,13 @@
                   "$ref": "#/components/schemas/Details",
                   "description": "Optional details."
                 },
+                "followers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketPerson"
+                  },
+                  "description": "Who follows it without working on it."
+                },
                 "follows_link": {
                   "type": "boolean",
                   "description": "Whether the stages of that link decide the team and the end of the ticket."
@@ -13635,6 +14551,13 @@
                     "null"
                   ],
                   "description": "Provider of that link."
+                },
+                "link_circuit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Circuit number of that link."
                 },
                 "link_code": {
                   "type": [
@@ -13691,6 +14614,13 @@
                   ],
                   "format": "uuid",
                   "description": "The ticket that goes on in place of this one, if it was merged."
+                },
+                "other_link_works": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Whether its location has another link that works. Empty without a location."
                 },
                 "priority_colour": {
                   "$ref": "#/components/schemas/TicketColour",
@@ -13770,6 +14700,10 @@
                     "null"
                   ],
                   "description": "Name of that team."
+                },
+                "times": {
+                  "$ref": "#/components/schemas/TicketTimes",
+                  "description": "When things have to be done."
                 },
                 "type_icon": {
                   "$ref": "#/components/schemas/TicketIcon",
@@ -13876,6 +14810,13 @@
                 "key": {
                   "type": "string",
                   "description": "Unique within the timeline."
+                },
+                "rule_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The ticket rule that did it."
                 },
                 "step": {
                   "oneOf": [
@@ -14863,6 +15804,285 @@
           "existing"
         ]
       },
+      "RuleAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Gives the ticket another priority.",
+            "required": [
+              "priority_id",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "priority"
+                ]
+              },
+              "priority_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The priority."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Passes the ticket to a team, which shares it out as usual.",
+            "required": [
+              "team_id",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "team"
+                ]
+              },
+              "team_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The team."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Assigns the ticket to people, in place of those who had it.",
+            "required": [
+              "user_ids",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "assign"
+                ]
+              },
+              "user_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "The people."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Moves the ticket to another status.",
+            "required": [
+              "status_id",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "status"
+                ]
+              },
+              "status_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The status."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Fills in optional details.",
+            "required": [
+              "details",
+              "kind"
+            ],
+            "properties": {
+              "details": {
+                "$ref": "#/components/schemas/Details",
+                "description": "The details."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "details"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Adds tags.",
+            "required": [
+              "tags",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "add_tags"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The tags."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Writes an internal note.",
+            "required": [
+              "text",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "note"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "description": "The text, with the placeholders of saved replies."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Sends a saved reply to the customer.",
+            "required": [
+              "saved_reply_id",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "reply"
+                ]
+              },
+              "saved_reply_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The saved reply."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Tells staff.",
+            "required": [
+              "text",
+              "kind"
+            ],
+            "properties": {
+              "assignees": {
+                "type": "boolean",
+                "description": "Tells the people who work on the ticket."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "notify"
+                ]
+              },
+              "leads_of": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Tells the leads of this team."
+              },
+              "text": {
+                "type": "string",
+                "description": "What to say, with the placeholders of saved replies."
+              },
+              "user_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Tells these people."
+              }
+            }
+          }
+        ],
+        "description": "One thing that a rule does."
+      },
+      "RuleField": {
+        "type": "string",
+        "description": "Something about a ticket whose change can start a rule.",
+        "enum": [
+          "status",
+          "priority",
+          "type",
+          "team",
+          "assignees"
+        ]
+      },
+      "RuleTrigger": {
+        "type": "string",
+        "description": "What starts a rule.",
+        "enum": [
+          "created",
+          "changed",
+          "customer_replied",
+          "silent",
+          "due_soon",
+          "late"
+        ]
+      },
+      "SavedReply": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SavedReplyInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Its id."
+              }
+            }
+          }
+        ],
+        "description": "A ready-made answer."
+      },
+      "SavedReplyInput": {
+        "type": "object",
+        "description": "What an administrator enters for a ready-made answer.",
+        "required": [
+          "name",
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "The text, with placeholders such as `{location}`."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name, which only staff see."
+          }
+        }
+      },
       "SearchTicketsRequest": {
         "type": "object",
         "description": "Which tickets to list. Sent as a body, because filters are too long for an\naddress.",
@@ -15109,6 +16329,27 @@
           "other_region",
           "zero_rated"
         ]
+      },
+      "StaffAbsence": {
+        "type": "object",
+        "description": "Whether a person is away.",
+        "required": [
+          "is_away"
+        ],
+        "properties": {
+          "back_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When they are back. Empty if nobody knows, or if they are here."
+          },
+          "is_away": {
+            "type": "boolean",
+            "description": "Whether they are away now."
+          }
+        }
       },
       "Stage": {
         "type": "string",
@@ -15528,108 +16769,124 @@
         }
       },
       "Team": {
-        "type": "object",
-        "description": "A group of staff who share a kind of work.\n\nBeing in a team gives a person the role of their position for as long as they\nare in it, next to the roles they were given directly.",
-        "required": [
-          "id",
-          "name",
-          "description",
-          "is_active",
-          "member_count"
-        ],
-        "properties": {
-          "description": {
-            "type": "string",
-            "description": "What the team works on."
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TeamSharing",
+            "description": "How it shares out new tickets."
           },
-          "employee_role_id": {
-            "type": [
-              "string",
-              "null"
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "description",
+              "is_active",
+              "member_count"
             ],
-            "format": "uuid",
-            "description": "Role that employees get. Empty if the team gives them none."
-          },
-          "employee_role_name": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Its name."
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Team id."
-          },
-          "is_active": {
-            "type": "boolean",
-            "description": "Whether the team is in use."
-          },
-          "lead_role_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid",
-            "description": "Role that leads get. Empty if the team gives them none."
-          },
-          "lead_role_name": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Its name."
-          },
-          "member_count": {
-            "type": "integer",
-            "format": "int64",
-            "description": "How many people are in it."
-          },
-          "name": {
-            "type": "string",
-            "description": "Unique name."
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "What the team works on."
+              },
+              "employee_role_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Role that employees get. Empty if the team gives them none."
+              },
+              "employee_role_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Its name."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Team id."
+              },
+              "is_active": {
+                "type": "boolean",
+                "description": "Whether the team is in use."
+              },
+              "lead_role_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Role that leads get. Empty if the team gives them none."
+              },
+              "lead_role_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Its name."
+              },
+              "member_count": {
+                "type": "integer",
+                "format": "int64",
+                "description": "How many people are in it."
+              },
+              "name": {
+                "type": "string",
+                "description": "Unique name."
+              }
+            }
           }
-        }
+        ],
+        "description": "A group of staff who share a kind of work.\n\nBeing in a team gives a person the role of their position for as long as they\nare in it, next to the roles they were given directly."
       },
       "TeamInput": {
-        "type": "object",
-        "description": "Details of a new or changed team.",
-        "required": [
-          "name",
-          "description",
-          "is_active"
-        ],
-        "properties": {
-          "description": {
-            "type": "string",
-            "description": "What the team works on. May be empty."
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TeamSharing",
+            "description": "How it shares out new tickets."
           },
-          "employee_role_id": {
-            "type": [
-              "string",
-              "null"
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "description",
+              "is_active"
             ],
-            "format": "uuid",
-            "description": "Role that employees get. Empty for none."
-          },
-          "is_active": {
-            "type": "boolean",
-            "description": "Whether the team is in use."
-          },
-          "lead_role_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid",
-            "description": "Role that leads get. Empty for none."
-          },
-          "name": {
-            "type": "string",
-            "description": "Unique name."
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "What the team works on. May be empty."
+              },
+              "employee_role_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Role that employees get. Empty for none."
+              },
+              "is_active": {
+                "type": "boolean",
+                "description": "Whether the team is in use."
+              },
+              "lead_role_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Role that leads get. Empty for none."
+              },
+              "name": {
+                "type": "string",
+                "description": "Unique name."
+              }
+            }
           }
-        }
+        ],
+        "description": "Details of a new or changed team."
       },
       "TeamMember": {
         "type": "object",
@@ -15639,9 +16896,14 @@
           "full_name",
           "email",
           "is_active",
-          "position"
+          "position",
+          "absence"
         ],
         "properties": {
+          "absence": {
+            "$ref": "#/components/schemas/StaffAbsence",
+            "description": "Whether they are away."
+          },
           "email": {
             "type": "string",
             "description": "Their email address."
@@ -15705,6 +16967,27 @@
           "employee"
         ]
       },
+      "TeamSharing": {
+        "type": "object",
+        "description": "How a team shares out its tickets.",
+        "properties": {
+          "shares_with_leads": {
+            "type": "boolean",
+            "description": "Whether leads get tickets like everyone else.",
+            "default": false
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/TicketSharing",
+            "description": "How new tickets find somebody.",
+            "default": "by_hand"
+          },
+          "skips_away": {
+            "type": "boolean",
+            "description": "Whether people who are away are left out.",
+            "default": true
+          }
+        }
+      },
       "TemporaryPasswordResponse": {
         "type": "object",
         "description": "A password to pass on to the user.",
@@ -15739,10 +17022,12 @@
           "is_for_customer",
           "awaits_reply",
           "assignees",
+          "followers",
           "tags",
           "details",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "times"
         ],
         "properties": {
           "assignees": {
@@ -15783,6 +17068,13 @@
             "$ref": "#/components/schemas/Details",
             "description": "Optional details."
           },
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketPerson"
+            },
+            "description": "Who follows it without working on it."
+          },
           "follows_link": {
             "type": "boolean",
             "description": "Whether the stages of that link decide the team and the end of the ticket."
@@ -15802,6 +17094,13 @@
               "null"
             ],
             "description": "Provider of that link."
+          },
+          "link_circuit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Circuit number of that link."
           },
           "link_code": {
             "type": [
@@ -15858,6 +17157,13 @@
             ],
             "format": "uuid",
             "description": "The ticket that goes on in place of this one, if it was merged."
+          },
+          "other_link_works": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether its location has another link that works. Empty without a location."
           },
           "priority_colour": {
             "$ref": "#/components/schemas/TicketColour",
@@ -15937,6 +17243,10 @@
               "null"
             ],
             "description": "Name of that team."
+          },
+          "times": {
+            "$ref": "#/components/schemas/TicketTimes",
+            "description": "When things have to be done."
           },
           "type_icon": {
             "$ref": "#/components/schemas/TicketIcon",
@@ -16304,6 +17614,14 @@
           "is_public": {
             "type": "boolean",
             "description": "Whether it is a reply, which the customer sees."
+          },
+          "mentioned_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Colleagues who are told about this note."
           },
           "type_id": {
             "type": [
@@ -16760,6 +18078,99 @@
           }
         }
       },
+      "TicketRule": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketRuleInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Rule id."
+              }
+            }
+          }
+        ],
+        "description": "A rule that changes tickets by itself."
+      },
+      "TicketRuleInput": {
+        "type": "object",
+        "description": "What an administrator enters for a rule.",
+        "required": [
+          "name",
+          "is_active",
+          "trigger",
+          "actions"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleAction"
+            },
+            "description": "What it does, in order."
+          },
+          "after_hours": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For silence: how many hours.",
+            "minimum": 0
+          },
+          "changed_fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleField"
+            },
+            "description": "For changes: only when one of these changed. Empty for any change."
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketCondition"
+            },
+            "description": "What the ticket has to meet, all of it. The same as the filters of a list."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it acts at all."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name. The timeline shows it next to everything that the rule does."
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/RuleTrigger",
+            "description": "What starts it."
+          }
+        }
+      },
+      "TicketRuleOrder": {
+        "type": "object",
+        "description": "The order in which rules act.",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Every rule, the first one first."
+          }
+        }
+      },
       "TicketSettings": {
         "allOf": [
           {
@@ -16789,7 +18200,8 @@
           "code_prefix",
           "new_status_id",
           "reopen_status_id",
-          "reopen_days"
+          "reopen_days",
+          "warn_percent"
         ],
         "properties": {
           "code_prefix": {
@@ -16803,6 +18215,19 @@
             ],
             "format": "uuid",
             "description": "The type of the ticket that comes with a new link. Empty for no ticket."
+          },
+          "link_down_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minutes that a link is down before it gets a ticket."
+          },
+          "link_down_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The type of the ticket that monitoring raises for a link that is down.\nEmpty for no ticket."
           },
           "new_status_id": {
             "type": "string",
@@ -16825,8 +18250,22 @@
               "$ref": "#/components/schemas/StageTeam"
             },
             "description": "Who takes over at which stage of a link. At the others, the ticket stays\nwith its team."
+          },
+          "warn_percent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Share of a time target after which a ticket counts as due soon, in percent."
           }
         }
+      },
+      "TicketSharing": {
+        "type": "string",
+        "description": "How new tickets find somebody.",
+        "enum": [
+          "by_hand",
+          "in_turn",
+          "fewest_open"
+        ]
       },
       "TicketSort": {
         "type": "object",
@@ -16918,6 +18357,157 @@
           "requires_note": {
             "type": "boolean",
             "description": "Whether changing to it needs a note."
+          }
+        }
+      },
+      "TicketTarget": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketTargetInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "calendar_name"
+            ],
+            "properties": {
+              "calendar_name": {
+                "type": "string",
+                "description": "Name of the calendar."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Target id."
+              },
+              "priority_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the priority."
+              },
+              "project_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the project."
+              },
+              "type_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the type."
+              }
+            }
+          }
+        ],
+        "description": "How long tickets of one kind may take."
+      },
+      "TicketTargetInput": {
+        "type": "object",
+        "description": "What an administrator enters for a target.",
+        "required": [
+          "calendar_id"
+        ],
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The hours that count."
+          },
+          "first_reply_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Minutes until the customer has a first reply. Empty for no target."
+          },
+          "priority_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The priority that it is for. Empty for all."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project whose tickets it is for. Empty for all."
+          },
+          "resolution_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Minutes until the work is done. Empty for no target."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The type of ticket that it is for. Empty for all."
+          }
+        }
+      },
+      "TicketTimes": {
+        "type": "object",
+        "description": "When things have to be done, and when they were.",
+        "properties": {
+          "first_replied_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When staff first replied."
+          },
+          "first_reply_due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "By when the customer should have a first reply."
+          },
+          "next_due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The next time that somebody waits for. Empty like the state."
+          },
+          "resolution_due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "By when the work should be done."
+          },
+          "state": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TimeState",
+                "description": "How the ticket stands. Empty without a target, and while it is paused or\ndone."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -17205,6 +18795,15 @@
           }
         }
       },
+      "TimeState": {
+        "type": "string",
+        "description": "How a ticket stands with the next time that somebody waits for.",
+        "enum": [
+          "on_time",
+          "soon",
+          "late"
+        ]
+      },
       "TimelineChange": {
         "type": "object",
         "description": "A change that RouteDesk noted by itself.",
@@ -17274,6 +18873,13 @@
           "key": {
             "type": "string",
             "description": "Unique within the timeline."
+          },
+          "rule_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The ticket rule that did it."
           },
           "step": {
             "oneOf": [
@@ -17512,6 +19118,92 @@
           "position": {
             "$ref": "#/components/schemas/TeamPosition",
             "description": "What the user is there."
+          }
+        }
+      },
+      "WorkCalendar": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WorkCalendarInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Calendar id."
+              }
+            }
+          }
+        ],
+        "description": "When people work."
+      },
+      "WorkCalendarInput": {
+        "type": "object",
+        "description": "What an administrator enters for a calendar.",
+        "required": [
+          "name",
+          "time_zone",
+          "is_always"
+        ],
+        "properties": {
+          "holidays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Holiday"
+            },
+            "description": "Days off, in order."
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkHours"
+            },
+            "description": "Working hours, in order."
+          },
+          "is_always": {
+            "type": "boolean",
+            "description": "Whether work goes on day and night, on every day."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "Where the hours count, such as `Asia/Kolkata`."
+          }
+        }
+      },
+      "WorkHours": {
+        "type": "object",
+        "description": "A stretch of work on one day of the week. A lunch break makes two of them.",
+        "required": [
+          "weekday",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "time",
+            "description": "When work starts."
+          },
+          "to": {
+            "type": "string",
+            "format": "time",
+            "description": "When work ends. Midnight means the end of the day."
+          },
+          "weekday": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Day of the week, from 1 for Monday to 7 for Sunday.",
+            "minimum": 0
           }
         }
       }

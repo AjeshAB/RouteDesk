@@ -11,6 +11,7 @@ import { Panel } from "@/components/ui/panel";
 import { useCan } from "@/features/auth/current-user-provider";
 import { HistoryPanel } from "@/features/history/history-panel";
 
+import { SHARING } from "./sharing-options";
 import { TeamDialog } from "./team-dialog";
 import { TeamMembersPanel } from "./team-members-panel";
 import { useTeam } from "./use-team";
@@ -33,8 +34,8 @@ export function TeamPage({ id }: { id: string }) {
       />
       <TeamMembersPanel team={team} />
       <Panel
-        title="Access"
-        description="People have this role while they are in the team, next to their own roles."
+        title="How the team works"
+        description="People have the role of their position while they are in the team, next to their own roles."
       >
         <FactList
           facts={[
@@ -42,6 +43,10 @@ export function TeamPage({ id }: { id: string }) {
             {
               label: "Employees get",
               value: team.employee_role_name ?? "No role",
+            },
+            {
+              label: "New tickets are shared out",
+              value: SHARING[team.sharing ?? "by_hand"].label,
             },
             {
               label: "Status",

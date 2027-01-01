@@ -4,11 +4,12 @@ use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
     teams::TeamPosition,
+    ticket_rules::RuleTrigger,
     tickets::{Assignment, Ticket},
 };
 use uuid::Uuid;
 
-use super::shared::{load_ticket, load_ticket_to_change, record_ticket_change};
+use super::{settle_ticket::settle_ticket, shared::load_ticket_to_change};
 use crate::{AppContext, ServiceResult};
 
 /// Replaces the people who work on a ticket. See [`Assignment`] for who may.
@@ -52,8 +53,7 @@ pub async fn assign_ticket(
     }
     db::ticket_assignees::replace(&mut tx, id, &user_ids).await?;
     db::tickets::touch(&mut tx, id).await?;
-    let after = load_ticket(&mut tx, actor, id).await?;
-    record_ticket_change(&mut tx, actor, Some(&before), Some(&after)).await?;
+    let after = settle_ticket(&mut tx, actor, RuleTrigger::Changed, Some(&before), id).await?;
     tx.commit().await?;
     Ok(after)
 }

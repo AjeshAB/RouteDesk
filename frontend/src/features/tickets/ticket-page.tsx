@@ -23,6 +23,7 @@ import { StatusPanel } from "./status-panel";
 import { TagsPanel } from "./tags-panel";
 import { TicketFacts } from "./ticket-facts";
 import { TimelinePanel } from "./timeline-panel";
+import { TimesPanel } from "./times-panel";
 import { useDeleteTicket } from "./use-delete-ticket";
 import { useTicket } from "./use-ticket";
 import { useTicketOptions } from "./use-ticket-options";
@@ -99,6 +100,7 @@ export function TicketPage({ id }: { id: string }) {
             options={options.data}
             canEdit={canEdit}
           />
+          <TimesPanel ticket={ticket} />
           <AssigneesPanel ticket={ticket} />
           <TagsPanel ticket={ticket} canEdit={canEdit} />
           <TicketFacts ticket={ticket} />

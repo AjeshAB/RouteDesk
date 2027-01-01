@@ -42,7 +42,12 @@ impl LiveLink {
 
     /// Writes a time as people there read it: "1 Jan 2027, 2:05 PM".
     pub(super) fn local_time(&self, at: DateTime<Utc>) -> String {
-        let local = at.naive_utc() + TimeDelta::minutes(self.utc_offset_minutes.into());
-        local.format("%-d %b %Y, %-I:%M %p").to_string()
+        local_time(at, self.utc_offset_minutes)
     }
+}
+
+/// Writes a time for people whose clock is so many minutes ahead of UTC.
+pub(super) fn local_time(at: DateTime<Utc>, utc_offset_minutes: i32) -> String {
+    let local = at.naive_utc() + TimeDelta::minutes(utc_offset_minutes.into());
+    local.format("%-d %b %Y, %-I:%M %p").to_string()
 }

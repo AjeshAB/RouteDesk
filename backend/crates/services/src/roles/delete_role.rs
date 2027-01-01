@@ -42,6 +42,7 @@ pub async fn delete_role(ctx: &AppContext, actor: &Actor, id: Uuid) -> ServiceRe
         &mut tx,
         ChangeEntry {
             actor_id: Some(actor.user_id),
+            rule_name: None,
             entity_type: EntityType::Role,
             entity_id: id,
             action: ChangeAction::Deleted,

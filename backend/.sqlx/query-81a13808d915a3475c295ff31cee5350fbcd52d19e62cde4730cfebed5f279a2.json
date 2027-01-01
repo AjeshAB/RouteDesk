@@ -1,0 +1,172 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT worked_seconds, clock_started_at, first_reply_warn_at, first_reply_due_at,\n                resolution_warn_at, resolution_due_at, first_replied_at, resolved_at,\n                is_for_customer, project_id, type_id, priority_id, ticket_statuses.status_group\n         FROM tickets JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id\n         WHERE tickets.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "worked_seconds",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "worked_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "clock_started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "clock_started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "first_reply_warn_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "first_reply_warn_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "first_reply_due_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "first_reply_due_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "resolution_warn_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolution_warn_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "resolution_due_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolution_due_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "first_replied_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "first_replied_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "resolved_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolved_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_for_customer",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "is_for_customer"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "priority_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "priority_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "status_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "status_group"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "81a13808d915a3475c295ff31cee5350fbcd52d19e62cde4730cfebed5f279a2"
+}

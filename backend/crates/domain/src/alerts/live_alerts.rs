@@ -185,6 +185,8 @@ fn write(
         event,
         target,
         invoice_id: None,
+        ticket_id: None,
+        user_ids: Vec::new(),
         time_zone: link.time_zone.clone(),
         key,
         subject,

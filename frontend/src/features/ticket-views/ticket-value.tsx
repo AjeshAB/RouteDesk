@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { StageBadge } from "@/features/links/link-stage";
 import { ColourBadge } from "@/features/tickets/colour-badge";
 import { TicketIcon } from "@/features/tickets/ticket-icon";
+import { TimeBadge } from "@/features/tickets/time-badge";
 import { STATUS_GROUPS } from "@/features/ticket-settings/status-groups";
 import type { Ticket } from "@/lib/api/generated";
 import { formatDate } from "@/lib/format/date";
@@ -61,6 +62,14 @@ export function TicketValue({
       return ticket.team_name;
     case "assignees":
       return ticket.assignees.map((person) => person.full_name).join(", ");
+    case "followers":
+      return ticket.followers.map((person) => person.full_name).join(", ");
+    case "time_state":
+      return <TimeBadge times={ticket.times} />;
+    case "due_at":
+      return (
+        ticket.times.next_due_at && formatDateTime(ticket.times.next_due_at)
+      );
     case "tags":
       return (
         <span className="flex flex-wrap gap-1">
@@ -77,6 +86,8 @@ export function TicketValue({
       return ticket.link_code;
     case "isp":
       return ticket.isp_name;
+    case "other_link_works":
+      return describeDetail(ticket.other_link_works);
     case "link_stage":
       return ticket.link_stage && <StageBadge stage={ticket.link_stage} />;
     case "is_for_customer":

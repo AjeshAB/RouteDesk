@@ -3,13 +3,17 @@
 import { SelectField } from "@/components/ui/select-field";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
+import { SavedReplyPicker } from "@/features/saved-replies/saved-reply-picker";
 import type { TicketEntryInput } from "@/lib/api/generated";
 import { toNumber } from "@/lib/format/to-number";
 
+import { NoteField } from "./note-field";
 import { useTicketOptions } from "./use-ticket-options";
 
 interface EntryFieldsProps {
   value: TicketEntryInput;
+  /** The ticket of a new entry, for which saved replies are filled in. */
+  ticketId?: string;
   /** Offers to write to the customer as well. */
   canReply?: boolean;
   /** Messages by field. */
@@ -25,12 +29,14 @@ const READERS = [
 /** Who reads it, kind, text and duration of a timeline entry. */
 export function EntryFields({
   value,
+  ticketId,
   canReply = false,
   errors,
   onChange,
 }: EntryFieldsProps) {
   const types = useTicketOptions().data?.entry_types ?? [];
   const type = types.find((item) => item.id === value.type_id);
+  const write = (body: string) => onChange({ ...value, body });
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -67,18 +73,28 @@ export function EntryFields({
           />
         )}
       </div>
-      <TextAreaField
-        label="Text"
-        hint={
-          value.is_public
-            ? "The customer can read this. They do not see your name."
-            : "Only staff can read this."
-        }
-        required
-        error={errors.body}
-        value={value.body}
-        onChange={(body) => onChange({ ...value, body })}
-      />
+      {value.is_public && ticketId && (
+        <SavedReplyPicker
+          ticketId={ticketId}
+          // What is written already stays above the prepared text.
+          onPick={(text) =>
+            write([value.body.trim(), text].filter(Boolean).join("\n\n"))
+          }
+        />
+      )}
+      {value.is_public ? (
+        <TextAreaField
+          label="Text"
+          hint="The customer can read this. They do not see your name."
+          required
+          rows={5}
+          error={errors.body}
+          value={value.body}
+          onChange={write}
+        />
+      ) : (
+        <NoteField value={value.body} error={errors.body} onChange={write} />
+      )}
     </>
   );
 }

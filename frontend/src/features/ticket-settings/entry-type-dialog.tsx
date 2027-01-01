@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemDialogProps } from "@/components/ui/settings-list";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { TextField } from "@/components/ui/text-field";
@@ -11,7 +12,6 @@ import type {
 import { useFormState } from "@/lib/use-form-state";
 
 import { PositionField } from "./position-field";
-import type { ItemDialogProps } from "./settings-list";
 import { useSaveTicketEntryType } from "./use-save-ticket-entry-type";
 
 /** Name and place of a kind of timeline entry. */

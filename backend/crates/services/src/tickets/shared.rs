@@ -15,7 +15,7 @@ use crate::{
     links::load_link,
     locations::load_location,
     projects::load_project,
-    shared::{load_fields, record_change},
+    shared::{Author, load_fields, record_change},
 };
 
 /// Loads a ticket for staff. Customers are turned away: they have services of
@@ -128,7 +128,7 @@ pub(crate) async fn resolve_place(
 /// that is new or gone.
 pub(crate) async fn record_ticket_change(
     conn: &mut PgConnection,
-    actor: &Actor,
+    author: Author<'_>,
     before: Option<&Ticket>,
     after: Option<&Ticket>,
 ) -> ServiceResult<()> {
@@ -143,7 +143,7 @@ pub(crate) async fn record_ticket_change(
     let changes = ticket_changes(before, after);
     record_change(
         conn,
-        actor,
+        author,
         (EntityType::Ticket, ticket.id),
         action,
         changes,

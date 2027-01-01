@@ -12,6 +12,8 @@
 //! - [`files`]: photos, invoices and other files of those records
 //! - [`lists`], [`places`]: choices offered on screen
 //! - [`site_imports`]: reading locations and links from a spreadsheet
+//! - [`tickets`], [`ticket_rules`], [`ticket_targets`], [`saved_replies`],
+//!   [`work_calendars`]: the helpdesk, its automation and its clock
 //! - [`change_log`]: what is recorded when something changes
 //! - [`shared`]: validation, paging and the common error type
 
@@ -31,11 +33,15 @@ pub mod monitoring;
 pub mod places;
 pub mod projects;
 pub mod roles;
+pub mod saved_replies;
 pub mod sellers;
 pub mod sessions;
 pub mod shared;
 pub mod site_imports;
 pub mod tax;
 pub mod teams;
+pub mod ticket_rules;
+pub mod ticket_targets;
 pub mod tickets;
 pub mod users;
+pub mod work_calendars;

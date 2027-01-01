@@ -16,6 +16,7 @@ mod openapi;
 mod router;
 mod routes;
 mod state;
+mod ticket_timer;
 
 pub use alert_timer::run_alert_timer;
 pub use billing_timer::run_billing_timer;
@@ -23,3 +24,4 @@ pub use file_timer::run_file_timer;
 pub use openapi::openapi_document;
 pub use router::build_router;
 pub use state::{AppState, HttpSettings};
+pub use ticket_timer::run_ticket_timer;

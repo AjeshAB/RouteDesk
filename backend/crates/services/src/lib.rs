@@ -30,14 +30,18 @@ pub mod projects;
 pub mod reference;
 pub mod role_sets;
 pub mod roles;
+pub mod saved_replies;
 pub mod sellers;
 pub mod site_imports;
 pub mod tax_categories;
 pub mod teams;
+pub mod ticket_rules;
 pub mod ticket_settings;
+pub mod ticket_targets;
 pub mod ticket_views;
 pub mod tickets;
 pub mod users;
+pub mod work_calendars;
 
 pub use context::AppContext;
 pub use error::{ServiceError, ServiceResult};

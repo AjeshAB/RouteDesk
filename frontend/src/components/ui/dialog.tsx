@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 interface DialogProps {
   title: string;
   onClose: () => void;
+  /** For forms with several inputs next to each other. */
+  isWide?: boolean;
   children: ReactNode;
 }
 
@@ -14,7 +16,12 @@ interface DialogProps {
  * Built on the browser's own dialog, which keeps the keyboard inside, closes on
  * Escape and returns focus afterwards.
  */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  isWide = false,
+  children,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -33,7 +40,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         event.preventDefault();
         onClose();
       }}
-      className="rounded-panel border-line bg-panel text-ink backdrop:bg-ink/40 m-auto w-[min(34rem,calc(100vw-2rem))] border p-6"
+      className={`rounded-panel border-line bg-panel text-ink backdrop:bg-ink/40 m-auto border p-6 ${isWide ? "w-[min(54rem,calc(100vw-2rem))]" : "w-[min(34rem,calc(100vw-2rem))]"}`}
     >
       <h2 id={titleId} className="mb-4 text-xl font-semibold">
         {title}

@@ -31,6 +31,15 @@ const TABLES: &str = "
     LEFT JOIN isps ON isps.id = links.isp_id
     LEFT JOIN users AS creators ON creators.id = tickets.created_by";
 
+/// Whether the location has a live link besides the one of the ticket, as far as
+/// monitoring knows.
+const OTHER_LINK_WORKS: &str = "(EXISTS (
+    SELECT 1 FROM links AS others
+    LEFT JOIN link_monitors ON link_monitors.link_id = others.id
+    WHERE others.location_id = tickets.location_id
+      AND others.id IS DISTINCT FROM tickets.link_id AND others.stage = 'live'
+      AND link_monitors.status IS DISTINCT FROM 'down'))::text";
+
 /// Lists the tickets on one page, and counts those on all pages.
 pub async fn list(
     conn: &mut PgConnection,
@@ -58,6 +67,20 @@ pub async fn list_ids(
     let rows: Vec<(Uuid, i64)> = query.build_query_as().fetch_all(conn).await?;
     let total = rows.first().map_or(0, |row| row.1);
     Ok((rows.into_iter().map(|row| row.0).collect(), total))
+}
+
+/// Whether a ticket meets everything that the filter asks for.
+pub async fn matches(
+    conn: &mut PgConnection,
+    filter: &TicketFilter,
+    ticket_id: Uuid,
+) -> sqlx::Result<bool> {
+    let filter = TicketFilter {
+        only: Some(ticket_id),
+        ..filter.clone()
+    };
+    let (ids, _) = list_ids(conn, &filter, 1, 0).await?;
+    Ok(!ids.is_empty())
 }
 
 /// Puts tickets that have the same value in `field` together and lists the first
@@ -125,12 +148,16 @@ fn column(property: TicketProperty) -> &'static str {
         TicketProperty::Priority => "tickets.priority_id::text",
         TicketProperty::Team => "tickets.team_id::text",
         TicketProperty::Assignees => "people.user_id::text",
+        TicketProperty::Followers => "watchers.user_id::text",
         TicketProperty::Tags => "labels.tag",
         TicketProperty::Project => "projects.name",
         TicketProperty::Location => "locations.name",
         TicketProperty::Link => "links.code",
         TicketProperty::Isp => "isps.name",
         TicketProperty::LinkStage => "links.stage",
+        TicketProperty::OtherLinkWorks => OTHER_LINK_WORKS,
+        TicketProperty::TimeState => "tickets.time_state",
+        TicketProperty::DueAt => "tickets.next_due_at",
         TicketProperty::IsForCustomer => "tickets.is_for_customer::text",
         TicketProperty::AwaitsReply => "tickets.awaits_reply::text",
         TicketProperty::CreatedBy => "creators.full_name",
@@ -229,6 +256,9 @@ fn push_conditions(query: &mut QueryBuilder<Postgres>, filter: &TicketFilter) {
             query.push(" AND ").push(column).push(" = ").push_bind(id);
         }
     }
+    if let Some(id) = filter.only {
+        query.push(" AND tickets.id = ").push_bind(id);
+    }
     if let Some(day) = filter.done_since {
         query.push(" AND (tickets.resolved_at IS NULL OR ");
         push_day(query, "tickets.resolved_at", filter.utc_offset_minutes);
@@ -238,7 +268,10 @@ fn push_conditions(query: &mut QueryBuilder<Postgres>, filter: &TicketFilter) {
         query.push(" AND ");
         match field.source {
             TicketFieldSource::Property(TicketProperty::Assignees) => {
-                push_people_test(query, test);
+                push_people_test(query, "ticket_assignees", test);
+            }
+            TicketFieldSource::Property(TicketProperty::Followers) => {
+                push_people_test(query, "ticket_watchers", test);
             }
             TicketFieldSource::Property(TicketProperty::Tags) => push_tags_test(query, test),
             _ => push_test(query, field, test, filter.utc_offset_minutes),
@@ -256,11 +289,14 @@ fn push_day(query: &mut QueryBuilder<Postgres>, moment: &str, utc_offset_minutes
         .push("))::date");
 }
 
-/// Writes a test of the people who work on a ticket.
-fn push_people_test(query: &mut QueryBuilder<Postgres>, test: &TicketTest) {
+/// Writes a test of the people of a ticket, who are listed in `table`.
+fn push_people_test(query: &mut QueryBuilder<Postgres>, table: &str, test: &TicketTest) {
     let is_wanted = matches!(test, TicketTest::AnyOf(_) | TicketTest::IsEmpty(false));
     query.push(if is_wanted { "EXISTS" } else { "NOT EXISTS" });
-    query.push(" (SELECT 1 FROM ticket_assignees WHERE ticket_id = tickets.id");
+    query
+        .push(" (SELECT 1 FROM ")
+        .push(table)
+        .push(" WHERE ticket_id = tickets.id");
     if let TicketTest::AnyOf(ids) | TicketTest::NoneOf(ids) = test {
         query
             .push(" AND user_id::text = ANY (")

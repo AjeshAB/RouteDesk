@@ -20,6 +20,10 @@ pub struct AlertWords {
     pub what: String,
     /// Money, with its currency.
     pub amount: String,
+    /// Code and subject of the ticket.
+    pub ticket: String,
+    /// Who did it.
+    pub person: String,
 }
 
 impl AlertWords {
@@ -32,6 +36,8 @@ impl AlertWords {
             "isp" => &self.isp,
             "what" => &self.what,
             "amount" => &self.amount,
+            "ticket" => &self.ticket,
+            "person" => &self.person,
             _ => return String::new(),
         };
         value.clone()
@@ -68,6 +74,10 @@ pub struct NewAlert {
     pub target: AlertTarget,
     /// The invoice, if it is about one.
     pub invoice_id: Option<Uuid>,
+    /// The ticket, if it is about one.
+    pub ticket_id: Option<Uuid>,
+    /// People who are told besides those whom the rule names.
+    pub user_ids: Vec<Uuid>,
     /// Where it is, which decides what time it is.
     pub time_zone: String,
     /// The same for every run that finds it.
@@ -99,6 +109,8 @@ impl AlertFact {
             event: self.event,
             target: self.target,
             invoice_id: self.invoice_id,
+            ticket_id: None,
+            user_ids: Vec::new(),
             time_zone: self.time_zone.clone(),
             key,
             subject,

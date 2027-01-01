@@ -8,6 +8,8 @@ interface TextAreaFieldProps {
   hint?: string;
   error?: string;
   required?: boolean;
+  /** Lines that fit without scrolling. */
+  rows?: number;
   value: string | null | undefined;
   onChange: (value: string) => void;
 }
@@ -18,6 +20,7 @@ export function TextAreaField({
   hint,
   error,
   required,
+  rows,
   value,
   onChange,
 }: TextAreaFieldProps) {
@@ -27,6 +30,7 @@ export function TextAreaField({
         <TextArea
           {...control}
           required={required}
+          rows={rows}
           value={value ?? ""}
           onChange={(event) => onChange(event.target.value)}
         />

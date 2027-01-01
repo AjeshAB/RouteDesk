@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::TeamPosition;
+use super::{StaffAbsence, TeamPosition, TeamSharing};
 use crate::shared::{DomainError, Validator, tidy_required};
 
 /// A group of staff who share a kind of work.
@@ -29,6 +29,9 @@ pub struct Team {
     pub employee_role_name: Option<String>,
     /// Whether the team is in use.
     pub is_active: bool,
+    /// How it shares out new tickets.
+    #[serde(flatten)]
+    pub sharing: TeamSharing,
     /// How many people are in it.
     pub member_count: i64,
 }
@@ -64,6 +67,9 @@ pub struct TeamInput {
     pub employee_role_id: Option<Uuid>,
     /// Whether the team is in use.
     pub is_active: bool,
+    /// How it shares out new tickets.
+    #[serde(flatten)]
+    pub sharing: TeamSharing,
 }
 
 impl TeamInput {
@@ -99,6 +105,8 @@ pub struct TeamMember {
     pub is_active: bool,
     /// What they are in the team.
     pub position: TeamPosition,
+    /// Whether they are away.
+    pub absence: StaffAbsence,
 }
 
 #[cfg(test)]
@@ -113,6 +121,7 @@ mod tests {
             lead_role_id: None,
             employee_role_id: None,
             is_active: true,
+            sharing: TeamSharing::default(),
         };
         assert_eq!(
             input(" Network Warriors ").checked().unwrap().name,

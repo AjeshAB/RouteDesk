@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_settings\n         SET code_prefix = $1, new_status_id = $2, reopen_status_id = $3, reopen_days = $4,\n             connection_type_id = $5, link_down_type_id = $6, link_down_minutes = $7,\n             warn_percent = $8",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f4b68bc011b782c704c7cd877d85bbeadec8536bcaf9b37fbff0b364dfb50b3d"
+}

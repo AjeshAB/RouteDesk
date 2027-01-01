@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO staff_absences (user_id, back_at) VALUES ($1, $2)\n             ON CONFLICT (user_id) DO UPDATE SET back_at = EXCLUDED.back_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "24cb06b714e64e805a23cafe80912c4487bc0aa396cefaae89a16a995f4c3169"
+}

@@ -122,6 +122,8 @@ impl ChangeAction {
 pub struct ChangeEntry {
     /// Who did it. Empty for command line tools.
     pub actor_id: Option<Uuid>,
+    /// The ticket rule that did it, if it was no person.
+    pub rule_name: Option<String>,
     /// Kind of record.
     pub entity_type: EntityType,
     /// Which record.

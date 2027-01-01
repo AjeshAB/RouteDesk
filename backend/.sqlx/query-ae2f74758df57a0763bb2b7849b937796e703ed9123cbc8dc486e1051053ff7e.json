@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ticket_rules (id, name, is_active, trigger, settings, position)\n         SELECT $1, $2, $3, $4, $5, coalesce(max(position), 0) + 1 FROM ticket_rules",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ae2f74758df57a0763bb2b7849b937796e703ed9123cbc8dc486e1051053ff7e"
+}

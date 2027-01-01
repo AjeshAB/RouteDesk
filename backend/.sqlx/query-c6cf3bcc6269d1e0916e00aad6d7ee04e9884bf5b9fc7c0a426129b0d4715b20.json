@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_rules SET position = array_position($1, id) WHERE id = ANY ($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c6cf3bcc6269d1e0916e00aad6d7ee04e9884bf5b9fc7c0a426129b0d4715b20"
+}

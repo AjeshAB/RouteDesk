@@ -27,6 +27,7 @@ pub async fn revoke_device(ctx: &AppContext, actor: &Actor, id: Uuid) -> Service
         &mut tx,
         ChangeEntry {
             actor_id: Some(actor.user_id),
+            rule_name: None,
             entity_type: EntityType::Session,
             entity_id: id,
             action: ChangeAction::Revoked,

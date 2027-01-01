@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemDialogProps } from "@/components/ui/settings-list";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { SelectField } from "@/components/ui/select-field";
@@ -14,7 +15,6 @@ import { useFormState } from "@/lib/use-form-state";
 
 import { COLOUR_OPTIONS } from "./colour-options";
 import { PositionField } from "./position-field";
-import type { ItemDialogProps } from "./settings-list";
 import { useSaveTicketPriority } from "./use-save-ticket-priority";
 
 /** Name, colour and place of a priority. */

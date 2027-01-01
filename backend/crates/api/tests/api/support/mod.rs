@@ -11,7 +11,8 @@ pub use billing::{
     profile_details, quarterly, run_billing, seller_details, today,
 };
 pub use records::{
-    add_link, add_location, add_project, id_of, link_details, location_details, option_id,
+    add_link, add_live_link, add_location, add_project, id_of, link_details, location_details,
+    option_id,
 };
 pub use test_app::{PASSWORD, TestApp};
 pub use test_client::TestClient;

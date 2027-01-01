@@ -22,7 +22,7 @@ async fn everyone_starts_with_working_views(pool: PgPool) {
     let views = reader.get("/api/ticket-views").await.expect(200);
     let views = views.as_array().unwrap();
     assert_eq!(views[0]["name"], "Not done");
-    assert_eq!(views.len(), 8);
+    assert_eq!(views.len(), 9);
     let fields = reader.get("/api/ticket-fields").await.expect(200);
     let is_known = |key: &Value| {
         let mut fields = fields.as_array().unwrap().iter();
@@ -60,12 +60,12 @@ async fn private_views_stay_private(pool: PgPool) {
     let pin_path = format!("{item}/pin");
     one.put(&pin_path, pin.clone()).await.expect(204);
     let views = one.get(path).await.expect(200);
-    assert_eq!(views[8]["name"], "Mine");
-    assert_eq!(views[8]["is_pinned"], true);
+    assert_eq!(views[9]["name"], "Mine");
+    assert_eq!(views[9]["is_pinned"], true);
 
     assert_eq!(
         other.get(path).await.expect(200).as_array().unwrap().len(),
-        8
+        9
     );
     other.put(&pin_path, pin).await.expect(404);
     other.put(&item, view("Stolen", false)).await.expect(404);
@@ -92,7 +92,7 @@ async fn shared_views_need_the_permission(pool: PgPool) {
     let id = id_of(&lead.post(path, view("Ours", true)).await.expect(201));
     assert_eq!(
         reader.get(path).await.expect(200).as_array().unwrap().len(),
-        9
+        10
     );
     let item = format!("{path}/{id}");
     lead.put(&item, view("Mine again", false)).await.expect(200);

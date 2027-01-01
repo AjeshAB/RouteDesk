@@ -57,3 +57,10 @@ pub async fn add_link(client: &mut TestClient, location_id: Uuid, role: &str) ->
     let body = json!({ "location_id": location_id, "is_installed": false, "link": link });
     id_of(&client.post("/api/links", body).await.expect(201))
 }
+
+/// Adds a Jio link that works already.
+pub async fn add_live_link(client: &mut TestClient, location_id: Uuid) -> Uuid {
+    let link = link_details(client, "Primary").await;
+    let body = json!({ "location_id": location_id, "is_installed": true, "link": link });
+    id_of(&client.post("/api/links", body).await.expect(201))
+}

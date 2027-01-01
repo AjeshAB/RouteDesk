@@ -8,6 +8,7 @@ mod correct_ticket_entry;
 mod create_ticket;
 mod delete_ticket;
 mod export_tickets;
+mod follow_ticket;
 mod get_ticket;
 mod group_tickets;
 mod list_ticket_candidates;
@@ -18,6 +19,7 @@ mod list_ticket_timeline;
 mod merge_ticket;
 mod search_tickets;
 mod set_ticket_tags;
+mod unfollow_ticket;
 mod update_ticket;
 
 use utoipa_axum::{router::OpenApiRouter, routes};
@@ -43,6 +45,10 @@ pub fn router() -> OpenApiRouter<AppState> {
             delete_ticket::delete_ticket
         ))
         .routes(routes!(change_ticket_status::change_ticket_status))
+        .routes(routes!(
+            follow_ticket::follow_ticket,
+            unfollow_ticket::unfollow_ticket
+        ))
         .routes(routes!(assign_ticket::assign_ticket))
         .routes(routes!(list_ticket_candidates::list_ticket_candidates))
         .routes(routes!(list_ticket_timeline::list_ticket_timeline))

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tickets SET first_replied_at = coalesce(first_replied_at, now()) WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c1368e082f08edc3314a734602c2b5e97d85b8d282cfaf3b8b10c430a5df7dc3"
+}

@@ -3,12 +3,16 @@
 use domain::{
     access::{Actor, catalogue::tickets},
     shared::DomainError,
+    ticket_rules::RuleTrigger,
     tickets::{StatusGroup, Ticket, TicketEntryInput},
 };
 use uuid::Uuid;
 
-use super::shared::{load_ticket, load_ticket_to_change, record_ticket_change, type_of};
-use crate::{AppContext, ServiceResult, ticket_settings::load_options};
+use super::{
+    settle_ticket::settle_ticket,
+    shared::{load_ticket, load_ticket_to_change, type_of},
+};
+use crate::{AppContext, ServiceResult, shared::Author, ticket_settings::load_options};
 
 /// Merges a ticket into another one, which is returned.
 ///
@@ -72,8 +76,7 @@ pub async fn merge_ticket(
         &mut tx,
         Uuid::now_v7(),
         into_id,
-        actor.user_id,
-        false,
+        Author::from(actor).of_entry(),
         &note,
     )
     .await?;
@@ -82,8 +85,7 @@ pub async fn merge_ticket(
     } else {
         db::tickets::touch(&mut tx, into_id).await?;
     }
-    let after = load_ticket(&mut tx, actor, id).await?;
-    record_ticket_change(&mut tx, actor, Some(&before), Some(&after)).await?;
+    settle_ticket(&mut tx, actor, RuleTrigger::Changed, Some(&before), id).await?;
     let target = load_ticket(&mut tx, actor, into_id).await?;
     tx.commit().await?;
     Ok(target)
