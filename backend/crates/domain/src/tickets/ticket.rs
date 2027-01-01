@@ -1,0 +1,146 @@
+//! Ticket records.
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
+use uuid::Uuid;
+
+use super::{StatusGroup, TicketColour, TicketIcon};
+use crate::{
+    fields::{Details, RecordFields},
+    shared::{DomainError, Validator, tidy, tidy_required},
+};
+
+/// Someone who works on a ticket.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct TicketPerson {
+    /// User id.
+    pub id: Uuid,
+    /// Their name.
+    pub full_name: String,
+}
+
+/// One piece of work that somebody asked for.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct Ticket {
+    /// Ticket id.
+    pub id: Uuid,
+    /// Readable code, such as TKT-1042.
+    pub code: String,
+    /// What it is about, in one line.
+    pub subject: String,
+    /// The whole story.
+    pub description: Option<String>,
+    /// Kind of work.
+    pub type_id: Uuid,
+    /// Name of that kind.
+    pub type_name: String,
+    /// Picture of that kind.
+    pub type_icon: TicketIcon,
+    /// Where it stands.
+    pub status_id: Uuid,
+    /// Name of that status.
+    pub status_name: String,
+    /// Colour of that status.
+    pub status_colour: TicketColour,
+    /// What that status means.
+    pub status_group: StatusGroup,
+    /// How urgent it is.
+    pub priority_id: Uuid,
+    /// Name of that priority.
+    pub priority_name: String,
+    /// Colour of that priority.
+    pub priority_colour: TicketColour,
+    /// The team that works on it.
+    pub team_id: Option<Uuid>,
+    /// Name of that team.
+    pub team_name: Option<String>,
+    /// The customer it is for.
+    pub project_id: Option<Uuid>,
+    /// Name of that project.
+    pub project_name: Option<String>,
+    /// The location it is about.
+    pub location_id: Option<Uuid>,
+    /// Name of that location.
+    pub location_name: Option<String>,
+    /// The link it is about.
+    pub link_id: Option<Uuid>,
+    /// Code of that link.
+    pub link_code: Option<String>,
+    /// Provider of that link.
+    pub isp_name: Option<String>,
+    /// Who works on it.
+    pub assignees: Vec<TicketPerson>,
+    /// Optional details.
+    pub details: Details,
+    /// Who raised it. Empty if their account is gone.
+    pub created_by_name: Option<String>,
+    /// When it was raised.
+    pub created_at: DateTime<Utc>,
+    /// When it last changed or got a note.
+    pub updated_at: DateTime<Utc>,
+    /// When it was done. Empty while it is not.
+    pub resolved_at: Option<DateTime<Utc>>,
+}
+
+/// Limits a list of tickets. Empty fields do not limit anything.
+#[derive(Debug, Clone, Default)]
+pub struct TicketFilter {
+    /// Part of a code, subject, project, location, link code or circuit.
+    pub search: Option<String>,
+    /// Only tickets that are done, or only those that are not.
+    pub is_resolved: Option<bool>,
+    /// Only tickets with this status.
+    pub status_id: Option<Uuid>,
+    /// Only tickets of this type.
+    pub type_id: Option<Uuid>,
+    /// Only tickets with this priority.
+    pub priority_id: Option<Uuid>,
+    /// Only tickets of this team.
+    pub team_id: Option<Uuid>,
+    /// Only tickets that this person works on.
+    pub assignee_id: Option<Uuid>,
+}
+
+/// What a person enters for a ticket. Its status and people have requests of
+/// their own.
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct TicketInput {
+    /// What it is about, in one line.
+    pub subject: String,
+    /// The whole story.
+    pub description: Option<String>,
+    /// Kind of work.
+    pub type_id: Uuid,
+    /// How urgent it is.
+    pub priority_id: Uuid,
+    /// The team that works on it.
+    pub team_id: Option<Uuid>,
+    /// The customer it is for. Follows from the location if there is one.
+    pub project_id: Option<Uuid>,
+    /// The location it is about. Follows from the link if there is one.
+    pub location_id: Option<Uuid>,
+    /// The link it is about.
+    pub link_id: Option<Uuid>,
+    /// Optional details.
+    #[serde(default)]
+    pub details: Details,
+}
+
+impl TicketInput {
+    /// Cleans and checks the input. `fields` are those that the type asks for.
+    pub fn checked(self, fields: &RecordFields) -> Result<Self, DomainError> {
+        let mut validator = Validator::default();
+        let input = Self {
+            subject: tidy_required(&self.subject),
+            description: tidy(self.description),
+            details: self.details.checked(fields, &mut validator)?,
+            ..self
+        };
+        validator
+            .text("subject", &input.subject, 200)
+            .optional_text("description", input.description.as_ref(), 10_000)
+            .finish()?;
+        Ok(input)
+    }
+}

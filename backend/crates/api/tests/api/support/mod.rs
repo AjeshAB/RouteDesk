@@ -4,6 +4,7 @@ mod billing;
 mod records;
 mod test_app;
 mod test_client;
+mod tickets;
 
 pub use billing::{
     BilledProject, add_billed_project, add_charge, add_example_charges, add_seller, months_later,
@@ -14,3 +15,4 @@ pub use records::{
 };
 pub use test_app::{PASSWORD, TestApp};
 pub use test_client::TestClient;
+pub use tickets::{add_ticket, status_change, ticket_details, ticket_option};

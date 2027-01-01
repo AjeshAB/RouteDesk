@@ -5,11 +5,11 @@ use domain::{
         Actor,
         catalogue::{
             alerts, charges, customer_invoices, devices, isps, links, locations, projects, roles,
-            settings, teams, users,
+            settings, teams, tickets, users,
         },
     },
     change_log::{EntityType, HistoryEntry},
-    shared::{DomainError, Page, PageRequest},
+    shared::{Page, PageRequest},
 };
 use uuid::Uuid;
 
@@ -24,11 +24,7 @@ pub async fn list_history(
     page: PageRequest,
 ) -> ServiceResult<Page<HistoryEntry>> {
     // Old values can hold internal notes, and names of staff are not for customers.
-    if actor.is_customer() {
-        return Err(
-            DomainError::Forbidden("You do not have permission to do this.".to_owned()).into(),
-        );
-    }
+    actor.require_staff()?;
     actor.require(match entity_type {
         EntityType::User => users::VIEW,
         EntityType::Role | EntityType::RoleSet => roles::VIEW,
@@ -38,6 +34,8 @@ pub async fn list_history(
         EntityType::Location => locations::VIEW,
         EntityType::Isp => isps::VIEW,
         EntityType::Link => links::VIEW,
+        EntityType::Ticket => tickets::VIEW,
+        EntityType::TicketSetting => tickets::CONFIGURE,
         EntityType::Price => charges::VIEW,
         EntityType::Cost => charges::VIEW_COSTS,
         EntityType::Invoice => customer_invoices::VIEW,

@@ -3,7 +3,7 @@
 use domain::{
     access::{
         Actor,
-        catalogue::{teams, users},
+        catalogue::{teams, tickets, users},
     },
     teams::Team,
 };
@@ -12,9 +12,10 @@ use crate::{AppContext, ServiceResult};
 
 /// Lists every team, those in use first.
 ///
-/// Also open to people who can see users, who need it to put someone in a team.
+/// Also open to staff who can see users or tickets, who need it to choose a team.
 pub async fn list_teams(ctx: &AppContext, actor: &Actor) -> ServiceResult<Vec<Team>> {
-    actor.require_any(&[teams::VIEW, users::VIEW])?;
+    actor.require_staff()?;
+    actor.require_any(&[teams::VIEW, users::VIEW, tickets::VIEW, tickets::CREATE])?;
     let mut conn = ctx.pool.acquire().await?;
     Ok(db::teams::list(&mut conn).await?)
 }

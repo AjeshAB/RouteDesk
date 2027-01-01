@@ -1,4 +1,4 @@
-//! Tickets: new connection, link down and recurring payment tickets.
+//! Tickets: requests and problems, and who works on them.
 
 use super::{Action, Audience, Module, ModuleGroup};
 use crate::access::Permission;
@@ -12,11 +12,16 @@ pub const EDIT: Permission = Permission::define("tickets.edit");
 /// Assign tickets to team members.
 pub const ASSIGN: Permission = Permission::define("tickets.assign");
 
+/// Remove a ticket.
+pub const DELETE: Permission = Permission::define("tickets.delete");
+/// Change statuses, types, priorities and other settings of the helpdesk.
+pub const CONFIGURE: Permission = Permission::define("tickets.configure");
+
 /// The module as shown when editing a role.
 pub(super) const MODULE: Module = Module {
     key: "tickets",
     label: "Tickets",
-    description: "New connection, link down and recurring payment tickets",
+    description: "Requests and problems, and who works on them",
     group: ModuleGroup::Work,
     actions: &[
         Action {
@@ -40,7 +45,19 @@ pub(super) const MODULE: Module = Module {
         Action {
             permission: ASSIGN,
             label: "Assign",
-            description: "Assign tickets to team members",
+            description: "As a Lead, decide who in the team works on a ticket",
+            audience: Audience::Operations,
+        },
+        Action {
+            permission: DELETE,
+            label: "Delete",
+            description: "Remove a ticket with its notes and files",
+            audience: Audience::Operations,
+        },
+        Action {
+            permission: CONFIGURE,
+            label: "Change settings",
+            description: "Change ticket statuses, types, priorities and other settings",
             audience: Audience::Operations,
         },
     ],

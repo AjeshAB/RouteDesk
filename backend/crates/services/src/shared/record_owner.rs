@@ -3,7 +3,7 @@
 use domain::{
     access::{
         Actor, Permission,
-        catalogue::{isps, links, locations, projects},
+        catalogue::{isps, links, locations, projects, tickets},
     },
     change_log::EntityType,
     shared::{RecordOwner, RecordOwnerKind},
@@ -13,7 +13,7 @@ use uuid::Uuid;
 
 use crate::{
     ServiceResult, isps::load_isp, links::load_link, locations::load_location,
-    projects::load_project,
+    projects::load_project, tickets::load_ticket,
 };
 
 /// What someone wants to do with them.
@@ -38,6 +38,7 @@ pub(crate) async fn require_owner(
         RecordOwnerKind::Location => (locations::VIEW, locations::EDIT),
         RecordOwnerKind::Isp => (isps::VIEW, isps::EDIT),
         RecordOwnerKind::Link => (links::VIEW, links::EDIT),
+        RecordOwnerKind::Ticket => (tickets::VIEW, tickets::EDIT),
     };
     actor.require(match access {
         OwnerAccess::View => view,
@@ -48,6 +49,7 @@ pub(crate) async fn require_owner(
         RecordOwnerKind::Location => drop(load_location(conn, actor, owner.id).await?),
         RecordOwnerKind::Isp => drop(load_isp(conn, owner.id).await?),
         RecordOwnerKind::Link => drop(load_link(conn, actor, owner.id).await?),
+        RecordOwnerKind::Ticket => drop(load_ticket(conn, actor, owner.id).await?),
     }
     Ok(())
 }
@@ -59,6 +61,7 @@ pub(crate) fn history_of(owner: RecordOwner) -> (EntityType, Uuid) {
         RecordOwnerKind::Location => EntityType::Location,
         RecordOwnerKind::Isp => EntityType::Isp,
         RecordOwnerKind::Link => EntityType::Link,
+        RecordOwnerKind::Ticket => EntityType::Ticket,
     };
     (entity_type, owner.id)
 }

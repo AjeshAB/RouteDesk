@@ -1,0 +1,81 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
+
+/** What every entry of these lists has. */
+interface Item {
+  id: string;
+  name: string;
+  position: number;
+  is_active: boolean;
+}
+
+/** What the form for one entry is given. */
+export interface ItemDialogProps<Entry> {
+  /** The entry to change. Leave out to add one. */
+  item?: Entry;
+  /** Where a new entry goes. */
+  nextPosition: number;
+  onClose: () => void;
+}
+
+interface SettingsListProps<Entry extends Item> {
+  title: string;
+  description: string;
+  items: Entry[];
+  /** The entry as tickets show it, with what is special about it. */
+  render: (item: Entry) => ReactNode;
+  renderDialog: (props: ItemDialogProps<Entry>) => ReactNode;
+}
+
+/** One editable list, in which each entry opens in a window. */
+export function SettingsList<Entry extends Item>({
+  title,
+  description,
+  items,
+  render,
+  renderDialog,
+}: SettingsListProps<Entry>) {
+  const [editing, setEditing] = useState<Entry | "new" | null>(null);
+  const lastPosition = Math.max(0, ...items.map((item) => item.position));
+  return (
+    <Panel
+      title={title}
+      description={description}
+      actions={
+        <Button onClick={() => setEditing("new")}>
+          Add<span className="sr-only"> to {title}</span>
+        </Button>
+      }
+    >
+      <ul>
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className="border-line flex min-h-12 flex-wrap items-center gap-2 border-t py-1"
+          >
+            <div className="min-w-0 flex-1">{render(item)}</div>
+            {!item.is_active && <Badge>Switched off</Badge>}
+            <Button
+              look="quiet"
+              aria-label={`Edit ${item.name}`}
+              onClick={() => setEditing(item)}
+            >
+              Edit
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {editing &&
+        renderDialog({
+          item: editing === "new" ? undefined : editing,
+          nextPosition: lastPosition + 1,
+          onClose: () => setEditing(null),
+        })}
+    </Panel>
+  );
+}

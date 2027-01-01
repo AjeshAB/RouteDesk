@@ -148,6 +148,20 @@ impl RecordFields {
         self
     }
 
+    /// Hides more fields, for a record that is not asked for them. As with every
+    /// hidden field, a value that is there already stays.
+    #[must_use]
+    pub fn hiding(mut self, keys: &[String]) -> Self {
+        let fields = self.groups.iter_mut().flat_map(|group| &mut group.fields);
+        for field in fields.filter(|field| keys.contains(&field.key)) {
+            field.rule = FieldRule {
+                is_shown: false,
+                required_from: None,
+            };
+        }
+        self
+    }
+
     /// Names the details that a link needs at a stage and does not have.
     pub fn missing_at(&self, stage: Stage, details: &Details) -> Vec<&str> {
         self.iter()

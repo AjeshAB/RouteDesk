@@ -8,6 +8,7 @@ import {
   ReceiptText,
   Settings,
   ShieldCheck,
+  Ticket,
   UsersRound,
   Users,
   type LucideIcon,
@@ -73,7 +74,15 @@ const NAVIGATION: Record<Portal, NavigationGroup[]> = {
   operations: [
     {
       label: "Overview",
-      items: [{ label: "Home", href: "/operations", icon: House }],
+      items: [
+        { label: "Home", href: "/operations", icon: House },
+        {
+          label: "Tickets",
+          href: "/operations/tickets",
+          icon: Ticket,
+          permission: "tickets.view",
+        },
+      ],
     },
     {
       label: "Network",

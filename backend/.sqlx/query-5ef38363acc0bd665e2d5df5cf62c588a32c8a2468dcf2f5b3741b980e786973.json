@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_priorities\n         SET name = $2, colour = $3, position = $4, is_active = $5\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ef38363acc0bd665e2d5df5cf62c588a32c8a2468dcf2f5b3741b980e786973"
+}

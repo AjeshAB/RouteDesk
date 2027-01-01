@@ -1,17 +1,22 @@
 "use client";
 
-import { Checkbox } from "@/components/ui/checkbox";
-import type { RecipientOption } from "@/lib/api/generated";
+import { Checkbox } from "./checkbox";
+
+/** Something that can be ticked. */
+export interface CheckboxOption {
+  id: string;
+  name: string;
+}
 
 interface OptionCheckboxesProps {
   legend: string;
-  options: RecipientOption[];
+  options: CheckboxOption[];
   /** Ids of the ticked ones. */
   value: string[];
   onChange: (ids: string[]) => void;
 }
 
-/** A tick box for each role or person. */
+/** A tick box for each option of a list. */
 export function OptionCheckboxes({
   legend,
   options,

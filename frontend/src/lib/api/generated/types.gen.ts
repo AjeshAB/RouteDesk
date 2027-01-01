@@ -369,6 +369,16 @@ export type AlertsResponse = {
 export type ApiFile = Blob | File;
 
 /**
+ * Everyone who works on a ticket from now on.
+ */
+export type AssignTicketRequest = {
+    /**
+     * Their user ids. Empty for nobody.
+     */
+    user_ids: Array<string>;
+};
+
+/**
  * Which portals an action makes sense in.
  */
 export type Audience = 'both' | 'operations' | 'customer';
@@ -1114,7 +1124,7 @@ export type EffectiveAlertRule = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
 
 /**
  * A router, modem, SIM card or other device.
@@ -2602,6 +2612,182 @@ export type PageProject = {
 /**
  * One page of a list.
  */
+export type PageTicket = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Who works on it.
+         */
+        assignees: Array<TicketPerson>;
+        /**
+         * Readable code, such as TKT-1042.
+         */
+        code: string;
+        /**
+         * When it was raised.
+         */
+        created_at: string;
+        /**
+         * Who raised it. Empty if their account is gone.
+         */
+        created_by_name?: string | null;
+        /**
+         * The whole story.
+         */
+        description?: string | null;
+        /**
+         * Optional details.
+         */
+        details: Details;
+        /**
+         * Ticket id.
+         */
+        id: string;
+        /**
+         * Provider of that link.
+         */
+        isp_name?: string | null;
+        /**
+         * Code of that link.
+         */
+        link_code?: string | null;
+        /**
+         * The link it is about.
+         */
+        link_id?: string | null;
+        /**
+         * The location it is about.
+         */
+        location_id?: string | null;
+        /**
+         * Name of that location.
+         */
+        location_name?: string | null;
+        /**
+         * Colour of that priority.
+         */
+        priority_colour: TicketColour;
+        /**
+         * How urgent it is.
+         */
+        priority_id: string;
+        /**
+         * Name of that priority.
+         */
+        priority_name: string;
+        /**
+         * The customer it is for.
+         */
+        project_id?: string | null;
+        /**
+         * Name of that project.
+         */
+        project_name?: string | null;
+        /**
+         * When it was done. Empty while it is not.
+         */
+        resolved_at?: string | null;
+        /**
+         * Colour of that status.
+         */
+        status_colour: TicketColour;
+        /**
+         * What that status means.
+         */
+        status_group: StatusGroup;
+        /**
+         * Where it stands.
+         */
+        status_id: string;
+        /**
+         * Name of that status.
+         */
+        status_name: string;
+        /**
+         * What it is about, in one line.
+         */
+        subject: string;
+        /**
+         * The team that works on it.
+         */
+        team_id?: string | null;
+        /**
+         * Name of that team.
+         */
+        team_name?: string | null;
+        /**
+         * Picture of that kind.
+         */
+        type_icon: TicketIcon;
+        /**
+         * Kind of work.
+         */
+        type_id: string;
+        /**
+         * Name of that kind.
+         */
+        type_name: string;
+        /**
+         * When it last changed or got a note.
+         */
+        updated_at: string;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageTimelineItem = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * Who did it. Empty for RouteDesk itself, or if their account is gone.
+         */
+        actor_name?: string | null;
+        change?: TimelineChange | null;
+        /**
+         * When it happened.
+         */
+        created_at: string;
+        entry?: TicketEntry | null;
+        /**
+         * Unique within the timeline.
+         */
+        key: string;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
 export type PageUser = {
     /**
      * Rows on this page.
@@ -3027,7 +3213,7 @@ export type RecordFields = {
 /**
  * A kind of record that has optional details.
  */
-export type RecordKind = 'project' | 'billing_profile' | 'location' | 'isp' | 'link' | 'equipment';
+export type RecordKind = 'project' | 'billing_profile' | 'location' | 'isp' | 'link' | 'equipment' | 'ticket';
 
 /**
  * The record that a contact or a file belongs to.
@@ -3046,7 +3232,7 @@ export type RecordOwner = {
 /**
  * Kind of record that contacts and files can belong to.
  */
-export type RecordOwnerKind = 'project' | 'location' | 'isp' | 'link';
+export type RecordOwnerKind = 'project' | 'location' | 'isp' | 'link' | 'ticket';
 
 /**
  * A state or union territory.
@@ -3353,6 +3539,47 @@ export type StageMove = {
 };
 
 /**
+ * A request to change the status of a ticket.
+ */
+export type StatusChange = {
+    /**
+     * Details to fill in at the same time. Others stay as they are.
+     */
+    details?: Details;
+    /**
+     * The status the person saw, so that two people cannot move it at once.
+     */
+    from_status_id: string;
+    /**
+     * A note for the timeline. Some statuses insist on one.
+     */
+    note?: string | null;
+    /**
+     * The new status.
+     */
+    to_status_id: string;
+};
+
+/**
+ * What a status means to RouteDesk, whatever its name is.
+ */
+export type StatusGroup = 'open' | 'paused' | 'resolved';
+
+/**
+ * An allowed change from one status to another.
+ */
+export type StatusMove = {
+    /**
+     * The status before.
+     */
+    from: string;
+    /**
+     * The status after.
+     */
+    to: string;
+};
+
+/**
  * A file, without its content.
  */
 export type StoredFile = {
@@ -3614,6 +3841,531 @@ export type TemporaryPasswordResponse = {
      * Password for the next login. Shown only once.
      */
     temporary_password: string;
+};
+
+/**
+ * One piece of work that somebody asked for.
+ */
+export type Ticket = {
+    /**
+     * Who works on it.
+     */
+    assignees: Array<TicketPerson>;
+    /**
+     * Readable code, such as TKT-1042.
+     */
+    code: string;
+    /**
+     * When it was raised.
+     */
+    created_at: string;
+    /**
+     * Who raised it. Empty if their account is gone.
+     */
+    created_by_name?: string | null;
+    /**
+     * The whole story.
+     */
+    description?: string | null;
+    /**
+     * Optional details.
+     */
+    details: Details;
+    /**
+     * Ticket id.
+     */
+    id: string;
+    /**
+     * Provider of that link.
+     */
+    isp_name?: string | null;
+    /**
+     * Code of that link.
+     */
+    link_code?: string | null;
+    /**
+     * The link it is about.
+     */
+    link_id?: string | null;
+    /**
+     * The location it is about.
+     */
+    location_id?: string | null;
+    /**
+     * Name of that location.
+     */
+    location_name?: string | null;
+    /**
+     * Colour of that priority.
+     */
+    priority_colour: TicketColour;
+    /**
+     * How urgent it is.
+     */
+    priority_id: string;
+    /**
+     * Name of that priority.
+     */
+    priority_name: string;
+    /**
+     * The customer it is for.
+     */
+    project_id?: string | null;
+    /**
+     * Name of that project.
+     */
+    project_name?: string | null;
+    /**
+     * When it was done. Empty while it is not.
+     */
+    resolved_at?: string | null;
+    /**
+     * Colour of that status.
+     */
+    status_colour: TicketColour;
+    /**
+     * What that status means.
+     */
+    status_group: StatusGroup;
+    /**
+     * Where it stands.
+     */
+    status_id: string;
+    /**
+     * Name of that status.
+     */
+    status_name: string;
+    /**
+     * What it is about, in one line.
+     */
+    subject: string;
+    /**
+     * The team that works on it.
+     */
+    team_id?: string | null;
+    /**
+     * Name of that team.
+     */
+    team_name?: string | null;
+    /**
+     * Picture of that kind.
+     */
+    type_icon: TicketIcon;
+    /**
+     * Kind of work.
+     */
+    type_id: string;
+    /**
+     * Name of that kind.
+     */
+    type_name: string;
+    /**
+     * When it last changed or got a note.
+     */
+    updated_at: string;
+};
+
+/**
+ * Someone who can be assigned to a ticket.
+ */
+export type TicketCandidate = {
+    /**
+     * Their name.
+     */
+    full_name: string;
+    /**
+     * User id.
+     */
+    id: string;
+    /**
+     * How many tickets they work on that are not done.
+     */
+    open_ticket_count: number;
+};
+
+/**
+ * A colour to tell statuses and priorities apart. The screens decide on the
+ * exact shade, so that text on it stays readable.
+ */
+export type TicketColour = 'grey' | 'blue' | 'purple' | 'teal' | 'green' | 'amber' | 'red' | 'pink';
+
+/**
+ * Something that a person wrote in the timeline. Only staff see it.
+ */
+export type TicketEntry = {
+    /**
+     * Who wrote it, and so who can correct it.
+     */
+    author_id?: string | null;
+    /**
+     * The text.
+     */
+    body: string;
+    /**
+     * How long it took.
+     */
+    duration_minutes?: number | null;
+    /**
+     * When it was last corrected.
+     */
+    edited_at?: string | null;
+    /**
+     * Entry id.
+     */
+    id: string;
+    /**
+     * Kind of entry. Empty for a plain note.
+     */
+    type_id?: string | null;
+    /**
+     * Name of that kind.
+     */
+    type_name?: string | null;
+};
+
+/**
+ * What a person enters for the timeline.
+ */
+export type TicketEntryInput = {
+    /**
+     * The text.
+     */
+    body: string;
+    /**
+     * How long it took, for kinds that ask for it.
+     */
+    duration_minutes?: number | null;
+    /**
+     * Kind of entry. Empty for a plain note.
+     */
+    type_id?: string | null;
+};
+
+/**
+ * A kind of timeline entry, such as "Called the ISP".
+ */
+export type TicketEntryType = TicketEntryTypeInput & {
+    /**
+     * Id of the kind.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a kind of entry.
+ */
+export type TicketEntryTypeInput = {
+    /**
+     * Whether it asks how long it took.
+     */
+    has_duration: boolean;
+    /**
+     * Whether it is offered for new entries.
+     */
+    is_active: boolean;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Place in lists, lowest first.
+     */
+    position: number;
+};
+
+/**
+ * A picture that stands for a type.
+ */
+export type TicketIcon = 'cable' | 'unplug' | 'receipt' | 'message' | 'wrench' | 'shield' | 'truck' | 'map_pin';
+
+/**
+ * What a person enters for a ticket. Its status and people have requests of
+ * their own.
+ */
+export type TicketInput = {
+    /**
+     * The whole story.
+     */
+    description?: string | null;
+    /**
+     * Optional details.
+     */
+    details?: Details;
+    /**
+     * The link it is about.
+     */
+    link_id?: string | null;
+    /**
+     * The location it is about. Follows from the link if there is one.
+     */
+    location_id?: string | null;
+    /**
+     * How urgent it is.
+     */
+    priority_id: string;
+    /**
+     * The customer it is for. Follows from the location if there is one.
+     */
+    project_id?: string | null;
+    /**
+     * What it is about, in one line.
+     */
+    subject: string;
+    /**
+     * The team that works on it.
+     */
+    team_id?: string | null;
+    /**
+     * Kind of work.
+     */
+    type_id: string;
+};
+
+/**
+ * The lists that shape tickets, including what is switched off, in order.
+ */
+export type TicketOptions = {
+    /**
+     * Kinds of timeline entry besides a plain note.
+     */
+    entry_types: Array<TicketEntryType>;
+    /**
+     * Priorities.
+     */
+    priorities: Array<TicketPriority>;
+    /**
+     * Settings for every ticket.
+     */
+    settings: TicketSettings;
+    /**
+     * Statuses.
+     */
+    statuses: Array<TicketStatus>;
+    /**
+     * Types.
+     */
+    types: Array<TicketType>;
+};
+
+/**
+ * Someone who works on a ticket.
+ */
+export type TicketPerson = {
+    /**
+     * Their name.
+     */
+    full_name: string;
+    /**
+     * User id.
+     */
+    id: string;
+};
+
+/**
+ * How urgent a ticket can be.
+ */
+export type TicketPriority = TicketPriorityInput & {
+    /**
+     * Priority id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a priority.
+ */
+export type TicketPriorityInput = {
+    /**
+     * Its colour.
+     */
+    colour: TicketColour;
+    /**
+     * Whether tickets can get it. Those that have it keep it.
+     */
+    is_active: boolean;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Place in lists, the most urgent first.
+     */
+    position: number;
+};
+
+/**
+ * Settings that apply to every ticket.
+ */
+export type TicketSettings = TicketSettingsInput & {
+    /**
+     * Id of the settings, for the change log.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator can set for every ticket.
+ */
+export type TicketSettingsInput = {
+    /**
+     * What the codes of new tickets start with, such as `TKT`.
+     */
+    code_prefix: string;
+    /**
+     * The status of a new ticket.
+     */
+    new_status_id: string;
+    /**
+     * The status of a ticket that is opened again.
+     */
+    reopen_status_id: string;
+};
+
+/**
+ * Where a ticket can stand.
+ */
+export type TicketStatus = TicketStatusInput & {
+    /**
+     * Status id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a status.
+ */
+export type TicketStatusInput = {
+    /**
+     * Its colour.
+     */
+    colour: TicketColour;
+    /**
+     * What customers read instead. Empty for the same name.
+     */
+    customer_name?: string | null;
+    /**
+     * What it means.
+     */
+    group: StatusGroup;
+    /**
+     * Whether tickets can change to it. Those that have it keep it.
+     */
+    is_active: boolean;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Place in lists, lowest first.
+     */
+    position: number;
+    /**
+     * Keys of the details that a ticket needs to have this status. Those that
+     * its type does not ask for are left out.
+     */
+    required_fields?: Array<string>;
+    /**
+     * Whether changing to it needs a note.
+     */
+    requires_note: boolean;
+};
+
+/**
+ * A kind of work that tickets are for.
+ */
+export type TicketType = TicketTypeInput & {
+    /**
+     * Name of the default priority.
+     */
+    default_priority_name: string;
+    /**
+     * Name of the default team.
+     */
+    default_team_name?: string | null;
+    /**
+     * Type id.
+     */
+    id: string;
+};
+
+/**
+ * What an administrator enters for a type.
+ */
+export type TicketTypeInput = {
+    /**
+     * The priority that new tickets get.
+     */
+    default_priority_id: string;
+    /**
+     * The team that new tickets go to. Empty for none.
+     */
+    default_team_id?: string | null;
+    /**
+     * What it is for.
+     */
+    description: string;
+    /**
+     * Keys of the details that it does not ask for.
+     */
+    hidden_fields?: Array<string>;
+    /**
+     * Its picture.
+     */
+    icon: TicketIcon;
+    /**
+     * Whether new tickets can have it.
+     */
+    is_active: boolean;
+    /**
+     * The status changes it allows. Empty for all.
+     */
+    moves?: Array<StatusMove>;
+    /**
+     * Unique name.
+     */
+    name: string;
+    /**
+     * Place in lists, lowest first.
+     */
+    position: number;
+    /**
+     * The statuses it uses. Empty for all.
+     */
+    status_ids?: Array<string>;
+};
+
+/**
+ * A change that RouteDesk noted by itself.
+ */
+export type TimelineChange = {
+    /**
+     * What happened, such as `updated`.
+     */
+    action: string;
+    /**
+     * `{"field": {"from": old, "to": new}}`.
+     */
+    changes: unknown;
+};
+
+/**
+ * One line of the timeline: either an entry or a change.
+ */
+export type TimelineItem = {
+    /**
+     * Who did it. Empty for RouteDesk itself, or if their account is gone.
+     */
+    actor_name?: string | null;
+    change?: TimelineChange | null;
+    /**
+     * When it happened.
+     */
+    created_at: string;
+    entry?: TicketEntry | null;
+    /**
+     * Unique within the timeline.
+     */
+    key: string;
 };
 
 /**
@@ -6284,6 +7036,477 @@ export type SetTeamMemberResponses = {
 };
 
 export type SetTeamMemberResponse = SetTeamMemberResponses[keyof SetTeamMemberResponses];
+
+export type CorrectTicketEntryData = {
+    body: TicketEntryInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-entries/{id}';
+};
+
+export type CorrectTicketEntryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CorrectTicketEntryError = CorrectTicketEntryErrors[keyof CorrectTicketEntryErrors];
+
+export type CorrectTicketEntryResponses = {
+    200: TicketEntry;
+};
+
+export type CorrectTicketEntryResponse = CorrectTicketEntryResponses[keyof CorrectTicketEntryResponses];
+
+export type CreateTicketEntryTypeData = {
+    body: TicketEntryTypeInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-entry-types';
+};
+
+export type CreateTicketEntryTypeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketEntryTypeError = CreateTicketEntryTypeErrors[keyof CreateTicketEntryTypeErrors];
+
+export type CreateTicketEntryTypeResponses = {
+    201: TicketEntryType;
+};
+
+export type CreateTicketEntryTypeResponse = CreateTicketEntryTypeResponses[keyof CreateTicketEntryTypeResponses];
+
+export type UpdateTicketEntryTypeData = {
+    body: TicketEntryTypeInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-entry-types/{id}';
+};
+
+export type UpdateTicketEntryTypeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketEntryTypeError = UpdateTicketEntryTypeErrors[keyof UpdateTicketEntryTypeErrors];
+
+export type UpdateTicketEntryTypeResponses = {
+    200: TicketEntryType;
+};
+
+export type UpdateTicketEntryTypeResponse = UpdateTicketEntryTypeResponses[keyof UpdateTicketEntryTypeResponses];
+
+export type GetTicketOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-options';
+};
+
+export type GetTicketOptionsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetTicketOptionsError = GetTicketOptionsErrors[keyof GetTicketOptionsErrors];
+
+export type GetTicketOptionsResponses = {
+    200: TicketOptions;
+};
+
+export type GetTicketOptionsResponse = GetTicketOptionsResponses[keyof GetTicketOptionsResponses];
+
+export type CreateTicketPriorityData = {
+    body: TicketPriorityInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-priorities';
+};
+
+export type CreateTicketPriorityErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketPriorityError = CreateTicketPriorityErrors[keyof CreateTicketPriorityErrors];
+
+export type CreateTicketPriorityResponses = {
+    201: TicketPriority;
+};
+
+export type CreateTicketPriorityResponse = CreateTicketPriorityResponses[keyof CreateTicketPriorityResponses];
+
+export type UpdateTicketPriorityData = {
+    body: TicketPriorityInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-priorities/{id}';
+};
+
+export type UpdateTicketPriorityErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketPriorityError = UpdateTicketPriorityErrors[keyof UpdateTicketPriorityErrors];
+
+export type UpdateTicketPriorityResponses = {
+    200: TicketPriority;
+};
+
+export type UpdateTicketPriorityResponse = UpdateTicketPriorityResponses[keyof UpdateTicketPriorityResponses];
+
+export type UpdateTicketSettingsData = {
+    body: TicketSettingsInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-settings';
+};
+
+export type UpdateTicketSettingsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketSettingsError = UpdateTicketSettingsErrors[keyof UpdateTicketSettingsErrors];
+
+export type UpdateTicketSettingsResponses = {
+    200: TicketSettings;
+};
+
+export type UpdateTicketSettingsResponse = UpdateTicketSettingsResponses[keyof UpdateTicketSettingsResponses];
+
+export type CreateTicketStatusData = {
+    body: TicketStatusInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-statuses';
+};
+
+export type CreateTicketStatusErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketStatusError = CreateTicketStatusErrors[keyof CreateTicketStatusErrors];
+
+export type CreateTicketStatusResponses = {
+    201: TicketStatus;
+};
+
+export type CreateTicketStatusResponse = CreateTicketStatusResponses[keyof CreateTicketStatusResponses];
+
+export type UpdateTicketStatusData = {
+    body: TicketStatusInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-statuses/{id}';
+};
+
+export type UpdateTicketStatusErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketStatusError = UpdateTicketStatusErrors[keyof UpdateTicketStatusErrors];
+
+export type UpdateTicketStatusResponses = {
+    200: TicketStatus;
+};
+
+export type UpdateTicketStatusResponse = UpdateTicketStatusResponses[keyof UpdateTicketStatusResponses];
+
+export type CreateTicketTypeData = {
+    body: TicketTypeInput;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-types';
+};
+
+export type CreateTicketTypeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketTypeError = CreateTicketTypeErrors[keyof CreateTicketTypeErrors];
+
+export type CreateTicketTypeResponses = {
+    201: TicketType;
+};
+
+export type CreateTicketTypeResponse = CreateTicketTypeResponses[keyof CreateTicketTypeResponses];
+
+export type UpdateTicketTypeData = {
+    body: TicketTypeInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/ticket-types/{id}';
+};
+
+export type UpdateTicketTypeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketTypeError = UpdateTicketTypeErrors[keyof UpdateTicketTypeErrors];
+
+export type UpdateTicketTypeResponses = {
+    200: TicketType;
+};
+
+export type UpdateTicketTypeResponse = UpdateTicketTypeResponses[keyof UpdateTicketTypeResponses];
+
+export type ListTicketsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a code, subject, project, location, link code or circuit.
+         */
+        search?: string;
+        /**
+         * Only tickets that are done, or only those that are not.
+         */
+        is_resolved?: boolean;
+        /**
+         * Only tickets with this status.
+         */
+        status_id?: string;
+        /**
+         * Only tickets of this type.
+         */
+        type_id?: string;
+        /**
+         * Only tickets with this priority.
+         */
+        priority_id?: string;
+        /**
+         * Only tickets of this team.
+         */
+        team_id?: string;
+        /**
+         * Only tickets that this person works on.
+         */
+        assignee_id?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/tickets';
+};
+
+export type ListTicketsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketsError = ListTicketsErrors[keyof ListTicketsErrors];
+
+export type ListTicketsResponses = {
+    200: PageTicket;
+};
+
+export type ListTicketsResponse = ListTicketsResponses[keyof ListTicketsResponses];
+
+export type CreateTicketData = {
+    body: TicketInput;
+    path?: never;
+    query?: never;
+    url: '/api/tickets';
+};
+
+export type CreateTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTicketError = CreateTicketErrors[keyof CreateTicketErrors];
+
+export type CreateTicketResponses = {
+    201: Ticket;
+};
+
+export type CreateTicketResponse = CreateTicketResponses[keyof CreateTicketResponses];
+
+export type DeleteTicketData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}';
+};
+
+export type DeleteTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteTicketError = DeleteTicketErrors[keyof DeleteTicketErrors];
+
+export type DeleteTicketResponses = {
+    204: void;
+};
+
+export type DeleteTicketResponse = DeleteTicketResponses[keyof DeleteTicketResponses];
+
+export type GetTicketData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}';
+};
+
+export type GetTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetTicketError = GetTicketErrors[keyof GetTicketErrors];
+
+export type GetTicketResponses = {
+    200: Ticket;
+};
+
+export type GetTicketResponse = GetTicketResponses[keyof GetTicketResponses];
+
+export type UpdateTicketData = {
+    body: TicketInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}';
+};
+
+export type UpdateTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTicketError = UpdateTicketErrors[keyof UpdateTicketErrors];
+
+export type UpdateTicketResponses = {
+    200: Ticket;
+};
+
+export type UpdateTicketResponse = UpdateTicketResponses[keyof UpdateTicketResponses];
+
+export type AssignTicketData = {
+    body: AssignTicketRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/assignees';
+};
+
+export type AssignTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type AssignTicketError = AssignTicketErrors[keyof AssignTicketErrors];
+
+export type AssignTicketResponses = {
+    200: Ticket;
+};
+
+export type AssignTicketResponse = AssignTicketResponses[keyof AssignTicketResponses];
+
+export type ListTicketCandidatesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/candidates';
+};
+
+export type ListTicketCandidatesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketCandidatesError = ListTicketCandidatesErrors[keyof ListTicketCandidatesErrors];
+
+export type ListTicketCandidatesResponses = {
+    200: Array<TicketCandidate>;
+};
+
+export type ListTicketCandidatesResponse = ListTicketCandidatesResponses[keyof ListTicketCandidatesResponses];
+
+export type AddTicketEntryData = {
+    body: TicketEntryInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/entries';
+};
+
+export type AddTicketEntryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type AddTicketEntryError = AddTicketEntryErrors[keyof AddTicketEntryErrors];
+
+export type AddTicketEntryResponses = {
+    201: TicketEntry;
+};
+
+export type AddTicketEntryResponse = AddTicketEntryResponses[keyof AddTicketEntryResponses];
+
+export type ChangeTicketStatusData = {
+    body: StatusChange;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/status';
+};
+
+export type ChangeTicketStatusErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ChangeTicketStatusError = ChangeTicketStatusErrors[keyof ChangeTicketStatusErrors];
+
+export type ChangeTicketStatusResponses = {
+    200: Ticket;
+};
+
+export type ChangeTicketStatusResponse = ChangeTicketStatusResponses[keyof ChangeTicketStatusResponses];
+
+export type ListTicketTimelineData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Lines per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/tickets/{id}/timeline';
+};
+
+export type ListTicketTimelineErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTicketTimelineError = ListTicketTimelineErrors[keyof ListTicketTimelineErrors];
+
+export type ListTicketTimelineResponses = {
+    200: PageTimelineItem;
+};
+
+export type ListTicketTimelineResponse = ListTicketTimelineResponses[keyof ListTicketTimelineResponses];
 
 export type ListUsersData = {
     body?: never;

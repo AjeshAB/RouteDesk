@@ -45,6 +45,14 @@ pub mod sessions;
 pub mod site_imports;
 pub mod tax_categories;
 pub mod teams;
+pub mod ticket_assignees;
+pub mod ticket_entries;
+pub mod ticket_entry_types;
+pub mod ticket_priorities;
+pub mod ticket_settings;
+pub mod ticket_statuses;
+pub mod ticket_types;
+pub mod tickets;
 pub mod users;
 
 pub use constraint::violated_constraint;

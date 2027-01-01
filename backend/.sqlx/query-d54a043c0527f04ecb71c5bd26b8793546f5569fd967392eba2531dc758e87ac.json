@@ -1,0 +1,375 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT tickets.id, tickets.code, tickets.subject, tickets.description,\n                  tickets.type_id, types.name AS type_name, types.icon AS type_icon,\n                  tickets.status_id, statuses.name AS status_name,\n                  statuses.colour AS status_colour, statuses.status_group,\n                  tickets.priority_id, priorities.name AS priority_name,\n                  priorities.colour AS priority_colour,\n                  tickets.team_id, teams.name AS \"team_name?\",\n                  tickets.project_id, projects.name AS \"project_name?\",\n                  tickets.location_id, locations.name AS \"location_name?\",\n                  tickets.link_id, links.code AS \"link_code?\", isps.name AS \"isp_name?\",\n                  (SELECT coalesce(json_agg(\n                              json_build_object('id', users.id, 'full_name', users.full_name)\n                              ORDER BY lower(users.full_name), users.id), '[]')\n                   FROM ticket_assignees\n                   JOIN users ON users.id = ticket_assignees.user_id\n                   WHERE ticket_assignees.ticket_id = tickets.id)\n                      AS \"assignees!: Json<Vec<TicketPerson>>\",\n                  tickets.details AS \"details: Json<Details>\",\n                  creators.full_name AS \"created_by_name?\",\n                  tickets.created_at, tickets.updated_at, tickets.resolved_at,\n                  count(*) OVER () AS \"total!\"\n           FROM tickets\n           JOIN ticket_types AS types ON types.id = tickets.type_id\n           JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id\n           JOIN ticket_priorities AS priorities ON priorities.id = tickets.priority_id\n           LEFT JOIN teams ON teams.id = tickets.team_id\n           LEFT JOIN projects ON projects.id = tickets.project_id\n           LEFT JOIN locations ON locations.id = tickets.location_id\n           LEFT JOIN links ON links.id = tickets.link_id\n           LEFT JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN users AS creators ON creators.id = tickets.created_by\n           WHERE ($1::uuid IS NULL OR tickets.id = $1)\n             AND ($2::text IS NULL OR strpos(\n                  lower(concat_ws(' ', tickets.code, tickets.subject, projects.name,\n                                  locations.name, links.code, links.circuit_id)), lower($2)) > 0)\n             AND ($3::boolean IS NULL OR (tickets.resolved_at IS NOT NULL) = $3)\n             AND ($4::uuid IS NULL OR tickets.status_id = $4)\n             AND ($5::uuid IS NULL OR tickets.type_id = $5)\n             AND ($6::uuid IS NULL OR tickets.priority_id = $6)\n             AND ($7::uuid IS NULL OR tickets.team_id = $7)\n             AND ($8::uuid IS NULL OR EXISTS (\n                  SELECT 1 FROM ticket_assignees\n                  WHERE ticket_id = tickets.id AND user_id = $8))\n           ORDER BY tickets.created_at DESC, tickets.id DESC\n           LIMIT $9 OFFSET $10",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "type_icon",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "icon"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "status_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "status_colour",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "colour"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "status_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "status_group"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "priority_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "priority_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "priority_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "priority_colour",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "colour"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "team_id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "team_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "project_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "location_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "link_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "link_id"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "link_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "isp_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "assignees!: Json<Vec<TicketPerson>>",
+        "type_info": "Json",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 24,
+        "name": "details: Json<Details>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "created_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "resolved_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "resolved_at"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "d54a043c0527f04ecb71c5bd26b8793546f5569fd967392eba2531dc758e87ac"
+}

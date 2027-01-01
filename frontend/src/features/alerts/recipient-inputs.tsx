@@ -1,11 +1,11 @@
 "use client";
 
+import { OptionCheckboxes } from "@/components/ui/option-checkboxes";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { ListField } from "@/components/ui/list-field";
 import type { AlertRecipients } from "@/lib/api/generated";
 
-import { OptionCheckboxes } from "./option-checkboxes";
 import { useRecipientOptions } from "./use-recipient-options";
 
 interface RecipientInputsProps {

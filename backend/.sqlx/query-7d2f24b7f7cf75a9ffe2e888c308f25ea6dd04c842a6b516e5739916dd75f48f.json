@@ -1,0 +1,170 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ticket_types.id, ticket_types.name, ticket_types.description, icon,\n                  ticket_types.position, default_team_id, teams.name AS \"team_name?\",\n                  default_priority_id, ticket_priorities.name AS priority_name, status_ids,\n                  moves AS \"moves: Json<Vec<StatusMove>>\", hidden_fields, ticket_types.is_active\n           FROM ticket_types\n           JOIN ticket_priorities ON ticket_priorities.id = default_priority_id\n           LEFT JOIN teams ON teams.id = default_team_id\n           ORDER BY ticket_types.position, lower(ticket_types.name)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "icon",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "icon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "default_team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "default_team_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "team_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "default_priority_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "default_priority_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "priority_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "status_ids",
+        "type_info": "UuidArray",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "status_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "moves: Json<Vec<StatusMove>>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "moves"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "hidden_fields",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "hidden_fields"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ticket_types",
+            "name": "is_active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7d2f24b7f7cf75a9ffe2e888c308f25ea6dd04c842a6b516e5739916dd75f48f"
+}

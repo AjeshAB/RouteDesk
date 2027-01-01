@@ -10,7 +10,7 @@ use uuid::Uuid;
 use super::shared::load_link;
 use crate::{
     AppContext, ServiceResult,
-    shared::{explain_constraint, record_change},
+    shared::{explain_constraints, record_change},
 };
 
 /// Removes a link that was entered by mistake, with its equipment, logins and
@@ -21,13 +21,13 @@ pub async fn delete_link(ctx: &AppContext, actor: &Actor, id: Uuid) -> ServiceRe
     let mut tx = ctx.pool.begin().await?;
     let before = load_link(&mut tx, actor, id).await?;
     db::links::delete(&mut tx, id).await.map_err(|error| {
-        explain_constraint(
+        explain_constraints(
             error,
-            "invoice_lines_charge_fkey",
+            [("invoice_lines_charge_fkey",
             DomainError::Conflict(
                 "This link is on an invoice. Terminate it instead, which keeps its records."
                     .to_owned(),
-            ),
+            )),("tickets_link_fkey", DomainError::Conflict("This link has tickets. Terminate it instead, which keeps its records.".to_owned())),],
         )
     })?;
     record_change(

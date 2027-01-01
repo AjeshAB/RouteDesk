@@ -16,6 +16,8 @@ pub enum RecordOwnerKind {
     Isp,
     /// A link.
     Link,
+    /// A ticket, which has files but no contacts.
+    Ticket,
 }
 
 /// The record that a contact or a file belongs to.
@@ -39,12 +41,14 @@ impl RecordOwner {
         location_id: Option<Uuid>,
         isp_id: Option<Uuid>,
         link_id: Option<Uuid>,
+        ticket_id: Option<Uuid>,
     ) -> Option<Self> {
         [
             (RecordOwnerKind::Project, project_id),
             (RecordOwnerKind::Location, location_id),
             (RecordOwnerKind::Isp, isp_id),
             (RecordOwnerKind::Link, link_id),
+            (RecordOwnerKind::Ticket, ticket_id),
         ]
         .into_iter()
         .find_map(|(kind, id)| Some(Self { kind, id: id? }))

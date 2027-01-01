@@ -4887,6 +4887,1011 @@
         }
       }
     },
+    "/api/ticket-entries/{id}": {
+      "put": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Corrects one's own entry in a timeline.",
+        "operationId": "correct_ticket_entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketEntryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketEntry"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-entry-types": {
+      "post": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Adds a kind of entry.",
+        "operationId": "create_ticket_entry_type",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketEntryTypeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketEntryType"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-entry-types/{id}": {
+      "put": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Changes a kind of entry or switches it off.",
+        "operationId": "update_ticket_entry_type",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketEntryTypeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketEntryType"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-options": {
+      "get": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Returns the statuses, types, priorities and other lists of tickets.",
+        "operationId": "get_ticket_options",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOptions"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-priorities": {
+      "post": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Adds a priority.",
+        "operationId": "create_ticket_priority",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketPriorityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketPriority"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-priorities/{id}": {
+      "put": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Changes a priority or switches it off.",
+        "operationId": "update_ticket_priority",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketPriorityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketPriority"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-settings": {
+      "put": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Changes the settings that apply to every ticket.",
+        "operationId": "update_ticket_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSettings"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-statuses": {
+      "post": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Adds a status.",
+        "operationId": "create_ticket_status",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-statuses/{id}": {
+      "put": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Changes a status or switches it off.",
+        "operationId": "update_ticket_status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-types": {
+      "post": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Adds a ticket type.",
+        "operationId": "create_ticket_type",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketTypeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketType"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket-types/{id}": {
+      "put": {
+        "tags": [
+          "ticket_settings"
+        ],
+        "summary": "Changes a ticket type or switches it off.",
+        "operationId": "update_ticket_type",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketTypeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketType"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists tickets, newest first.",
+        "operationId": "list_tickets",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a code, subject, project, location, link code or circuit.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "is_resolved",
+            "in": "query",
+            "description": "Only tickets that are done, or only those that are not.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "status_id",
+            "in": "query",
+            "description": "Only tickets with this status.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type_id",
+            "in": "query",
+            "description": "Only tickets of this type.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "priority_id",
+            "in": "query",
+            "description": "Only tickets with this priority.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "query",
+            "description": "Only tickets of this team.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assignee_id",
+            "in": "query",
+            "description": "Only tickets that this person works on.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Raises a ticket.",
+        "operationId": "create_ticket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Returns a ticket.",
+        "operationId": "get_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Changes a ticket.",
+        "operationId": "update_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Removes a ticket with its timeline and files.",
+        "operationId": "delete_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/assignees": {
+      "put": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Chooses who works on a ticket.",
+        "operationId": "assign_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignTicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/candidates": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists who can be assigned to a ticket.",
+        "operationId": "list_ticket_candidates",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketCandidate"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/entries": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Adds a note, call or visit to the timeline.",
+        "operationId": "add_ticket_entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketEntryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketEntry"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/status": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Moves a ticket to another status.",
+        "operationId": "change_ticket_status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/timeline": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lists what people wrote about a ticket and what changed, newest first.",
+        "operationId": "list_ticket_timeline",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Lines per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TimelineItem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "tags": [
@@ -5747,6 +6752,23 @@
         "type": "string",
         "format": "binary",
         "description": "A file. The route sets how large it can be with `DefaultBodyLimit`."
+      },
+      "AssignTicketRequest": {
+        "type": "object",
+        "description": "Everyone who works on a ticket from now on.",
+        "required": [
+          "user_ids"
+        ],
+        "properties": {
+          "user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Their user ids. Empty for nobody."
+          }
+        }
       },
       "Audience": {
         "type": "string",
@@ -6868,6 +7890,8 @@
           "location",
           "isp",
           "link",
+          "ticket",
+          "ticket_setting",
           "list_option",
           "field",
           "alert_rule",
@@ -9184,6 +10208,311 @@
           }
         }
       },
+      "Page_Ticket": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One piece of work that somebody asked for.",
+              "required": [
+                "id",
+                "code",
+                "subject",
+                "type_id",
+                "type_name",
+                "type_icon",
+                "status_id",
+                "status_name",
+                "status_colour",
+                "status_group",
+                "priority_id",
+                "priority_name",
+                "priority_colour",
+                "assignees",
+                "details",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketPerson"
+                  },
+                  "description": "Who works on it."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Readable code, such as TKT-1042."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was raised."
+                },
+                "created_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who raised it. Empty if their account is gone."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The whole story."
+                },
+                "details": {
+                  "$ref": "#/components/schemas/Details",
+                  "description": "Optional details."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Ticket id."
+                },
+                "isp_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Provider of that link."
+                },
+                "link_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code of that link."
+                },
+                "link_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The link it is about."
+                },
+                "location_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The location it is about."
+                },
+                "location_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that location."
+                },
+                "priority_colour": {
+                  "$ref": "#/components/schemas/TicketColour",
+                  "description": "Colour of that priority."
+                },
+                "priority_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "How urgent it is."
+                },
+                "priority_name": {
+                  "type": "string",
+                  "description": "Name of that priority."
+                },
+                "project_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The customer it is for."
+                },
+                "project_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that project."
+                },
+                "resolved_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When it was done. Empty while it is not."
+                },
+                "status_colour": {
+                  "$ref": "#/components/schemas/TicketColour",
+                  "description": "Colour of that status."
+                },
+                "status_group": {
+                  "$ref": "#/components/schemas/StatusGroup",
+                  "description": "What that status means."
+                },
+                "status_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Where it stands."
+                },
+                "status_name": {
+                  "type": "string",
+                  "description": "Name of that status."
+                },
+                "subject": {
+                  "type": "string",
+                  "description": "What it is about, in one line."
+                },
+                "team_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The team that works on it."
+                },
+                "team_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that team."
+                },
+                "type_icon": {
+                  "$ref": "#/components/schemas/TicketIcon",
+                  "description": "Picture of that kind."
+                },
+                "type_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Kind of work."
+                },
+                "type_name": {
+                  "type": "string",
+                  "description": "Name of that kind."
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it last changed or got a note."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_TimelineItem": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One line of the timeline: either an entry or a change.",
+              "required": [
+                "key",
+                "created_at"
+              ],
+              "properties": {
+                "actor_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who did it. Empty for RouteDesk itself, or if their account is gone."
+                },
+                "change": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TimelineChange",
+                      "description": "What changed."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it happened."
+                },
+                "entry": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketEntry",
+                      "description": "What a person wrote."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "description": "Unique within the timeline."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
       "Page_User": {
         "type": "object",
         "description": "One page of a list.",
@@ -9839,7 +11168,8 @@
           "location",
           "isp",
           "link",
-          "equipment"
+          "equipment",
+          "ticket"
         ]
       },
       "RecordOwner": {
@@ -9868,7 +11198,8 @@
           "project",
           "location",
           "isp",
-          "link"
+          "link",
+          "ticket"
         ]
       },
       "Region": {
@@ -10337,6 +11668,66 @@
           }
         }
       },
+      "StatusChange": {
+        "type": "object",
+        "description": "A request to change the status of a ticket.",
+        "required": [
+          "from_status_id",
+          "to_status_id"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Details to fill in at the same time. Others stay as they are."
+          },
+          "from_status_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The status the person saw, so that two people cannot move it at once."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A note for the timeline. Some statuses insist on one."
+          },
+          "to_status_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The new status."
+          }
+        }
+      },
+      "StatusGroup": {
+        "type": "string",
+        "description": "What a status means to RouteDesk, whatever its name is.",
+        "enum": [
+          "open",
+          "paused",
+          "resolved"
+        ]
+      },
+      "StatusMove": {
+        "type": "object",
+        "description": "An allowed change from one status to another.",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The status before."
+          },
+          "to": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The status after."
+          }
+        }
+      },
       "StoredFile": {
         "type": "object",
         "description": "A file, without its content.",
@@ -10709,6 +12100,862 @@
           "temporary_password": {
             "type": "string",
             "description": "Password for the next login. Shown only once."
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "description": "One piece of work that somebody asked for.",
+        "required": [
+          "id",
+          "code",
+          "subject",
+          "type_id",
+          "type_name",
+          "type_icon",
+          "status_id",
+          "status_name",
+          "status_colour",
+          "status_group",
+          "priority_id",
+          "priority_name",
+          "priority_colour",
+          "assignees",
+          "details",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "assignees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketPerson"
+            },
+            "description": "Who works on it."
+          },
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as TKT-1042."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was raised."
+          },
+          "created_by_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who raised it. Empty if their account is gone."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The whole story."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ticket id."
+          },
+          "isp_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Provider of that link."
+          },
+          "link_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of that link."
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The link it is about."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location it is about."
+          },
+          "location_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that location."
+          },
+          "priority_colour": {
+            "$ref": "#/components/schemas/TicketColour",
+            "description": "Colour of that priority."
+          },
+          "priority_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "How urgent it is."
+          },
+          "priority_name": {
+            "type": "string",
+            "description": "Name of that priority."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The customer it is for."
+          },
+          "project_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that project."
+          },
+          "resolved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was done. Empty while it is not."
+          },
+          "status_colour": {
+            "$ref": "#/components/schemas/TicketColour",
+            "description": "Colour of that status."
+          },
+          "status_group": {
+            "$ref": "#/components/schemas/StatusGroup",
+            "description": "What that status means."
+          },
+          "status_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Where it stands."
+          },
+          "status_name": {
+            "type": "string",
+            "description": "Name of that status."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What it is about, in one line."
+          },
+          "team_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The team that works on it."
+          },
+          "team_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that team."
+          },
+          "type_icon": {
+            "$ref": "#/components/schemas/TicketIcon",
+            "description": "Picture of that kind."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Kind of work."
+          },
+          "type_name": {
+            "type": "string",
+            "description": "Name of that kind."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it last changed or got a note."
+          }
+        }
+      },
+      "TicketCandidate": {
+        "type": "object",
+        "description": "Someone who can be assigned to a ticket.",
+        "required": [
+          "id",
+          "full_name",
+          "open_ticket_count"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "description": "Their name."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User id."
+          },
+          "open_ticket_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many tickets they work on that are not done."
+          }
+        }
+      },
+      "TicketColour": {
+        "type": "string",
+        "description": "A colour to tell statuses and priorities apart. The screens decide on the\nexact shade, so that text on it stays readable.",
+        "enum": [
+          "grey",
+          "blue",
+          "purple",
+          "teal",
+          "green",
+          "amber",
+          "red",
+          "pink"
+        ]
+      },
+      "TicketEntry": {
+        "type": "object",
+        "description": "Something that a person wrote in the timeline. Only staff see it.",
+        "required": [
+          "id",
+          "body"
+        ],
+        "properties": {
+          "author_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who wrote it, and so who can correct it."
+          },
+          "body": {
+            "type": "string",
+            "description": "The text."
+          },
+          "duration_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "How long it took."
+          },
+          "edited_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was last corrected."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Entry id."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Kind of entry. Empty for a plain note."
+          },
+          "type_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that kind."
+          }
+        }
+      },
+      "TicketEntryInput": {
+        "type": "object",
+        "description": "What a person enters for the timeline.",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "The text."
+          },
+          "duration_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "How long it took, for kinds that ask for it."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Kind of entry. Empty for a plain note."
+          }
+        }
+      },
+      "TicketEntryType": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketEntryTypeInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Id of the kind."
+              }
+            }
+          }
+        ],
+        "description": "A kind of timeline entry, such as \"Called the ISP\"."
+      },
+      "TicketEntryTypeInput": {
+        "type": "object",
+        "description": "What an administrator enters for a kind of entry.",
+        "required": [
+          "name",
+          "position",
+          "has_duration",
+          "is_active"
+        ],
+        "properties": {
+          "has_duration": {
+            "type": "boolean",
+            "description": "Whether it asks how long it took."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it is offered for new entries."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Place in lists, lowest first."
+          }
+        }
+      },
+      "TicketIcon": {
+        "type": "string",
+        "description": "A picture that stands for a type.",
+        "enum": [
+          "cable",
+          "unplug",
+          "receipt",
+          "message",
+          "wrench",
+          "shield",
+          "truck",
+          "map_pin"
+        ]
+      },
+      "TicketInput": {
+        "type": "object",
+        "description": "What a person enters for a ticket. Its status and people have requests of\ntheir own.",
+        "required": [
+          "subject",
+          "type_id",
+          "priority_id"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The whole story."
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details",
+            "description": "Optional details."
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The link it is about."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The location it is about. Follows from the link if there is one."
+          },
+          "priority_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "How urgent it is."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The customer it is for. Follows from the location if there is one."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What it is about, in one line."
+          },
+          "team_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The team that works on it."
+          },
+          "type_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Kind of work."
+          }
+        }
+      },
+      "TicketOptions": {
+        "type": "object",
+        "description": "The lists that shape tickets, including what is switched off, in order.",
+        "required": [
+          "settings",
+          "statuses",
+          "types",
+          "priorities",
+          "entry_types"
+        ],
+        "properties": {
+          "entry_types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketEntryType"
+            },
+            "description": "Kinds of timeline entry besides a plain note."
+          },
+          "priorities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketPriority"
+            },
+            "description": "Priorities."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/TicketSettings",
+            "description": "Settings for every ticket."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketStatus"
+            },
+            "description": "Statuses."
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketType"
+            },
+            "description": "Types."
+          }
+        }
+      },
+      "TicketPerson": {
+        "type": "object",
+        "description": "Someone who works on a ticket.",
+        "required": [
+          "id",
+          "full_name"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "description": "Their name."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User id."
+          }
+        }
+      },
+      "TicketPriority": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketPriorityInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Priority id."
+              }
+            }
+          }
+        ],
+        "description": "How urgent a ticket can be."
+      },
+      "TicketPriorityInput": {
+        "type": "object",
+        "description": "What an administrator enters for a priority.",
+        "required": [
+          "name",
+          "colour",
+          "position",
+          "is_active"
+        ],
+        "properties": {
+          "colour": {
+            "$ref": "#/components/schemas/TicketColour",
+            "description": "Its colour."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether tickets can get it. Those that have it keep it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Place in lists, the most urgent first."
+          }
+        }
+      },
+      "TicketSettings": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketSettingsInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Id of the settings, for the change log."
+              }
+            }
+          }
+        ],
+        "description": "Settings that apply to every ticket."
+      },
+      "TicketSettingsInput": {
+        "type": "object",
+        "description": "What an administrator can set for every ticket.",
+        "required": [
+          "code_prefix",
+          "new_status_id",
+          "reopen_status_id"
+        ],
+        "properties": {
+          "code_prefix": {
+            "type": "string",
+            "description": "What the codes of new tickets start with, such as `TKT`."
+          },
+          "new_status_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The status of a new ticket."
+          },
+          "reopen_status_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The status of a ticket that is opened again."
+          }
+        }
+      },
+      "TicketStatus": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketStatusInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Status id."
+              }
+            }
+          }
+        ],
+        "description": "Where a ticket can stand."
+      },
+      "TicketStatusInput": {
+        "type": "object",
+        "description": "What an administrator enters for a status.",
+        "required": [
+          "name",
+          "colour",
+          "group",
+          "position",
+          "requires_note",
+          "is_active"
+        ],
+        "properties": {
+          "colour": {
+            "$ref": "#/components/schemas/TicketColour",
+            "description": "Its colour."
+          },
+          "customer_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What customers read instead. Empty for the same name."
+          },
+          "group": {
+            "$ref": "#/components/schemas/StatusGroup",
+            "description": "What it means."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether tickets can change to it. Those that have it keep it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Place in lists, lowest first."
+          },
+          "required_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the details that a ticket needs to have this status. Those that\nits type does not ask for are left out."
+          },
+          "requires_note": {
+            "type": "boolean",
+            "description": "Whether changing to it needs a note."
+          }
+        }
+      },
+      "TicketType": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TicketTypeInput",
+            "description": "Everything that can change."
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "default_priority_name"
+            ],
+            "properties": {
+              "default_priority_name": {
+                "type": "string",
+                "description": "Name of the default priority."
+              },
+              "default_team_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the default team."
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Type id."
+              }
+            }
+          }
+        ],
+        "description": "A kind of work that tickets are for."
+      },
+      "TicketTypeInput": {
+        "type": "object",
+        "description": "What an administrator enters for a type.",
+        "required": [
+          "name",
+          "description",
+          "icon",
+          "position",
+          "default_priority_id",
+          "is_active"
+        ],
+        "properties": {
+          "default_priority_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The priority that new tickets get."
+          },
+          "default_team_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The team that new tickets go to. Empty for none."
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for."
+          },
+          "hidden_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the details that it does not ask for."
+          },
+          "icon": {
+            "$ref": "#/components/schemas/TicketIcon",
+            "description": "Its picture."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether new tickets can have it."
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusMove"
+            },
+            "description": "The status changes it allows. Empty for all."
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Place in lists, lowest first."
+          },
+          "status_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The statuses it uses. Empty for all."
+          }
+        }
+      },
+      "TimelineChange": {
+        "type": "object",
+        "description": "A change that RouteDesk noted by itself.",
+        "required": [
+          "action",
+          "changes"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What happened, such as `updated`."
+          },
+          "changes": {
+            "description": "`{\"field\": {\"from\": old, \"to\": new}}`."
+          }
+        }
+      },
+      "TimelineItem": {
+        "type": "object",
+        "description": "One line of the timeline: either an entry or a change.",
+        "required": [
+          "key",
+          "created_at"
+        ],
+        "properties": {
+          "actor_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who did it. Empty for RouteDesk itself, or if their account is gone."
+          },
+          "change": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TimelineChange",
+                "description": "What changed."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened."
+          },
+          "entry": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TicketEntry",
+                "description": "What a person wrote."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "description": "Unique within the timeline."
           }
         }
       },

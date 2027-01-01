@@ -63,6 +63,17 @@ impl Actor {
         self.portal == Portal::Customer
     }
 
+    /// Stops with an error if the person is a customer, whatever their roles say.
+    pub fn require_staff(&self) -> Result<(), DomainError> {
+        if self.is_customer() {
+            Err(DomainError::Forbidden(
+                "You do not have permission to do this.".to_owned(),
+            ))
+        } else {
+            Ok(())
+        }
+    }
+
     /// Stops with an error if `granted` holds anything this person lacks.
     ///
     /// Without this rule, someone who may only edit roles could give themselves

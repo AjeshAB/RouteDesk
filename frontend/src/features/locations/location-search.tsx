@@ -9,7 +9,11 @@ import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useLocations } from "./use-locations";
 
 /** Finds one location by name, city or project. */
-export function LocationSearch({ onPick }: { onPick: (id: string) => void }) {
+export function LocationSearch({
+  onPick,
+}: {
+  onPick: (id: string, name: string) => void;
+}) {
   const [search, setSearch] = useState("");
   const locations = useLocations({
     search: useDebouncedValue(search) || undefined,
@@ -30,7 +34,7 @@ export function LocationSearch({ onPick }: { onPick: (id: string) => void }) {
             .join(", "),
         }))}
         emptyMessage="No locations match."
-        onPick={({ id }) => onPick(id)}
+        onPick={({ id, label }) => onPick(id, label)}
       />
     </>
   );

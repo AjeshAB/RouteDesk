@@ -36,4 +36,5 @@ pub mod shared;
 pub mod site_imports;
 pub mod tax;
 pub mod teams;
+pub mod tickets;
 pub mod users;

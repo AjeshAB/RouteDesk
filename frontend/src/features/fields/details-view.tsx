@@ -14,12 +14,15 @@ import { useRecordFields } from "./use-record-fields";
 export function DetailsView({
   record,
   details,
+  hiddenKeys,
 }: {
   record: RecordKind;
   details: Details;
+  /** Keys of fields that this one record is not asked for. */
+  hiddenKeys?: string[];
 }) {
   const isStaff = useCurrentUser().portal === "operations";
-  const groups = useRecordFields(record);
+  const groups = useRecordFields(record, hiddenKeys);
   const fields = groups.flatMap((group) => group.fields);
   const filled = countFilled(fields, details);
   const missing = fields.filter(

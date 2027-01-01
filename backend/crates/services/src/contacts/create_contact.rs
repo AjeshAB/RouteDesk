@@ -4,7 +4,7 @@ use domain::{
     access::Actor,
     change_log::{ChangeAction, Changes},
     contacts::{Contact, ContactInput},
-    shared::{DomainError, RecordOwner},
+    shared::{DomainError, RecordOwner, RecordOwnerKind},
 };
 use uuid::Uuid;
 
@@ -20,6 +20,13 @@ pub async fn create_contact(
     owner: RecordOwner,
     input: ContactInput,
 ) -> ServiceResult<Contact> {
+    if owner.kind == RecordOwnerKind::Ticket {
+        return Err(DomainError::Conflict(
+            "A ticket has no contacts of its own. Add the person to its location instead."
+                .to_owned(),
+        )
+        .into());
+    }
     let mut tx = ctx.pool.begin().await?;
     require_owner(&mut tx, actor, owner, OwnerAccess::Edit).await?;
     let input = input.checked()?;

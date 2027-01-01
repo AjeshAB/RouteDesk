@@ -17,6 +17,7 @@ struct FileRow {
     location_id: Option<Uuid>,
     isp_id: Option<Uuid>,
     link_id: Option<Uuid>,
+    ticket_id: Option<Uuid>,
     name: String,
     type_id: Option<Uuid>,
     type_name: Option<String>,
@@ -32,9 +33,14 @@ impl FileRow {
     /// Splits a row into the file and its owner.
     fn into_parts(self) -> sqlx::Result<(StoredFile, RecordOwner)> {
         // A CHECK constraint makes sure that there is exactly one.
-        let owner =
-            RecordOwner::from_columns(self.project_id, self.location_id, self.isp_id, self.link_id)
-                .ok_or_else(|| sqlx::Error::Decode("file without an owner".into()))?;
+        let owner = RecordOwner::from_columns(
+            self.project_id,
+            self.location_id,
+            self.isp_id,
+            self.link_id,
+            self.ticket_id,
+        )
+        .ok_or_else(|| sqlx::Error::Decode("file without an owner".into()))?;
         let file = StoredFile {
             id: self.id,
             name: self.name,
@@ -81,20 +87,21 @@ async fn select(
     let owner_id = |kind| owner.and_then(|owner| owner.id_if(kind));
     sqlx::query_as!(
         FileRow,
-        r#"SELECT files.id, project_id, location_id, isp_id, link_id, name, type_id,
+        r#"SELECT files.id, project_id, location_id, isp_id, link_id, ticket_id, name, type_id,
                   list_options.label AS "type_name?", audience, note, format, size_bytes,
                   users.full_name AS "uploaded_by_name?", files.created_at
            FROM files
            LEFT JOIN list_options ON list_options.id = files.type_id
            LEFT JOIN users ON users.id = files.uploaded_by
            WHERE files.id = $1 OR project_id = $2 OR location_id = $3 OR isp_id = $4
-              OR link_id = $5
+              OR link_id = $5 OR ticket_id = $6
            ORDER BY files.created_at DESC, files.id DESC"#,
         id,
         owner_id(RecordOwnerKind::Project),
         owner_id(RecordOwnerKind::Location),
         owner_id(RecordOwnerKind::Isp),
-        owner_id(RecordOwnerKind::Link)
+        owner_id(RecordOwnerKind::Link),
+        owner_id(RecordOwnerKind::Ticket)
     )
     .fetch_all(conn)
     .await
@@ -118,14 +125,15 @@ pub struct NewFile {
 pub async fn insert(conn: &mut PgConnection, new: NewFile, input: &FileInput) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO files
-             (id, project_id, location_id, isp_id, link_id, name, type_id, audience, note, format,
-              size_bytes, uploaded_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+             (id, project_id, location_id, isp_id, link_id, ticket_id, name, type_id, audience, note,
+              format, size_bytes, uploaded_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         new.id,
         new.owner.id_if(RecordOwnerKind::Project),
         new.owner.id_if(RecordOwnerKind::Location),
         new.owner.id_if(RecordOwnerKind::Isp),
         new.owner.id_if(RecordOwnerKind::Link),
+        new.owner.id_if(RecordOwnerKind::Ticket),
         input.name,
         input.type_id,
         input.audience.as_str(),

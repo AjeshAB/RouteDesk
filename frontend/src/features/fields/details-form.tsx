@@ -12,6 +12,8 @@ import { useRecordFields } from "./use-record-fields";
 interface DetailsFormProps {
   record: RecordKind;
   value: Details;
+  /** Keys of fields that this one record is not asked for. */
+  hiddenKeys?: string[];
   /** Messages by field key. */
   errors?: Record<string, string>;
   onChange: (details: Details) => void;
@@ -26,10 +28,11 @@ interface DetailsFormProps {
 export function DetailsForm({
   record,
   value,
+  hiddenKeys,
   errors = {},
   onChange,
 }: DetailsFormProps) {
-  const groups = useRecordFields(record);
+  const groups = useRecordFields(record, hiddenKeys);
 
   function change(key: string, next: unknown) {
     const details = { ...value, [key]: next };
