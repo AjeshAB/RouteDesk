@@ -13,6 +13,7 @@ import { BillingProfilesPanel } from "@/features/billing-profiles/billing-profil
 import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
+import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { InvoiceList } from "@/features/invoices/invoice-list";
 import { UpcomingInvoicesPanel } from "@/features/invoices/upcoming-invoices-panel";
@@ -52,8 +53,8 @@ export function ProjectPage({ id }: { id: string }) {
                 removal={removal}
                 onDeleted={() => router.push("/operations/projects")}
               >
-                Its contacts and billing profiles are removed too. A project
-                that still has locations cannot be deleted.
+                Its contacts, files and billing profiles are removed too. A
+                project that still has locations cannot be deleted.
               </DeleteButton>
             )}
             {canEdit && (
@@ -85,6 +86,7 @@ export function ProjectPage({ id }: { id: string }) {
       )}
       <DetailsView record="project" details={project.details} />
       <ContactsPanel owner={{ kind: "project", id }} canEdit={canEdit} />
+      <FilesPanel owner={{ kind: "project", id }} canEdit={canEdit} />
       <BillingProfilesPanel projectId={id} canEdit={canEdit} />
       <ChargesPanel owner={{ kind: "project", id }} />
       {canSeeInvoices && (

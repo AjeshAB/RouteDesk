@@ -5,6 +5,7 @@ flowchart LR
     Browser -->|pages and /api| Next[Frontend: Next.js]
     Next -->|/api passed on| API[API: Axum]
     API --> DB[(PostgreSQL)]
+    API --> Bucket[(File storage)]
     API -.->|today: written to the log| Mail[Mail server]
 ```
 
@@ -20,7 +21,7 @@ A Cargo workspace. Each crate may only use the ones below it:
 | `services` | Use cases: permission checks, rules, transactions |
 | `documents` | PDF files and spreadsheets, without outside services |
 | `db` | SQL, one file per record type |
-| `integrations` | Outside systems behind traits. Today: email |
+| `integrations` | Outside systems behind traits. Today: email and file storage |
 | `domain` | Rules and record types, without SQL or HTTP |
 | `common` | Settings, password hashing, encryption, random secrets |
 
@@ -54,6 +55,10 @@ flowchart TD
 **Fields without code.** Under Settings > Form fields, an administrator hides or requires a detail, or adds one. Hidden details keep their values. Custom ones are stored next to the others under `extra_<id>`. Code never reads the catalogue directly: `services/src/shared/fields.rs` loads `RecordFields`, which is the catalogue with these settings applied. A link cannot move on to a stage while a detail that is required there is missing.
 
 **Import from Excel.** A project page offers a template with a column for every shown field, so own fields and new choices are in it by themselves. Each row is a location and one of its links. `domain/src/site_imports/plan.rs` turns the rows into records by the rules of the forms and lists every mistake. Both the preview and the import use it, and the import saves everything or nothing. The browser sends the file again to import it, so no file is kept. Passwords are left out on purpose: a spreadsheet is no place for them.
+
+**Files.** A file belongs to a project, location, ISP or link, and whoever may see or edit that record may see or edit its files. On top of that, each file is for customers, for staff, or only for people who see costs. The database holds the name and details, and a private S3-compatible bucket holds the content, under the file's id. `integrations/src/files` has the `FileStore` trait with a bucket, a folder for development and a memory store for tests. Content always passes through the API, which checks permission each time. `domain/src/files/format.rs` lists the accepted formats and compares the content with the name, so a web page cannot pose as a photo.
+
+Storage cannot take part in a database transaction, so `file_removals` notes what has to go: each upload before it starts, and each file that was deleted, also together with its record. `api/src/file_timer.rs` removes that content every 10 minutes and tries again if the storage is away.
 
 ## Prices, tax and invoices
 

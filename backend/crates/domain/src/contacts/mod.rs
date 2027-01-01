@@ -9,36 +9,6 @@ use crate::{
     users::looks_like_email,
 };
 
-/// Kind of record a contact belongs to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum ContactOwnerKind {
-    /// A project.
-    Project,
-    /// A location.
-    Location,
-    /// An ISP.
-    Isp,
-    /// A link.
-    Link,
-}
-
-/// The record a contact belongs to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-pub struct ContactOwner {
-    /// Kind of record.
-    pub kind: ContactOwnerKind,
-    /// Its id.
-    pub id: Uuid,
-}
-
-impl ContactOwner {
-    /// The id if the owner is of the given kind. Each kind has its own column.
-    pub fn id_if(self, kind: ContactOwnerKind) -> Option<Uuid> {
-        (self.kind == kind).then_some(self.id)
-    }
-}
-
 /// A person to call.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct Contact {

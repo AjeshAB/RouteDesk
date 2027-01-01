@@ -11,6 +11,8 @@ interface FormDialogProps {
   /** Names the action, such as "Add contact". */
   submitLabel: string;
   isBusy: boolean;
+  /** Something is missing that the browser cannot check, so it cannot be sent. */
+  isIncomplete?: boolean;
   error: unknown;
   onSubmit: () => void;
   onClose: () => void;
@@ -22,6 +24,7 @@ export function FormDialog({
   title,
   submitLabel,
   isBusy,
+  isIncomplete = false,
   error,
   onSubmit,
   onClose,
@@ -40,7 +43,12 @@ export function FormDialog({
         <ErrorAlert error={error} />
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" look="primary" isBusy={isBusy}>
+          <Button
+            type="submit"
+            look="primary"
+            isBusy={isBusy}
+            disabled={isIncomplete}
+          >
             {submitLabel}
           </Button>
         </div>

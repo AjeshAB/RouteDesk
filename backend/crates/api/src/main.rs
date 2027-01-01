@@ -3,9 +3,12 @@
 use std::{error::Error, net::SocketAddr, sync::Arc};
 
 use api::{AppState, HttpSettings, build_router};
-use common::config::AppConfig;
+use common::config::{AppConfig, FileStorage};
 use domain::sessions::SessionPolicy;
-use integrations::mail::LogMailer;
+use integrations::{
+    files::{BucketStore, FileStore, FileStoreError, FolderStore},
+    mail::LogMailer,
+};
 use services::AppContext;
 use tracing_subscriber::EnvFilter;
 
@@ -24,6 +27,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         ctx: AppContext {
             pool: db::connect(&config.database_url).await?,
             mailer: Arc::new(LogMailer),
+            files: open_file_store(&config.file_storage)?,
             app_origin: config.app_origin.clone(),
             secret_box: config.secret_box.clone(),
             session_policy: SessionPolicy::new(config.session_idle_hours, config.session_max_days),
@@ -32,6 +36,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     tokio::spawn(api::run_billing_timer(state.ctx.clone()));
     tokio::spawn(api::run_alert_timer(state.ctx.clone()));
+    tokio::spawn(api::run_file_timer(state.ctx.clone()));
 
     let listener = tokio::net::TcpListener::bind(config.bind_address).await?;
     tracing::info!(address = %config.bind_address, "API is ready");
@@ -42,6 +47,31 @@ async fn main() -> Result<(), Box<dyn Error>> {
     .with_graceful_shutdown(shutdown_requested())
     .await?;
     Ok(())
+}
+
+/// Opens the storage for uploaded files. A bucket is tried out in the background:
+/// if it cannot be reached, only uploads and downloads fail, and the rest of
+/// RouteDesk still works.
+fn open_file_store(storage: &FileStorage) -> Result<Arc<dyn FileStore>, FileStoreError> {
+    match storage {
+        FileStorage::Bucket(settings) => {
+            let store = Arc::new(BucketStore::new(settings.clone())?);
+            let checked = store.clone();
+            tokio::spawn(async move {
+                match checked.check().await {
+                    Ok(()) => tracing::info!("the bucket for files is ready"),
+                    Err(error) => {
+                        tracing::error!(%error, "the bucket for files cannot be used");
+                    }
+                }
+            });
+            Ok(store)
+        }
+        FileStorage::Folder(folder) => {
+            tracing::warn!("uploaded files are kept in a folder: use a bucket in production");
+            Ok(Arc::new(FolderStore::new(folder)?))
+        }
+    }
 }
 
 /// Waits until the program is asked to stop, so running requests can finish.

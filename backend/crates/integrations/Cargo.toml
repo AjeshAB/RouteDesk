@@ -1,6 +1,6 @@
 [package]
 name = "integrations"
-description = "Connections to outside systems. Today: email."
+description = "Connections to outside systems. Today: email and file storage."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +8,8 @@ publish.workspace = true
 
 [dependencies]
 async-trait.workspace = true
+common.workspace = true
+object_store.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 

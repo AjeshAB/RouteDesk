@@ -12,6 +12,7 @@ import { useCan } from "@/features/auth/current-user-provider";
 import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
+import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { LinkList } from "@/features/links/link-list";
 
@@ -50,8 +51,8 @@ export function LocationPage({ id }: { id: string }) {
                   router.push(`/operations/projects/${location.project_id}`)
                 }
               >
-                Its contacts are removed too. A location that still has links
-                cannot be deleted.
+                Its contacts and files are removed too. A location that still
+                has links cannot be deleted.
               </DeleteButton>
             )}
             {canEdit && (
@@ -81,6 +82,7 @@ export function LocationPage({ id }: { id: string }) {
       )}
       <ChargesPanel owner={{ kind: "location", id }} />
       <ContactsPanel owner={{ kind: "location", id }} canEdit={canEdit} />
+      <FilesPanel owner={{ kind: "location", id }} canEdit={canEdit} />
       <DetailsView record="location" details={location.details} />
       <AlertRulesPanel owner={{ kind: "location", id }} />
       <HistoryPanel entityType="location" id={id} />

@@ -12,6 +12,7 @@ import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import { ChargesPanel } from "@/features/charges/charges-panel";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
+import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { CredentialsPanel } from "@/features/link-credentials/credentials-panel";
 import { EquipmentPanel } from "@/features/link-equipment/equipment-panel";
@@ -52,8 +53,8 @@ export function LinkPage({ id }: { id: string }) {
                   router.push(`/operations/locations/${link.location_id}`)
                 }
               >
-                Its equipment, passwords and contacts are removed too. To keep
-                them for later, terminate the link instead.
+                Its equipment, passwords, contacts and files are removed too. To
+                keep them for later, terminate the link instead.
               </DeleteButton>
             )}
             {canEdit && (
@@ -71,6 +72,7 @@ export function LinkPage({ id }: { id: string }) {
       <ChargesPanel owner={{ kind: "link", id }} />
       <EquipmentPanel linkId={id} canEdit={canEdit} />
       <ContactsPanel owner={{ kind: "link", id }} canEdit={canEdit} />
+      <FilesPanel owner={{ kind: "link", id }} canEdit={canEdit} />
       <DetailsView record="link" details={link.details} />
       <AlertRulesPanel owner={{ kind: "link", id }} />
       <HistoryPanel entityType="link" id={id} />

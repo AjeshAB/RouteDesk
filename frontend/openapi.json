@@ -884,7 +884,7 @@
             "description": "Kind of record.",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/ContactOwnerKind"
+              "$ref": "#/components/schemas/RecordOwnerKind"
             }
           },
           {
@@ -1529,6 +1529,279 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FieldRule"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Lists the files of a project, location, ISP or link, newest first.",
+        "operationId": "list_files",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RecordOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StoredFile"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Adds a file to a project, location, ISP or link. The body is the file, and the\naddress says the rest.",
+        "operationId": "create_file",
+        "parameters": [
+          {
+            "name": "owner_kind",
+            "in": "query",
+            "description": "Kind of record.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RecordOwnerKind"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Its id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Name with its ending, such as `rack.jpg`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type_id",
+            "in": "query",
+            "description": "What it is, from the list of file types.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "audience",
+            "in": "query",
+            "description": "Who gets to see it.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FileAudience"
+            }
+          },
+          {
+            "name": "note",
+            "in": "query",
+            "description": "A remark. Everyone who sees the file sees it.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiFile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredFile"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files/{id}": {
+      "put": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Changes the name, type, audience or note of a file.",
+        "operationId": "update_file",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredFile"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Removes a file.",
+        "operationId": "delete_file",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files/{id}/content": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Opens a file. Pictures and PDF files are shown, others are downloaded.",
+        "operationId": "get_file_content",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
                 }
               }
             }
@@ -5765,35 +6038,6 @@
           }
         }
       },
-      "ContactOwner": {
-        "type": "object",
-        "description": "The record a contact belongs to.",
-        "required": [
-          "kind",
-          "id"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Its id."
-          },
-          "kind": {
-            "$ref": "#/components/schemas/ContactOwnerKind",
-            "description": "Kind of record."
-          }
-        }
-      },
-      "ContactOwnerKind": {
-        "type": "string",
-        "description": "Kind of record a contact belongs to.",
-        "enum": [
-          "project",
-          "location",
-          "isp",
-          "link"
-        ]
-      },
       "Country": {
         "type": "object",
         "description": "A country that addresses and tax numbers can belong to.",
@@ -6443,6 +6687,63 @@
           "choice",
           "yes_no"
         ]
+      },
+      "FileAudience": {
+        "type": "string",
+        "description": "Who gets to see a file, out of everyone who sees its record.",
+        "enum": [
+          "customer",
+          "staff",
+          "costs"
+        ]
+      },
+      "FileFormat": {
+        "type": "string",
+        "description": "Format of a file. Web pages, SVG pictures and programs are missing on\npurpose: a browser could run what is inside them.",
+        "enum": [
+          "jpeg",
+          "png",
+          "webp",
+          "heic",
+          "pdf",
+          "docx",
+          "xlsx",
+          "csv",
+          "txt"
+        ]
+      },
+      "FileInput": {
+        "type": "object",
+        "description": "Name and description of a file. Only the name and audience are required.",
+        "required": [
+          "name",
+          "audience"
+        ],
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/FileAudience",
+            "description": "Who gets to see it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name with its ending, such as `rack.jpg`."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A remark. Everyone who sees the file sees it."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "What it is, from the list of file types."
+          }
+        }
       },
       "ForgotPasswordRequest": {
         "type": "object",
@@ -7256,7 +7557,8 @@
           "link_role",
           "connection_type",
           "equipment_type",
-          "charge_type"
+          "charge_type",
+          "file_type"
         ]
       },
       "ListOption": {
@@ -7710,7 +8012,7 @@
             "description": "The person."
           },
           "owner": {
-            "$ref": "#/components/schemas/ContactOwner",
+            "$ref": "#/components/schemas/RecordOwner",
             "description": "The record."
           }
         }
@@ -9220,6 +9522,35 @@
           "equipment"
         ]
       },
+      "RecordOwner": {
+        "type": "object",
+        "description": "The record that a contact or a file belongs to.",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its id."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RecordOwnerKind",
+            "description": "Kind of record."
+          }
+        }
+      },
+      "RecordOwnerKind": {
+        "type": "string",
+        "description": "Kind of record that contacts and files can belong to.",
+        "enum": [
+          "project",
+          "location",
+          "isp",
+          "link"
+        ]
+      },
       "Region": {
         "type": "object",
         "description": "A state or union territory.",
@@ -9683,6 +10014,76 @@
           "to": {
             "$ref": "#/components/schemas/Stage",
             "description": "Stage it moves to."
+          }
+        }
+      },
+      "StoredFile": {
+        "type": "object",
+        "description": "A file, without its content.",
+        "required": [
+          "id",
+          "name",
+          "audience",
+          "format",
+          "size_bytes",
+          "created_at"
+        ],
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/FileAudience",
+            "description": "Who gets to see it."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was uploaded."
+          },
+          "format": {
+            "$ref": "#/components/schemas/FileFormat",
+            "description": "Its format."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "File id. Also its name in the storage."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name with its ending."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A remark."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Size in bytes."
+          },
+          "type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "What it is."
+          },
+          "type_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that type, such as \"Installation photo\"."
+          },
+          "uploaded_by_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who uploaded it. Empty for customers, and if their account is gone."
           }
         }
       },

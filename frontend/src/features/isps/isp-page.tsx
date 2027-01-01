@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useCan } from "@/features/auth/current-user-provider";
 import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
+import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
 import { LinkList } from "@/features/links/link-list";
 
@@ -42,8 +43,8 @@ export function IspPage({ id }: { id: string }) {
                 removal={removal}
                 onDeleted={() => router.push("/operations/isps")}
               >
-                Its contacts are removed too. An ISP that has links cannot be
-                deleted, but you can stop offering it.
+                Its contacts and files are removed too. An ISP that has links
+                cannot be deleted, but you can stop offering it.
               </DeleteButton>
             )}
             {canEdit && (
@@ -55,6 +56,7 @@ export function IspPage({ id }: { id: string }) {
         }
       />
       <ContactsPanel owner={{ kind: "isp", id }} canEdit={canEdit} />
+      <FilesPanel owner={{ kind: "isp", id }} canEdit={canEdit} />
       <DetailsView record="isp" details={isp.details} />
       {canSeeLinks && <LinkList title="Links" ispId={id} />}
       <HistoryPanel entityType="isp" id={id} />

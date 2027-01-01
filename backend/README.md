@@ -37,7 +37,7 @@ crates/
     src/access/        modules, permissions and the signed-in person
     src/fields/        the optional details of every kind of record
   db/                  SQL, one file per record type
-  integrations/        email
+  integrations/        email and file storage
   documents/           PDF files and the fonts for them
   services/            use cases, one file each
   api/
@@ -59,6 +59,15 @@ Every error has the same shape. `fields` is only there when input was not valid.
   "fields": { "email": "Another user already has this email address." }
 }
 ```
+
+## Keeping uploaded files
+
+Files are kept in a bucket if `FILES_BUCKET` is set, and otherwise in the folder `FILES_FOLDER`. The folder is for development only.
+
+1. Create a bucket in Amazon S3, Cloudflare R2, DigitalOcean Spaces, MinIO or any other S3-compatible storage. Keep it private.
+2. Create an access key that can read, write and delete objects in this bucket, and nothing else.
+3. Fill in the `FILES_*` settings. Leave `FILES_ENDPOINT` empty for Amazon S3.
+4. Start the API. It writes, reads and deletes a small test object, and the log says "the bucket for files is ready" or what is wrong.
 
 ## Connecting a mail server
 

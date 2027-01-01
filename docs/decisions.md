@@ -45,3 +45,11 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 **An import saves everything or nothing.** With half a file saved, someone would have to find out which half before trying again. A file holds at most 500 rows, so that saving it fits well within one request.
 
 **One row per link in the import.** Two sheets, one for locations and one for links, would be tidier as data but harder to fill in. People have such lists with one row per line already.
+
+**Files pass through the API, not straight between browser and bucket.** Direct links would save some traffic, but work for anyone who gets hold of one. This way permission is checked every time, and the bucket needs no public access and no cross-site settings. Files are limited to 20 MB, so the detour costs little.
+
+**Only formats that cannot run anything.** Pictures, PDF, Word, Excel, CSV and plain text. Web pages, SVG pictures and Office files with macros are refused, because someone else will open them.
+
+**ISP invoices are files for people who see costs.** Otherwise an uploaded invoice would show what the cost permission hides.
+
+**Files have a list of types instead of a field for each.** One link has many photos and a new invoice every month, which a form field for one file could not hold. The types are an editable list.

@@ -13,6 +13,7 @@ mod charges;
 mod contacts;
 mod devices;
 mod fields;
+mod files;
 mod history;
 mod invoices;
 mod isps;

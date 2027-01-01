@@ -4,7 +4,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
 import { ApiError } from "@/lib/api/api-error";
-import type { Contact, ContactInput, ContactOwner } from "@/lib/api/generated";
+import type { Contact, ContactInput, RecordOwner } from "@/lib/api/generated";
 import { useFormState } from "@/lib/use-form-state";
 
 import { useSaveContact } from "./use-save-contact";
@@ -35,7 +35,7 @@ export function ContactDialog({
   contact,
   onClose,
 }: {
-  owner: ContactOwner;
+  owner: RecordOwner;
   /** The contact to change. Leave out to add one. */
   contact?: Contact;
   onClose: () => void;

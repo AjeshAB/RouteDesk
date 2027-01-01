@@ -15,6 +15,7 @@ pub mod charges;
 pub mod contacts;
 pub mod devices;
 pub mod fields;
+pub mod files;
 pub mod history;
 pub mod invoices;
 pub mod isps;

@@ -21,6 +21,7 @@ A platform for managing internet connections across many customer sites: live li
 - Importing locations and links from Excel, with a check that lists every mistake before anything is saved
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
 - Alerts for late installations, ending contracts and warranties, and unpaid invoices, with rules for the company, a project, a location or a link
+- Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
 - A history of who changed what
@@ -75,4 +76,5 @@ The tax settings that come with RouteDesk are a starting point, not advice. Let 
 - Serve the site over HTTPS and set `COOKIE_SECURE=true`.
 - Put a reverse proxy in front of the frontend, and do not expose the API or the frontend server directly. `TRUSTED_PROXY_HOPS` in [`backend/.env.example`](backend/.env.example) explains why.
 - Give the live site its own `SECRETS_KEY`, and keep a copy somewhere safe, apart from the database backups. Without it the stored Wi-Fi and router passwords cannot be read again.
+- Create a private bucket for uploaded files in Amazon S3 or any storage that works like it, and fill in the `FILES_*` settings. See [Keeping uploaded files](backend/README.md#keeping-uploaded-files). Back it up together with the database.
 - Connect a mail server. Until then, anyone who can read the API's log can use the reset links in it.

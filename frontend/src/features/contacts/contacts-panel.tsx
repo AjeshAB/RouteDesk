@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Panel } from "@/components/ui/panel";
-import type { Contact, ContactOwner } from "@/lib/api/generated";
+import type { Contact, RecordOwner } from "@/lib/api/generated";
 
 import { ContactCard } from "./contact-card";
 import { ContactDialog } from "./contact-dialog";
@@ -17,7 +17,7 @@ export function ContactsPanel({
   owner,
   canEdit,
 }: {
-  owner: ContactOwner;
+  owner: RecordOwner;
   canEdit: boolean;
 }) {
   const contacts = useContacts(owner);

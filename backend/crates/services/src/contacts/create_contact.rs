@@ -3,23 +3,25 @@
 use domain::{
     access::Actor,
     change_log::{ChangeAction, Changes},
-    contacts::{Contact, ContactInput, ContactOwner},
-    shared::DomainError,
+    contacts::{Contact, ContactInput},
+    shared::{DomainError, RecordOwner},
 };
 use uuid::Uuid;
 
-use super::shared::{Access, history_of, require_owner};
-use crate::{AppContext, ServiceResult, shared::record_change};
+use crate::{
+    AppContext, ServiceResult,
+    shared::{OwnerAccess, history_of, record_change, require_owner},
+};
 
 /// Adds a contact to a record.
 pub async fn create_contact(
     ctx: &AppContext,
     actor: &Actor,
-    owner: ContactOwner,
+    owner: RecordOwner,
     input: ContactInput,
 ) -> ServiceResult<Contact> {
     let mut tx = ctx.pool.begin().await?;
-    require_owner(&mut tx, actor, owner, Access::Edit).await?;
+    require_owner(&mut tx, actor, owner, OwnerAccess::Edit).await?;
     let input = input.checked()?;
     let id = Uuid::now_v7();
     db::contacts::insert(&mut tx, id, owner, &input).await?;

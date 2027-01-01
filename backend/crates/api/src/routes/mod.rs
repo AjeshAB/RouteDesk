@@ -7,6 +7,7 @@ mod charges;
 mod contacts;
 mod devices;
 mod fields;
+mod files;
 mod health;
 mod history;
 mod invoices;
@@ -45,6 +46,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(charges::router())
         .merge(contacts::router())
         .merge(fields::router())
+        .merge(files::router())
         .merge(history::router())
         .merge(invoices::router())
         .merge(isps::router())

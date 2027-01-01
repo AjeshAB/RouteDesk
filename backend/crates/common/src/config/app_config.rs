@@ -2,7 +2,10 @@
 
 use std::net::{Ipv4Addr, SocketAddr};
 
-use super::env_reader::{ConfigError, parsed_or, required};
+use super::{
+    FileStorage,
+    env_reader::{ConfigError, parsed_or, required},
+};
 use crate::security::SecretBox;
 
 /// Every setting the backend uses. `backend/.env.example` explains each one.
@@ -21,6 +24,8 @@ pub struct AppConfig {
     pub trusted_proxy_hops: usize,
     /// Encrypts stored Wi-Fi and router passwords.
     pub secret_box: SecretBox,
+    /// Where uploaded files are kept.
+    pub file_storage: FileStorage,
     /// Hours without use after which a session ends.
     pub session_idle_hours: u32,
     /// Days after which a session always ends.
@@ -49,6 +54,7 @@ impl AppConfig {
                     reason: error.to_string(),
                 }
             })?,
+            file_storage: FileStorage::from_env()?,
             session_idle_hours: parsed_or("SESSION_IDLE_HOURS", 24)?,
             session_max_days: parsed_or("SESSION_MAX_DAYS", 30)?,
         })

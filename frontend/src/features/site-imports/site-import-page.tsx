@@ -82,7 +82,7 @@ export function SiteImportPage({ projectId }: { projectId: string }) {
               accept=".xlsx"
               error={fileError ?? undefined}
               disabled={preview.isPending || sites.isPending}
-              onPick={(picked) => void check(picked)}
+              onPick={([picked]) => picked && void check(picked)}
             />
             {preview.isPending && <Loading />}
             {!fileError && <ErrorAlert error={preview.error} />}
