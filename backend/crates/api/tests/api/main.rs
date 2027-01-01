@@ -12,6 +12,7 @@ mod billing_profiles;
 mod charges;
 mod contacts;
 mod customer_tickets;
+mod dashboard;
 mod devices;
 mod expenses;
 mod fields;

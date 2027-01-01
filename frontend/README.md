@@ -36,6 +36,7 @@ src/
   components/layout/    frame of the portals, and the menu
   lib/api/generated/    API client. Generated, do not edit
   lib/auth/             who is signed in and what they may do
+  features/demo/        sample data for the page /demo
   styles/globals.css    colours, corners and type
 ```
 
@@ -48,6 +49,8 @@ src/
 **The look.** Use the names from `globals.css`, such as `bg-panel` and `text-ink-muted`, never fixed colours such as `text-white`. Each name holds a light and a dark colour, so dark mode works without `dark:` classes. Text on a filled `bg-brand` or `bg-bad` is `text-on-brand` or `text-on-bad`. Emerald is for actions and for what is selected, `info` (blue) for neutral states, and `good`, `warn` and `bad` for how something is doing.
 
 **Light and dark.** Pages follow the device until someone chooses a theme. The choice is kept in a cookie, so the server sends the right colours at once and the page does not flash.
+
+**The map.** `features/site-map` draws it with Leaflet from the files in `public/map`. To use the borders of another viewpoint, run `sh scripts/map/build-map.sh usa`, or one of the others that Natural Earth has, and commit the result.
 
 ## Common problems
 

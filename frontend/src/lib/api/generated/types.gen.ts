@@ -1066,6 +1066,46 @@ export type CustomFieldInput = {
 };
 
 /**
+ * Everything on the dashboard that changes from minute to minute.
+ */
+export type CustomerDashboard = {
+    /**
+     * The customer's sites, by project and name.
+     */
+    sites: Array<DashboardSite>;
+    /**
+     * How many links there are of each status.
+     */
+    summary: MonitorSummary;
+};
+
+/**
+ * Everything on the dashboard that looks back.
+ */
+export type CustomerPerformance = {
+    /**
+     * Where links are heading, what needs attention first.
+     */
+    insights: Array<Insight>;
+    /**
+     * Which links did best and worst.
+     */
+    link_ranking: Ranking;
+    /**
+     * Every link that was checked.
+     */
+    links: Array<LinkPerformance>;
+    /**
+     * Which sites did best and worst.
+     */
+    site_ranking: Ranking;
+    /**
+     * Every site with such a link.
+     */
+    sites: Array<SitePerformance>;
+};
+
+/**
  * A message between the customer and staff.
  */
 export type CustomerReply = {
@@ -1286,6 +1326,114 @@ export type Cycle = {
  * What a cycle counts in.
  */
 export type CycleUnit = 'once' | 'day' | 'month';
+
+/**
+ * A link with its latest check.
+ */
+export type DashboardLink = {
+    /**
+     * Static IP address that is pinged.
+     */
+    address?: string | null;
+    /**
+     * Average latency in the latest check. Empty if nothing was answered.
+     */
+    avg_ms?: number | null;
+    /**
+     * Readable code, such as K-0001.
+     */
+    code: string;
+    /**
+     * Speed that was ordered.
+     */
+    download_mbps?: number | null;
+    /**
+     * The link.
+     */
+    id: string;
+    /**
+     * Name of the provider.
+     */
+    isp_name: string;
+    /**
+     * When it last answered.
+     */
+    last_replied_at?: string | null;
+    /**
+     * Share of lost pings in the latest check, in percent.
+     */
+    loss_percent?: number | null;
+    /**
+     * Its role at the site, such as Primary.
+     */
+    role_name?: string | null;
+    /**
+     * Where it stands.
+     */
+    status: MonitoringStatus;
+    /**
+     * Since when. Empty if it is not monitored or was not checked yet.
+     */
+    status_since?: string | null;
+    /**
+     * Speed that was ordered.
+     */
+    upload_mbps?: number | null;
+};
+
+/**
+ * A site on the map.
+ */
+export type DashboardSite = {
+    /**
+     * Street and house.
+     */
+    address?: string | null;
+    /**
+     * City.
+     */
+    city?: string | null;
+    /**
+     * Readable code, such as L-0001.
+     */
+    code: string;
+    /**
+     * Country, such as IN.
+     */
+    country_code: string;
+    /**
+     * The location.
+     */
+    id: string;
+    /**
+     * Where it is, if somebody entered it.
+     */
+    latitude?: number | null;
+    /**
+     * Its links, without those that ended.
+     */
+    links: Array<DashboardLink>;
+    /**
+     * Where it is, if somebody entered it.
+     */
+    longitude?: number | null;
+    /**
+     * Its name.
+     */
+    name: string;
+    /**
+     * Name of its project.
+     */
+    project_name: string;
+    /**
+     * Name of the state.
+     */
+    region_name?: string | null;
+    /**
+     * Where the site as a whole stands.
+     */
+    status: MonitoringStatus;
+};
 
 /**
  * The day that decides whether an entry is in the range.
@@ -1893,6 +2041,38 @@ export type ImportRow = {
  * What became of an email that came in.
  */
 export type IncomingOutcome = 'ticket' | 'reply' | 'note' | 'automatic' | 'unknown_sender' | 'not_allowed' | 'unreadable';
+
+/**
+ * What is worth knowing about the future of a link.
+ */
+export type Insight = {
+    /**
+     * This figure in the three weeks before. Empty for a steady link.
+     */
+    before?: number | null;
+    /**
+     * Seconds it will be down in the next week if it goes on like this. Only
+     * for links at risk because of their downtime.
+     */
+    expected_down_seconds?: number | null;
+    /**
+     * The link.
+     */
+    link_id: string;
+    /**
+     * This figure in the last week. Empty for a steady link.
+     */
+    now?: number | null;
+    /**
+     * Times it was down in the last week.
+     */
+    outages: number;
+    /**
+     * What is likely to happen.
+     */
+    outlook: Outlook;
+    reason?: OutlookReason | null;
+};
 
 /**
  * One row in a list of invoices.
@@ -2841,6 +3021,20 @@ export type LinkInput = {
 };
 
 /**
+ * Figures of a link.
+ */
+export type LinkPerformance = LinkTotals & {
+    /**
+     * The link.
+     */
+    link_id: string;
+    /**
+     * Share of the time in which it was neither down nor weak, in percent.
+     */
+    quality_percent?: number | null;
+};
+
+/**
  * A link with its figures, for comparing links.
  */
 export type LinkReportRow = LinkTotals & {
@@ -3634,6 +3828,16 @@ export type NewLocation = {
      */
     project_id: string;
 };
+
+/**
+ * What is likely to happen with a link.
+ */
+export type Outlook = 'at_risk' | 'improving' | 'steady';
+
+/**
+ * The figure that changed.
+ */
+export type OutlookReason = 'downtime' | 'loss' | 'latency';
 
 /**
  * What happens to an alert outside the window.
@@ -5314,6 +5518,20 @@ export type ProjectInput = {
 export type ProjectStatus = 'active' | 'on_hold' | 'closed';
 
 /**
+ * The ids of the best and the worst. Nothing is on both sides.
+ */
+export type Ranking = {
+    /**
+     * The best first.
+     */
+    best: Array<string>;
+    /**
+     * The worst first. Leaves out what had no trouble at all.
+     */
+    worst: Array<string>;
+};
+
+/**
  * One tax in a new set.
  */
 export type RateInput = {
@@ -6168,6 +6386,20 @@ export type SetTicketTagsRequest = {
      * The tags.
      */
     tags: Array<string>;
+};
+
+/**
+ * Figures of a site: those of its links together.
+ */
+export type SitePerformance = LinkTotals & {
+    /**
+     * The location.
+     */
+    location_id: string;
+    /**
+     * Share of the time in which its links were neither down nor weak.
+     */
+    quality_percent?: number | null;
 };
 
 /**
@@ -8861,6 +9093,44 @@ export type ReplyToTicketResponses = {
 };
 
 export type ReplyToTicketResponse = ReplyToTicketResponses[keyof ReplyToTicketResponses];
+
+export type GetDashboardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/dashboard';
+};
+
+export type GetDashboardErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetDashboardError = GetDashboardErrors[keyof GetDashboardErrors];
+
+export type GetDashboardResponses = {
+    200: CustomerDashboard;
+};
+
+export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
+
+export type GetPerformanceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/dashboard/performance';
+};
+
+export type GetPerformanceErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetPerformanceError = GetPerformanceErrors[keyof GetPerformanceErrors];
+
+export type GetPerformanceResponses = {
+    200: CustomerPerformance;
+};
+
+export type GetPerformanceResponse = GetPerformanceResponses[keyof GetPerformanceResponses];
 
 export type ListDevicesData = {
     body?: never;

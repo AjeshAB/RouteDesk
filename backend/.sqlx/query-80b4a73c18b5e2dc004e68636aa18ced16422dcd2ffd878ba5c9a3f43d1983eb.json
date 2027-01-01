@@ -1,0 +1,179 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT links.location_id, links.id, links.code, isps.name AS isp_name,\n                  roles.label AS \"role_name?\", download_mbps, upload_mbps,\n                  monitoring.status AS \"status!\", monitoring.status_since AS \"status_since?\",\n                  last_replied_at AS \"last_replied_at?\", own_address AS \"own_address?\",\n                  static_ipv4 AS \"static_ipv4?\", latest.avg_ms AS \"avg_ms?\",\n                  ((latest.sent - latest.received) * 100.0 / nullif(latest.sent, 0))::real\n                      AS loss_percent\n           FROM unnest($1::uuid[]) WITH ORDINALITY AS wanted (location_id, place)\n           JOIN links ON links.location_id = wanted.location_id\n           JOIN link_monitoring AS monitoring ON monitoring.link_id = links.id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           LEFT JOIN link_checks AS latest ON latest.link_id = links.id\n                AND latest.checked_at = last_checked_at AND monitoring.status <> 'unmonitored'\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n           ORDER BY wanted.place, roles.position NULLS LAST, links.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "isp_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "download_mbps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "download_mbps"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "upload_mbps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "upload_mbps"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status_since?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "status_since"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "last_replied_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "last_replied_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "own_address?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "own_address"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "static_ipv4?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "link_monitoring",
+            "name": "static_ipv4"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "avg_ms?",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "link_checks",
+            "name": "avg_ms"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "loss_percent",
+        "type_info": "Float4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "80b4a73c18b5e2dc004e68636aa18ced16422dcd2ffd878ba5c9a3f43d1983eb"
+}

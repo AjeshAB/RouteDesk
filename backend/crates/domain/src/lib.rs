@@ -16,6 +16,7 @@
 //! - [`tickets`], [`ticket_emails`], [`ticket_rules`], [`ticket_targets`],
 //!   [`saved_replies`], [`work_calendars`]: the helpdesk, its emails, its automation
 //!   and its clock
+//! - [`dashboard`]: what customers see first
 //! - [`search`]: one search over all of these records
 //! - [`change_log`]: what is recorded when something changes
 //! - [`shared`]: validation, paging and the common error type
@@ -25,6 +26,7 @@ pub mod alerts;
 pub mod change_log;
 pub mod charges;
 pub mod contacts;
+pub mod dashboard;
 pub mod expenses;
 pub mod fields;
 pub mod files;

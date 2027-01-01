@@ -40,12 +40,48 @@ impl StatusTimes {
         times
     }
 
+    /// Both together.
+    #[must_use]
+    pub fn plus(self, other: Self) -> Self {
+        Self {
+            monitored_seconds: self.monitored_seconds + other.monitored_seconds,
+            down_seconds: self.down_seconds + other.down_seconds,
+            weak_seconds: self.weak_seconds + other.weak_seconds,
+            outages: self.outages + other.outages,
+            longest_outage_seconds: self
+                .longest_outage_seconds
+                .max(other.longest_outage_seconds),
+        }
+    }
+
+    /// What is left without the later part `other`. An outage that reaches from
+    /// one part into the other counts for the later one.
+    #[must_use]
+    pub fn without(self, other: Self) -> Self {
+        Self {
+            monitored_seconds: self.monitored_seconds - other.monitored_seconds,
+            down_seconds: self.down_seconds - other.down_seconds,
+            weak_seconds: self.weak_seconds - other.weak_seconds,
+            outages: self.outages - other.outages,
+            ..self
+        }
+    }
+
+    /// Share of the monitored time in which the link was neither down nor weak,
+    /// in percent.
+    pub fn quality_percent(&self) -> Option<f64> {
+        self.percent_without(self.down_seconds + self.weak_seconds)
+    }
+
     /// Share of the monitored time in which the link was not down, in percent.
     pub fn uptime_percent(&self) -> Option<f64> {
+        self.percent_without(self.down_seconds)
+    }
+
+    fn percent_without(&self, seconds: i64) -> Option<f64> {
         #[expect(clippy::cast_precision_loss, reason = "far below 2^52 seconds")]
         (self.monitored_seconds > 0).then(|| {
-            let up = self.monitored_seconds - self.down_seconds;
-            up as f64 * 100.0 / self.monitored_seconds as f64
+            (self.monitored_seconds - seconds) as f64 * 100.0 / self.monitored_seconds as f64
         })
     }
 }

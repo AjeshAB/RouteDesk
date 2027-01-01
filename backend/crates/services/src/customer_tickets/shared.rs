@@ -11,16 +11,8 @@ use uuid::Uuid;
 
 use crate::{
     ServiceResult,
-    shared::{hide_from_customer, load_fields},
+    shared::{hide_from_customer, load_fields, require_customer},
 };
-
-/// Stops with an error if the person is not a customer. Staff have services of
-/// their own, which show everything.
-pub(super) fn require_customer(actor: &Actor) -> Result<Uuid, DomainError> {
-    actor.limited_to().ok_or_else(|| {
-        DomainError::Forbidden("This page is for customers. Use the tickets of staff.".to_owned())
-    })
-}
 
 /// Loads a ticket, if it is for this customer. Others are told that it does not
 /// exist.
