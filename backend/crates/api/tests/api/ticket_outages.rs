@@ -69,7 +69,7 @@ async fn an_outage_gets_one_ticket(pool: PgPool) {
     assert_eq!(found.len(), 1);
     let ticket = &found[0];
     assert_eq!(ticket["subject"], "Link down: Jio at Kochi");
-    assert_eq!(ticket["team_name"], "Network Warriors");
+    assert_eq!(ticket["team_name"], "Network");
     assert!(ticket["created_by_name"].is_null());
 
     set_status(&app, link, "up", 0).await;

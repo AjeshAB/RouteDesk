@@ -43,7 +43,7 @@ async fn a_ticket_follows_its_link_until_it_is_live(pool: PgPool) {
     let ticket = ticket_of(&mut admin, link).await;
     let id = id_of(&ticket);
     assert_eq!(ticket["type_name"], "New connection");
-    assert_eq!(ticket["team_name"], "Feasibility Challengers");
+    assert_eq!(ticket["team_name"], "Feasibility");
     assert_eq!(ticket["link_stage"], "requested");
     assert_eq!(ticket["follows_link"], true);
 
@@ -58,11 +58,11 @@ async fn a_ticket_follows_its_link_until_it_is_live(pool: PgPool) {
     step(&mut admin, link, "feasibility", "ordered").await;
     // Nobody is named for this stage, so the ticket stays.
     let ticket = ticket_of(&mut admin, link).await;
-    assert_eq!(ticket["team_name"], "Feasibility Challengers");
+    assert_eq!(ticket["team_name"], "Feasibility");
     assert_eq!(ticket["assignees"][0]["id"], json!(person));
     step(&mut admin, link, "ordered", "installation").await;
     let ticket = ticket_of(&mut admin, link).await;
-    assert_eq!(ticket["team_name"], "Delivery Masters");
+    assert_eq!(ticket["team_name"], "Delivery");
     assert_eq!(ticket["assignees"], json!([]));
     let on_board = condition("link_stage", "is_any_of", &["installation"]);
     let found = search(&mut admin, json!({ "conditions": [on_board] })).await;
@@ -104,7 +104,7 @@ async fn a_ticket_follows_its_link_until_it_is_live(pool: PgPool) {
     step(&mut admin, link, "live", "installation").await;
     let ticket = ticket_of(&mut admin, link).await;
     assert_eq!(ticket["status_name"], "Reopened");
-    assert_eq!(ticket["team_name"], "Delivery Masters");
+    assert_eq!(ticket["team_name"], "Delivery");
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]

@@ -63,7 +63,7 @@ Every error has the same shape. `fields` is only there when input was not valid.
 
 ## Keeping uploaded files
 
-Files are kept in a bucket if `FILES_BUCKET` is set, and otherwise in the folder `FILES_FOLDER`. The folder is for development only.
+Files are kept in a bucket if `FILES_BUCKET` is set, and otherwise in the folder `FILES_FOLDER`. A folder is enough for development and for a single server, as long as you back it up. Several servers need a bucket.
 
 1. Create a bucket in Amazon S3, Cloudflare R2, DigitalOcean Spaces, MinIO or any other S3-compatible storage. Keep it private.
 2. Create an access key that can read, write and delete objects in this bucket, and nothing else.

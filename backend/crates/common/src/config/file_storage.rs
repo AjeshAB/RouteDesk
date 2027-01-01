@@ -9,7 +9,7 @@ use super::env_reader::{ConfigError, optional, required};
 pub enum FileStorage {
     /// An S3-compatible bucket.
     Bucket(BucketSettings),
-    /// A folder on this computer. For development only.
+    /// A folder on this computer. For development, or a single server with backups.
     Folder(PathBuf),
 }
 

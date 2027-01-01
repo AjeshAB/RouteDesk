@@ -86,7 +86,7 @@ fn open_file_store(storage: &FileStorage) -> Result<Arc<dyn FileStore>, FileStor
             Ok(store)
         }
         FileStorage::Folder(folder) => {
-            tracing::warn!("uploaded files are kept in a folder: use a bucket in production");
+            tracing::warn!("uploaded files are kept in a folder: back it up, or use a bucket");
             Ok(Arc::new(FolderStore::new(folder)?))
         }
     }

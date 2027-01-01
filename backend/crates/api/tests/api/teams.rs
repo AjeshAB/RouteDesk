@@ -66,14 +66,43 @@ async fn four_teams_exist_from_the_start(pool: PgPool) {
     assert_eq!(
         found,
         [
-            ("Delivery Masters", "Delivery lead", "Delivery employee"),
-            (
-                "Feasibility Challengers",
-                "Feasibility lead",
-                "Feasibility employee"
-            ),
-            ("Network Warriors", "Network lead", "Network employee"),
-            ("Sales Team", "Sales lead", "Sales employee"),
+            ("Delivery", "Delivery lead", "Delivery employee"),
+            ("Feasibility", "Feasibility lead", "Feasibility employee"),
+            ("Network", "Network lead", "Network employee"),
+            ("Sales", "Sales lead", "Sales employee"),
+        ]
+    );
+}
+
+/// The migration before the one that gives the first teams neutral names.
+const BEFORE_NEUTRAL_NAMES: i64 = 39;
+
+#[sqlx::test(migrations = false)]
+async fn an_installation_in_use_keeps_its_team_names(pool: PgPool) {
+    db::MIGRATOR
+        .run_to(BEFORE_NEUTRAL_NAMES, &pool)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO users (id, email, full_name, password_hash)
+         VALUES (gen_random_uuid(), 'asha@example.com', 'Asha', '')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    db::MIGRATOR.run(&pool).await.unwrap();
+
+    let names: Vec<String> = sqlx::query_scalar("SELECT name FROM teams ORDER BY name")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        names,
+        [
+            "Delivery Masters",
+            "Feasibility Challengers",
+            "Network Warriors",
+            "Sales Team"
         ]
     );
 }
@@ -82,7 +111,7 @@ async fn four_teams_exist_from_the_start(pool: PgPool) {
 async fn access_follows_the_position_at_once(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;
-    let network = preset(&mut admin, "Network Warriors").await;
+    let network = preset(&mut admin, "Network").await;
     let plain = app.add_role("Plain", &["dashboard.view"]).await;
     let id = app.add_user("asha@example.com", plain).await;
     let mut asha = app.logged_in("asha@example.com").await;
@@ -140,7 +169,7 @@ async fn access_follows_the_position_at_once(pool: PgPool) {
 async fn a_user_can_start_with_only_a_team(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;
-    let sales = preset(&mut admin, "Sales Team").await;
+    let sales = preset(&mut admin, "Sales").await;
     let customer = app.role_id("Customer").await;
     let place = json!([{ "team_id": sales["id"], "position": "lead" }]);
 
@@ -148,7 +177,7 @@ async fn a_user_can_start_with_only_a_team(pool: PgPool) {
         .post("/api/users", user("asha@example.com", &[], &place))
         .await
         .expect(201);
-    assert_eq!(created["user"]["teams"][0]["name"], "Sales Team");
+    assert_eq!(created["user"]["teams"][0]["name"], "Sales");
     let id = id_of(&created["user"]);
 
     // Leaving would take away the only role.
@@ -158,7 +187,7 @@ async fn a_user_can_start_with_only_a_team(pool: PgPool) {
         .put(&path, user("asha@example.com", &[], &json!([])))
         .await
         .expect(422);
-    let mut without_role = team("Sales Team", None, None);
+    let mut without_role = team("Sales", None, None);
     admin
         .put(
             &format!("/api/teams/{}", id_of(&sales)),
@@ -251,7 +280,7 @@ async fn team_managers_cannot_reach_beyond_their_own_access(pool: PgPool) {
         .signed_in_with("manager@example.com", TEAM_MANAGER)
         .await;
     let manager_id = id_of(&manager.get("/api/auth/me").await.expect(200));
-    let network = preset(&mut admin, "Network Warriors").await;
+    let network = preset(&mut admin, "Network").await;
     let staff = app.role_id("Staff").await;
     let small = app.add_role("Small", &["users.view"]).await;
     let asha = app.add_user("asha@example.com", small).await;
@@ -319,7 +348,7 @@ async fn viewing_does_not_allow_changing(pool: PgPool) {
     let mut outsider = app
         .signed_in_with("o@example.com", &["dashboard.view"])
         .await;
-    let network = preset(&mut viewer, "Network Warriors").await;
+    let network = preset(&mut viewer, "Network").await;
     let path = format!("/api/teams/{}", id_of(&network));
 
     viewer.get(&path).await.expect(200);
