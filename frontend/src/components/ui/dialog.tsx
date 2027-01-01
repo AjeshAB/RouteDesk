@@ -2,11 +2,15 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { classNames } from "@/lib/class-names";
+
 interface DialogProps {
   title: string;
   onClose: () => void;
   /** For forms with several inputs next to each other. */
   isWide?: boolean;
+  /** At the top, a window whose height changes does not jump. */
+  placement?: "centre" | "top";
   children: ReactNode;
 }
 
@@ -20,6 +24,7 @@ export function Dialog({
   title,
   onClose,
   isWide = false,
+  placement = "centre",
   children,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -40,7 +45,14 @@ export function Dialog({
         event.preventDefault();
         onClose();
       }}
-      className={`rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto border p-6 ${isWide ? "w-[min(54rem,calc(100vw-2rem))]" : "w-[min(34rem,calc(100vw-2rem))]"}`}
+      className={classNames(
+        "rounded-panel border-line bg-panel text-ink backdrop:bg-shade m-auto border p-6",
+        placement === "top"
+          ? "mt-[8vh] w-[min(44rem,calc(100vw-2rem))]"
+          : isWide
+            ? "w-[min(54rem,calc(100vw-2rem))]"
+            : "w-[min(34rem,calc(100vw-2rem))]",
+      )}
     >
       <h2 id={titleId} className="mb-4 text-xl font-semibold">
         {title}

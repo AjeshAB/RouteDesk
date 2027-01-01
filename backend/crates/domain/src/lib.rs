@@ -14,6 +14,7 @@
 //! - [`site_imports`]: reading locations and links from a spreadsheet
 //! - [`tickets`], [`ticket_rules`], [`ticket_targets`], [`saved_replies`],
 //!   [`work_calendars`]: the helpdesk, its automation and its clock
+//! - [`search`]: one search over all of these records
 //! - [`change_log`]: what is recorded when something changes
 //! - [`shared`]: validation, paging and the common error type
 
@@ -34,6 +35,7 @@ pub mod places;
 pub mod projects;
 pub mod roles;
 pub mod saved_replies;
+pub mod search;
 pub mod sellers;
 pub mod sessions;
 pub mod shared;

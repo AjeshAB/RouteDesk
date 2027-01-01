@@ -31,6 +31,7 @@ pub mod reference;
 pub mod role_sets;
 pub mod roles;
 pub mod saved_replies;
+pub mod search;
 pub mod sellers;
 pub mod site_imports;
 pub mod tax_categories;

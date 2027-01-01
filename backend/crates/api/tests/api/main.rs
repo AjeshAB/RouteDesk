@@ -30,6 +30,7 @@ mod projects;
 mod role_sets;
 mod roles;
 mod saved_replies;
+mod search;
 mod sellers;
 mod site_imports;
 mod support;

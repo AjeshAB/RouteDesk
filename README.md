@@ -19,6 +19,7 @@ A platform for managing internet connections across many customer sites: live li
 - Time targets for the first reply and for the whole work, by priority, type or project, in working hours with holidays. Lists show the time left, and the team is told before and after a miss
 - Rules that change tickets by themselves, automatic sharing of new tickets within a team, saved replies, followers and mentions of colleagues
 - A ticket for every link that monitoring finds down, one for each outage
+- One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
 - Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own

@@ -25,6 +25,7 @@ mod reference;
 mod role_sets;
 mod roles;
 mod saved_replies;
+mod search;
 mod sellers;
 mod site_imports;
 mod tax_categories;
@@ -73,6 +74,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(projects::router())
         .merge(reference::router())
         .merge(saved_replies::router())
+        .merge(search::router())
         .merge(sellers::router())
         .merge(site_imports::router())
         .merge(tax_categories::router())

@@ -1,0 +1,27 @@
+//! What to look for, and for whom.
+
+use uuid::Uuid;
+
+/// What a search may return. The service fills it in from the person's
+/// permissions.
+#[derive(Debug, Clone, Default)]
+pub struct SearchScope {
+    /// A `LIKE` pattern for each word. All of them have to match.
+    pub words: Vec<String>,
+    /// The whole text as a `LIKE` pattern, for the order.
+    pub phrase: String,
+    /// Whether to look at values without their separators as well.
+    pub ignores_separators: bool,
+    /// Most records to return.
+    pub limit: i64,
+    /// Limits the search to the projects of this customer login.
+    pub visible_to: Option<Uuid>,
+    /// The pages that the person can open, in their stored form.
+    pub pages: Vec<String>,
+    /// The optional details that the person gets to see, by key.
+    pub detail_keys: Vec<String>,
+    /// Who the files may be for, in the stored form.
+    pub audiences: Vec<String>,
+    /// The sides of charges that the person sees, in the stored form.
+    pub charge_sides: Vec<String>,
+}

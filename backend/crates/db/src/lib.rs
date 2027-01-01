@@ -50,6 +50,7 @@ pub mod projects;
 pub mod role_sets;
 pub mod roles;
 pub mod saved_replies;
+pub mod search;
 pub mod sellers;
 pub mod sessions;
 pub mod site_imports;
