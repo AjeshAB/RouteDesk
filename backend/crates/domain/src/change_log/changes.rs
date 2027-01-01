@@ -58,6 +58,13 @@ impl Changes {
         )
     }
 
+    /// Adds the differences of another record that changed at the same time.
+    #[must_use]
+    pub fn and(mut self, other: Self) -> Self {
+        self.0.extend(other.0);
+        self
+    }
+
     /// Whether nothing differs.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()

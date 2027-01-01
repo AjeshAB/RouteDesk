@@ -6,7 +6,17 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::{DomainError, Validator, tidy_required};
+use crate::shared::{DomainError, Validator, stored_enum, tidy_required};
+
+stored_enum! {
+    /// What the program itself knows about a choice, whatever people call it.
+    pub enum ListMeaning {
+        /// The type of a file that is an ISP's invoice.
+        IspBill = "isp_bill",
+        /// The type of a file that shows a payment.
+        PaymentProof = "payment_proof",
+    }
+}
 
 /// Which list a choice belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -26,6 +36,10 @@ pub enum ListKey {
     ChargeType,
     /// What a file is, such as Contract.
     FileType,
+    /// What the office spends money on, such as Rent.
+    OfficeExpenseType,
+    /// What a one-off payment for a location is for, such as Cabling.
+    LocationExpenseType,
 }
 
 impl ListKey {
@@ -39,6 +53,8 @@ impl ListKey {
             Self::EquipmentType => "equipment_type",
             Self::ChargeType => "charge_type",
             Self::FileType => "file_type",
+            Self::OfficeExpenseType => "office_expense_type",
+            Self::LocationExpenseType => "location_expense_type",
         }
     }
 }
@@ -55,6 +71,8 @@ impl FromStr for ListKey {
             Self::EquipmentType,
             Self::ChargeType,
             Self::FileType,
+            Self::OfficeExpenseType,
+            Self::LocationExpenseType,
         ]
         .into_iter()
         .find(|list| list.as_str() == value)
@@ -77,6 +95,8 @@ pub struct ListOption {
     pub is_active: bool,
     /// For link roles: whether a location can have only one such link.
     pub is_single: bool,
+    /// What the program uses it for, if anything.
+    pub meaning: Option<ListMeaning>,
 }
 
 /// What an administrator enters for a choice.

@@ -1,0 +1,187 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH known AS (\n               SELECT isp_refunds.*, lines.payment_id, isp_payments.isp_id,\n                      isp_payments.currency, isps.name AS isp_name,\n                      concat_ws(', ', projects.name, locations.name, links.code) AS place,\n                      coalesce(charges.description, types.label) AS description\n               FROM isp_refunds\n               JOIN isp_payment_lines AS lines ON lines.id = isp_refunds.line_id\n               JOIN isp_payments ON isp_payments.id = lines.payment_id\n               LEFT JOIN isps ON isps.id = isp_payments.isp_id\n               JOIN charges ON charges.id = lines.charge_id\n               JOIN list_options AS types ON types.id = charges.type_id\n               LEFT JOIN links ON links.id = charges.link_id\n               LEFT JOIN locations\n                   ON locations.id = coalesce(charges.location_id, links.location_id)\n               JOIN projects ON projects.id = coalesce(charges.project_id, locations.project_id)\n           )\n           SELECT id AS \"id!\", payment_id AS \"payment_id!\", line_id AS \"line_id!\",\n                  isp_name AS \"isp_name?\", place AS \"place!\", description AS \"description!\",\n                  currency AS \"currency!\", created_at AS \"created_at!\", status AS \"status!\",\n                  requested_on AS \"requested_on!\", amount AS \"amount!\", reason AS \"reason!\",\n                  settled_on, reference, count(*) OVER () AS \"matches!\"\n           FROM known\n           WHERE ($1::uuid IS NULL OR id = $1)\n             AND ($2::text IS NULL OR strpos(lower(concat_ws(' ', reason, reference, isp_name,\n                                                             place, description)), lower($2)) > 0)\n             AND ($3::text IS NULL OR status = $3)\n             AND ($4::uuid IS NULL OR isp_id = $4)\n             AND ($5::uuid IS NULL OR payment_id = $5)\n           ORDER BY requested_on DESC, created_at DESC, id\n           LIMIT $6 OFFSET $7",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "payment_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "payment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "line_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "line_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "isp_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "place!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "description!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "currency!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "requested_on!",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "requested_on"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "amount!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "reason!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "settled_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "settled_on"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_refunds",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "matches!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "30c6b517b55c0e6c5f9a450f03f84106fed8666b53043bfc5fdbfbe3b3371497"
+}

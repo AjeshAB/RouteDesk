@@ -11,7 +11,7 @@ mod validator;
 
 pub use calendar::{add_days, fiscal_year, month_day};
 pub use error::DomainError;
-pub use money::{percent_of, share_of};
+pub use money::{percent_of, plain_amount, share_of};
 pub use page::{Page, PageRequest};
 pub use record_owner::{RecordOwner, RecordOwnerKind};
 pub(crate) use stored_enum::stored_enum;

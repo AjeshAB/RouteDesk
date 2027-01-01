@@ -8,6 +8,7 @@
 //! - [`projects`], [`locations`], [`isps`], [`links`], [`contacts`]: customers,
 //!   their sites and their internet links
 //! - [`charges`], [`tax`], [`sellers`], [`invoices`]: prices and billing
+//! - [`isp_payments`], [`expenses`], [`reports`]: what we pay, and what is left
 //! - [`fields`]: the optional details of those records
 //! - [`files`]: photos, invoices and other files of those records
 //! - [`lists`], [`places`]: choices offered on screen
@@ -21,9 +22,11 @@ pub mod alerts;
 pub mod change_log;
 pub mod charges;
 pub mod contacts;
+pub mod expenses;
 pub mod fields;
 pub mod files;
 pub mod invoices;
+pub mod isp_payments;
 pub mod isps;
 pub mod links;
 pub mod lists;
@@ -31,6 +34,7 @@ pub mod locations;
 pub mod monitoring;
 pub mod places;
 pub mod projects;
+pub mod reports;
 pub mod roles;
 pub mod search;
 pub mod sellers;

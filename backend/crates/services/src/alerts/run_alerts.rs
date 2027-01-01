@@ -4,8 +4,8 @@ use std::collections::BTreeSet;
 
 use chrono::Utc;
 use domain::alerts::{
-    AlertEvent, AlertPause, AlertRecipients, AlertRule, NewAlert, NextStep, OpenAlert,
-    closest_rule, live_alerts, next_step,
+    AlertEvent, AlertFact, AlertPause, AlertRecipients, AlertRule, NewAlert, NextStep, OpenAlert,
+    closest_rule, isp_payment_facts, live_alerts, next_step,
 };
 use sqlx::PgConnection;
 
@@ -38,6 +38,7 @@ async fn raise_and_close(conn: &mut PgConnection, rules: &[AlertRule]) -> Servic
     let mut facts = db::alert_facts::late_installations(conn).await?;
     facts.extend(db::alert_facts::ending_dates(conn).await?);
     facts.extend(db::alert_facts::open_invoices(conn).await?);
+    facts.extend(due_isp_payments(conn, rules).await?);
 
     let mut alerts: Vec<NewAlert> = facts
         .iter()
@@ -62,6 +63,29 @@ async fn raise_and_close(conn: &mut PgConnection, rules: &[AlertRule]) -> Servic
         .collect();
     db::alerts::close_others(conn, &checked_here, &true_keys).await?;
     Ok(())
+}
+
+/// Works out which ISPs have to be paid soon. Looks as far ahead as the earliest
+/// warning that a rule asks for, and not at all if every rule is off.
+async fn due_isp_payments(
+    conn: &mut PgConnection,
+    rules: &[AlertRule],
+) -> ServiceResult<Vec<AlertFact>> {
+    let days_ahead = rules
+        .iter()
+        .filter(|rule| rule.event == AlertEvent::IspPaymentDue && rule.rule.is_on)
+        .map(|rule| rule.rule.conditions.days_before.iter().copied().max())
+        .max();
+    let Some(days_ahead) = days_ahead else {
+        return Ok(Vec::new());
+    };
+    let costs = db::isp_costs::list(conn, None).await?;
+    let categories = db::tax_categories::list(conn).await?;
+    Ok(isp_payment_facts(
+        &costs,
+        &categories,
+        days_ahead.unwrap_or(0),
+    ))
 }
 
 /// Tells people about an open alert, if it is time.

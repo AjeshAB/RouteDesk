@@ -1,0 +1,263 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH lines AS (\n               SELECT isp_payment_lines.payment_id, isp_payment_lines.id, isp_payment_lines.net,\n                      isp_payment_lines.tax, charges.type_id, charges.link_id,\n                      coalesce(charges.description, types.label) AS description,\n                      projects.id AS project_id,\n                      concat_ws(', ', projects.name, locations.name) AS place,\n                      links.code AS link_code\n               FROM isp_payment_lines\n               JOIN charges ON charges.id = isp_payment_lines.charge_id\n               JOIN list_options AS types ON types.id = charges.type_id\n               LEFT JOIN links ON links.id = charges.link_id\n               LEFT JOIN locations\n                   ON locations.id = coalesce(charges.location_id, links.location_id)\n               JOIN projects ON projects.id = coalesce(charges.project_id, locations.project_id)\n               WHERE $1::uuid IS NULL OR isp_payment_lines.payment_id = $1\n           ), sums AS (\n               SELECT payment_id, count(*) AS line_count, sum(net)::bigint AS net,\n                      sum(tax)::bigint AS tax,\n                      string_agg(DISTINCT description, ', ') AS summary,\n                      string_agg(DISTINCT place, '; ') AS places,\n                      string_agg(link_code, ' ') AS link_codes,\n                      array_agg(project_id) AS project_ids, array_agg(link_id) AS link_ids,\n                      array_agg(type_id) AS type_ids\n               FROM lines GROUP BY payment_id\n           ), known AS (\n               SELECT isp_payments.*, isps.name AS isp_name, users.full_name AS created_by_name,\n                      sums.line_count, sums.net, sums.tax, sums.summary, sums.places,\n                      sums.link_codes, sums.project_ids, sums.link_ids, sums.type_ids,\n                      (SELECT coalesce(sum(isp_refunds.amount), 0)::bigint FROM isp_refunds\n                       JOIN isp_payment_lines ON isp_payment_lines.id = isp_refunds.line_id\n                       WHERE isp_payment_lines.payment_id = isp_payments.id\n                         AND isp_refunds.status = 'received') AS refunded,\n                      EXISTS (SELECT 1 FROM files\n                              JOIN list_options ON list_options.id = files.type_id\n                              WHERE files.isp_payment_id = isp_payments.id\n                                AND list_options.meaning = 'isp_bill') AS has_bill\n               FROM isp_payments\n               JOIN sums ON sums.payment_id = isp_payments.id\n               LEFT JOIN isps ON isps.id = isp_payments.isp_id\n               LEFT JOIN users ON users.id = isp_payments.created_by\n           )\n           SELECT id AS \"id!\", status AS \"status!\", isp_id, isp_name AS \"isp_name?\",\n                  summary AS \"summary!\", places AS \"places!\", line_count AS \"line_count!\",\n                  paid_on AS \"paid_on!\", method, reference, bill_number, billed_on,\n                  currency AS \"currency!\", net AS \"net!\", tax AS \"tax!\",\n                  withheld AS \"withheld!\", refunded AS \"refunded!\", note, reason,\n                  has_bill AS \"has_bill!\", created_by_name AS \"created_by_name?\",\n                  created_at AS \"created_at!\", count(*) OVER () AS \"matches!\"\n           FROM known\n           WHERE ($2::text IS NULL OR strpos(lower(concat_ws(' ', reference, bill_number,\n                      isp_name, summary, places, link_codes)), lower($2)) > 0)\n             AND ($3::text IS NULL OR status = $3)\n             AND ($4::uuid IS NULL OR isp_id = $4)\n             AND ($5::uuid IS NULL OR $5 = ANY (project_ids))\n             AND ($6::uuid IS NULL OR $6 = ANY (link_ids))\n             AND ($7::uuid IS NULL OR $7 = ANY (type_ids))\n             AND ($8::date IS NULL OR paid_on >= $8)\n             AND ($9::date IS NULL OR paid_on <= $9)\n             AND (NOT $10::boolean OR (status = 'paid' AND NOT has_bill))\n           ORDER BY paid_on DESC, created_at DESC, id\n           LIMIT $11 OFFSET $12",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "isp_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "isp_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "isp_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "summary!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "places!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "line_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "paid_on!",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "paid_on"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "method"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "bill_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "bill_number"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "billed_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "billed_on"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "currency!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "net!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "tax!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "withheld!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "withheld"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "refunded!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "has_bill!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "created_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "isp_payments",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "matches!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      null,
+      null,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null,
+      false,
+      null,
+      true,
+      true,
+      null,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9ed20aeed3e778f58e6e1c931a49e48eff614bf6e42feab6f414781a2c9ba2fe"
+}

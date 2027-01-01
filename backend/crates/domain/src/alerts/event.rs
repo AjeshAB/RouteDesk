@@ -25,7 +25,7 @@ stored_enum! {
         InstallationLate = "installation_late",
         /// A contract, lock-in or warranty is about to end.
         DateEnding = "date_ending",
-        /// The ISP has to be paid.
+        /// The ISP has to be paid, or should have been.
         IspPaymentDue = "isp_payment_due",
         /// A customer's invoice has to be paid, or should have been.
         InvoiceDue = "invoice_due",
@@ -139,10 +139,10 @@ impl AlertEvent {
                 ),
                 Self::IspPaymentDue => (
                     "ISP payment due",
-                    "An ISP has to be paid soon.",
-                    Some("ISP payments"),
+                    "An ISP has to be paid soon, or should have been.",
+                    None,
                     false,
-                    &[On::DaysBefore],
+                    &[On::DaysBefore, On::DaysAfter],
                 ),
                 Self::InvoiceDue => (
                     "Customer invoice due or overdue",

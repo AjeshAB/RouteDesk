@@ -51,6 +51,10 @@ pub enum EntityType {
     Cost,
     /// An invoice or credit note, with its payments.
     Invoice,
+    /// A payment to an ISP, with its refunds and files.
+    IspPayment,
+    /// An expense, with its files. Which kind it is decides who may see it.
+    Expense,
     /// One of our own registrations.
     Seller,
     /// A tax category with its rates.
@@ -80,6 +84,8 @@ impl EntityType {
             Self::Price => "price",
             Self::Cost => "cost",
             Self::Invoice => "invoice",
+            Self::IspPayment => "isp_payment",
+            Self::Expense => "expense",
             Self::Seller => "seller",
             Self::TaxCategory => "tax_category",
         }

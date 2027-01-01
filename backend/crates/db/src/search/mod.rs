@@ -8,9 +8,11 @@ mod billing_profiles;
 mod charges;
 mod contacts;
 mod equipment;
+mod expenses;
 mod files;
 mod found_query;
 mod invoices;
+mod isp_payments;
 mod isps;
 mod links;
 mod locations;
@@ -48,6 +50,8 @@ pub async fn find(
         SearchKind::Login => logins::find(conn, scope).await,
         SearchKind::BillingProfile => billing_profiles::find(conn, scope).await,
         SearchKind::Charge => charges::find(conn, scope).await,
+        SearchKind::IspPayment => isp_payments::find(conn, scope).await,
+        SearchKind::Expense => expenses::find(conn, scope).await,
         SearchKind::User => users::find(conn, scope).await,
         SearchKind::Team => teams::find(conn, scope).await,
         SearchKind::Role => roles::find(conn, scope).await,

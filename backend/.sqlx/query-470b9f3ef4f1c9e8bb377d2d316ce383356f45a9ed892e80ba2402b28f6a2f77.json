@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT charges.id, charges.project_id, charges.location_id, charges.link_id,\n                  charges.side, charges.type_id, types.label AS type_name,\n                  charges.tax_category_id, tax_categories.name AS \"tax_category_name?\",\n                  charges.description, charges.currency, charges.amount, charges.quantity,\n                  charges.discount_bp, charges.unit, charges.price_every, charges.bill_every,\n                  charges.timing, charges.starts_on, charges.ends_on,\n                  (SELECT max(period_end) FROM invoice_lines\n                   WHERE charge_id = charges.id AND holds_period) AS billed_until\n           FROM charges\n           JOIN list_options AS types ON types.id = charges.type_id\n           LEFT JOIN tax_categories ON tax_categories.id = charges.tax_category_id\n           LEFT JOIN links ON links.id = charges.link_id\n           LEFT JOIN locations ON locations.id = coalesce(charges.location_id, links.location_id)\n           WHERE ($1::uuid IS NULL OR charges.id = $1)\n             AND ($2::uuid IS NULL OR charges.project_id = $2)\n             AND ($3::uuid IS NULL OR charges.location_id = $3)\n             AND ($4::uuid IS NULL OR charges.link_id = $4)\n             AND ($5::uuid IS NULL OR (charges.side = 'customer'\n                  AND $5 = coalesce(charges.project_id, locations.project_id)))\n           ORDER BY charges.created_at, charges.id",
+  "query": "SELECT charges.id, charges.project_id, charges.location_id, charges.link_id,\n                  charges.side, charges.type_id, types.label AS type_name,\n                  charges.tax_category_id, tax_categories.name AS \"tax_category_name?\",\n                  charges.description, charges.currency, charges.amount, charges.quantity,\n                  charges.discount_bp, charges.unit, charges.price_every, charges.bill_every,\n                  charges.timing, charges.starts_on, charges.ends_on,\n                  greatest(\n                      (SELECT max(period_end) FROM invoice_lines\n                       WHERE charge_id = charges.id AND holds_period),\n                      (SELECT max(period_end) FROM isp_payment_lines\n                       WHERE charge_id = charges.id AND holds_period)) AS billed_until\n           FROM charges\n           JOIN list_options AS types ON types.id = charges.type_id\n           LEFT JOIN tax_categories ON tax_categories.id = charges.tax_category_id\n           LEFT JOIN links ON links.id = charges.link_id\n           LEFT JOIN locations ON locations.id = coalesce(charges.location_id, links.location_id)\n           WHERE ($1::uuid[] IS NULL OR charges.id = ANY ($1))\n             AND ($2::uuid IS NULL OR charges.project_id = $2)\n             AND ($3::uuid IS NULL OR charges.location_id = $3)\n             AND ($4::uuid IS NULL OR charges.link_id = $4)\n             AND ($5::uuid IS NULL OR (charges.side = 'customer'\n                  AND $5 = coalesce(charges.project_id, locations.project_id)))\n             AND ($6::text IS NULL OR charges.side = $6)\n           ORDER BY charges.created_at, charges.id",
   "describe": {
     "columns": [
       {
@@ -232,11 +232,12 @@
     ],
     "parameters": {
       "Left": [
+        "UuidArray",
         "Uuid",
         "Uuid",
         "Uuid",
         "Uuid",
-        "Uuid"
+        "Text"
       ]
     },
     "nullable": [
@@ -263,5 +264,5 @@
       null
     ]
   },
-  "hash": "c95934febb06078fe81bfdb636c0d717dc714a9ee6d7bb4c374dde45b2bc4aad"
+  "hash": "470b9f3ef4f1c9e8bb377d2d316ce383356f45a9ed892e80ba2402b28f6a2f77"
 }

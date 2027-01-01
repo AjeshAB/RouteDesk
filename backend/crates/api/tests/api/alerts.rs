@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::support::{
     TestApp, TestClient, add_billed_project, add_charge, add_link, add_location, add_project,
-    add_seller, id_of, link_details, run_billing, today,
+    add_seller, id_of, link_details, quarterly, run_billing, today,
 };
 
 /// Tells these people on screen and by email, without anything else.
@@ -313,4 +313,45 @@ async fn rules_need_their_permission_and_make_sense(pool: PgPool) {
     empty["recipients"] = json!({});
     let error = admin.put(&path, empty).await.expect(422);
     assert!(error["fields"]["recipients"].is_string());
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn staff_hear_what_isps_have_to_be_paid(pool: PgPool) {
+    let app = TestApp::new(pool.clone());
+    let mut admin = app.admin().await;
+    let acme = add_billed_project(&pool, &mut admin, "Acme", "KL", json!({})).await;
+    for kind in ["Internet plan", "Static IP"] {
+        let mut cost = quarterly(&mut admin, kind, 100_000).await;
+        cost["side"] = json!("isp");
+        add_charge(&mut admin, acme.link, cost).await;
+    }
+    run(&app).await;
+    run(&app).await;
+
+    // Both are paid on the same day, so one alert is enough.
+    let list = mine(&mut admin).await;
+    assert_eq!(list["total"], 1, "{list}");
+    let alert = &list["items"][0];
+    assert_eq!(alert["event"], "isp_payment_due");
+    assert!(addresses(&app).is_empty());
+    let mut customer = app.customer_of("c@example.com", &[acme.project]).await;
+    assert_eq!(mine(&mut customer).await["total"], 0);
+
+    let dues = admin.get("/api/isp-dues?days=0").await.expect(200);
+    let periods: Vec<Value> = dues["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|due| {
+            json!({
+                "charge_id": due["charge_id"], "period_start": due["period_start"],
+                "period_end": due["period_end"],
+            })
+        })
+        .collect();
+    let waiver = json!({ "reason": "Free", "periods": periods });
+    admin.post("/api/isp-dues/waive", waiver).await.expect(204);
+    run(&app).await;
+    let closed = &mine(&mut admin).await["items"][0];
+    assert!(closed["closed_at"].is_string());
 }

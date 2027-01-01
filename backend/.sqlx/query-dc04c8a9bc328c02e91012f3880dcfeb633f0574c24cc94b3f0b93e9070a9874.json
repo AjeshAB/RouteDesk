@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, list, label, position, is_active, is_single FROM list_options\n         ORDER BY list, position, lower(label)",
+  "query": "SELECT id, list, label, position, is_active, is_single, meaning\n         FROM list_options WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -68,10 +68,23 @@
             "name": "is_single"
           }
         }
+      },
+      {
+        "ordinal": 6,
+        "name": "meaning",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "meaning"
+          }
+        }
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Uuid"
+      ]
     },
     "nullable": [
       false,
@@ -79,8 +92,9 @@
       false,
       false,
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "2fde1619c2344006abe3e7972dfe56151c110a324868bc872157e9adb43f7146"
+  "hash": "dc04c8a9bc328c02e91012f3880dcfeb633f0574c24cc94b3f0b93e9070a9874"
 }

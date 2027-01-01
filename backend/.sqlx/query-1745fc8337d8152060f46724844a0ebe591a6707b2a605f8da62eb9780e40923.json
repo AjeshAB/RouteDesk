@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT files.id, project_id, location_id, isp_id, link_id, ticket_id, name, type_id,\n                  list_options.label AS \"type_name?\", audience, note, format, size_bytes,\n                  users.full_name AS \"uploaded_by_name?\", files.created_at\n           FROM files\n           LEFT JOIN list_options ON list_options.id = files.type_id\n           LEFT JOIN users ON users.id = files.uploaded_by\n           WHERE files.id = $1 OR project_id = $2 OR location_id = $3 OR isp_id = $4\n              OR link_id = $5 OR ticket_id = $6\n           ORDER BY files.created_at DESC, files.id DESC",
+  "query": "SELECT files.id, project_id, location_id, isp_id, link_id, ticket_id,\n                  isp_payment_id, expense_id, name, type_id, list_options.label AS \"type_name?\", audience, note, format, size_bytes,\n                  users.full_name AS \"uploaded_by_name?\", files.created_at\n           FROM files\n           LEFT JOIN list_options ON list_options.id = files.type_id\n           LEFT JOIN users ON users.id = files.uploaded_by\n           WHERE files.id = $1 OR project_id = $2 OR location_id = $3 OR isp_id = $4\n              OR link_id = $5 OR ticket_id = $6 OR isp_payment_id = $7 OR expense_id = $8\n           ORDER BY files.created_at DESC, files.id DESC",
   "describe": {
     "columns": [
       {
@@ -71,6 +71,28 @@
       },
       {
         "ordinal": 6,
+        "name": "isp_payment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "isp_payment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "expense_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "expense_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
         "name": "name",
         "type_info": "Text",
         "origin": {
@@ -81,7 +103,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 9,
         "name": "type_id",
         "type_info": "Uuid",
         "origin": {
@@ -92,7 +114,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 10,
         "name": "type_name?",
         "type_info": "Text",
         "origin": {
@@ -103,7 +125,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 11,
         "name": "audience",
         "type_info": "Text",
         "origin": {
@@ -114,7 +136,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 12,
         "name": "note",
         "type_info": "Text",
         "origin": {
@@ -125,7 +147,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 13,
         "name": "format",
         "type_info": "Text",
         "origin": {
@@ -136,7 +158,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 14,
         "name": "size_bytes",
         "type_info": "Int8",
         "origin": {
@@ -147,7 +169,7 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 15,
         "name": "uploaded_by_name?",
         "type_info": "Text",
         "origin": {
@@ -158,7 +180,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 16,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -176,11 +198,15 @@
         "Uuid",
         "Uuid",
         "Uuid",
+        "Uuid",
+        "Uuid",
         "Uuid"
       ]
     },
     "nullable": [
       false,
+      true,
+      true,
       true,
       true,
       true,
@@ -197,5 +223,5 @@
       false
     ]
   },
-  "hash": "5e8bbab5e85ff2e4c03ea6b4377422fad22d74401b955e806d87566cdbb26d9c"
+  "hash": "1745fc8337d8152060f46724844a0ebe591a6707b2a605f8da62eb9780e40923"
 }

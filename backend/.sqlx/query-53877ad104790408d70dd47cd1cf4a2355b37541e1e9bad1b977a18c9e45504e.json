@@ -1,0 +1,138 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lines.id, coalesce(charges.description, types.label) AS \"description!\",\n                  projects.id AS \"project_id!\", charges.link_id,\n                  concat_ws(', ', projects.name, locations.name, links.code) AS \"place!\",\n                  lines.due_on, lines.charge_id, lines.period_start, lines.period_end,\n                  lines.net, lines.tax\n           FROM isp_payment_lines AS lines\n           JOIN charges ON charges.id = lines.charge_id\n           JOIN list_options AS types ON types.id = charges.type_id\n           LEFT JOIN links ON links.id = charges.link_id\n           LEFT JOIN locations ON locations.id = coalesce(charges.location_id, links.location_id)\n           JOIN projects ON projects.id = coalesce(charges.project_id, locations.project_id)\n           WHERE lines.payment_id = $1\n           ORDER BY lines.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "description!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "project_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "link_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "link_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "place!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "due_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "due_on"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "charge_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "charge_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "period_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "period_start"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "period_end",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "period_end"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "net",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "net"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "tax",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "tax"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "53877ad104790408d70dd47cd1cf4a2355b37541e1e9bad1b977a18c9e45504e"
+}

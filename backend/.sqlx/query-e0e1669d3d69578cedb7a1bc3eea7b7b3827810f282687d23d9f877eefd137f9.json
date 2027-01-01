@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT charge_id, period_start, period_end\n         FROM isp_payment_lines\n         WHERE holds_period AND ($1::uuid[] IS NULL OR charge_id = ANY ($1))\n         ORDER BY period_start",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "charge_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "charge_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "period_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "period_start"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "period_end",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "isp_payment_lines",
+            "name": "period_end"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e0e1669d3d69578cedb7a1bc3eea7b7b3827810f282687d23d9f877eefd137f9"
+}
