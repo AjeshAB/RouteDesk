@@ -4,6 +4,7 @@ use db::search::SearchScope;
 use domain::{
     access::{Actor, catalogue::charges},
     charges::ChargeSide,
+    expenses::ExpenseKind,
     fields::{FieldType, RecordFields},
     files::FileAudience,
     search::{SearchPage, SearchText},
@@ -41,6 +42,11 @@ pub(super) fn scope_for(actor: &Actor, text: &SearchText, limit: i64) -> SearchS
             .into_iter()
             .filter(|(_, permission)| actor.require(*permission).is_ok())
             .map(|(side, _)| side.as_str().to_owned())
+            .collect(),
+        expense_kinds: ExpenseKind::ALL
+            .into_iter()
+            .filter(|kind| actor.require(kind.view()).is_ok())
+            .map(|kind| kind.as_str().to_owned())
             .collect(),
     }
 }

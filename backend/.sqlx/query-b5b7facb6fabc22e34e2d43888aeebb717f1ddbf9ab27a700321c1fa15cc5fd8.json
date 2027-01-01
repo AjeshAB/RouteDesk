@@ -1,0 +1,192 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH originals AS (\n               -- Every invoice with the day on which nothing was left to pay.\n               SELECT invoices.id,\n                      CASE WHEN invoices.net + invoices.tax <= paid.amount + credited.amount\n                           THEN coalesce(paid.last_day, credited.last_day, invoices.issued_on)\n                      END AS paid_on\n               FROM invoices\n               CROSS JOIN LATERAL (\n                   SELECT coalesce(sum(amount + withheld), 0) AS amount, max(paid_on) AS last_day\n                   FROM payments WHERE invoice_id = invoices.id) AS paid\n               CROSS JOIN LATERAL (\n                   SELECT coalesce(sum(net + tax), 0) AS amount, max(issued_on) AS last_day\n                   FROM invoices AS credits WHERE credits.corrects_id = invoices.id) AS credited\n               WHERE invoices.kind = 'invoice' AND invoices.number IS NOT NULL\n           ), entries AS (\n               SELECT invoices.kind, invoices.id AS record_id, invoices.number,\n                      invoice_lines.description, invoices.project_id,\n                      coalesce(invoice_lines.charge_id, corrected.charge_id) AS charge_id,\n                      NULL::uuid AS location_id, NULL::uuid AS isp_id,\n                      coalesce(invoices.due_on, invoices.issued_on) AS due_on, originals.paid_on,\n                      invoices.currency,\n                      CASE invoices.kind WHEN 'invoice' THEN 1 ELSE -1 END\n                          * invoice_lines.net AS net,\n                      CASE invoices.kind WHEN 'invoice' THEN 1 ELSE -1 END\n                          * (SELECT coalesce(sum(amount), 0)::bigint FROM invoice_line_taxes\n                             WHERE line_id = invoice_lines.id) AS tax\n               FROM invoice_lines\n               JOIN invoices ON invoices.id = invoice_lines.invoice_id\n               JOIN originals ON originals.id = coalesce(invoices.corrects_id, invoices.id)\n               LEFT JOIN invoice_lines AS corrected ON corrected.id = invoice_lines.corrects_id\n               WHERE invoices.number IS NOT NULL\n               UNION ALL\n               SELECT 'isp_payment', isp_payments.id, isp_payments.bill_number, NULL, NULL,\n                      lines.charge_id, NULL, isp_payments.isp_id, lines.due_on,\n                      isp_payments.paid_on, isp_payments.currency, lines.net, lines.tax\n               FROM isp_payment_lines AS lines\n               JOIN isp_payments ON isp_payments.id = lines.payment_id\n               WHERE isp_payments.status = 'paid'\n               UNION ALL\n               -- A refund has the same share of tax as what was paid.\n               SELECT 'isp_refund', isp_payments.id, isp_payments.bill_number, NULL, NULL,\n                      lines.charge_id, NULL, isp_payments.isp_id, isp_refunds.settled_on,\n                      isp_refunds.settled_on, isp_payments.currency, -share.net,\n                      share.net - isp_refunds.amount\n               FROM isp_refunds\n               JOIN isp_payment_lines AS lines ON lines.id = isp_refunds.line_id\n               JOIN isp_payments ON isp_payments.id = lines.payment_id\n               CROSS JOIN LATERAL (\n                   SELECT round(isp_refunds.amount::numeric * lines.net\n                                / nullif(lines.net + lines.tax, 0))::bigint AS net) AS share\n               WHERE isp_refunds.status = 'received' AND isp_payments.status = 'paid'\n               UNION ALL\n               SELECT expenses.kind || '_expense', expenses.id, expenses.reference,\n                      concat_ws(': ', types.label, expenses.description), NULL, NULL,\n                      expenses.location_id, NULL, expenses.spent_on, expenses.spent_on,\n                      expenses.currency, expenses.amount, 0\n               FROM expenses JOIN list_options AS types ON types.id = expenses.type_id\n           ), known AS (\n               SELECT entries.kind, entries.record_id, entries.number,\n                      coalesce(entries.description, charges.description, types.label)\n                          AS description,\n                      projects.id AS project_id, projects.name AS project_name,\n                      locations.id AS location_id, locations.name AS location_name,\n                      links.code AS link_code, isps.id AS isp_id, isps.name AS isp_name,\n                      entries.due_on, entries.paid_on, links.live_on AS activated_on,\n                      charges.starts_on AS commenced_on, entries.currency, entries.net,\n                      entries.tax,\n                      CASE $1::text WHEN 'due' THEN entries.due_on\n                                    WHEN 'paid' THEN entries.paid_on\n                                    WHEN 'activation' THEN links.live_on\n                                    ELSE charges.starts_on END AS day\n               FROM entries\n               LEFT JOIN charges ON charges.id = entries.charge_id\n               LEFT JOIN list_options AS types ON types.id = charges.type_id\n               LEFT JOIN links ON links.id = charges.link_id\n               LEFT JOIN locations ON locations.id\n                   = coalesce(entries.location_id, charges.location_id, links.location_id)\n               LEFT JOIN projects ON projects.id\n                   = coalesce(entries.project_id, charges.project_id, locations.project_id)\n               LEFT JOIN isps ON isps.id = coalesce(entries.isp_id, links.isp_id)\n           )\n           SELECT kind AS \"kind!\", record_id, number, description AS \"description!\",\n                  project_id AS \"project_id?\", project_name AS \"project_name?\",\n                  location_id AS \"location_id?\", location_name AS \"location_name?\",\n                  link_code AS \"link_code?\", isp_id AS \"isp_id?\", isp_name AS \"isp_name?\",\n                  due_on AS \"due_on!\", paid_on, activated_on, commenced_on AS \"commenced_on?\",\n                  currency AS \"currency!\", net AS \"net!\", tax AS \"tax!\"\n           FROM known\n           WHERE day IS NOT NULL\n             AND ($2::date IS NULL OR day >= $2) AND ($3::date IS NULL OR day <= $3)\n             AND ($4::uuid IS NULL OR project_id = $4)\n             AND ($5::uuid IS NULL OR isp_id = $5)\n           ORDER BY day DESC, kind, number, record_id\n           LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "record_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "description!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "project_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "project_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "location_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "location_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "link_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "isp_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "isp_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "isps",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "due_on!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "paid_on",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "activated_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "links",
+            "name": "live_on"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "commenced_on?",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "charges",
+            "name": "starts_on"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "currency!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "net!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "tax!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Date",
+        "Date",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      true,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "b5b7facb6fabc22e34e2d43888aeebb717f1ddbf9ab27a700321c1fa15cc5fd8"
+}

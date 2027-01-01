@@ -26,7 +26,7 @@ pub async fn delete_location(ctx: &AppContext, actor: &Actor, id: Uuid) -> Servi
                 "This location still has links. Remove them first, or close the location instead."
                     .to_owned(),
             ),),
-("invoice_lines_charge_fkey", DomainError::Conflict("This location is on an invoice. Close it instead, which keeps its records.".to_owned())),("tickets_location_fkey", DomainError::Conflict("This location has tickets. Close it instead, which keeps its records.".to_owned())),],)
+("invoice_lines_charge_fkey", DomainError::Conflict("This location is on an invoice. Close it instead, which keeps its records.".to_owned())),("isp_payment_lines_charge_fkey", DomainError::Conflict("An ISP payment was recorded for this location. Close it instead, which keeps its records.".to_owned())),("expenses_location_fkey", DomainError::Conflict("This location has expenses. Close it instead, which keeps its records.".to_owned())),("tickets_location_fkey", DomainError::Conflict("This location has tickets. Close it instead, which keeps its records.".to_owned())),],)
     })?;
     record_change(
         &mut tx,

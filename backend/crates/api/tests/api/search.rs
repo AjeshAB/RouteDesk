@@ -5,8 +5,9 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::support::{
-    TestApp, TestClient, add_billed_project, add_link, add_location, add_project, add_seller,
-    id_of, link_details, location_details, run_billing, ticket_details,
+    TestApp, TestClient, add_billed_project, add_charge, add_link, add_location, add_project,
+    add_seller, id_of, link_details, location_details, option_id, quarterly, run_billing,
+    ticket_details,
 };
 
 /// Searches, and returns the groups.
@@ -286,4 +287,48 @@ async fn one_kind_gives_more_matches(pool: PgPool) {
     let error = admin.get("/api/search?text=b").await.expect(422);
     assert!(error["fields"]["text"].is_string());
     app.visitor().get(path).await.expect(401);
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn what_we_pay_is_found_by_those_who_may_see_it(pool: PgPool) {
+    let app = TestApp::new(pool.clone());
+    let mut admin = app.admin().await;
+    let acme = add_billed_project(&pool, &mut admin, "Acme", "KL", json!({})).await;
+    let mut cost = quarterly(&mut admin, "Internet plan", 100_000).await;
+    cost["side"] = json!("isp");
+    add_charge(&mut admin, acme.link, cost).await;
+    let dues = admin.get("/api/isp-dues?days=0").await.expect(200);
+    let due = &dues["items"][0];
+    let payment = json!({
+        "isp_id": due["isp_id"], "paid_on": due["due_on"], "method": "upi",
+        "reference": "zebra", "lines": [{
+            "charge_id": due["charge_id"], "period_start": due["period_start"],
+            "period_end": due["period_end"], "net": due["net"], "tax": due["tax"],
+        }],
+    });
+    admin.post("/api/isp-payments", payment).await.expect(201);
+    for (kind, list) in [
+        ("office", "office_expense_type"),
+        ("location", "location_expense_type"),
+    ] {
+        let expense = json!({
+            "kind": kind, "location_id": due["location_id"], "amount": 100, "currency": "INR",
+            "type_id": option_id(&mut admin, list, "Other").await, "spent_on": due["due_on"],
+            "description": "zebra food", "method": "cash",
+        });
+        admin.post("/api/expenses", expense).await.expect(201);
+    }
+
+    let all = vec![("expense".to_owned(), 2), ("isp_payment".to_owned(), 1)];
+    assert_eq!(counts(&mut admin, "zebra").await, all);
+    let mut field = app
+        .signed_in_with("field@example.com", &["location_expenses.view"])
+        .await;
+    assert_eq!(counts(&mut field, "zebra").await, once(&["expense"]));
+    let mut payer = app
+        .signed_in_with("payer@example.com", &["isp_payments.view"])
+        .await;
+    assert_eq!(counts(&mut payer, "zebra").await, once(&["isp_payment"]));
+    let mut customer = app.customer_of("c@example.com", &[acme.project]).await;
+    assert!(counts(&mut customer, "zebra").await.is_empty());
 }

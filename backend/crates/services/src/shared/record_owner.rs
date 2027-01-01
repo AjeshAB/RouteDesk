@@ -3,17 +3,19 @@
 use domain::{
     access::{
         Actor, Permission,
-        catalogue::{isps, links, locations, projects, tickets},
+        catalogue::{isp_payments, isps, links, locations, projects, tickets},
     },
     change_log::EntityType,
+    expenses::ExpenseKind,
     shared::{RecordOwner, RecordOwnerKind},
 };
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::{
-    ServiceResult, customer_tickets::load_customer_ticket, isps::load_isp, links::load_link,
-    locations::load_location, projects::load_project, tickets::load_ticket,
+    ServiceResult, customer_tickets::load_customer_ticket, expenses::load_expense,
+    isp_payments::load_payment, isps::load_isp, links::load_link, locations::load_location,
+    projects::load_project, tickets::load_ticket,
 };
 
 /// What someone wants to do with them.
@@ -41,6 +43,9 @@ pub(crate) async fn require_owner(
         RecordOwnerKind::Isp => (isps::VIEW, isps::EDIT),
         RecordOwnerKind::Link => (links::VIEW, links::EDIT),
         RecordOwnerKind::Ticket => (tickets::VIEW, tickets::EDIT),
+        RecordOwnerKind::IspPayment | RecordOwnerKind::Expense => {
+            return require_internal_owner(conn, actor, owner, access).await;
+        }
     };
     actor.require(match access {
         OwnerAccess::View => view,
@@ -59,6 +64,37 @@ pub(crate) async fn require_owner(
             drop(load_customer_ticket(conn, actor, owner.id).await?);
         }
         RecordOwnerKind::Ticket => drop(load_ticket(conn, actor, owner.id).await?),
+        // These have left already.
+        RecordOwnerKind::IspPayment | RecordOwnerKind::Expense => {}
+    }
+    Ok(())
+}
+
+/// The same for records that customers never see. Whoever may create one may also
+/// add its first files, without the permission to change it.
+async fn require_internal_owner(
+    conn: &mut PgConnection,
+    actor: &Actor,
+    owner: RecordOwner,
+    access: OwnerAccess,
+) -> ServiceResult<()> {
+    actor.require_staff()?;
+    if owner.kind == RecordOwnerKind::IspPayment {
+        actor.require(isp_payments::VIEW)?;
+        match access {
+            OwnerAccess::View => {}
+            OwnerAccess::Add => actor.require_any(&[isp_payments::CREATE, isp_payments::EDIT])?,
+            OwnerAccess::Edit => actor.require(isp_payments::EDIT)?,
+        }
+        load_payment(conn, owner.id).await?;
+        return Ok(());
+    }
+    let expense = load_expense(conn, actor, owner.id, ExpenseKind::view).await?;
+    let kind = expense.details.kind;
+    match access {
+        OwnerAccess::View => {}
+        OwnerAccess::Add => actor.require_any(&[kind.create(), kind.edit()])?,
+        OwnerAccess::Edit => actor.require(kind.edit())?,
     }
     Ok(())
 }
@@ -71,6 +107,8 @@ pub(crate) fn history_of(owner: RecordOwner) -> (EntityType, Uuid) {
         RecordOwnerKind::Isp => EntityType::Isp,
         RecordOwnerKind::Link => EntityType::Link,
         RecordOwnerKind::Ticket => EntityType::Ticket,
+        RecordOwnerKind::IspPayment => EntityType::IspPayment,
+        RecordOwnerKind::Expense => EntityType::Expense,
     };
     (entity_type, owner.id)
 }

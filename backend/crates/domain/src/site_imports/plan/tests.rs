@@ -41,6 +41,7 @@ fn reference() -> ImportReference {
             label: "Primary".to_owned(),
             position: 1,
             is_active: true,
+            meaning: None,
             is_single: true,
         }],
         isps: vec![Isp {

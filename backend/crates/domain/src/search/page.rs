@@ -4,9 +4,11 @@ use crate::{
     access::{
         Actor,
         catalogue::{
-            customer_invoices, isps, links, locations, projects, roles, teams, tickets, users,
+            customer_invoices, isp_payments, isps, links, locations, projects, roles, teams,
+            tickets, users,
         },
     },
+    expenses::ExpenseKind,
     shared::stored_enum,
 };
 
@@ -26,6 +28,10 @@ stored_enum! {
         Ticket = "ticket",
         /// An invoice or a credit note.
         Invoice = "invoice",
+        /// A payment to an ISP.
+        IspPayment = "isp_payment",
+        /// An expense.
+        Expense = "expense",
         /// A user.
         User = "user",
         /// A team.
@@ -37,13 +43,15 @@ stored_enum! {
 
 impl SearchPage {
     /// Every page.
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 11] = [
         Self::Project,
         Self::Location,
         Self::Link,
         Self::Isp,
         Self::Ticket,
         Self::Invoice,
+        Self::IspPayment,
+        Self::Expense,
         Self::User,
         Self::Team,
         Self::Role,
@@ -59,6 +67,14 @@ impl SearchPage {
             Self::Isp => isps::VIEW,
             Self::Ticket => tickets::VIEW,
             Self::Invoice => customer_invoices::VIEW,
+            Self::IspPayment => isp_payments::VIEW,
+            // Which of the two kinds is decided for each record.
+            Self::Expense => {
+                return !actor.is_customer()
+                    && actor
+                        .require_any(&ExpenseKind::ALL.map(ExpenseKind::view))
+                        .is_ok();
+            }
             Self::User => users::VIEW,
             Self::Team => teams::VIEW,
             Self::Role => roles::VIEW,

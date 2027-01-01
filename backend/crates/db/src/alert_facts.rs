@@ -1,7 +1,10 @@
 //! Dates in the records that somebody may have to be told about.
 
 use chrono::NaiveDate;
-use domain::alerts::{AlertEvent, AlertFact, AlertTarget, AlertWords};
+use domain::{
+    alerts::{AlertEvent, AlertFact, AlertTarget, AlertWords},
+    shared::plain_amount,
+};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
@@ -176,12 +179,7 @@ pub async fn open_invoices(conn: &mut PgConnection) -> sqlx::Result<Vec<AlertFac
     Ok(rows
         .into_iter()
         .map(|row| {
-            let amount = format!(
-                "{} {}.{:02}",
-                row.currency,
-                row.left_to_pay / 100,
-                row.left_to_pay % 100
-            );
+            let amount = plain_amount(row.left_to_pay, &row.currency);
             let fact = FactRow {
                 key: format!("invoice:{}", row.id),
                 project_id: row.project_id,

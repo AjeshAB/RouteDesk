@@ -4,16 +4,17 @@ use domain::{
     access::{
         Actor,
         catalogue::{
-            alerts, charges, customer_invoices, devices, isps, links, locations, projects, roles,
-            settings, teams, tickets, users,
+            alerts, charges, customer_invoices, devices, isp_payments, isps, links, locations,
+            projects, roles, settings, teams, tickets, users,
         },
     },
     change_log::{EntityType, HistoryEntry},
+    expenses::ExpenseKind,
     shared::{Page, PageRequest},
 };
 use uuid::Uuid;
 
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, expenses::load_expense};
 
 /// Lists who changed a record, newest first. For staff who can see the record.
 pub async fn list_history(
@@ -40,6 +41,13 @@ pub async fn list_history(
         EntityType::Price => charges::VIEW,
         EntityType::Cost => charges::VIEW_COSTS,
         EntityType::Invoice => customer_invoices::VIEW,
+        EntityType::IspPayment => isp_payments::VIEW,
+        EntityType::Expense => {
+            // The expense itself says which permission is needed.
+            let mut conn = ctx.pool.acquire().await?;
+            let expense = load_expense(&mut conn, actor, entity_id, ExpenseKind::view).await?;
+            expense.details.kind.view()
+        }
         EntityType::AlertRule | EntityType::AlertPause => alerts::VIEW,
         EntityType::ListOption
         | EntityType::Field

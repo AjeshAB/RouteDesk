@@ -14,6 +14,7 @@ struct OptionRow {
     position: i32,
     is_active: bool,
     is_single: bool,
+    meaning: Option<String>,
 }
 
 impl TryFrom<OptionRow> for ListOption {
@@ -27,6 +28,7 @@ impl TryFrom<OptionRow> for ListOption {
             position: row.position,
             is_active: row.is_active,
             is_single: row.is_single,
+            meaning: row.meaning.as_deref().map(parse_stored).transpose()?,
         })
     }
 }
@@ -35,7 +37,7 @@ impl TryFrom<OptionRow> for ListOption {
 pub async fn list(conn: &mut PgConnection) -> sqlx::Result<Vec<ListOption>> {
     sqlx::query_as!(
         OptionRow,
-        "SELECT id, list, label, position, is_active, is_single FROM list_options
+        "SELECT id, list, label, position, is_active, is_single, meaning FROM list_options
          ORDER BY list, position, lower(label)"
     )
     .fetch_all(conn)
@@ -49,7 +51,8 @@ pub async fn list(conn: &mut PgConnection) -> sqlx::Result<Vec<ListOption>> {
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<ListOption>> {
     sqlx::query_as!(
         OptionRow,
-        "SELECT id, list, label, position, is_active, is_single FROM list_options WHERE id = $1",
+        "SELECT id, list, label, position, is_active, is_single, meaning
+         FROM list_options WHERE id = $1",
         id
     )
     .fetch_optional(conn)

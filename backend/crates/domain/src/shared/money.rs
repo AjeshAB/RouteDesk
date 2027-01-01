@@ -16,6 +16,13 @@ pub fn percent_of(amount: i64, rate_bp: i32) -> i64 {
     share_of(amount, i64::from(rate_bp), 10_000)
 }
 
+/// Writes an amount for a message, such as "INR 1500.00".
+pub fn plain_amount(amount: i64, currency: &str) -> String {
+    let sign = if amount < 0 { "-" } else { "" };
+    let amount = amount.unsigned_abs();
+    format!("{currency} {sign}{}.{:02}", amount / 100, amount % 100)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -26,6 +33,12 @@ mod tests {
         assert_eq!(percent_of(50, 900), 5); // 4.5
         assert_eq!(share_of(100, 1, 3), 33);
         assert_eq!(share_of(200, 1, 3), 67);
+    }
+
+    #[test]
+    fn writes_plain_amounts() {
+        assert_eq!(plain_amount(150_005, "INR"), "INR 1500.05");
+        assert_eq!(plain_amount(-5, "INR"), "INR -0.05");
     }
 
     #[test]

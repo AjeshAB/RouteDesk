@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT expenses.type_id, types.label AS type_name, expenses.currency,\n                  coalesce(sum(amount) FILTER (WHERE ($6::date IS NULL OR spent_on >= $6)\n                                                 AND ($7::date IS NULL OR spent_on <= $7)),\n                           0)::bigint AS \"listed!\",\n                  coalesce(sum(amount) FILTER (WHERE spent_on >= date_trunc('month', $8::date)\n                                                 AND spent_on <= $8), 0)::bigint AS \"this_month!\",\n                  coalesce(sum(amount) FILTER (\n                      WHERE spent_on >= date_trunc('month', $8::date) - interval '1 month'\n                        AND spent_on < date_trunc('month', $8::date)), 0)::bigint AS \"last_month!\",\n                  coalesce(sum(amount) FILTER (WHERE spent_on BETWEEN $9 AND $8),\n                           0)::bigint AS \"this_year!\"\n           FROM expenses\n           JOIN list_options AS types ON types.id = expenses.type_id\n           LEFT JOIN locations ON locations.id = expenses.location_id\n           LEFT JOIN projects ON projects.id = locations.project_id\n           WHERE expenses.kind = $1\n             AND ($2::text IS NULL OR strpos(lower(concat_ws(' ', expenses.description,\n                      expenses.paid_to, expenses.reference, locations.name, projects.name)),\n                      lower($2)) > 0)\n             AND ($3::uuid IS NULL OR expenses.type_id = $3)\n             AND ($4::uuid IS NULL OR projects.id = $4)\n             AND ($5::uuid IS NULL OR locations.id = $5)\n           GROUP BY expenses.type_id, types.label, expenses.currency\n           ORDER BY expenses.currency, 4 DESC, types.label",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "listed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "this_month!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_month!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "this_year!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9bf0744d9a9e89319df8e6102cb67993a227cc52b58a3d6d72900cfdd0cdf8eb"
+}

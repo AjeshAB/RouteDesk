@@ -16,6 +16,8 @@ const NAMES: Record<string, string> = {
   inactive: "Not in use",
   price: "Price",
   cost: "ISP cost",
+  waived: "Nothing to pay",
+  rejected: "Rejected",
 };
 
 /** Where a match stands. Each kind has statuses of its own. */

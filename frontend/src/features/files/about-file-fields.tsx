@@ -14,10 +14,13 @@ type About = Omit<FileInput, "name">;
 export function AboutFileFields({
   value,
   errors = {},
+  isStaffOnly = false,
   onChange,
 }: {
   value: About;
   errors?: Record<string, string>;
+  /** Nobody else can see files of this record, so there is nothing to choose. */
+  isStaffOnly?: boolean;
   onChange: <Name extends keyof About>(name: Name, value: About[Name]) => void;
 }) {
   // What customers add is always for both sides, and staff sort it.
@@ -33,16 +36,18 @@ export function AboutFileFields({
             value={value.type_id}
             onChange={(id) => onChange("type_id", id)}
           />
-          <SelectField
-            label="Who can see it"
-            hint="Keep ISP invoices to staff who see costs."
-            error={errors.audience}
-            options={AUDIENCES}
-            value={value.audience}
-            onChange={(audience) =>
-              onChange("audience", audience as FileAudience)
-            }
-          />
+          {!isStaffOnly && (
+            <SelectField
+              label="Who can see it"
+              hint="Keep ISP invoices to staff who see costs."
+              error={errors.audience}
+              options={AUDIENCES}
+              value={value.audience}
+              onChange={(audience) =>
+                onChange("audience", audience as FileAudience)
+              }
+            />
+          )}
         </>
       )}
       <TextField

@@ -14,6 +14,7 @@ import { ContactsPanel } from "@/features/contacts/contacts-panel";
 import { DetailsView } from "@/features/fields/details-view";
 import { FilesPanel } from "@/features/files/files-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
+import { LinkPaymentsPanel } from "@/features/isp-payments/link-payments-panel";
 import { CredentialsPanel } from "@/features/link-credentials/credentials-panel";
 import { EquipmentPanel } from "@/features/link-equipment/equipment-panel";
 import { LinkMonitoringPanel } from "@/features/monitoring/link-monitoring-panel";
@@ -74,6 +75,7 @@ export function LinkPage({ id }: { id: string }) {
       {/* Customers never get passwords through the portal. */}
       {isStaff && <CredentialsPanel linkId={id} canEdit={canEdit} />}
       <ChargesPanel owner={{ kind: "link", id }} />
+      <LinkPaymentsPanel linkId={id} />
       <EquipmentPanel linkId={id} canEdit={canEdit} />
       <ContactsPanel owner={{ kind: "link", id }} canEdit={canEdit} />
       <FilesPanel owner={{ kind: "link", id }} canEdit={canEdit} />

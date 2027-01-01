@@ -1,0 +1,242 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT expenses.id, expenses.kind, expenses.location_id, expenses.type_id,\n                  expenses.spent_on, expenses.description, expenses.currency, expenses.amount,\n                  expenses.paid_to, expenses.method, expenses.reference, expenses.created_at,\n                  types.label AS type_name, locations.name AS \"location_name?\",\n                  projects.id AS \"project_id?\", projects.name AS \"project_name?\",\n                  users.full_name AS \"created_by_name?\",\n                  (SELECT count(*) FROM files WHERE expense_id = expenses.id) AS \"file_count!\",\n                  count(*) OVER () AS \"matches!\"\n           FROM expenses\n           JOIN list_options AS types ON types.id = expenses.type_id\n           LEFT JOIN locations ON locations.id = expenses.location_id\n           LEFT JOIN projects ON projects.id = locations.project_id\n           LEFT JOIN users ON users.id = expenses.created_by\n           WHERE expenses.kind = $1\n             AND ($2::text IS NULL OR strpos(lower(concat_ws(' ', expenses.description,\n                      expenses.paid_to, expenses.reference, locations.name, projects.name)),\n                      lower($2)) > 0)\n             AND ($3::uuid IS NULL OR expenses.type_id = $3)\n             AND ($4::uuid IS NULL OR projects.id = $4)\n             AND ($5::uuid IS NULL OR locations.id = $5)\n             AND ($6::date IS NULL OR expenses.spent_on >= $6)\n             AND ($7::date IS NULL OR expenses.spent_on <= $7)\n           ORDER BY expenses.spent_on DESC, expenses.created_at DESC, expenses.id\n           LIMIT $8 OFFSET $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "type_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "spent_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "spent_on"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "paid_to",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "paid_to"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "method"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "expenses",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_options",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "location_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "locations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "project_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "project_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "created_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "file_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "matches!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "f8a10f18e7d1b33b0da21a9383f788872f7b3724f3af31db239bae6f08470ef8"
+}
