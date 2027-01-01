@@ -5,6 +5,7 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
 import { TextLink } from "@/components/ui/text-link";
+import { useCan } from "@/features/auth/current-user-provider";
 import { usePortalPath } from "@/features/auth/use-portal-path";
 import type { MonitoredLink } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
@@ -29,6 +30,7 @@ interface LiveLinksProps {
 /** Links with their live status and latest checks. Refreshes by itself. */
 export function LiveLinks({ query, onPage, isOneLocation }: LiveLinksProps) {
   const portalPath = usePortalPath();
+  const canPing = useCan("monitoring.ping");
   const links = useMonitoredLinks(query);
   const columns: Column<MonitoredLink>[] = [
     {
@@ -91,13 +93,17 @@ export function LiveLinks({ query, onPage, isOneLocation }: LiveLinksProps) {
           ? "–"
           : formatDateTime(link.last_replied_at),
     },
-    {
-      header: "Ping",
-      render: (link) =>
-        link.address && (
-          <PingButton linkId={link.link_id} name={link.code} isCompact />
-        ),
-    },
+    ...(canPing
+      ? [
+          {
+            header: "Ping",
+            render: (link: MonitoredLink) =>
+              link.address && (
+                <PingButton linkId={link.link_id} name={link.code} isCompact />
+              ),
+          },
+        ]
+      : []),
   ];
   return (
     <>
