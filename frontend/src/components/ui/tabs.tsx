@@ -33,6 +33,13 @@ interface TabsProps {
   className?: string;
 }
 
+/** The row scrolls sideways when the tabs do not fit. */
+const ROW_LOOK = "flex overflow-x-auto [scrollbar-width:thin]";
+
+/** The focus ring goes inside, as the scrolling row would cut it off. */
+const TAB_LOOK =
+  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:-outline-offset-3";
+
 const LOOKS = {
   line: {
     // The line is a shadow, so the open tab can cover it inside a scrolling row.
@@ -104,11 +111,7 @@ export function Tabs({
       role="tablist"
       aria-label={label}
       onKeyDown={pressKey}
-      className={classNames(
-        "flex overflow-x-auto [scrollbar-width:thin]",
-        LOOKS[look].row,
-        className,
-      )}
+      className={classNames(ROW_LOOK, LOOKS[look].row, className)}
     >
       {tabs.map((tab, index) => {
         const isOpen = tab.key === value;
@@ -125,11 +128,7 @@ export function Tabs({
             aria-controls={isOpen ? panelId : undefined}
             tabIndex={takesFocus ? 0 : -1}
             onClick={() => !isOpen && onChange(tab.key)}
-            className={classNames(
-              // The ring goes inside, as the scrolling row would cut it off.
-              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:-outline-offset-3",
-              LOOKS[look].tab,
-            )}
+            className={classNames(TAB_LOOK, LOOKS[look].tab)}
           >
             {tab.label}
           </button>
