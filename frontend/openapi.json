@@ -5611,6 +5611,301 @@
         }
       }
     },
+    "/api/noc-wall": {
+      "get": {
+        "tags": [
+          "noc_wall"
+        ],
+        "summary": "Lists the links that are down or weak across all projects, with counts.",
+        "operationId": "get_noc_wall",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a code, circuit, IP address, location, city, project or ISP.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "description": "Only links of this project.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "description": "Only links at this location.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isp_id",
+            "in": "query",
+            "description": "Only links of this ISP.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "query",
+            "description": "Only links with this role.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "connection_type_id",
+            "in": "query",
+            "description": "Only links of this connection type.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "description": "Only links in this state, as country and state code: IN-KL.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only down or only weak links. Both if left out.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WallStatus"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "What comes first. The longest problem if left out.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WallSort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NocWall"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc-wall/filter-choices": {
+      "get": {
+        "tags": [
+          "noc_wall"
+        ],
+        "summary": "Lists what the wall can be filtered by.",
+        "operationId": "get_wall_filter_choices",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorFilterChoices"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc-wall/filters": {
+      "get": {
+        "tags": [
+          "noc_wall"
+        ],
+        "summary": "Lists the shared filters of the wall and one's own.",
+        "operationId": "list_wall_filters",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WallFilter"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "noc_wall"
+        ],
+        "summary": "Saves a new filter of the wall.",
+        "operationId": "create_wall_filter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallFilterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallFilter"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc-wall/filters/{id}": {
+      "put": {
+        "tags": [
+          "noc_wall"
+        ],
+        "summary": "Changes a saved filter of the wall.",
+        "operationId": "update_wall_filter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallFilterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallFilter"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "noc_wall"
+        ],
+        "summary": "Removes a saved filter of the wall.",
+        "operationId": "delete_wall_filter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/payments/{id}": {
       "delete": {
         "tags": [
@@ -12594,6 +12889,7 @@
           "ticket",
           "ticket_setting",
           "ticket_view",
+          "noc_wall_filter",
           "list_option",
           "field",
           "alert_rule",
@@ -16267,6 +16563,70 @@
             "type": "string",
             "format": "uuid",
             "description": "The project."
+          }
+        }
+      },
+      "NocWall": {
+        "type": "object",
+        "description": "The whole board.",
+        "required": [
+          "down",
+          "weak",
+          "locations_down",
+          "locations_on_backup",
+          "up",
+          "is_stopped",
+          "links",
+          "is_cut"
+        ],
+        "properties": {
+          "down": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that are down, within the filters."
+          },
+          "is_cut": {
+            "type": "boolean",
+            "description": "Whether there were more links than the board lists."
+          },
+          "is_stopped": {
+            "type": "boolean",
+            "description": "Whether checks have stopped, so the board may be out of date."
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Latest check of any link."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WallLink"
+            },
+            "description": "The links, down ones first. At most [`super::MAX_WALL_LINKS`]."
+          },
+          "locations_down": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Locations where no link works."
+          },
+          "locations_on_backup": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Locations with a link down that run on another one."
+          },
+          "up": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that are up, for the sense of scale."
+          },
+          "weak": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Links that are weak, within the filters."
           }
         }
       },
@@ -23517,6 +23877,235 @@
           "position": {
             "$ref": "#/components/schemas/TeamPosition",
             "description": "What the user is there."
+          }
+        }
+      },
+      "WallFilter": {
+        "type": "object",
+        "description": "A saved filter.",
+        "required": [
+          "id",
+          "name",
+          "is_shared",
+          "settings"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Filter id."
+          },
+          "is_shared": {
+            "type": "boolean",
+            "description": "Whether everyone who sees the wall can use it. Otherwise only its owner can."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name, such as \"Kerala fibre\"."
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who made it. Empty if that person is gone."
+          },
+          "owner_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their name."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WallFilterSettings",
+            "description": "What it chooses."
+          }
+        }
+      },
+      "WallFilterInput": {
+        "type": "object",
+        "description": "What a person enters for a saved filter.",
+        "required": [
+          "name",
+          "is_shared",
+          "settings"
+        ],
+        "properties": {
+          "is_shared": {
+            "type": "boolean",
+            "description": "Whether everyone who sees the wall can use it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WallFilterSettings",
+            "description": "What it chooses."
+          }
+        }
+      },
+      "WallFilterSettings": {
+        "type": "object",
+        "description": "What a saved filter narrows the wall down to. Empty fields do not limit\nanything.",
+        "properties": {
+          "connection_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only links of this connection type."
+          },
+          "isp_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only links of this ISP."
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only links at this location."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only links of this project."
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only links in this state, as country and state code: IN-KL."
+          },
+          "role_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only links with this role."
+          },
+          "search": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Part of a code, circuit, IP address, location, city, project or ISP."
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WallSort",
+                "description": "What comes first. Empty for the longest problem."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WallStatus",
+                "description": "Only down or only weak links. Empty for both."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "WallLink": {
+        "type": "object",
+        "description": "A link on the wall.",
+        "required": [
+          "link",
+          "location_works"
+        ],
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/MonitoredLink",
+            "description": "The link as live monitoring shows it."
+          },
+          "location_works": {
+            "type": "boolean",
+            "description": "Whether another link at the same location works, so the site is on its\nbackup and not cut off."
+          },
+          "ticket": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WallTicket",
+                "description": "The open ticket about the link, the one about this outage first. Empty\nif there is none, or the person may not see tickets."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "WallSort": {
+        "type": "string",
+        "description": "What the wall puts first. Down links always come before weak ones.",
+        "enum": [
+          "longest",
+          "newest",
+          "name"
+        ]
+      },
+      "WallStatus": {
+        "type": "string",
+        "description": "Which problems the wall shows. Empty means both.",
+        "enum": [
+          "down",
+          "weak"
+        ]
+      },
+      "WallTicket": {
+        "type": "object",
+        "description": "The open ticket about a link, so that nobody raises a second one.",
+        "required": [
+          "id",
+          "code",
+          "subject",
+          "status_name",
+          "status_colour"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as T-1001."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ticket id."
+          },
+          "status_colour": {
+            "type": "string",
+            "description": "Colour of its status."
+          },
+          "status_name": {
+            "type": "string",
+            "description": "Name of its status."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What it is about."
           }
         }
       },

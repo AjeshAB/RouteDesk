@@ -157,6 +157,15 @@ flowchart LR
 - The live view, the counts, the reports and the totals by project, location or ISP all choose their links with the SQL function `find_monitored_links`, and add up checks with `link_figures`. A new filter is added there once. The uptime of a project is the average of its links.
 - Customers see the figures of their own links. Like everywhere, the service passes `actor.limited_to()` to the query.
 
+## NOC wall
+
+- One endpoint, `/noc-wall`, lists the links that are down or weak across all projects, down ones first, with the counts above the board. It is for staff with `noc_wall.view` only, because it covers every customer. It chooses links with `find_monitored_links` like the live view, so a new filter works on both.
+- A down link is **on backup** if another link at its location is up or weak, and otherwise its site is **cut off**. `domain/src/noc_wall/wall.rs` counts the sites from the links on the board.
+- Each link brings its open ticket: the one about the outage that is going on first, then the newest. People without `tickets.view` get none, and the board offers to raise one only to people with `tickets.create`.
+- The board lists at most 500 links and says when there are more. The counts above it always cover all of them.
+- **Saved filters** work like views of tickets. One belongs to its maker until it is shared, which needs `noc_wall.share_filters`. Leads of teams that see the wall get that from the start.
+- The page asks for news every 15 seconds, also while it is not the window in focus, and can fill the screen with the browser's full screen mode.
+
 ## Customer dashboard
 
 - Two endpoints feed it, because they differ in cost. `/dashboard` has the sites and links as they are now and is asked every 10 seconds. `/dashboard/performance` adds up a month and is asked every 5 minutes. Both are for customers only, and take the customer's id to every query.

@@ -1,11 +1,13 @@
 "use client";
 
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { SearchInput } from "@/components/ui/search-input";
+import type { MonitorFilterChoices } from "@/lib/api/generated";
 
 import { NO_FILTERS, type MonitoringFilters } from "./monitoring-filters";
 import { useMonitorFilters } from "./use-monitor-filters";
@@ -15,11 +17,19 @@ interface FilterBarProps {
   onChange: (changes: Partial<MonitoringFilters>) => void;
   /** Another list beside the filters, such as the order. */
   children?: ReactNode;
+  /** The entries of the lists, where they do not come from live monitoring. */
+  choices?: UseQueryResult<MonitorFilterChoices>;
 }
 
 /** The search and the filters that the live view and the report share. */
-export function FilterBar({ filters, onChange, children }: FilterBarProps) {
-  const choices = useMonitorFilters();
+export function FilterBar({
+  filters,
+  onChange,
+  children,
+  choices: ownChoices,
+}: FilterBarProps) {
+  const monitoringChoices = useMonitorFilters(!ownChoices);
+  const choices = ownChoices ?? monitoringChoices;
   const data = choices.data;
   const locations = (data?.locations ?? []).filter(
     ({ project_id }) => !filters.project || project_id === filters.project,

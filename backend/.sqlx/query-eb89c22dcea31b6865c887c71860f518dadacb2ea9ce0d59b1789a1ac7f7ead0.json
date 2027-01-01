@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE noc_wall_filters\n         SET name = $2, is_shared = $3, settings = $4, updated_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eb89c22dcea31b6865c887c71860f518dadacb2ea9ce0d59b1789a1ac7f7ead0"
+}

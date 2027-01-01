@@ -28,6 +28,7 @@ mod lists;
 mod locations;
 mod modules;
 mod monitoring;
+mod noc_wall;
 mod password_reset;
 mod projects;
 mod reports;

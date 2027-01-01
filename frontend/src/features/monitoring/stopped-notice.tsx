@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/format/date-time";
 export function StoppedNotice({
   summary,
 }: {
-  summary: MonitorSummary | undefined;
+  summary: Pick<MonitorSummary, "is_stopped" | "last_checked_at"> | undefined;
 }) {
   const isStaff = useCurrentUser().portal === "operations";
   if (!summary?.is_stopped) return null;

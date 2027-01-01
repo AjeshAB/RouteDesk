@@ -1530,7 +1530,7 @@ export type EmailContact = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'isp_payment' | 'expense' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'ticket' | 'ticket_setting' | 'ticket_view' | 'noc_wall_filter' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'isp_payment' | 'expense' | 'seller' | 'tax_category';
 
 /**
  * Counts the emails that carry a reply to people.
@@ -3827,6 +3827,48 @@ export type NewLocation = {
      * The project.
      */
     project_id: string;
+};
+
+/**
+ * The whole board.
+ */
+export type NocWall = {
+    /**
+     * Links that are down, within the filters.
+     */
+    down: number;
+    /**
+     * Whether there were more links than the board lists.
+     */
+    is_cut: boolean;
+    /**
+     * Whether checks have stopped, so the board may be out of date.
+     */
+    is_stopped: boolean;
+    /**
+     * Latest check of any link.
+     */
+    last_checked_at?: string | null;
+    /**
+     * The links, down ones first. At most [`super::MAX_WALL_LINKS`].
+     */
+    links: Array<WallLink>;
+    /**
+     * Locations where no link works.
+     */
+    locations_down: number;
+    /**
+     * Locations with a link down that run on another one.
+     */
+    locations_on_backup: number;
+    /**
+     * Links that are up, for the sense of scale.
+     */
+    up: number;
+    /**
+     * Links that are weak, within the filters.
+     */
+    weak: number;
 };
 
 /**
@@ -8184,6 +8226,143 @@ export type UserTeam = {
 };
 
 /**
+ * A saved filter.
+ */
+export type WallFilter = {
+    /**
+     * Filter id.
+     */
+    id: string;
+    /**
+     * Whether everyone who sees the wall can use it. Otherwise only its owner can.
+     */
+    is_shared: boolean;
+    /**
+     * Its name, such as "Kerala fibre".
+     */
+    name: string;
+    /**
+     * Who made it. Empty if that person is gone.
+     */
+    owner_id?: string | null;
+    /**
+     * Their name.
+     */
+    owner_name?: string | null;
+    /**
+     * What it chooses.
+     */
+    settings: WallFilterSettings;
+};
+
+/**
+ * What a person enters for a saved filter.
+ */
+export type WallFilterInput = {
+    /**
+     * Whether everyone who sees the wall can use it.
+     */
+    is_shared: boolean;
+    /**
+     * Its name.
+     */
+    name: string;
+    /**
+     * What it chooses.
+     */
+    settings: WallFilterSettings;
+};
+
+/**
+ * What a saved filter narrows the wall down to. Empty fields do not limit
+ * anything.
+ */
+export type WallFilterSettings = {
+    /**
+     * Only links of this connection type.
+     */
+    connection_type_id?: string | null;
+    /**
+     * Only links of this ISP.
+     */
+    isp_id?: string | null;
+    /**
+     * Only links at this location.
+     */
+    location_id?: string | null;
+    /**
+     * Only links of this project.
+     */
+    project_id?: string | null;
+    /**
+     * Only links in this state, as country and state code: IN-KL.
+     */
+    region?: string | null;
+    /**
+     * Only links with this role.
+     */
+    role_id?: string | null;
+    /**
+     * Part of a code, circuit, IP address, location, city, project or ISP.
+     */
+    search?: string | null;
+    sort?: WallSort | null;
+    status?: WallStatus | null;
+};
+
+/**
+ * A link on the wall.
+ */
+export type WallLink = {
+    /**
+     * The link as live monitoring shows it.
+     */
+    link: MonitoredLink;
+    /**
+     * Whether another link at the same location works, so the site is on its
+     * backup and not cut off.
+     */
+    location_works: boolean;
+    ticket?: WallTicket | null;
+};
+
+/**
+ * What the wall puts first. Down links always come before weak ones.
+ */
+export type WallSort = 'longest' | 'newest' | 'name';
+
+/**
+ * Which problems the wall shows. Empty means both.
+ */
+export type WallStatus = 'down' | 'weak';
+
+/**
+ * The open ticket about a link, so that nobody raises a second one.
+ */
+export type WallTicket = {
+    /**
+     * Readable code, such as T-1001.
+     */
+    code: string;
+    /**
+     * Ticket id.
+     */
+    id: string;
+    /**
+     * Colour of its status.
+     */
+    status_colour: string;
+    /**
+     * Name of its status.
+     */
+    status_name: string;
+    /**
+     * What it is about.
+     */
+    subject: string;
+};
+
+/**
  * When people work.
  */
 export type WorkCalendar = WorkCalendarInput & {
@@ -11113,6 +11292,161 @@ export type GetMonitorSummaryResponses = {
 };
 
 export type GetMonitorSummaryResponse = GetMonitorSummaryResponses[keyof GetMonitorSummaryResponses];
+
+export type GetNocWallData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of a code, circuit, IP address, location, city, project or ISP.
+         */
+        search?: string;
+        /**
+         * Only links of this project.
+         */
+        project_id?: string;
+        /**
+         * Only links at this location.
+         */
+        location_id?: string;
+        /**
+         * Only links of this ISP.
+         */
+        isp_id?: string;
+        /**
+         * Only links with this role.
+         */
+        role_id?: string;
+        /**
+         * Only links of this connection type.
+         */
+        connection_type_id?: string;
+        /**
+         * Only links in this state, as country and state code: IN-KL.
+         */
+        region?: string;
+        /**
+         * Only down or only weak links. Both if left out.
+         */
+        status?: WallStatus;
+        /**
+         * What comes first. The longest problem if left out.
+         */
+        sort?: WallSort;
+    };
+    url: '/api/noc-wall';
+};
+
+export type GetNocWallErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetNocWallError = GetNocWallErrors[keyof GetNocWallErrors];
+
+export type GetNocWallResponses = {
+    200: NocWall;
+};
+
+export type GetNocWallResponse = GetNocWallResponses[keyof GetNocWallResponses];
+
+export type GetWallFilterChoicesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/noc-wall/filter-choices';
+};
+
+export type GetWallFilterChoicesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetWallFilterChoicesError = GetWallFilterChoicesErrors[keyof GetWallFilterChoicesErrors];
+
+export type GetWallFilterChoicesResponses = {
+    200: MonitorFilterChoices;
+};
+
+export type GetWallFilterChoicesResponse = GetWallFilterChoicesResponses[keyof GetWallFilterChoicesResponses];
+
+export type ListWallFiltersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/noc-wall/filters';
+};
+
+export type ListWallFiltersErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListWallFiltersError = ListWallFiltersErrors[keyof ListWallFiltersErrors];
+
+export type ListWallFiltersResponses = {
+    200: Array<WallFilter>;
+};
+
+export type ListWallFiltersResponse = ListWallFiltersResponses[keyof ListWallFiltersResponses];
+
+export type CreateWallFilterData = {
+    body: WallFilterInput;
+    path?: never;
+    query?: never;
+    url: '/api/noc-wall/filters';
+};
+
+export type CreateWallFilterErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateWallFilterError = CreateWallFilterErrors[keyof CreateWallFilterErrors];
+
+export type CreateWallFilterResponses = {
+    201: WallFilter;
+};
+
+export type CreateWallFilterResponse = CreateWallFilterResponses[keyof CreateWallFilterResponses];
+
+export type DeleteWallFilterData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/noc-wall/filters/{id}';
+};
+
+export type DeleteWallFilterErrors = {
+    '4XX': ErrorBody;
+};
+
+export type DeleteWallFilterError = DeleteWallFilterErrors[keyof DeleteWallFilterErrors];
+
+export type DeleteWallFilterResponses = {
+    204: void;
+};
+
+export type DeleteWallFilterResponse = DeleteWallFilterResponses[keyof DeleteWallFilterResponses];
+
+export type UpdateWallFilterData = {
+    body: WallFilterInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/noc-wall/filters/{id}';
+};
+
+export type UpdateWallFilterErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateWallFilterError = UpdateWallFilterErrors[keyof UpdateWallFilterErrors];
+
+export type UpdateWallFilterResponses = {
+    200: WallFilter;
+};
+
+export type UpdateWallFilterResponse = UpdateWallFilterResponses[keyof UpdateWallFilterResponses];
 
 export type DeletePaymentData = {
     body?: never;

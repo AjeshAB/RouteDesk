@@ -29,6 +29,7 @@ pub mod links;
 pub mod lists;
 pub mod locations;
 pub mod monitoring;
+pub mod noc_wall;
 pub mod projects;
 pub mod reference;
 pub mod reports;

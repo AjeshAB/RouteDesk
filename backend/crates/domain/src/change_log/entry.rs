@@ -36,6 +36,8 @@ pub enum EntityType {
     TicketSetting,
     /// A saved view of tickets.
     TicketView,
+    /// A saved filter of the NOC wall.
+    NocWallFilter,
     /// A choice in an editable list.
     ListOption,
     /// A field of a form.
@@ -77,6 +79,7 @@ impl EntityType {
             Self::Ticket => "ticket",
             Self::TicketSetting => "ticket_setting",
             Self::TicketView => "ticket_view",
+            Self::NocWallFilter => "noc_wall_filter",
             Self::ListOption => "list_option",
             Self::Field => "field",
             Self::AlertRule => "alert_rule",

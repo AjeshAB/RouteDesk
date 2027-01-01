@@ -51,6 +51,8 @@ pub mod live_links;
 pub mod locations;
 pub mod mailboxes;
 pub mod monitor_filters;
+pub mod noc_wall;
+pub mod noc_wall_filters;
 pub mod number_series;
 pub mod password_resets;
 pub mod payments;

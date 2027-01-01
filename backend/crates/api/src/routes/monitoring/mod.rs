@@ -4,7 +4,7 @@ mod get_link_analytics;
 mod get_link_monitoring;
 mod get_monitor_filters;
 mod get_monitor_summary;
-mod link_filter_query;
+pub(super) mod link_filter_query;
 mod list_link_checks;
 mod list_link_groups;
 mod list_monitored_links;

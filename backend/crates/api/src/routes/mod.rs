@@ -23,6 +23,7 @@ mod lists;
 mod locations;
 mod modules;
 mod monitoring;
+mod noc_wall;
 mod projects;
 mod reference;
 mod reports;
@@ -79,6 +80,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(lists::router())
         .merge(locations::router())
         .merge(monitoring::router())
+        .merge(noc_wall::router())
         .merge(projects::router())
         .merge(reference::router())
         .merge(reports::router())
