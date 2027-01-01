@@ -12,7 +12,7 @@ use super::{
     run_rules::run_rules, share_ticket::share_ticket, shared::record_ticket_change, tell_staff,
     ticket_clock::refresh_clock,
 };
-use crate::{ServiceResult, shared::Author};
+use crate::{ServiceResult, shared::Author, ticket_emails::email_customer};
 
 /// Ends every change to a ticket, in the same transaction: records it, brings the
 /// clock in line, lets the rules act, finds somebody for a ticket that nobody has,
@@ -29,11 +29,12 @@ pub(crate) async fn settle_ticket(
     let author = author.into();
     let changed = find(conn, id).await?;
     record_ticket_change(conn, author, before, Some(&changed)).await?;
-    if author.actor.is_some() {
+    if author.is_person() {
         db::tickets::note_activity(conn, id).await?;
     }
     refresh_clock(conn, id).await?;
     tell_staff::about_change(conn, author, before, &changed).await?;
+    email_customer::about_change(conn, before, &changed).await?;
 
     let fields = before.map_or_else(Vec::new, |before| changed_fields(before, &changed));
     let has_acted = run_rules(conn, id, |rule| {

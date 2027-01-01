@@ -12,6 +12,7 @@ const LABELS: &[(&str, &str)] = &[
     ("connection_type", "Connection"),
     ("description", "Description"),
     ("email", "Email"),
+    ("emails", "Emailed to"),
     ("invoice_emails", "Invoice emails"),
     ("job_title", "Job title"),
     ("message", "Message"),

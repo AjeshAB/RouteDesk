@@ -13,8 +13,9 @@
 //! - [`files`]: photos, invoices and other files of those records
 //! - [`lists`], [`places`]: choices offered on screen
 //! - [`site_imports`]: reading locations and links from a spreadsheet
-//! - [`tickets`], [`ticket_rules`], [`ticket_targets`], [`saved_replies`],
-//!   [`work_calendars`]: the helpdesk, its automation and its clock
+//! - [`tickets`], [`ticket_emails`], [`ticket_rules`], [`ticket_targets`],
+//!   [`saved_replies`], [`work_calendars`]: the helpdesk, its emails, its automation
+//!   and its clock
 //! - [`dashboard`]: what customers see first
 //! - [`search`]: one search over all of these records
 //! - [`change_log`]: what is recorded when something changes
@@ -48,6 +49,7 @@ pub mod shared;
 pub mod site_imports;
 pub mod tax;
 pub mod teams;
+pub mod ticket_emails;
 pub mod ticket_rules;
 pub mod ticket_targets;
 pub mod tickets;

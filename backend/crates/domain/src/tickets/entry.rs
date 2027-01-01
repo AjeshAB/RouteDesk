@@ -36,6 +36,21 @@ pub struct TicketEntry {
     pub is_from_customer: bool,
     /// When it was last corrected.
     pub edited_at: Option<DateTime<Utc>>,
+    /// Name and address of whoever wrote it by email.
+    pub sender: Option<String>,
+    /// What became of the emails that carry it.
+    pub emails: EntryEmails,
+}
+
+/// Counts the emails that carry a reply to people.
+#[derive(Debug, Clone, Copy, Default, Serialize, ToSchema)]
+pub struct EntryEmails {
+    /// Handed to the mail server.
+    pub sent: i64,
+    /// On their way, or tried again later.
+    pub waiting: i64,
+    /// Given up.
+    pub failed: i64,
 }
 
 /// A change that RouteDesk noted by itself.

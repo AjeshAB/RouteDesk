@@ -22,6 +22,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let ctx = AppContext {
         pool: db::connect(&config.database_url).await?,
         mailer: Arc::new(LogMailer),
+        inbox: None,
         // This program does not touch files and pings nobody.
         files: Arc::new(MemoryStore::default()),
         pinger: Arc::new(IcmpPinger::default()),

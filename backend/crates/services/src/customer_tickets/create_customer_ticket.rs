@@ -13,6 +13,7 @@ use super::shared::{load_asked_fields, load_customer_ticket};
 use crate::{
     AppContext, ServiceResult,
     shared::require_customer,
+    ticket_emails::email_customer,
     ticket_settings::load_options,
     tickets::{active_team, resolve_place, settle_ticket},
 };
@@ -52,6 +53,9 @@ pub async fn create_customer_ticket(
     if input.project_id.is_none() {
         return Err(DomainError::field("project_id", "Choose what it is about.").into());
     }
+    let user = db::users::find(&mut tx, actor.user_id)
+        .await?
+        .ok_or(DomainError::NotSignedIn)?;
     let id = Uuid::now_v7();
     let new = NewTicket {
         id,
@@ -59,9 +63,12 @@ pub async fn create_customer_ticket(
         created_by: Some(actor.user_id),
         follows_link: false,
         awaits_reply: true,
+        email_addresses: vec![user.email],
+        sender: None,
     };
     db::tickets::insert(&mut tx, new, &input).await?;
-    settle_ticket(&mut tx, actor, RuleTrigger::Created, None, id).await?;
+    let raised = settle_ticket(&mut tx, actor, RuleTrigger::Created, None, id).await?;
+    email_customer::about_arrival(&mut tx, &raised).await?;
     let ticket = load_customer_ticket(&mut tx, actor, id).await?;
     tx.commit().await?;
     Ok(ticket)

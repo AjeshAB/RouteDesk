@@ -95,7 +95,7 @@ export function TicketValue({
     case "awaits_reply":
       return ticket.awaits_reply && <Badge tone="warn">Customer waits</Badge>;
     case "created_by":
-      return ticket.created_by_name;
+      return ticket.created_by_name ?? ticket.sender;
     case "created_at":
       return formatDateTime(ticket.created_at);
     case "updated_at":

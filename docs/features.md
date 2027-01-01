@@ -14,6 +14,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Time targets for the first reply and for the whole work, by priority, type or project, in working hours with holidays. Lists show the time left, and the team is told before and after a miss
 - Rules that change tickets by themselves, automatic sharing of new tickets within a team, saved replies, followers and mentions of colleagues
 - A ticket for every link that monitoring finds down, one for each outage
+- Emails from customers that become tickets and replies, with their attachments, and emails to customers about a new ticket, an answer or its end. Each of them has your own text and is off until you switch it on
 - One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
@@ -40,4 +41,4 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - A history of who changed what
 - Light and dark mode, which follow the device or each person's own choice, and a menu that folds to its icons
 
-Emails are not sent yet. They are written to the log of the API. See [Connecting a mail server](../backend/README.md#connecting-a-mail-server).
+Emails need a mail server. Until there is one, they are written to the log of the API. See [Connecting a mail server](../backend/README.md#connecting-a-mail-server).

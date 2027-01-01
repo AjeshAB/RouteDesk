@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE failed_at IS NULL) AS \"waiting!\",\n                  count(*) FILTER (WHERE failed_at > now() - INTERVAL '7 days') AS \"failed!\",\n                  (array_agg(problem ORDER BY created_at DESC)\n                      FILTER (WHERE failed_at IS NULL AND problem IS NOT NULL))[1] AS problem\n           FROM ticket_emails WHERE sent_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "failed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "problem",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8a57466eea49ffbfe30f4d56e3fff7b28f25536a17ccef4111e7990ebe21d389"
+}

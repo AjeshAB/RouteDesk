@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE alert_emails SET tries = tries + 1\n         FROM alerts\n         WHERE alerts.id = alert_emails.alert_id AND alert_emails.id IN (\n             SELECT id FROM alert_emails WHERE sent_at IS NULL AND tries < $1\n             ORDER BY created_at, id LIMIT $2 FOR UPDATE SKIP LOCKED)\n         RETURNING alert_emails.id, address, subject, message",
+  "query": "UPDATE alert_emails\n         SET tries = tries + 1, next_try_at = now() + make_interval(mins => 1 << tries)\n         FROM alerts\n         WHERE alerts.id = alert_emails.alert_id AND alert_emails.id IN (\n             SELECT id FROM alert_emails WHERE sent_at IS NULL AND tries < $1 AND next_try_at <= now()\n             ORDER BY created_at, id LIMIT $2 FOR UPDATE SKIP LOCKED)\n         RETURNING alert_emails.id, address, subject, message",
   "describe": {
     "columns": [
       {
@@ -61,5 +61,5 @@
       false
     ]
   },
-  "hash": "d3b204b47d80c834235e24cb565d457f26afa8183dc9fdf60db617d231c72f10"
+  "hash": "98af01b4871b1e7d2d946a95ae1437b71c3d0e92de5f86622135d0dd0cacdd38"
 }

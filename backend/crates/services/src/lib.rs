@@ -40,6 +40,7 @@ pub mod sellers;
 pub mod site_imports;
 pub mod tax_categories;
 pub mod teams;
+pub mod ticket_emails;
 pub mod ticket_rules;
 pub mod ticket_settings;
 pub mod ticket_targets;

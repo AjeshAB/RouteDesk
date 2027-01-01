@@ -3,7 +3,7 @@
 use std::net::{Ipv4Addr, SocketAddr};
 
 use super::{
-    FileStorage,
+    FileStorage, ImapSettings, SmtpSettings,
     env_reader::{ConfigError, parsed_or, required},
 };
 use crate::security::SecretBox;
@@ -26,6 +26,10 @@ pub struct AppConfig {
     pub secret_box: SecretBox,
     /// Where uploaded files are kept.
     pub file_storage: FileStorage,
+    /// The server that sends emails. Without one, they are written to the log.
+    pub smtp: Option<SmtpSettings>,
+    /// The mailbox whose emails become tickets, if there is one.
+    pub imap: Option<ImapSettings>,
     /// Hours without use after which a session ends.
     pub session_idle_hours: u32,
     /// Days after which a session always ends.
@@ -55,6 +59,8 @@ impl AppConfig {
                 }
             })?,
             file_storage: FileStorage::from_env()?,
+            smtp: SmtpSettings::from_env()?,
+            imap: ImapSettings::from_env()?,
             session_idle_hours: parsed_or("SESSION_IDLE_HOURS", 24)?,
             session_max_days: parsed_or("SESSION_MAX_DAYS", 30)?,
         })

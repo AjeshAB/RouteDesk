@@ -1,0 +1,105 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_emails\n           SET tries = tries + 1, next_try_at = now() + make_interval(mins => 1 << tries)\n           FROM tickets\n           WHERE tickets.id = ticket_emails.ticket_id AND ticket_emails.id = (\n               SELECT id FROM ticket_emails\n               WHERE sent_at IS NULL AND failed_at IS NULL AND next_try_at <= now()\n               ORDER BY created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)\n           RETURNING ticket_emails.id, ticket_emails.ticket_id, tickets.code AS ticket_code,\n                     address, ticket_emails.subject, body, event = 'replied' AS \"is_answer!\",\n                     has_page",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_emails",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ticket_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ticket_emails",
+            "name": "ticket_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ticket_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_emails",
+            "name": "address"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_emails",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_emails",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_answer!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "has_page",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ticket_emails",
+            "name": "has_page"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "0dcfaaa5fc892a16efdfda4ee65b5a5ce504045f1e2779a03252034c8124f5dd"
+}

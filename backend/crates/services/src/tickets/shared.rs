@@ -31,7 +31,7 @@ pub(crate) async fn load_ticket(
 }
 
 /// Like [`load_ticket`], and keeps others from changing it at the same time.
-pub(super) async fn load_ticket_to_change(
+pub(crate) async fn load_ticket_to_change(
     conn: &mut PgConnection,
     actor: &Actor,
     id: Uuid,

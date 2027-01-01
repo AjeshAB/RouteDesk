@@ -58,14 +58,14 @@ pub async fn request_password_reset(ctx: &AppContext, email: &str) -> ServiceRes
 /// The secret sits behind a `#`, which browsers never send to servers, so it
 /// stays out of access logs.
 fn reset_email(to: String, app_origin: &str, token: &str) -> Email {
-    Email {
+    Email::automatic(
         to,
-        subject: "Reset your RouteDesk password".to_owned(),
-        body: format!(
+        "Reset your RouteDesk password".to_owned(),
+        format!(
             "Someone asked to reset the password for this RouteDesk account.\n\n\
              Choose a new password here:\n{app_origin}/reset-password#token={token}\n\n\
              The link works once, for {LINK_LIFETIME_MINUTES} minutes. \
              If you did not ask for it, you can ignore this email."
         ),
-    }
+    )
 }

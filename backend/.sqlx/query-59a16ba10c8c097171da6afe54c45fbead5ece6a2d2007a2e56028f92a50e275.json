@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_email_settings SET type_id = $1, accepts_anyone = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "59a16ba10c8c097171da6afe54c45fbead5ece6a2d2007a2e56028f92a50e275"
+}

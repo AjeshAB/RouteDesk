@@ -41,6 +41,7 @@ mod support;
 mod tax_categories;
 mod teams;
 mod ticket_alerts;
+mod ticket_emails;
 mod ticket_outages;
 mod ticket_rules;
 mod ticket_search;

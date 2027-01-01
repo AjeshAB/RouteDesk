@@ -61,7 +61,12 @@ export function TicketFacts({ ticket }: { ticket: Ticket }) {
             label: "Customer sees it",
             value: ticket.project_id && (ticket.is_for_customer ? "Yes" : "No"),
           },
-          { label: "Raised by", value: ticket.created_by_name },
+          {
+            label: "Raised by",
+            value: ticket.sender
+              ? `${ticket.sender}, by email`
+              : ticket.created_by_name,
+          },
           { label: "Raised", value: formatDateTime(ticket.created_at) },
           {
             label: "Done",

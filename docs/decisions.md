@@ -64,6 +64,10 @@ Choices that are not obvious from the code, with their reasons. Add new ones at 
 
 **The ticket timeline is put together when it is read.** Copying each change into a second table would risk two versions of the same story. The change log is written in the same transaction as the change, so nothing is missing.
 
+**The mailbox is read, never changed.** People may keep working in it with their own mail program. RouteDesk remembers what it has seen in its own database instead of marking emails as read.
+
+**A ticket number in an email is not proof.** Numbers are easy to guess. Only people who belong to the ticket can write in it by email.
+
 **A ticket keeps its number when the prefix changes.** People have it in emails and on paper.
 
 **Employees take tickets, leads hand them out.** Nobody gets work from a colleague without their lead knowing, and a free ticket does not have to wait for a lead.

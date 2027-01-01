@@ -3,11 +3,11 @@
 use std::{error::Error, net::SocketAddr, sync::Arc};
 
 use api::{AppState, HttpSettings, build_router};
-use common::config::{AppConfig, FileStorage};
+use common::config::{AppConfig, FileStorage, SmtpSettings};
 use domain::sessions::SessionPolicy;
 use integrations::{
     files::{BucketStore, FileStore, FileStoreError, FolderStore},
-    mail::LogMailer,
+    mail::{ImapInbox, Inbox, LogMailer, MailError, Mailer, SmtpMailer},
     ping::IcmpPinger,
 };
 use services::AppContext;
@@ -21,13 +21,16 @@ async fn main() -> Result<(), Box<dyn Error>> {
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
-    tracing::warn!("no mail server is connected: emails are written to this log");
 
     let state = AppState {
         http: HttpSettings::from(&config),
         ctx: AppContext {
             pool: db::connect(&config.database_url).await?,
-            mailer: Arc::new(LogMailer),
+            mailer: connect_mailer(config.smtp.clone())?,
+            inbox: match config.imap.clone() {
+                Some(settings) => Some(Arc::new(ImapInbox::new(settings)?) as Arc<dyn Inbox>),
+                None => None,
+            },
             files: open_file_store(&config.file_storage)?,
             pinger: Arc::new(IcmpPinger::default()),
             app_origin: config.app_origin.clone(),
@@ -40,6 +43,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     tokio::spawn(api::run_alert_timer(state.ctx.clone()));
     tokio::spawn(api::run_ticket_timer(state.ctx.clone()));
     tokio::spawn(api::run_file_timer(state.ctx.clone()));
+    tokio::spawn(api::run_mail_timer(state.ctx.clone()));
 
     let listener = tokio::net::TcpListener::bind(config.bind_address).await?;
     tracing::info!(address = %config.bind_address, "API is ready");
@@ -50,6 +54,17 @@ async fn main() -> Result<(), Box<dyn Error>> {
     .with_graceful_shutdown(shutdown_requested())
     .await?;
     Ok(())
+}
+
+/// Chooses how emails are sent. Without a mail server they go to the log.
+fn connect_mailer(settings: Option<SmtpSettings>) -> Result<Arc<dyn Mailer>, MailError> {
+    Ok(match settings {
+        Some(settings) => Arc::new(SmtpMailer::new(settings)?),
+        None => {
+            tracing::warn!("no mail server is set up: emails are written to this log");
+            Arc::new(LogMailer)
+        }
+    })
 }
 
 /// Opens the storage for uploaded files. A bucket is tried out in the background:

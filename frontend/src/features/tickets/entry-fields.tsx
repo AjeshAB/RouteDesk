@@ -4,7 +4,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
 import { SavedReplyPicker } from "@/features/saved-replies/saved-reply-picker";
-import type { TicketEntryInput } from "@/lib/api/generated";
+import type { Ticket, TicketEntryInput } from "@/lib/api/generated";
 import { toNumber } from "@/lib/format/to-number";
 
 import { NoteField } from "./note-field";
@@ -12,10 +12,11 @@ import { useTicketOptions } from "./use-ticket-options";
 
 interface EntryFieldsProps {
   value: TicketEntryInput;
-  /** The ticket of a new entry, for which saved replies are filled in. */
-  ticketId?: string;
-  /** Offers to write to the customer as well. */
-  canReply?: boolean;
+  /**
+   * The ticket of a new entry. Offers to write to the customer as well, and fills
+   * in saved replies.
+   */
+  ticket?: Ticket;
   /** Messages by field. */
   errors: Record<string, string>;
   onChange: (entry: TicketEntryInput) => void;
@@ -29,13 +30,16 @@ const READERS = [
 /** Who reads it, kind, text and duration of a timeline entry. */
 export function EntryFields({
   value,
-  ticketId,
-  canReply = false,
+  ticket,
   errors,
   onChange,
 }: EntryFieldsProps) {
   const types = useTicketOptions().data?.entry_types ?? [];
   const type = types.find((item) => item.id === value.type_id);
+  const canReply =
+    ticket &&
+    !ticket.merged_into_id &&
+    (ticket.is_for_customer || ticket.emails_replies);
   const write = (body: string) => onChange({ ...value, body });
   return (
     <>
@@ -73,9 +77,9 @@ export function EntryFields({
           />
         )}
       </div>
-      {value.is_public && ticketId && (
+      {value.is_public && ticket && (
         <SavedReplyPicker
-          ticketId={ticketId}
+          ticketId={ticket.id}
           // What is written already stays above the prepared text.
           onPick={(text) =>
             write([value.body.trim(), text].filter(Boolean).join("\n\n"))
@@ -85,7 +89,11 @@ export function EntryFields({
       {value.is_public ? (
         <TextAreaField
           label="Text"
-          hint="The customer can read this. They do not see your name."
+          hint={
+            ticket?.emails_replies
+              ? `The customer does not see your name. This is also emailed to ${ticket.email_addresses.join(", ")}.`
+              : "The customer can read this. They do not see your name."
+          }
           required
           rows={5}
           error={errors.body}

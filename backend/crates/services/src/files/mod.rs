@@ -13,4 +13,5 @@ pub use delete_file::delete_file;
 pub use get_file_content::{FileContent, get_file_content};
 pub use list_files::list_files;
 pub use remove_leftovers::remove_leftovers;
+pub(crate) use shared::storage_key;
 pub use update_file::update_file;

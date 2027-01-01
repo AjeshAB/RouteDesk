@@ -48,6 +48,6 @@ pub(super) fn history_for(
 }
 
 /// The key of a file in the storage.
-pub(super) fn storage_key(id: Uuid) -> String {
+pub(crate) fn storage_key(id: Uuid) -> String {
     format!("files/{id}")
 }

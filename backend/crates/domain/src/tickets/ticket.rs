@@ -82,6 +82,11 @@ pub struct Ticket {
     pub is_for_customer: bool,
     /// Whether the customer wrote last and waits for an answer.
     pub awaits_reply: bool,
+    /// Who gets the emails about it.
+    pub email_addresses: Vec<String>,
+    /// Whether replies are emailed: there is somebody to email, and that kind of
+    /// email is switched on.
+    pub emails_replies: bool,
     /// Who works on it.
     pub assignees: Vec<TicketPerson>,
     /// Who follows it without working on it.
@@ -96,6 +101,8 @@ pub struct Ticket {
     pub merged_into_code: Option<String>,
     /// Who raised it. Empty if their account is gone.
     pub created_by_name: Option<String>,
+    /// Name and address of whoever raised it by email.
+    pub sender: Option<String>,
     /// When it was raised.
     pub created_at: DateTime<Utc>,
     /// When it last changed or got a note.
@@ -107,6 +114,11 @@ pub struct Ticket {
 }
 
 impl Ticket {
+    /// Whether a reply would reach anybody, in the customer portal or by email.
+    pub fn can_be_answered(&self) -> bool {
+        self.is_for_customer || self.emails_replies
+    }
+
     /// What a person would enter to keep the ticket as it is.
     pub fn to_input(&self) -> TicketInput {
         TicketInput {

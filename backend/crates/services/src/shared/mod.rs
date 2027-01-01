@@ -1,5 +1,6 @@
 //! Helpers used by several services.
 
+mod actor;
 mod author;
 mod company_day;
 mod constraint_errors;
@@ -10,6 +11,7 @@ pub(crate) mod passwords;
 mod record_change;
 mod record_owner;
 
+pub(crate) use actor::load_actor;
 pub(crate) use author::Author;
 pub(crate) use company_day::company_day;
 pub(crate) use constraint_errors::{explain_constraint, explain_constraints};

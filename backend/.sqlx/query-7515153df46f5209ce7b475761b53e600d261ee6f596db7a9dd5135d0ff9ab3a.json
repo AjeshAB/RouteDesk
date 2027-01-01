@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name AS \"name!\", address AS \"address!\" FROM (\n               SELECT DISTINCT ON (address) name, address FROM (\n                   SELECT full_name AS name, email AS address, 1 AS rank\n                   FROM users JOIN user_projects ON user_projects.user_id = users.id\n                   WHERE user_projects.project_id = $1 AND users.is_active\n                   UNION ALL\n                   SELECT contacts.name, lower(contacts.email), 2\n                   FROM contacts\n                   LEFT JOIN locations ON locations.id = contacts.location_id\n                   LEFT JOIN links ON links.id = contacts.link_id\n                   LEFT JOIN locations AS sites ON sites.id = links.location_id\n                   WHERE contacts.email IS NOT NULL\n                     AND $1 IN (contacts.project_id, locations.project_id, sites.project_id)\n               ) AS every\n               ORDER BY address, rank\n           ) AS people\n           ORDER BY lower(name), address",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "address!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "7515153df46f5209ce7b475761b53e600d261ee6f596db7a9dd5135d0ff9ab3a"
+}

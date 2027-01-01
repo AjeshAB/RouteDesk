@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(contacts.project_id, locations.project_id, sites.project_id)\n         FROM contacts\n         LEFT JOIN locations ON locations.id = contacts.location_id\n         LEFT JOIN links ON links.id = contacts.link_id\n         LEFT JOIN locations AS sites ON sites.id = links.location_id\n         WHERE lower(contacts.email) = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "coalesce",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "47d6ce7acf1f3302836ca20c0ecc50891465467cf9547ab20c5cefa3222d7ca0"
+}

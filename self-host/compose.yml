@@ -38,6 +38,18 @@ services:
       FILES_ACCESS_KEY_ID: ${FILES_ACCESS_KEY_ID:-}
       FILES_SECRET_ACCESS_KEY: ${FILES_SECRET_ACCESS_KEY:-}
       FILES_FOLDER: /data/files
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      IMAP_HOST: ${IMAP_HOST:-}
+      IMAP_PORT: ${IMAP_PORT:-}
+      IMAP_SECURITY: ${IMAP_SECURITY:-}
+      IMAP_USER: ${IMAP_USER:-}
+      IMAP_PASSWORD: ${IMAP_PASSWORD:-}
+      IMAP_FOLDER: ${IMAP_FOLDER:-}
       RUST_LOG: ${RUST_LOG:-info}
     volumes:
       - files:/data/files

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT tickets.id, tickets.code, tickets.subject, tickets.description,\n                  tickets.type_id, types.name AS type_name, types.icon AS type_icon,\n                  tickets.status_id, statuses.name AS status_name,\n                  statuses.colour AS status_colour, statuses.status_group,\n                  tickets.priority_id, priorities.name AS priority_name,\n                  priorities.colour AS priority_colour,\n                  tickets.team_id, teams.name AS \"team_name?\",\n                  tickets.project_id, projects.name AS \"project_name?\",\n                  tickets.location_id, locations.name AS \"location_name?\",\n                  tickets.link_id, links.code AS \"link_code?\",\n                  links.circuit_id AS \"link_circuit?\", isps.name AS \"isp_name?\",\n                  CASE WHEN tickets.location_id IS NOT NULL THEN EXISTS (\n                      SELECT 1 FROM links AS others\n                      LEFT JOIN link_monitors ON link_monitors.link_id = others.id\n                      WHERE others.location_id = tickets.location_id\n                        AND others.id IS DISTINCT FROM tickets.link_id\n                        AND others.stage = 'live'\n                        AND link_monitors.status IS DISTINCT FROM 'down') END AS other_link_works,\n                  links.stage AS \"link_stage?\", tickets.follows_link,\n                  tickets.is_for_customer, tickets.awaits_reply,\n                  (SELECT coalesce(json_agg(\n                              json_build_object('id', users.id, 'full_name', users.full_name)\n                              ORDER BY lower(users.full_name), users.id), '[]')\n                   FROM ticket_assignees\n                   JOIN users ON users.id = ticket_assignees.user_id\n                   WHERE ticket_assignees.ticket_id = tickets.id)\n                      AS \"assignees!: Json<Vec<TicketPerson>>\",\n                  (SELECT coalesce(json_agg(\n                              json_build_object('id', users.id, 'full_name', users.full_name)\n                              ORDER BY lower(users.full_name), users.id), '[]')\n                   FROM ticket_watchers\n                   JOIN users ON users.id = ticket_watchers.user_id\n                   WHERE ticket_watchers.ticket_id = tickets.id)\n                      AS \"followers!: Json<Vec<TicketPerson>>\",\n                  tickets.details AS \"details: Json<Details>\",\n                  creators.full_name AS \"created_by_name?\",\n                  tickets.created_at, tickets.updated_at, tickets.resolved_at,\n                  tickets.tags, tickets.merged_into_id,\n                  targets.code AS \"merged_into_code?\", tickets.time_state,\n                  tickets.next_due_at, tickets.first_reply_due_at, tickets.first_replied_at,\n                  tickets.resolution_due_at\n           FROM tickets\n           JOIN ticket_types AS types ON types.id = tickets.type_id\n           JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id\n           JOIN ticket_priorities AS priorities ON priorities.id = tickets.priority_id\n           LEFT JOIN teams ON teams.id = tickets.team_id\n           LEFT JOIN projects ON projects.id = tickets.project_id\n           LEFT JOIN locations ON locations.id = tickets.location_id\n           LEFT JOIN links ON links.id = tickets.link_id\n           LEFT JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN users AS creators ON creators.id = tickets.created_by\n           LEFT JOIN tickets AS targets ON targets.id = tickets.merged_into_id\n           WHERE tickets.id = ANY ($1)\n           ORDER BY array_position($1, tickets.id)",
+  "query": "SELECT tickets.id, tickets.code, tickets.subject, tickets.description,\n                  tickets.type_id, types.name AS type_name, types.icon AS type_icon,\n                  tickets.status_id, statuses.name AS status_name,\n                  statuses.colour AS status_colour, statuses.status_group,\n                  tickets.priority_id, priorities.name AS priority_name,\n                  priorities.colour AS priority_colour,\n                  tickets.team_id, teams.name AS \"team_name?\",\n                  tickets.project_id, projects.name AS \"project_name?\",\n                  tickets.location_id, locations.name AS \"location_name?\",\n                  tickets.link_id, links.code AS \"link_code?\",\n                  links.circuit_id AS \"link_circuit?\", isps.name AS \"isp_name?\",\n                  CASE WHEN tickets.location_id IS NOT NULL THEN EXISTS (\n                      SELECT 1 FROM links AS others\n                      LEFT JOIN link_monitors ON link_monitors.link_id = others.id\n                      WHERE others.location_id = tickets.location_id\n                        AND others.id IS DISTINCT FROM tickets.link_id\n                        AND others.stage = 'live'\n                        AND link_monitors.status IS DISTINCT FROM 'down') END AS other_link_works,\n                  links.stage AS \"link_stage?\", tickets.follows_link,\n                  tickets.is_for_customer, tickets.awaits_reply, tickets.email_addresses,\n                  tickets.email_addresses <> '{}' AND EXISTS (\n                      SELECT 1 FROM ticket_email_messages WHERE event = 'replied' AND is_on)\n                      AS \"emails_replies!\",\n                  (SELECT coalesce(json_agg(\n                              json_build_object('id', users.id, 'full_name', users.full_name)\n                              ORDER BY lower(users.full_name), users.id), '[]')\n                   FROM ticket_assignees\n                   JOIN users ON users.id = ticket_assignees.user_id\n                   WHERE ticket_assignees.ticket_id = tickets.id)\n                      AS \"assignees!: Json<Vec<TicketPerson>>\",\n                  (SELECT coalesce(json_agg(\n                              json_build_object('id', users.id, 'full_name', users.full_name)\n                              ORDER BY lower(users.full_name), users.id), '[]')\n                   FROM ticket_watchers\n                   JOIN users ON users.id = ticket_watchers.user_id\n                   WHERE ticket_watchers.ticket_id = tickets.id)\n                      AS \"followers!: Json<Vec<TicketPerson>>\",\n                  tickets.details AS \"details: Json<Details>\",\n                  creators.full_name AS \"created_by_name?\", tickets.sender,\n                  tickets.created_at, tickets.updated_at, tickets.resolved_at,\n                  tickets.tags, tickets.merged_into_id,\n                  targets.code AS \"merged_into_code?\", tickets.time_state,\n                  tickets.next_due_at, tickets.first_reply_due_at, tickets.first_replied_at,\n                  tickets.resolution_due_at\n           FROM tickets\n           JOIN ticket_types AS types ON types.id = tickets.type_id\n           JOIN ticket_statuses AS statuses ON statuses.id = tickets.status_id\n           JOIN ticket_priorities AS priorities ON priorities.id = tickets.priority_id\n           LEFT JOIN teams ON teams.id = tickets.team_id\n           LEFT JOIN projects ON projects.id = tickets.project_id\n           LEFT JOIN locations ON locations.id = tickets.location_id\n           LEFT JOIN links ON links.id = tickets.link_id\n           LEFT JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN users AS creators ON creators.id = tickets.created_by\n           LEFT JOIN tickets AS targets ON targets.id = tickets.merged_into_id\n           WHERE tickets.id = ANY ($1)\n           ORDER BY array_position($1, tickets.id)",
   "describe": {
     "columns": [
       {
@@ -319,18 +319,35 @@
       },
       {
         "ordinal": 29,
+        "name": "email_addresses",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "email_addresses"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "emails_replies!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 31,
         "name": "assignees!: Json<Vec<TicketPerson>>",
         "type_info": "Json",
         "origin": "Expression"
       },
       {
-        "ordinal": 30,
+        "ordinal": 32,
         "name": "followers!: Json<Vec<TicketPerson>>",
         "type_info": "Json",
         "origin": "Expression"
       },
       {
-        "ordinal": 31,
+        "ordinal": 33,
         "name": "details: Json<Details>",
         "type_info": "Jsonb",
         "origin": {
@@ -341,7 +358,7 @@
         }
       },
       {
-        "ordinal": 32,
+        "ordinal": 34,
         "name": "created_by_name?",
         "type_info": "Text",
         "origin": {
@@ -352,7 +369,18 @@
         }
       },
       {
-        "ordinal": 33,
+        "ordinal": 35,
+        "name": "sender",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "sender"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -363,7 +391,7 @@
         }
       },
       {
-        "ordinal": 34,
+        "ordinal": 37,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -374,7 +402,7 @@
         }
       },
       {
-        "ordinal": 35,
+        "ordinal": 38,
         "name": "resolved_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -385,7 +413,7 @@
         }
       },
       {
-        "ordinal": 36,
+        "ordinal": 39,
         "name": "tags",
         "type_info": "TextArray",
         "origin": {
@@ -396,7 +424,7 @@
         }
       },
       {
-        "ordinal": 37,
+        "ordinal": 40,
         "name": "merged_into_id",
         "type_info": "Uuid",
         "origin": {
@@ -407,7 +435,7 @@
         }
       },
       {
-        "ordinal": 38,
+        "ordinal": 41,
         "name": "merged_into_code?",
         "type_info": "Text",
         "origin": {
@@ -418,19 +446,19 @@
         }
       },
       {
-        "ordinal": 39,
+        "ordinal": 42,
         "name": "time_state",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 40,
+        "ordinal": 43,
         "name": "next_due_at",
         "type_info": "Timestamptz",
         "origin": "Expression"
       },
       {
-        "ordinal": 41,
+        "ordinal": 44,
         "name": "first_reply_due_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -441,7 +469,7 @@
         }
       },
       {
-        "ordinal": 42,
+        "ordinal": 45,
         "name": "first_replied_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -452,7 +480,7 @@
         }
       },
       {
-        "ordinal": 43,
+        "ordinal": 46,
         "name": "resolution_due_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -498,10 +526,13 @@
       false,
       false,
       false,
+      false,
+      null,
       null,
       null,
       false,
       false,
+      true,
       false,
       false,
       true,
@@ -515,5 +546,5 @@
       true
     ]
   },
-  "hash": "2691d4a4b035e4e1547a81b8d0b6ffed293e273354bbb74dcf77cbf0f8b565dc"
+  "hash": "2992a034be300f1b20e61e16c8f2690f85d8f1e9a8a5fe4b91d25c117f386435"
 }
