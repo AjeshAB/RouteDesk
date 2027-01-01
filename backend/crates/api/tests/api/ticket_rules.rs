@@ -272,7 +272,7 @@ async fn a_rule_tells_colleagues_and_says_so(pool: PgPool) {
     let text = format!("{} needs you", code.as_str().unwrap());
     let done = deeds(&mut admin, id).await;
     assert!(done[0].1.ends_with(&format!(": {text}")), "{done:?}");
-    assert!(done[1].1.contains("Nobody was told"), "{done:?}");
+    assert_eq!(done.len(), 1, "nobody works on it yet: {done:?}");
     services::alerts::run_alerts(&app.ctx).await.unwrap();
     let alerts = lead.get("/api/alerts").await.expect(200).to_string();
     assert!(alerts.contains(&text), "{alerts}");

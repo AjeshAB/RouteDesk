@@ -146,11 +146,9 @@ pub(super) async fn apply_action(
             let text = write_for_ticket(text, &before, SUPPORT);
             let mut people = db::ticket_assignees::list_candidates(conn, None).await?;
             people.retain(|person| told.contains(&person.id));
+            // A team can be without a lead for a while. That is no mistake of the rule.
             if people.is_empty() {
-                return Err(DomainError::Conflict(
-                    "Nobody was told, because nobody fits what the rule says.".to_owned(),
-                )
-                .into());
+                return Ok(());
             }
             let names: Vec<_> = people.iter().map(|it| it.full_name.as_str()).collect();
             let note = TicketEntryInput::note(format!("Told {}: {text}", names.join(", ")));
