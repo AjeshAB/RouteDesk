@@ -21,24 +21,28 @@ export function Breadcrumb({ place, hasMenu }: BreadcrumbProps) {
       aria-label="You are here"
       className="hidden shrink-0 items-center gap-2 px-1 md:flex"
     >
-      {hasMenu ? (
-        <Menu
-          items={area.items.map(({ label, href, icon }) => ({
-            label,
-            href,
-            icon,
-          }))}
-          className="text-ink-soft hover:bg-well -mx-1 inline-flex min-h-9 items-center gap-1 rounded-[10px] px-2"
-        >
-          {area.label}
-          <ChevronDown size={14} aria-hidden />
-        </Menu>
-      ) : (
-        <span className="text-ink-muted">{area.label}</span>
+      {area.label !== item.label && (
+        <>
+          {hasMenu ? (
+            <Menu
+              items={area.items.map(({ label, href, icon }) => ({
+                label,
+                href,
+                icon,
+              }))}
+              className="text-ink-soft hover:bg-well -mx-1 inline-flex min-h-9 items-center gap-1 rounded-[10px] px-2"
+            >
+              {area.label}
+              <ChevronDown size={14} aria-hidden />
+            </Menu>
+          ) : (
+            <span className="text-ink-muted">{area.label}</span>
+          )}
+          <span aria-hidden className="text-ink-muted">
+            /
+          </span>
+        </>
       )}
-      <span aria-hidden className="text-ink-muted">
-        /
-      </span>
       <Link
         href={item.href}
         className="font-semibold underline-offset-4 hover:underline"

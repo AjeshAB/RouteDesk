@@ -7,8 +7,8 @@ export interface Place {
 }
 
 /**
- * Finds the menu entry of a page. Pages below an entry, such as one link below
- * "Links", belong to it. The longest match wins, because the address of the
+ * Finds the menu entry of a page. Pages below an entry, such as one project below
+ * "Projects", belong to it, and so does what it lists in `alsoHolds`. The longest match wins, because the address of the
  * home page is the beginning of every other. Returns nothing for pages that are
  * only opened from elsewhere.
  */
@@ -18,14 +18,18 @@ export function findPlace(
 ): Place | undefined {
   const home = areas[0]?.items[0]?.href;
   let best: Place | undefined;
+  let longest = 0;
   for (const area of areas) {
     for (const item of area.items) {
-      const fits =
-        pathname === item.href ||
-        // Everything is below the home page, which says nothing.
-        (item.href !== home && pathname.startsWith(`${item.href}/`));
-      if (fits && item.href.length > (best?.item.href.length ?? 0)) {
-        best = { area, item };
+      for (const href of [item.href, ...(item.alsoHolds ?? [])]) {
+        const fits =
+          pathname === href ||
+          // Everything is below the home page, which says nothing.
+          (href !== home && pathname.startsWith(`${href}/`));
+        if (fits && href.length > longest) {
+          best = { area, item };
+          longest = href.length;
+        }
       }
     }
   }

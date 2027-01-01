@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { RequirePermission } from "@/features/access/require-permission";
 import { ProjectList } from "@/features/projects/project-list";
+import { ProjectListMenu } from "@/features/projects/project-list-menu";
 import { requirePortal } from "@/lib/auth/current-user.server";
 import { can } from "@/lib/auth/permissions";
 
@@ -18,11 +19,14 @@ export default async function ProjectsPage() {
         title="Projects"
         description="Each project is one customer, with its locations and links."
         actions={
-          can(user, "projects.create") && (
-            <ButtonLink look="primary" href="/operations/projects/new">
-              New project
-            </ButtonLink>
-          )
+          <>
+            <ProjectListMenu />
+            {can(user, "projects.create") && (
+              <ButtonLink look="primary" href="/operations/projects/new">
+                New project
+              </ButtonLink>
+            )}
+          </>
         }
       />
       <ProjectList />

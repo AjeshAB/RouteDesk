@@ -34,6 +34,7 @@ export function ProjectPage({ id }: { id: string }) {
   const canEdit = useCan("projects.edit");
   const canDelete = useCan("projects.delete");
   const canSeeLocations = useCan("locations.view");
+  const canSeeStatus = useCan("monitoring.view");
   const canSeeInvoices = useCan("customer_invoices.view");
   const canAddLocation = useCan("locations.create");
   const canSeeTickets = useCan("tickets.view");
@@ -78,31 +79,33 @@ export function ProjectPage({ id }: { id: string }) {
         label="Parts of this project"
         sections={[
           {
-            key: "overview",
-            label: "Overview",
+            key: "locations",
+            label: "Locations",
+            isHidden: !canSeeLocations,
             content: (
-              <>
-                <ProjectStatusPanel projectId={id} />
-                {canSeeLocations && (
-                  <LocationList
-                    title="Locations"
-                    projectId={id}
-                    actions={
-                      <>
-                        <ImportButton projectId={id} />
-                        {canAddLocation && (
-                          <ButtonLink
-                            href={`/operations/locations/new?project=${id}`}
-                          >
-                            Add location
-                          </ButtonLink>
-                        )}
-                      </>
-                    }
-                  />
-                )}
-              </>
+              <LocationList
+                title="Locations"
+                projectId={id}
+                actions={
+                  <>
+                    <ImportButton projectId={id} />
+                    {canAddLocation && (
+                      <ButtonLink
+                        href={`/operations/locations/new?project=${id}`}
+                      >
+                        Add location
+                      </ButtonLink>
+                    )}
+                  </>
+                }
+              />
             ),
+          },
+          {
+            key: "status",
+            label: "Live status",
+            isHidden: !canSeeStatus,
+            content: <ProjectStatusPanel projectId={id} />,
           },
           {
             key: "details",

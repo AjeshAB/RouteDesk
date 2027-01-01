@@ -23,10 +23,12 @@ import { LinkMonitoringPanel } from "@/features/monitoring/link-monitoring-panel
 import { PlaceTickets } from "@/features/tickets/place-tickets";
 
 import { LinkFacts } from "./link-facts";
+import { linkName } from "./link-name";
 import { StageBadge } from "./link-stage";
 import { StagePanel } from "./stage-panel";
 import { useDeleteLink } from "./use-delete-link";
 import { useLink } from "./use-link";
+import { useLinkTrail } from "./use-link-trail";
 
 /** Page body for a link and everything on it, in both portals. */
 export function LinkPage({ id }: { id: string }) {
@@ -34,6 +36,7 @@ export function LinkPage({ id }: { id: string }) {
   const isStaff = useCurrentUser().portal === "operations";
   const { data: link, error } = useLink(id);
   const removal = useDeleteLink(id);
+  const trailOf = useLinkTrail();
   const canEdit = useCan("links.edit");
   const canDelete = useCan("links.delete");
   const canSeeTickets = useCan("tickets.view");
@@ -42,12 +45,12 @@ export function LinkPage({ id }: { id: string }) {
   const canSeeAlerts = useCan("alerts.view");
 
   if (!link) return error ? <ErrorAlert error={error} /> : <Loading />;
-  const name = [link.isp_name, link.role_name].filter(Boolean).join(", ");
   return (
     <>
       <PageHeader
-        title={name}
-        description={`Link ${link.code} at ${link.location_name}`}
+        trail={trailOf(link)}
+        title={linkName(link)}
+        description={`Link ${link.code}`}
         actions={
           <>
             <span className="self-center">

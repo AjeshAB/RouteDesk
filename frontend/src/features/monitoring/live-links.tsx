@@ -23,12 +23,10 @@ interface LiveLinksProps {
   query: MonitoredLinkQuery;
   /** Leave out where there is only one page. */
   onPage?: (page: number) => void;
-  /** Leaves out the location, where the page is about one. */
-  isOneLocation?: boolean;
 }
 
 /** Links with their live status and latest checks. Refreshes by itself. */
-export function LiveLinks({ query, onPage, isOneLocation }: LiveLinksProps) {
+export function LiveLinks({ query, onPage }: LiveLinksProps) {
   const portalPath = usePortalPath();
   const canPing = useCan("monitoring.ping");
   const links = useMonitoredLinks(query);
@@ -46,21 +44,17 @@ export function LiveLinks({ query, onPage, isOneLocation }: LiveLinksProps) {
         </>
       ),
     },
-    ...(isOneLocation
-      ? []
-      : [
-          {
-            header: "Location",
-            render: (link: MonitoredLink) => (
-              <>
-                {link.location_name}
-                <span className="text-ink-muted block text-sm">
-                  {link.project_name}
-                </span>
-              </>
-            ),
-          },
-        ]),
+    {
+      header: "Location",
+      render: (link) => (
+        <>
+          {link.location_name}
+          <span className="text-ink-muted block text-sm">
+            {link.project_name}
+          </span>
+        </>
+      ),
+    },
     {
       header: "Status",
       render: (link) => (
