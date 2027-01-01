@@ -30,6 +30,7 @@ pub mod projects;
 pub mod reports;
 pub mod roles;
 pub mod settings;
+pub mod teams;
 pub mod ticket_reports;
 pub mod tickets;
 pub mod users;
@@ -55,6 +56,7 @@ pub const MODULES: &[Module] = &[
     location_expenses::MODULE,
     reports::MODULE,
     users::MODULE,
+    teams::MODULE,
     roles::MODULE,
     settings::MODULE,
     network_accounts::MODULE,

@@ -1,11 +1,12 @@
-//! The `users` table, and the roles and projects of each user.
+//! The `users` table, and the roles, teams and projects of each user.
 
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use domain::{
     shared::PageRequest,
-    users::{RoleSummary, User, UserFilter, UserInput, UserProject},
+    teams::TeamPlace,
+    users::{RoleSummary, User, UserFilter, UserInput, UserProject, UserTeam},
 };
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -25,7 +26,7 @@ pub struct Credentials {
     pub is_active: bool,
 }
 
-/// A `users` row, before its roles and projects are added.
+/// A `users` row, before its roles, teams and projects are added.
 struct UserRow {
     id: Uuid,
     email: String,
@@ -65,7 +66,7 @@ pub async fn lock_credentials(
     .await
 }
 
-/// Loads one user with their roles and projects.
+/// Loads one user with their roles, teams and projects.
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<User>> {
     let row = sqlx::query_as!(
         UserRow,
@@ -94,12 +95,15 @@ pub async fn list(
                 OR strpos(email, lower($1)) > 0)
            AND ($2::boolean IS NULL OR is_active = $2)
            AND ($3::uuid IS NULL OR EXISTS (
-                SELECT 1 FROM user_roles WHERE user_id = users.id AND role_id = $3))
+                SELECT 1 FROM user_access_roles WHERE user_id = users.id AND role_id = $3))
+           AND ($4::uuid IS NULL OR EXISTS (
+                SELECT 1 FROM team_members WHERE user_id = users.id AND team_id = $4))
          ORDER BY lower(full_name), id
-         LIMIT $4 OFFSET $5",
+         LIMIT $5 OFFSET $6",
         filter.search,
         filter.is_active,
         filter.role_id,
+        filter.team_id,
         page.limit(),
         page.offset()
     )
@@ -118,10 +122,13 @@ pub async fn count(conn: &mut PgConnection, filter: &UserFilter) -> sqlx::Result
                   OR strpos(email, lower($1)) > 0)
              AND ($2::boolean IS NULL OR is_active = $2)
              AND ($3::uuid IS NULL OR EXISTS (
-                  SELECT 1 FROM user_roles WHERE user_id = users.id AND role_id = $3))"#,
+                  SELECT 1 FROM user_access_roles WHERE user_id = users.id AND role_id = $3))
+             AND ($4::uuid IS NULL OR EXISTS (
+                  SELECT 1 FROM team_members WHERE user_id = users.id AND team_id = $4))"#,
         filter.search,
         filter.is_active,
-        filter.role_id
+        filter.role_id,
+        filter.team_id
     )
     .fetch_one(conn)
     .await
@@ -146,10 +153,11 @@ pub async fn insert(
     .execute(&mut *conn)
     .await?;
     replace_roles(conn, id, &input.role_ids).await?;
+    replace_teams(conn, id, &input.teams).await?;
     replace_projects(conn, id, &input.project_ids).await
 }
 
-/// Stores changed details and roles.
+/// Stores changed details, roles, teams and projects.
 pub async fn update(conn: &mut PgConnection, id: Uuid, input: &UserInput) -> sqlx::Result<()> {
     sqlx::query!(
         "UPDATE users SET email = $2, full_name = $3, is_active = $4, updated_at = now()
@@ -162,6 +170,7 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &UserInput) -> sql
     .execute(&mut *conn)
     .await?;
     replace_roles(conn, id, &input.role_ids).await?;
+    replace_teams(conn, id, &input.teams).await?;
     replace_projects(conn, id, &input.project_ids).await
 }
 
@@ -192,7 +201,7 @@ pub async fn record_login(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()>
     Ok(())
 }
 
-/// Counts active users who hold the protected Admin role.
+/// Counts active users who hold the protected Admin role, which no team gives.
 pub async fn count_active_admins(conn: &mut PgConnection) -> sqlx::Result<i64> {
     sqlx::query_scalar!(
         r#"SELECT count(DISTINCT users.id) AS "count!"
@@ -205,7 +214,7 @@ pub async fn count_active_admins(conn: &mut PgConnection) -> sqlx::Result<i64> {
     .await
 }
 
-/// Replaces the roles a user holds.
+/// Replaces the roles a user holds directly.
 async fn replace_roles(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -218,6 +227,32 @@ async fn replace_roles(
         "INSERT INTO user_roles (user_id, role_id) SELECT $1, unnest($2::uuid[])",
         user_id,
         role_ids
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Replaces the teams a user is in.
+async fn replace_teams(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    teams: &[TeamPlace],
+) -> sqlx::Result<()> {
+    let (team_ids, positions): (Vec<Uuid>, Vec<String>) = teams
+        .iter()
+        .map(|place| (place.team_id, place.position.as_str().to_owned()))
+        .unzip();
+    sqlx::query!("DELETE FROM team_members WHERE user_id = $1", user_id)
+        .execute(&mut *conn)
+        .await?;
+    sqlx::query!(
+        "INSERT INTO team_members (team_id, user_id, position)
+         SELECT chosen.team_id, $1, chosen.position
+         FROM unnest($2::uuid[], $3::text[]) AS chosen (team_id, position)",
+        user_id,
+        &team_ids,
+        &positions
     )
     .execute(conn)
     .await?;
@@ -268,7 +303,33 @@ async fn projects_by_user(
     Ok(projects)
 }
 
-/// Adds roles and projects to loaded rows, with one query each however many rows
+/// Loads the teams of several users, by name.
+async fn teams_by_user(
+    conn: &mut PgConnection,
+    user_ids: &[Uuid],
+) -> sqlx::Result<HashMap<Uuid, Vec<UserTeam>>> {
+    let rows = sqlx::query!(
+        "SELECT team_members.user_id, team_members.position, teams.id, teams.name
+         FROM team_members
+         JOIN teams ON teams.id = team_members.team_id
+         WHERE team_members.user_id = ANY($1)
+         ORDER BY lower(teams.name)",
+        user_ids
+    )
+    .fetch_all(conn)
+    .await?;
+    let mut teams: HashMap<Uuid, Vec<UserTeam>> = HashMap::new();
+    for row in rows {
+        teams.entry(row.user_id).or_default().push(UserTeam {
+            id: row.id,
+            name: row.name,
+            position: parse_stored(&row.position)?,
+        });
+    }
+    Ok(teams)
+}
+
+/// Adds roles, teams and projects to loaded rows, with one query each however many rows
 /// there are.
 async fn attach_access(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Result<Vec<User>> {
     let ids: Vec<Uuid> = rows.iter().map(|row| row.id).collect();
@@ -282,6 +343,7 @@ async fn attach_access(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Res
     )
     .fetch_all(&mut *conn)
     .await?;
+    let mut teams = teams_by_user(&mut *conn, &ids).await?;
     let mut projects = projects_by_user(conn, &ids).await?;
 
     let mut roles_by_user: HashMap<Uuid, Vec<RoleSummary>> = HashMap::new();
@@ -301,6 +363,7 @@ async fn attach_access(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Res
         .into_iter()
         .map(|row| User {
             roles: roles_by_user.remove(&row.id).unwrap_or_default(),
+            teams: teams.remove(&row.id).unwrap_or_default(),
             projects: projects.remove(&row.id).unwrap_or_default(),
             id: row.id,
             email: row.email,

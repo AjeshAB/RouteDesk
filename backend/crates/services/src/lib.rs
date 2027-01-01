@@ -31,6 +31,7 @@ pub mod roles;
 pub mod sellers;
 pub mod site_imports;
 pub mod tax_categories;
+pub mod teams;
 pub mod users;
 
 pub use context::AppContext;

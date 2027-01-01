@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT users.full_name\n         FROM team_members\n         JOIN users ON users.id = team_members.user_id\n         WHERE team_members.team_id = $1\n           AND NOT EXISTS (SELECT 1 FROM user_access_roles WHERE user_id = users.id)\n         ORDER BY lower(users.full_name)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "full_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "84cb2eec4c238a9073e8a4298ee95de74a90da2e3af97025afc639f0836c4c95"
+}

@@ -104,6 +104,7 @@ New users and users whose password an administrator resets get a temporary passw
 - A **module** is an area of the product, such as Tickets. It has **actions**, such as view, edit and assign. Each action is a permission with a key like `tickets.assign`.
 - The list of modules lives in code, in `domain/src/access/catalogue`, because a permission only means something where code checks it.
 - A **role** is any selection of permissions, stored in the database. It belongs to one portal. A user can have several roles of the same portal and may do everything that any of them allows.
+- A **team** gives one role to its leads and another to its employees, for as long as they are in it. The view `user_access_roles` joins these with the roles that a user holds directly (`user_roles`). Whatever decides about access reads the view.
 - A **role set** is a named bundle of roles. Applying it copies its roles to the user, so changing the set later does not change people.
 
 The database starts with one role per line of the product's role table. They are ordinary roles that can be changed or deleted, except **Admin**, which always has every permission, including those of modules added later.
@@ -112,7 +113,9 @@ Rules that keep this safe:
 
 - People can only give out, change or remove access that they have themselves. The same goes for managing users: someone with fewer permissions cannot reset an Admin's password.
 - Only an Admin can manage Admins, and the last active Admin cannot be removed.
-- Nobody can change their own roles or deactivate themselves.
+- The same goes for teams: whoever adds someone, or changes what a team gives, must have that access. A team cannot give Admin.
+- Everyone in the operations portal keeps at least one role. Leaving a team, or taking its role away, is refused if a person would have none.
+- Nobody can change their own roles or teams, or deactivate themselves.
 - Permissions for modules that are not built yet can already be given. They take effect when the module arrives.
 
 ## Alerts

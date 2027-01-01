@@ -1,15 +1,15 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT role_id FROM user_roles WHERE user_id = $1",
+  "query": "SELECT role_id AS \"role_id!\" FROM user_access_roles WHERE user_id = $1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "role_id",
+        "name": "role_id!",
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "user_roles",
+            "table": "user_access_roles",
             "name": "role_id"
           }
         }
@@ -21,8 +21,8 @@
       ]
     },
     "nullable": [
-      false
+      true
     ]
   },
-  "hash": "4616dd9665716c148457b53dc397c5cd8799f9fbb0a7b7840f41a3767309c0f2"
+  "hash": "4b9ad699c481d542cf5b727393d363b363f4f4723f8e828c4a0d385c7ce1c409"
 }

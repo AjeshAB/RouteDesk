@@ -13,11 +13,14 @@ import { TextInput } from "@/components/ui/text-input";
 import { applyRoleSet } from "@/features/role-sets/apply-role-set";
 import { useCan } from "@/features/auth/current-user-provider";
 import { ProjectPicker } from "@/features/projects/project-picker";
+import { TeamPicker } from "@/features/teams/team-picker";
 import { RolePicker } from "@/features/roles/role-picker";
 import { ApiError } from "@/lib/api/api-error";
 import type {
   RoleResponse,
   RoleSet,
+  Team,
+  TeamPlace,
   User,
   UserRequest,
 } from "@/lib/api/generated";
@@ -25,20 +28,22 @@ import type {
 interface UserFormProps {
   roles: RoleResponse[];
   roleSets: RoleSet[];
+  teams: Team[];
   /** The user to change. Leave out to add one. */
   user?: User;
   isReadOnly?: boolean;
-  /** People cannot change their own roles or deactivate themselves. */
+  /** People cannot change their own access or deactivate themselves. */
   isOwnAccount?: boolean;
   isBusy: boolean;
   error: unknown;
   onSubmit: (details: UserRequest) => void;
 }
 
-/** Name, email, status, roles and projects of a user. */
+/** Name, email, status, teams, roles and projects of a user. */
 export function UserForm({
   roles,
   roleSets,
+  teams,
   user,
   isReadOnly = false,
   isOwnAccount = false,
@@ -51,6 +56,12 @@ export function UserForm({
   const [isActive, setIsActive] = useState(user?.is_active ?? true);
   const [roleIds, setRoleIds] = useState(
     user?.roles.map((role) => role.id) ?? [],
+  );
+  const [places, setPlaces] = useState<TeamPlace[]>(
+    user?.teams.map((team) => ({
+      team_id: team.id,
+      position: team.position,
+    })) ?? [],
   );
   const [projects, setProjects] = useState(user?.projects ?? []);
   const canSeeProjects = useCan("projects.view");
@@ -75,6 +86,8 @@ export function UserForm({
       email,
       is_active: isActive,
       role_ids: roleIds,
+      // Teams are for staff.
+      teams: isCustomer ? [] : places,
       project_ids: isCustomer ? projects.map((project) => project.id) : [],
     });
   }
@@ -125,15 +138,34 @@ export function UserForm({
         )}
       </Panel>
 
+      {isOwnAccount && !isReadOnly && (
+        <Alert tone="warn">
+          You cannot change your own teams and roles here. Ask another
+          administrator.
+        </Alert>
+      )}
+
+      {!isCustomer && (
+        <Panel
+          title="Teams"
+          description="Each team gives the access that its Leads or Employees need."
+        >
+          <TeamPicker
+            teams={teams}
+            value={places}
+            isDisabled={isAccessLocked}
+            onChange={setPlaces}
+          />
+          {error?.fields.teams && (
+            <p className="text-bad text-sm">{error.fields.teams}</p>
+          )}
+        </Panel>
+      )}
+
       <Panel
         title="Roles"
-        description="A user can do everything that any of their roles allows."
+        description="Access that does not depend on a team. Staff in a team often need none."
       >
-        {isOwnAccount && !isReadOnly && (
-          <Alert tone="warn">
-            You cannot change your own roles. Ask another administrator.
-          </Alert>
-        )}
         {!isAccessLocked && roleSets.length > 0 && (
           <div className="max-w-sm">
             <Field label="Apply a role set" hint="Ticks all roles in the set.">

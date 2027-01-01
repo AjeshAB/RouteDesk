@@ -5,7 +5,7 @@ use domain::{
         Actor,
         catalogue::{
             alerts, charges, customer_invoices, devices, isps, links, locations, projects, roles,
-            settings, users,
+            settings, teams, users,
         },
     },
     change_log::{EntityType, HistoryEntry},
@@ -32,6 +32,7 @@ pub async fn list_history(
     actor.require(match entity_type {
         EntityType::User => users::VIEW,
         EntityType::Role | EntityType::RoleSet => roles::VIEW,
+        EntityType::Team => teams::VIEW,
         EntityType::Session => devices::VIEW,
         EntityType::Project => projects::VIEW,
         EntityType::Location => locations::VIEW,

@@ -25,6 +25,7 @@ mod roles;
 mod sellers;
 mod site_imports;
 mod tax_categories;
+mod teams;
 mod users;
 
 use utoipa::OpenApi;
@@ -60,6 +61,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(sellers::router())
         .merge(site_imports::router())
         .merge(tax_categories::router())
+        .merge(teams::router())
         .merge(users::router());
     OpenApiRouter::with_openapi(ApiInfo::openapi()).nest("/api", features)
 }

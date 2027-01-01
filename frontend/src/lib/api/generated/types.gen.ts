@@ -1114,7 +1114,7 @@ export type EffectiveAlertRule = {
 /**
  * Kind of record that changed.
  */
-export type EntityType = 'user' | 'role' | 'role_set' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
+export type EntityType = 'user' | 'role' | 'role_set' | 'team' | 'session' | 'project' | 'location' | 'isp' | 'link' | 'list_option' | 'field' | 'alert_rule' | 'alert_pause' | 'price' | 'cost' | 'invoice' | 'seller' | 'tax_category';
 
 /**
  * A router, modem, SIM card or other device.
@@ -2641,9 +2641,13 @@ export type PageUser = {
          */
         projects: Array<UserProject>;
         /**
-         * Their roles, by name.
+         * The roles they were given directly, by name.
          */
         roles: Array<RoleSummary>;
+        /**
+         * The teams they are in, by name. Each gives the role of their position.
+         */
+        teams: Array<UserTeam>;
     }>;
     /**
      * This page's number, starting at 1.
@@ -3477,6 +3481,132 @@ export type TaxRate = {
 };
 
 /**
+ * A group of staff who share a kind of work.
+ *
+ * Being in a team gives a person the role of their position for as long as they
+ * are in it, next to the roles they were given directly.
+ */
+export type Team = {
+    /**
+     * What the team works on.
+     */
+    description: string;
+    /**
+     * Role that employees get. Empty if the team gives them none.
+     */
+    employee_role_id?: string | null;
+    /**
+     * Its name.
+     */
+    employee_role_name?: string | null;
+    /**
+     * Team id.
+     */
+    id: string;
+    /**
+     * Whether the team is in use.
+     */
+    is_active: boolean;
+    /**
+     * Role that leads get. Empty if the team gives them none.
+     */
+    lead_role_id?: string | null;
+    /**
+     * Its name.
+     */
+    lead_role_name?: string | null;
+    /**
+     * How many people are in it.
+     */
+    member_count: number;
+    /**
+     * Unique name.
+     */
+    name: string;
+};
+
+/**
+ * Details of a new or changed team.
+ */
+export type TeamInput = {
+    /**
+     * What the team works on. May be empty.
+     */
+    description: string;
+    /**
+     * Role that employees get. Empty for none.
+     */
+    employee_role_id?: string | null;
+    /**
+     * Whether the team is in use.
+     */
+    is_active: boolean;
+    /**
+     * Role that leads get. Empty for none.
+     */
+    lead_role_id?: string | null;
+    /**
+     * Unique name.
+     */
+    name: string;
+};
+
+/**
+ * A person in a team.
+ */
+export type TeamMember = {
+    /**
+     * Their email address.
+     */
+    email: string;
+    /**
+     * Their name.
+     */
+    full_name: string;
+    /**
+     * Whether they can log in.
+     */
+    is_active: boolean;
+    /**
+     * What they are in the team.
+     */
+    position: TeamPosition;
+    /**
+     * User id.
+     */
+    user_id: string;
+};
+
+/**
+ * What the person is in the team.
+ */
+export type TeamMemberRequest = {
+    /**
+     * Lead or employee.
+     */
+    position: TeamPosition;
+};
+
+/**
+ * A team that a person is in, and as what.
+ */
+export type TeamPlace = {
+    /**
+     * What the person is there.
+     */
+    position: TeamPosition;
+    /**
+     * Team id.
+     */
+    team_id: string;
+};
+
+/**
+ * What a person is in a team. Each position comes with a role.
+ */
+export type TeamPosition = 'lead' | 'employee';
+
+/**
  * A password to pass on to the user.
  */
 export type TemporaryPasswordResponse = {
@@ -3547,9 +3677,13 @@ export type User = {
      */
     projects: Array<UserProject>;
     /**
-     * Their roles, by name.
+     * The roles they were given directly, by name.
      */
     roles: Array<RoleSummary>;
+    /**
+     * The teams they are in, by name. Each gives the role of their position.
+     */
+    teams: Array<UserTeam>;
 };
 
 /**
@@ -3587,9 +3721,32 @@ export type UserRequest = {
      */
     project_ids?: Array<string>;
     /**
-     * Roles to hold. All must belong to the same portal.
+     * Roles to hold directly. All must belong to the same portal.
      */
     role_ids: Array<string>;
+    /**
+     * Teams to be in. Each gives the role of the position. Leave empty for
+     * customers.
+     */
+    teams?: Array<TeamPlace>;
+};
+
+/**
+ * A team as shown on a user.
+ */
+export type UserTeam = {
+    /**
+     * Team id.
+     */
+    id: string;
+    /**
+     * Team name.
+     */
+    name: string;
+    /**
+     * What the user is there.
+     */
+    position: TeamPosition;
 };
 
 export type ListAlertPausesData = {
@@ -5983,6 +6140,151 @@ export type SetTaxRatesResponses = {
 
 export type SetTaxRatesResponse = SetTaxRatesResponses[keyof SetTaxRatesResponses];
 
+export type ListTeamsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/teams';
+};
+
+export type ListTeamsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTeamsError = ListTeamsErrors[keyof ListTeamsErrors];
+
+export type ListTeamsResponses = {
+    200: Array<Team>;
+};
+
+export type ListTeamsResponse = ListTeamsResponses[keyof ListTeamsResponses];
+
+export type CreateTeamData = {
+    body: TeamInput;
+    path?: never;
+    query?: never;
+    url: '/api/teams';
+};
+
+export type CreateTeamErrors = {
+    '4XX': ErrorBody;
+};
+
+export type CreateTeamError = CreateTeamErrors[keyof CreateTeamErrors];
+
+export type CreateTeamResponses = {
+    201: Team;
+};
+
+export type CreateTeamResponse = CreateTeamResponses[keyof CreateTeamResponses];
+
+export type GetTeamData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/teams/{id}';
+};
+
+export type GetTeamErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetTeamError = GetTeamErrors[keyof GetTeamErrors];
+
+export type GetTeamResponses = {
+    200: Team;
+};
+
+export type GetTeamResponse = GetTeamResponses[keyof GetTeamResponses];
+
+export type UpdateTeamData = {
+    body: TeamInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/teams/{id}';
+};
+
+export type UpdateTeamErrors = {
+    '4XX': ErrorBody;
+};
+
+export type UpdateTeamError = UpdateTeamErrors[keyof UpdateTeamErrors];
+
+export type UpdateTeamResponses = {
+    200: Team;
+};
+
+export type UpdateTeamResponse = UpdateTeamResponses[keyof UpdateTeamResponses];
+
+export type ListTeamMembersData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/teams/{id}/members';
+};
+
+export type ListTeamMembersErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListTeamMembersError = ListTeamMembersErrors[keyof ListTeamMembersErrors];
+
+export type ListTeamMembersResponses = {
+    200: Array<TeamMember>;
+};
+
+export type ListTeamMembersResponse = ListTeamMembersResponses[keyof ListTeamMembersResponses];
+
+export type RemoveTeamMemberData = {
+    body?: never;
+    path: {
+        id: string;
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/teams/{id}/members/{user_id}';
+};
+
+export type RemoveTeamMemberErrors = {
+    '4XX': ErrorBody;
+};
+
+export type RemoveTeamMemberError = RemoveTeamMemberErrors[keyof RemoveTeamMemberErrors];
+
+export type RemoveTeamMemberResponses = {
+    204: void;
+};
+
+export type RemoveTeamMemberResponse = RemoveTeamMemberResponses[keyof RemoveTeamMemberResponses];
+
+export type SetTeamMemberData = {
+    body: TeamMemberRequest;
+    path: {
+        id: string;
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/teams/{id}/members/{user_id}';
+};
+
+export type SetTeamMemberErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SetTeamMemberError = SetTeamMemberErrors[keyof SetTeamMemberErrors];
+
+export type SetTeamMemberResponses = {
+    200: Array<TeamMember>;
+};
+
+export type SetTeamMemberResponse = SetTeamMemberResponses[keyof SetTeamMemberResponses];
+
 export type ListUsersData = {
     body?: never;
     path?: never;
@@ -5996,9 +6298,13 @@ export type ListUsersData = {
          */
         is_active?: boolean;
         /**
-         * Only users with this role.
+         * Only users with this role, given directly or by a team.
          */
         role_id?: string;
+        /**
+         * Only users in this team.
+         */
+        team_id?: string;
         /**
          * Page number, starting at 1.
          */

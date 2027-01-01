@@ -12,7 +12,7 @@ use crate::{
     state::AppState,
 };
 
-/// Changes a user's details, roles or active status.
+/// Changes a user's details, roles, teams or active status.
 #[utoipa::path(
     put,
     path = "/users/{id}",

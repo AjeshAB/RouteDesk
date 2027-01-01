@@ -44,6 +44,7 @@ pub mod sellers;
 pub mod sessions;
 pub mod site_imports;
 pub mod tax_categories;
+pub mod teams;
 pub mod users;
 
 pub use constraint::violated_constraint;

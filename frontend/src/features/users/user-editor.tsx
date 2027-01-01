@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import { useRoleSets } from "@/features/role-sets/use-role-sets";
 import { useRoles } from "@/features/roles/use-roles";
+import { useTeams } from "@/features/teams/use-teams";
 
 import { TemporaryPasswordDialog } from "./temporary-password-dialog";
 import { useResetUserPassword } from "./use-reset-user-password";
@@ -27,10 +28,11 @@ export function UserEditor({ id }: { id: string }) {
   const user = useUser(id);
   const roles = useRoles();
   const roleSets = useRoleSets();
+  const teams = useTeams();
   const update = useUpdateUser(id);
   const reset = useResetUserPassword(id);
   const [isConfirming, setIsConfirming] = useState(false);
-  const loadError = user.error ?? roles.error ?? roleSets.error;
+  const loadError = user.error ?? roles.error ?? roleSets.error ?? teams.error;
 
   return (
     <>
@@ -53,11 +55,12 @@ export function UserEditor({ id }: { id: string }) {
         }
       />
       <ErrorAlert error={loadError} />
-      {user.data && roles.data && roleSets.data ? (
+      {user.data && roles.data && roleSets.data && teams.data ? (
         <UserForm
           user={user.data}
           roles={roles.data}
           roleSets={roleSets.data}
+          teams={teams.data}
           isReadOnly={!canEdit}
           isOwnAccount={isOwnAccount}
           isBusy={update.isPending}

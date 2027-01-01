@@ -1,0 +1,59 @@
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { ErrorAlert } from "@/components/ui/error-alert";
+import { FactList } from "@/components/ui/fact-list";
+import { Loading } from "@/components/ui/loading";
+import { PageHeader } from "@/components/ui/page-header";
+import { Panel } from "@/components/ui/panel";
+import { useCan } from "@/features/auth/current-user-provider";
+import { HistoryPanel } from "@/features/history/history-panel";
+
+import { TeamDialog } from "./team-dialog";
+import { TeamMembersPanel } from "./team-members-panel";
+import { useTeam } from "./use-team";
+
+/** Page body for a team, its people and its history. */
+export function TeamPage({ id }: { id: string }) {
+  const { data: team, error } = useTeam(id);
+  const canEdit = useCan("teams.edit");
+  const [isEditing, setIsEditing] = useState(false);
+
+  if (!team) return error ? <ErrorAlert error={error} /> : <Loading />;
+  return (
+    <>
+      <PageHeader
+        title={team.name}
+        description={team.description}
+        actions={
+          canEdit && <Button onClick={() => setIsEditing(true)}>Edit</Button>
+        }
+      />
+      <TeamMembersPanel team={team} />
+      <Panel
+        title="Access"
+        description="People have this role while they are in the team, next to their own roles."
+      >
+        <FactList
+          facts={[
+            { label: "Leads get", value: team.lead_role_name ?? "No role" },
+            {
+              label: "Employees get",
+              value: team.employee_role_name ?? "No role",
+            },
+            {
+              label: "Status",
+              value: team.is_active ? "In use" : "Switched off",
+            },
+          ]}
+        />
+      </Panel>
+      <HistoryPanel entityType="team" id={id} />
+      {isEditing && (
+        <TeamDialog team={team} onClose={() => setIsEditing(false)} />
+      )}
+    </>
+  );
+}

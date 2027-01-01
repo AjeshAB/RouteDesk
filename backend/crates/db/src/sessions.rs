@@ -88,9 +88,9 @@ pub async fn list_open(
         r#"SELECT sessions.id, sessions.user_id, users.full_name AS user_name,
                   users.email AS user_email, sessions.ip, sessions.user_agent,
                   sessions.created_at, sessions.last_seen_at,
-                  ARRAY(SELECT roles.name FROM user_roles
-                        JOIN roles ON roles.id = user_roles.role_id
-                        WHERE user_roles.user_id = users.id
+                  ARRAY(SELECT roles.name FROM user_access_roles AS held
+                        JOIN roles ON roles.id = held.role_id
+                        WHERE held.user_id = users.id
                         ORDER BY roles.name) AS "role_names!"
            FROM sessions
            JOIN users ON users.id = sessions.user_id

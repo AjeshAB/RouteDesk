@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, description, portal, is_protected, updated_at,\n                  ARRAY(SELECT permission FROM role_permissions\n                        WHERE role_id = roles.id) AS \"permissions!\",\n                  (SELECT count(*) FROM user_roles WHERE role_id = roles.id) AS \"user_count!\"\n           FROM roles\n           WHERE $1::uuid[] IS NULL OR id = ANY($1)\n           ORDER BY is_protected DESC, lower(name)",
+  "query": "SELECT id, name, description, portal, is_protected, updated_at,\n                  ARRAY(SELECT permission FROM role_permissions\n                        WHERE role_id = roles.id) AS \"permissions!\",\n                  (SELECT count(*) FROM user_access_roles WHERE role_id = roles.id) AS \"user_count!\"\n           FROM roles\n           WHERE $1::uuid[] IS NULL OR id = ANY($1)\n           ORDER BY is_protected DESC, lower(name)",
   "describe": {
     "columns": [
       {
@@ -98,5 +98,5 @@
       null
     ]
   },
-  "hash": "e7051ce61cf6008f3b7ba58d94628fb5ee5dcbf75c932b19e29f7abce8f86ca5"
+  "hash": "bb97bb5554132ae41c7e5a989a4b600c426d24c0dc0e0f074f1b9e44288139cc"
 }

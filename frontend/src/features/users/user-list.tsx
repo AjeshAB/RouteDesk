@@ -6,12 +6,15 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorAlert } from "@/components/ui/error-alert";
+import { FilterSelect } from "@/components/ui/filter-select";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
 import { Panel } from "@/components/ui/panel";
 import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { useRoles } from "@/features/roles/use-roles";
+import { TeamBadges } from "@/features/teams/team-badges";
+import { useTeams } from "@/features/teams/use-teams";
 import type { User } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -32,6 +35,10 @@ const COLUMNS: Column<User>[] = [
         <span className="text-ink-muted block text-sm">{user.email}</span>
       </>
     ),
+  },
+  {
+    header: "Teams",
+    render: (user) => <TeamBadges teams={user.teams} />,
   },
   {
     header: "Roles",
@@ -67,12 +74,15 @@ const COLUMNS: Column<User>[] = [
 export function UserList() {
   const [search, setSearch] = useState("");
   const [roleId, setRoleId] = useState("");
+  const [teamId, setTeamId] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const roles = useRoles();
+  const teams = useTeams();
   const users = useUsers({
     search: useDebouncedValue(search) || undefined,
     role_id: roleId || undefined,
+    team_id: teamId || undefined,
     is_active: status ? status === "active" : undefined,
     page,
   });
@@ -92,6 +102,16 @@ export function UserList() {
           label="Search by name or email"
           value={search}
           onChange={filter(setSearch)}
+        />
+        <FilterSelect
+          label="Team"
+          anyLabel="All teams"
+          options={(teams.data ?? []).map((team) => ({
+            value: team.id,
+            label: team.name,
+          }))}
+          value={teamId}
+          onChange={filter(setTeamId)}
         />
         <Select
           aria-label="Role"

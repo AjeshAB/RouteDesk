@@ -15,7 +15,7 @@ async fn role_sets_can_be_managed(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;
     let staff = app.role_id("Staff").await;
-    let network = app.role_id("Network member").await;
+    let network = app.role_id("Network employee").await;
     let customer = app.role_id("Customer").await;
 
     let created = admin

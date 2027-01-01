@@ -9,6 +9,7 @@ A platform for managing internet connections across many customer sites: live li
 
 - Login, logout, automatic session renewal, forgotten and changed passwords
 - Users, with one or more roles each
+- Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery Masters, Feasibility Challengers, Network Warriors and Sales Team exist from the start
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
 - Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
