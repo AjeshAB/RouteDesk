@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_report_emails SET sent_at = now(), problem = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0377bf3e77523e0b2870f40b1f92af0dc4e90578a4ed199f2f5487d482a919fc"
+}

@@ -49,7 +49,7 @@ pub async fn list_history(
             let expense = load_expense(&mut conn, actor, entity_id, ExpenseKind::view).await?;
             expense.details.kind.view()
         }
-        EntityType::AlertRule | EntityType::AlertPause => alerts::VIEW,
+        EntityType::AlertRule | EntityType::EmailReport | EntityType::AlertPause => alerts::VIEW,
         EntityType::ListOption
         | EntityType::Field
         | EntityType::Seller

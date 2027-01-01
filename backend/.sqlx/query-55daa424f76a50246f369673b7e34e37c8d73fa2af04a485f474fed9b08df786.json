@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT payment_since FROM ticket_settings",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "payment_since",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "ticket_settings",
+            "name": "payment_since"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "55daa424f76a50246f369673b7e34e37c8d73fa2af04a485f474fed9b08df786"
+}

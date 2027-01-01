@@ -39,6 +39,7 @@ pub async fn send_ticket_emails(ctx: &AppContext) -> ServiceResult<()> {
             id,
             earlier: db::ticket_emails::list_earlier_ids(&mut tx, &waiting, domain).await?,
             body: footer.below(&waiting.body),
+            html: None,
             is_automatic: !waiting.is_answer,
             to: waiting.address,
             subject: waiting.subject,

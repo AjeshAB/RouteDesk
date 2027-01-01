@@ -13,6 +13,17 @@ pub fn tidy_required(value: &str) -> String {
     value.trim().to_owned()
 }
 
+/// Cleans every entry and leaves out empty and repeated ones.
+pub fn tidy_list(list: &[String], clean: impl Fn(&str) -> String) -> Vec<String> {
+    let mut kept = Vec::new();
+    for entry in list.iter().map(|entry| clean(entry)) {
+        if !entry.is_empty() && !kept.contains(&entry) {
+            kept.push(entry);
+        }
+    }
+    kept
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

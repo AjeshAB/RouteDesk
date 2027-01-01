@@ -1,0 +1,105 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT tickets.id, tickets.code, tickets.subject,\n                  concat_ws(', ', projects.name, locations.name) AS \"place!\",\n                  ticket_statuses.name AS status, ticket_priorities.name AS priority,\n                  coalesce((SELECT string_agg(users.full_name, ', '\n                                              ORDER BY lower(users.full_name), users.id)\n                            FROM ticket_assignees\n                            JOIN users ON users.id = ticket_assignees.user_id\n                            WHERE ticket_id = tickets.id), '') AS \"assignees!\",\n                  coalesce(tickets.time_state = 'late', FALSE) AS \"is_late!\",\n                  extract(day FROM now() - tickets.created_at)::bigint AS \"age_days!\"\n           FROM tickets\n           JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id\n           JOIN ticket_priorities ON ticket_priorities.id = tickets.priority_id\n           LEFT JOIN projects ON projects.id = tickets.project_id\n           LEFT JOIN locations ON locations.id = tickets.location_id\n           WHERE tickets.resolved_at IS NULL AND tickets.merged_into_id IS NULL\n             AND ($1::uuid IS NULL OR tickets.team_id = $1)\n           ORDER BY tickets.next_due_at NULLS LAST, tickets.created_at, tickets.id\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "place!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "priority",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "assignees!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "is_late!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "age_days!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d2e8fee1c72ad2aa9ed1c0962f58ec09eb5658e558b94e7929e7c2801e4cb60e"
+}

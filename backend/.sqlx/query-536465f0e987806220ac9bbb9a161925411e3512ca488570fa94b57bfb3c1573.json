@@ -1,0 +1,87 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH period AS (\n               SELECT $2::date::timestamp AT TIME ZONE $4::text AS starts_at,\n                      ($3::date + 1)::timestamp AT TIME ZONE $4::text AS ends_at\n           ), known AS (\n               SELECT tickets.team_id, tickets.resolved_at IS NULL AS is_left,\n                      ticket_statuses.status_group = 'paused' AS is_paused,\n                      tickets.time_state = 'late' AS is_late,\n                      tickets.created_at >= starts_at AND tickets.created_at < ends_at\n                          AS is_raised,\n                      coalesce(tickets.resolved_at >= starts_at\n                               AND tickets.resolved_at < ends_at, FALSE) AS is_closed,\n                      tickets.resolution_due_at IS NOT NULL AS has_target,\n                      tickets.resolved_at <= tickets.resolution_due_at AS is_on_time,\n                      NOT EXISTS (SELECT 1 FROM ticket_assignees\n                                  WHERE ticket_id = tickets.id) AS is_free\n               FROM tickets\n               JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id\n               CROSS JOIN period\n               WHERE tickets.merged_into_id IS NULL\n                 AND ($1::uuid IS NULL OR tickets.team_id = $1)\n           )\n           SELECT teams.name AS \"name?\",\n                  count(*) FILTER (WHERE is_raised) AS \"raised!\",\n                  count(*) FILTER (WHERE is_closed) AS \"closed!\",\n                  count(*) FILTER (WHERE is_closed AND has_target) AS \"closed_with_target!\",\n                  count(*) FILTER (WHERE is_closed AND is_on_time) AS \"closed_on_time!\",\n                  count(*) FILTER (WHERE is_left AND NOT is_paused) AS \"open!\",\n                  count(*) FILTER (WHERE is_left AND is_paused) AS \"paused!\",\n                  count(*) FILTER (WHERE is_left AND is_late) AS \"late!\",\n                  count(*) FILTER (WHERE is_left AND is_free) AS \"unassigned!\"\n           FROM known LEFT JOIN teams ON teams.id = known.team_id\n           WHERE is_raised OR is_closed OR is_left\n           GROUP BY teams.id, teams.name\n           ORDER BY lower(teams.name) NULLS LAST",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "teams",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "raised!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "closed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "closed_with_target!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "closed_on_time!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "open!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "paused!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "late!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "unassigned!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "536465f0e987806220ac9bbb9a161925411e3512ca488570fa94b57bfb3c1573"
+}

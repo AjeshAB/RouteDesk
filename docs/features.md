@@ -14,6 +14,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Time targets for the first reply and for the whole work, by priority, type or project, in working hours with holidays. Lists show the time left, and the team is told before and after a miss
 - Rules that change tickets by themselves, automatic sharing of new tickets within a team, saved replies, followers and mentions of colleagues
 - A ticket for every link that monitoring finds down, one for each outage
+- A ticket for what has to be paid to the ISP of a link, some days before it is due. It closes by itself once the payment is recorded
 - Emails from customers that become tickets and replies, with their attachments, and emails to customers about a new ticket, an answer or its end. Each of them has your own text and is off until you switch it on
 - One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
 - Roles with any mix of permissions, chosen module by module, and role sets
@@ -31,6 +32,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Importing locations and links from Excel, with a check that lists every mistake before anything is saved
 - Form fields that can be hidden, required or added on screen, also from a stage of the installation on
 - Alerts for late installations, ending contracts and warranties, unpaid invoices and ISP payments that are due, with rules for the company, a project, a location or a link
+- Reports by email, every day, week or month: the tickets of a team, what happened to tickets, unpaid customer invoices, ISP payments that are due and ISP invoices that are missing. You choose the time and who gets them, and see each one before you switch it on
 - Uptime monitoring: the static IP of every live link is pinged once a minute. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
 - Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
 - A NOC wall for a screen in the network team's room: one board of the links that are down or weak across all projects, with counts of sites that are cut off or on their backup, the open ticket of each link, and buttons to ping it, change its monitoring or raise a ticket. It refreshes by itself, fills the screen, and keeps its filters in the address and under a name, for oneself or shared with the team

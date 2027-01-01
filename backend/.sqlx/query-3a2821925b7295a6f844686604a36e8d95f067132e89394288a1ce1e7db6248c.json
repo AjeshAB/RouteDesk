@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_settings\n         SET code_prefix = $1, new_status_id = $2, reopen_status_id = $3, reopen_days = $4,\n             connection_type_id = $5, link_down_type_id = $6, link_down_minutes = $7,\n             warn_percent = $8, payment_days = $10, payment_type_id = $9,\n             -- Switched on, it starts with what falls due from now on.\n             payment_since = CASE WHEN payment_type_id IS NULL THEN CURRENT_DATE\n                                  ELSE payment_since END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3a2821925b7295a6f844686604a36e8d95f067132e89394288a1ce1e7db6248c"
+}

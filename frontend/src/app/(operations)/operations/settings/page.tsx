@@ -32,6 +32,11 @@ export default async function SettingsPage() {
             <ButtonLink href="/operations/settings/alerts">
               Alert rules
             </ButtonLink>
+            {can(user, "alerts.view") && (
+              <ButtonLink href="/operations/settings/email-reports">
+                Email reports
+              </ButtonLink>
+            )}
           </>
         }
       />

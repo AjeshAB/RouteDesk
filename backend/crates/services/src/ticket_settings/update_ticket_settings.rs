@@ -75,6 +75,12 @@ pub async fn update_ticket_settings(
             &old.link_down_minutes,
             &new.link_down_minutes,
         )
+        .compare(
+            "isp_payment_type",
+            &type_name(old.payment_type_id),
+            &type_name(new.payment_type_id),
+        )
+        .compare("payment_days", &old.payment_days, &new.payment_days)
         .compare("warn_percent", &old.warn_percent, &new.warn_percent);
     for stage in Stage::ALL {
         changes = changes.compare(

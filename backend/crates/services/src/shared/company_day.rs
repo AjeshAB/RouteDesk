@@ -1,6 +1,6 @@
 //! What day it is for our own company.
 
-use chrono::{Datelike, NaiveDate};
+use chrono::{Datelike, NaiveDate, NaiveDateTime};
 use sqlx::PgConnection;
 
 use crate::ServiceResult;
@@ -9,6 +9,10 @@ use crate::ServiceResult;
 pub(crate) struct CompanyDay {
     /// Today's date.
     pub today: NaiveDate,
+    /// What the clock shows there.
+    pub now: NaiveDateTime,
+    /// Name of the time zone.
+    pub time_zone: String,
     /// First month of the financial year, from 1 to 12.
     fiscal_year_start_month: u32,
 }
@@ -36,14 +40,24 @@ pub(crate) async fn company_day(conn: &mut PgConnection) -> ServiceResult<Compan
         .find(|country| Some(&country.code) == home)
         .or(countries.first());
     Ok(match country {
-        Some(country) => CompanyDay {
-            today: db::countries::today(conn, country).await?,
-            fiscal_year_start_month: country.fiscal_year_start_month,
-        },
-        None => CompanyDay {
-            today: chrono::Utc::now().date_naive(),
-            fiscal_year_start_month: 1,
-        },
+        Some(country) => {
+            let now = db::countries::local_time(conn, country).await?;
+            CompanyDay {
+                today: now.date(),
+                now,
+                time_zone: country.time_zone.clone(),
+                fiscal_year_start_month: country.fiscal_year_start_month,
+            }
+        }
+        None => {
+            let now = chrono::Utc::now().naive_utc();
+            CompanyDay {
+                today: now.date(),
+                now,
+                time_zone: "UTC".to_owned(),
+                fiscal_year_start_month: 1,
+            }
+        }
     })
 }
 
@@ -56,6 +70,8 @@ mod tests {
         let start = |today: &str| {
             CompanyDay {
                 today: today.parse().unwrap(),
+                now: today.parse::<NaiveDate>().unwrap().into(),
+                time_zone: "Asia/Kolkata".to_owned(),
                 fiscal_year_start_month: 4,
             }
             .year_start()

@@ -8,7 +8,7 @@ import { TextInput } from "@/components/ui/text-input";
 import type { WorkHours } from "@/lib/api/generated";
 
 import { shortTime } from "./describe-hours";
-import { WEEKDAYS } from "./weekdays";
+import { WEEKDAYS } from "@/lib/format/weekdays";
 
 interface HoursFieldProps {
   value: WorkHours[];

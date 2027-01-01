@@ -8,6 +8,8 @@ mod send_test_email;
 mod set_email_addresses;
 mod update_ticket_email_settings;
 
+pub(super) use send_test_email::TestEmailSent;
+
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::state::AppState;

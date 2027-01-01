@@ -6,61 +6,9 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::support::{
-    BilledProject, TestApp, TestClient, add_billed_project, add_charge, add_link, id_of,
-    link_details, months_later, quarterly, today,
+    TestApp, add_link, id_of, isp_dues as dues, link_details, linked_costs as ready, months_later,
+    pay_isp as pay, payment_for as payment, today,
 };
-
-/// Adds what we pay for a link since `days_ago`, every month in advance.
-async fn add_cost(client: &mut TestClient, link: Uuid, kind: &str, days_ago: u64) -> Uuid {
-    let mut cost = quarterly(client, kind, 100_000).await;
-    cost["side"] = json!("isp");
-    cost["cycle"]["bill_every"] = json!(1);
-    cost["starts_on"] = json!(today() - Days::new(days_ago));
-    add_charge(client, link, cost).await
-}
-
-/// A live Jio link with a plan and a static IP that cost ₹1,000 a month each, both
-/// due since `days_ago`.
-async fn ready(pool: &PgPool, admin: &mut TestClient, days_ago: u64) -> BilledProject {
-    let acme = add_billed_project(pool, admin, "Acme", "KL", json!({})).await;
-    sqlx::query("UPDATE links SET live_on = $2 WHERE id = $1")
-        .bind(acme.link)
-        .bind(today() - Days::new(days_ago))
-        .execute(pool)
-        .await
-        .unwrap();
-    add_cost(admin, acme.link, "Internet plan", days_ago).await;
-    add_cost(admin, acme.link, "Static IP", days_ago).await;
-    acme
-}
-
-/// What is due, with the filter of the address.
-async fn dues(client: &mut TestClient, filter: &str) -> Value {
-    let path = format!("/api/isp-dues?{filter}");
-    client.get(&path).await.expect(200)
-}
-
-/// A payment for these lines of the list of what is due.
-fn payment(dues: &[&Value]) -> Value {
-    let lines: Vec<Value> = dues
-        .iter()
-        .map(|due| {
-            json!({
-                "charge_id": due["charge_id"], "period_start": due["period_start"],
-                "period_end": due["period_end"], "net": due["net"], "tax": due["tax"],
-            })
-        })
-        .collect();
-    json!({
-        "isp_id": dues[0]["isp_id"], "paid_on": today(), "method": "bank_transfer",
-        "reference": "UTR-77", "bill_number": "JIO-1", "billed_on": today(), "lines": lines,
-    })
-}
-
-async fn pay(client: &mut TestClient, dues: &[&Value]) -> Value {
-    let body = payment(dues);
-    client.post("/api/isp-payments", body).await.expect(201)
-}
 
 fn path_of(payment: &Value) -> String {
     format!("/api/isp-payments/{}", id_of(payment))

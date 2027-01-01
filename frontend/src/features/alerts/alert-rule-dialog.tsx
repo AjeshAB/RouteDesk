@@ -9,7 +9,7 @@ import type { AlertOwner, EffectiveAlertRule } from "@/lib/api/generated";
 import { useFormState } from "@/lib/use-form-state";
 
 import { ConditionInputs } from "./condition-inputs";
-import { FormSection } from "./form-section";
+import { FormSection } from "@/components/ui/form-section";
 import { RecipientInputs } from "./recipient-inputs";
 import { ReminderInputs } from "./reminder-inputs";
 import { useSetAlertRule } from "./use-set-alert-rule";
