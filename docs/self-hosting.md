@@ -101,3 +101,5 @@ Never open port 8080 or 3000 to the internet.
 **"password authentication failed"**: `POSTGRES_PASSWORD` was changed after the first start. Put the first one back.
 
 **Every link is down**: the firewall probably blocks pings. See [Monitoring links](../backend/README.md#monitoring-links).
+
+**Many links show a small loss at the same time**: the server's connection or a firewall may drop pings when many go out at once. Lower `MONITOR_PINGS_PER_SECOND` in `.env`, for example to 5000, and run `docker compose up -d`. See [How fast a round goes](../backend/README.md#monitoring-links).

@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a device. */
 export function useDeleteEquipment(id: string) {
-  return useChange(() => unwrap(deleteEquipment({ path: { id } })));
+  return useChange(() => unwrap(deleteEquipment({ path: { id } })), "delete");
 }

@@ -16,6 +16,7 @@ export function useSetTeamMember(teamId: string) {
           body: { position: member.position },
         }),
       ),
+    meta: { sound: "save" },
     onSuccess: refresh,
   });
 }

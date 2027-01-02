@@ -29,6 +29,7 @@ export function useRevokeDevice() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => unwrap(revokeDevice({ path: { id } })),
+    meta: { sound: "delete" },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: DEVICES_KEY }),
   });
 }

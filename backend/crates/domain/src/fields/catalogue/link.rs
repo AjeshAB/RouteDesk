@@ -25,6 +25,7 @@ pub(super) const GROUPS: &[FieldGroup] = &[
         label: "ISP account",
         fields: &[
             Field::text("customer_id", "Customer ID"),
+            Field::text("account_id", "Account ID"),
             Field::text("account_number", "Account number"),
             Field::text("registered_name", "Registered name"),
             Field::text("registered_mobile", "Registered mobile"),

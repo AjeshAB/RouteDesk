@@ -21,7 +21,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
-- Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
+- Locations under a project, each with the customer's own site ID, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
 - Everything about a link from the first request to its end: about 65 optional details, equipment, contacts and a stage that moves from request to live
 - Wi-Fi, router and portal passwords, encrypted, with a record of everyone who looked at one
 - ISPs with their support contacts, and a settings page for the lists that forms offer
@@ -51,6 +51,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - One way through the records: Projects in the menu, then the locations of a project, then the ISP links of a location with their live status and main details on one page
 - Pages that show one part at a time, such as the costs or the contacts of a link, drop-down lists with a search, and tables that scroll below their headings
 - Light motion: pages, dialogs and menus ease in, buttons give way when pressed and turn while they work, a line at the top shows while the next page loads, and a note says when the server cannot be reached. It is left out for people whose device asks for less motion
+- Soft sounds when something is saved, deleted or moves to another status, and a low one when it fails. They are made by the browser, so no sound files load, and anyone can turn them off in the account menu. They start off for people whose device asks for less motion
 - Demo data for trying RouteDesk on your own computer: five made-up customers with sites and links at every stage, a day of monitoring with links that are up, weak and down, and a login for every role
 
 Emails need a mail server. Until there is one, they are written to the log of the API. See [Connecting a mail server](../backend/README.md#connecting-a-mail-server).

@@ -11,6 +11,7 @@ import { Panel } from "@/components/ui/panel";
 import { SearchInput } from "@/components/ui/search-input";
 import { TextLink } from "@/components/ui/text-link";
 import { usePortalPath } from "@/features/auth/use-portal-path";
+import { useRecordFields } from "@/features/fields/use-record-fields";
 import type { Location, LocationStatus } from "@/lib/api/generated";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useListFilters } from "@/lib/use-list-filters";
@@ -38,6 +39,10 @@ export function LocationList({ title, actions, projectId }: LocationListProps) {
     project_id: projectId,
     page,
   });
+  // Unless it was hidden under Settings > Form fields.
+  const showsSiteId = useRecordFields("location").some((group) =>
+    group.fields.some((field) => field.key === "site_id"),
+  );
   const columns: Column<Location>[] = [
     {
       header: "Location",
@@ -46,7 +51,12 @@ export function LocationList({ title, actions, projectId }: LocationListProps) {
           <TextLink href={portalPath(`/locations/${location.id}`)}>
             {location.name}
           </TextLink>
-          <span className="text-ink-muted block text-sm">{location.code}</span>
+          <span className="text-ink-muted block text-sm">
+            {location.code}
+            {showsSiteId && typeof location.details.site_id === "string" && (
+              <> · Site ID {location.details.site_id}</>
+            )}
+          </span>
         </>
       ),
     },
@@ -74,7 +84,7 @@ export function LocationList({ title, actions, projectId }: LocationListProps) {
     <Panel title={title} actions={actions}>
       <div className="flex flex-wrap gap-3">
         <SearchInput
-          label="Search by name, city or address"
+          label="Search by name, site ID, city or address"
           value={filters.search}
           onChange={(text) => setFilter("search", text)}
         />
