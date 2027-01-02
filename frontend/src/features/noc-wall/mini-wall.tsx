@@ -27,7 +27,7 @@ type Show = "all" | "down" | "weak";
 /**
  * A small NOC wall beside every page: the counts, the links someone pinned,
  * and the links that are down or weak, newest problem first. On wide screens
- * it is a column on the right, 30% of the window wide. On narrower ones it
+ * it is a column on the right, 20% of the window wide. On narrower ones it
  * lies over the page, with its own button to close it.
  */
 export function MiniWall({ onClose }: { onClose: () => void }) {
@@ -70,7 +70,7 @@ export function MiniWall({ onClose }: { onClose: () => void }) {
   return (
     <aside
       aria-label="Live links"
-      className="slide-in-right rounded-panel border-line bg-panel fixed inset-y-3 right-3 z-40 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden border shadow-xl xl:sticky xl:top-3 xl:right-auto xl:bottom-auto xl:z-auto xl:h-[calc(100vh-1.5rem)] xl:w-[30vw] xl:min-w-80 xl:shrink-0 xl:shadow-none"
+      className="slide-in-right rounded-panel border-line bg-panel fixed inset-y-3 right-3 z-40 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden border shadow-xl xl:sticky xl:top-3 xl:right-auto xl:bottom-auto xl:z-auto xl:h-[calc(100vh-1.5rem)] xl:w-[20vw] xl:min-w-80 xl:shrink-0 xl:shadow-none"
     >
       <header className="border-line flex items-center gap-2 border-b py-2 pr-2 pl-4">
         <LiveDot wall={data} checkedAt={now} />
