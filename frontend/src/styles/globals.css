@@ -165,6 +165,11 @@
     animation: slide-in-right 220ms var(--ease-soft);
   }
 
+  /* A ring that goes out once from a dot, like a ping, when new results come. */
+  .ping-ring {
+    animation: ping-ring 1s cubic-bezier(0, 0, 0.2, 1) both;
+  }
+
   /* A toast comes in from the right, a little further than a side panel. */
   .toast-motion {
     animation: toast-in 280ms var(--ease-soft);
@@ -262,6 +267,17 @@
     from {
       opacity: 0;
       transform: translateX(24px);
+    }
+  }
+
+  @keyframes ping-ring {
+    from {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(3);
     }
   }
 
