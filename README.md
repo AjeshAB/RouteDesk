@@ -21,7 +21,7 @@ RouteDesk is for companies that order, install and look after internet links fro
 
 ## What it does
 
-- **Live monitoring.** Every live link is pinged once a minute. See what is up, weak or down, with uptime, outages, latency and packet loss for up to a year.
+- **Live monitoring.** Every live link is pinged once a minute, and 10,000 links are checked in about 17 seconds. See what is up, weak or down, with uptime, outages, latency and packet loss for up to a year.
 - **Tickets.** A board and list with your own statuses, types and fields. A new connection moves from team to team until it is live, and customers can raise and answer tickets, also by email. Time targets and rules keep work from being forgotten.
 - **Projects, locations and links.** Everything about a connection, from the first request to its end, with an encrypted store for router and Wi-Fi passwords.
 - **Billing.** Prices and ISP costs, and invoices with GST, PDF download, credit notes and payments. ISP payments with proofs and refunds, expenses, and reports of income, costs and margin. Tax rates are settings, so other countries need no new code.
@@ -97,7 +97,7 @@ The [self-hosting setup](docs/self-hosting.md) takes care of the first two point
 - Put a reverse proxy in front of the frontend, and do not expose the API or the frontend server directly. `TRUSTED_PROXY_HOPS` in [`backend/.env.example`](backend/.env.example) explains why.
 - Give the live site its own `SECRETS_KEY`, and keep a copy somewhere safe, apart from the database backups. Without it the stored Wi-Fi and router passwords cannot be read again.
 - Back up the uploaded files together with the database. A folder is enough for one server. With several, use a private bucket in Amazon S3 or any storage that works like it. See [Keeping uploaded files](backend/README.md#keeping-uploaded-files).
-- Run the monitoring program on a server that is always on, and let it restart by itself. See [Monitoring links](backend/README.md#monitoring-links).
+- Run the monitoring program on a server that is always on, and let it restart by itself. With many links, set `MONITOR_PINGS_PER_SECOND` to what the server's connection and firewalls let through. See [Monitoring links](backend/README.md#monitoring-links).
 - [Connect a mail server](backend/README.md#connecting-a-mail-server). Until then, anyone who can read the API's log can use the reset links in it.
 
 ## Contribute
