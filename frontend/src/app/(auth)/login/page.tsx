@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthCard } from "@/features/auth/auth-card";
@@ -13,7 +14,19 @@ export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) redirect(homeFor(user));
   return (
-    <AuthCard title="Log in" description="For customers and staff.">
+    <AuthCard
+      title="Log in"
+      description="For customers and staff."
+      footer={
+        <>
+          New to RouteDesk?{" "}
+          <Link href="/contact" className="text-brand underline">
+            Talk to us
+          </Link>{" "}
+          and we will set up your account.
+        </>
+      }
+    >
       <LoginForm />
     </AuthCard>
   );

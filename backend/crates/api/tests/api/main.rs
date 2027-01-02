@@ -10,6 +10,7 @@ mod alerts;
 mod auth;
 mod billing_profiles;
 mod charges;
+mod contact_requests;
 mod contacts;
 mod customer_tickets;
 mod dashboard;

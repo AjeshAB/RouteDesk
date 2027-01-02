@@ -796,6 +796,38 @@ export type ContactInput = {
 };
 
 /**
+ * A message sent with the contact form of the public website.
+ */
+export type ContactRequestInput = {
+    /**
+     * Their company, if they give it.
+     */
+    company?: string | null;
+    /**
+     * Where staff answer.
+     */
+    email: string;
+    /**
+     * What they want.
+     */
+    message: string;
+    /**
+     * Who writes.
+     */
+    name: string;
+    /**
+     * A phone number, if they give it.
+     */
+    phone?: string | null;
+    site_count?: SiteCount | null;
+    /**
+     * A field that people never see. Programs that fill in every field fill in
+     * this one too, which gives them away.
+     */
+    website?: string | null;
+};
+
+/**
  * A country that addresses and tax numbers can belong to.
  */
 export type Country = {
@@ -6638,6 +6670,12 @@ export type SetTicketTagsRequest = {
 };
 
 /**
+ * The sizes that the contact form offers. A range, because nobody knows the
+ * exact number when they first write.
+ */
+export type SiteCount = 'up_to_10' | 'up_to_50' | 'up_to_200' | 'more_than_200';
+
+/**
  * Figures of a site: those of its links together.
  */
 export type SitePerformance = LinkTotals & {
@@ -9132,6 +9170,25 @@ export type UpdateChargeResponses = {
 };
 
 export type UpdateChargeResponse = UpdateChargeResponses[keyof UpdateChargeResponses];
+
+export type SendContactRequestData = {
+    body: ContactRequestInput;
+    path?: never;
+    query?: never;
+    url: '/api/contact-requests';
+};
+
+export type SendContactRequestErrors = {
+    '4XX': ErrorBody;
+};
+
+export type SendContactRequestError = SendContactRequestErrors[keyof SendContactRequestErrors];
+
+export type SendContactRequestResponses = {
+    204: void;
+};
+
+export type SendContactRequestResponse = SendContactRequestResponses[keyof SendContactRequestResponses];
 
 export type ListContactsData = {
     body?: never;

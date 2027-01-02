@@ -871,6 +871,37 @@
         }
       }
     },
+    "/api/contact-requests": {
+      "post": {
+        "tags": [
+          "contact_requests"
+        ],
+        "summary": "Sends a message from the contact form of the public website. Needs no login.\nThe message becomes a ticket for the team that answers emails.",
+        "operationId": "send_contact_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/contacts": {
       "get": {
         "tags": [
@@ -12013,6 +12044,61 @@
           }
         }
       },
+      "ContactRequestInput": {
+        "type": "object",
+        "description": "A message sent with the contact form of the public website.",
+        "required": [
+          "name",
+          "email",
+          "message"
+        ],
+        "properties": {
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their company, if they give it."
+          },
+          "email": {
+            "type": "string",
+            "description": "Where staff answer."
+          },
+          "message": {
+            "type": "string",
+            "description": "What they want."
+          },
+          "name": {
+            "type": "string",
+            "description": "Who writes."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A phone number, if they give it."
+          },
+          "site_count": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteCount",
+                "description": "Roughly how many sites they look after."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A field that people never see. Programs that fill in every field fill in\nthis one too, which gives them away."
+          }
+        }
+      },
       "Country": {
         "type": "object",
         "description": "A country that addresses and tax numbers can belong to.",
@@ -21475,6 +21561,16 @@
             "description": "The tags."
           }
         }
+      },
+      "SiteCount": {
+        "type": "string",
+        "description": "The sizes that the contact form offers. A range, because nobody knows the\nexact number when they first write.",
+        "enum": [
+          "up_to_10",
+          "up_to_50",
+          "up_to_200",
+          "more_than_200"
+        ]
       },
       "SitePerformance": {
         "allOf": [

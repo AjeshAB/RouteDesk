@@ -80,6 +80,13 @@ services:
     restart: unless-stopped
     depends_on:
       - api
+    # Who runs this RouteDesk, as the public website and its policies say.
+    environment:
+      SITE_COMPANY_NAME: ${SITE_COMPANY_NAME:-}
+      SITE_ADDRESS: ${SITE_ADDRESS:-}
+      SITE_EMAIL: ${SITE_EMAIL:-}
+      SITE_PHONE: ${SITE_PHONE:-}
+      SITE_COURT_CITY: ${SITE_COURT_CITY:-}
 
   proxy:
     image: caddy:2-alpine

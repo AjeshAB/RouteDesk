@@ -1,0 +1,174 @@
+/*
+ * Movement on the public website. Every element looks finished without its
+ * animation, so nothing is lost where animations are off or not supported.
+ * People who ask their device for less motion get none.
+ */
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes site-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes site-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes site-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes site-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  8%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes site-type {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes site-caret {
+  50% {
+    border-color: transparent;
+  }
+}
+
+@keyframes site-draw {
+  from {
+    stroke-dashoffset: 420;
+  }
+}
+
+@keyframes site-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes site-move {
+  0%,
+  20% {
+    transform: translateX(0);
+  }
+  33%,
+  53% {
+    transform: translateX(calc(100% + 10px));
+  }
+  66%,
+  86% {
+    transform: translateX(calc(200% + 20px));
+  }
+  100% {
+    transform: translateX(calc(200% + 20px));
+    opacity: 0;
+  }
+}
+
+@keyframes site-stamp {
+  0%,
+  30% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.8);
+  }
+  45%,
+  85% {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+
+/* Comes up as it scrolls into view, where the browser can tie it to scrolling. */
+@supports (animation-timeline: view()) {
+  .site-reveal {
+    animation: site-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .site-progress {
+    animation: site-fill linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 60%;
+  }
+}
+
+.site-blink {
+  animation: site-blink var(--site-speed, 1.6s) ease-in-out infinite;
+}
+
+.site-marquee {
+  animation: site-marquee var(--site-speed, 16s) linear infinite;
+}
+
+.site-toast {
+  animation: site-toast 7s ease-in-out infinite;
+}
+
+/* Types its text out: give the element a width in ch and --site-letters. */
+.site-type {
+  animation:
+    site-type 3.5s steps(var(--site-letters, 30)) infinite alternate,
+    site-caret 0.8s step-end infinite;
+}
+
+.site-draw {
+  stroke-dasharray: 420;
+  animation: site-draw 3s ease-out infinite;
+}
+
+.site-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: site-pulse 2.4s ease-out infinite;
+}
+
+.site-move {
+  animation: site-move 7s ease-in-out infinite;
+}
+
+.site-stamp {
+  transform: rotate(-12deg);
+  animation: site-stamp 5s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-frame *,
+  .site-frame *::before,
+  .site-frame *::after {
+    animation: none !important;
+  }
+}

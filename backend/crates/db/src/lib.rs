@@ -18,6 +18,7 @@ pub mod alerts;
 pub mod billing_profiles;
 pub mod change_log;
 pub mod charges;
+pub mod contact_requests;
 pub mod contacts;
 pub mod countries;
 pub mod custom_fields;

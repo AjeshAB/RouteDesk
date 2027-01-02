@@ -43,6 +43,10 @@ Nothing goes to customers about tickets until you switch it on there.
 
 [Connecting a mail server](../backend/README.md#connecting-a-mail-server) says which mailboxes work.
 
+## The public website
+
+The address of your site opens a landing page for visitors, with a contact page and drafts of terms, privacy and refund policies. Fill in the `SITE_*` settings in `.env` with your company's name, address, email, phone and the city whose courts decide disputes, then run `docker compose up -d`. Until then the pages show placeholders such as [Company name]. Have a lawyer check the policies before you publish the site. Messages from the contact form become tickets of the type that Settings > Emails names for emails.
+
 ## Back up
 
 Run these in `self-host`, for example every night, and copy the results to another place:
