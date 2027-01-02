@@ -14,6 +14,11 @@ const FOLDERS: Record<SearchPage, string> = {
   role: "roles",
 };
 
+/** Address of the list of records of one kind, in the portal of the person. */
+export function listPath(portal: Portal, page: SearchPage): string {
+  return `/${portal}/${FOLDERS[page]}`;
+}
+
 /** Address of the page that a match opens, in the portal of the person. */
 export function targetPath(portal: Portal, target: SearchTarget): string {
   return `/${portal}/${FOLDERS[target.page]}/${target.id}`;
