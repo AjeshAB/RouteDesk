@@ -71,6 +71,7 @@ services:
         condition: service_started
     environment:
       DATABASE_URL: postgres://routedesk:${POSTGRES_PASSWORD}@database:5432/routedesk
+      MONITOR_PINGS_PER_SECOND: ${MONITOR_PINGS_PER_SECOND:-}
       RUST_LOG: ${RUST_LOG:-info}
     sysctls: *allow-pings
 

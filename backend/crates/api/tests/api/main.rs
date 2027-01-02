@@ -31,6 +31,7 @@ mod lists;
 mod locations;
 mod modules;
 mod monitoring;
+mod monitoring_load;
 mod noc_wall;
 mod password_reset;
 mod payment_tickets;

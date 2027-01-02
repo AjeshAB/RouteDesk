@@ -115,7 +115,13 @@ Files are kept in a bucket if `FILES_BUCKET` is set, and otherwise in the folder
 
 The firewall has to let ICMP echo requests out and the answers in.
 
-**When our own connection fails.** If a link does not answer, the program also pings the addresses in `MONITOR_REFERENCE_ADDRESSES`. If none of them answers, the server itself is offline, and the check is thrown away instead of showing every link as down.
+**When our own connection fails.** Checks that failed are kept back until some link has answered. If no link answers at all, the program also pings the addresses in `MONITOR_REFERENCE_ADDRESSES`. If none of them answers either, the server itself is offline, and the round is thrown away instead of showing every link as down.
+
+**How fast a round goes.** Each check sends 10 pings half a second apart and waits up to 2 seconds for the last answer, so it takes 5 to 6.5 seconds. The program starts the checks one after the other at `MONITOR_PINGS_PER_SECOND` (10,000 unless set), so pings leave in a steady stream, and stores each check while the others still run. 10,000 links take about 17 seconds at 10,000 pings a second and about 12 at 20,000. A faster rate needs a connection and firewalls that let that many pings through: answers they drop show as losses on the links. To measure a round on your own machine, with made-up pings and with real ones to this computer's own addresses:
+
+```sh
+cargo test -p api --test api monitoring_load -- --ignored --nocapture
+```
 
 **How much it stores.** About 1,440 rows per link and day. Single checks are deleted after 30 days. Sums for each half hour and all outages are kept.
 
