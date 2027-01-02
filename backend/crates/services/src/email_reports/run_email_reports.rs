@@ -71,7 +71,8 @@ async fn write_report(
                 plain: &built.written.plain,
                 html: &built.written.html,
             };
-            db::email_report_emails::insert(&mut tx, run, &addresses).await?;
+            let run_id = db::email_report_emails::insert(&mut tx, run, &addresses).await?;
+            db::mail_logs::copy_report_emails(&mut tx, run_id).await?;
         }
     }
     db::email_reports::set_handled_until(&mut tx, report.id, time).await?;

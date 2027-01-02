@@ -21,6 +21,7 @@ pub mod isps;
 pub mod links;
 pub mod location_expenses;
 pub mod locations;
+pub mod mail_logs;
 pub mod monitoring;
 pub mod network_accounts;
 pub mod noc_wall;
@@ -59,6 +60,7 @@ pub const MODULES: &[Module] = &[
     teams::MODULE,
     roles::MODULE,
     settings::MODULE,
+    mail_logs::MODULE,
     network_accounts::MODULE,
     devices::MODULE,
 ];

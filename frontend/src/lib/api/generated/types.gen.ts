@@ -3647,6 +3647,124 @@ export type LoginResponse = {
 };
 
 /**
+ * Whether an email went out or came in.
+ */
+export type MailDirection = 'sent' | 'received';
+
+/**
+ * What an email was for, which tells where it came from in RouteDesk.
+ */
+export type MailKind = 'ticket' | 'alert' | 'report' | 'password_reset' | 'test_email' | 'report_test';
+
+/**
+ * One email that RouteDesk sent or read.
+ */
+export type MailLog = {
+    /**
+     * When it was written down or read.
+     */
+    created_at: string;
+    /**
+     * More about what it was for: the event of a ticket email or alert, the name
+     * of a report, or what became of an email that came in.
+     */
+    detail?: string | null;
+    /**
+     * Whether it went out or came in.
+     */
+    direction: MailDirection;
+    /**
+     * Who sent it. Empty for a sent email while no mail server is set up, because it
+     * only went to the program's log.
+     */
+    from_address?: string | null;
+    /**
+     * Its id.
+     */
+    id: string;
+    /**
+     * What it was for.
+     */
+    kind: MailKind;
+    /**
+     * What the mail server said about the last try, or why it was not sent.
+     */
+    problem?: string | null;
+    /**
+     * The customer that it is about.
+     */
+    project_id?: string | null;
+    /**
+     * Name of that customer.
+     */
+    project_name?: string | null;
+    /**
+     * When the mail server took it.
+     */
+    sent_at?: string | null;
+    /**
+     * Where it stands.
+     */
+    status: MailLogStatus;
+    /**
+     * Its subject.
+     */
+    subject: string;
+    /**
+     * Code of that ticket.
+     */
+    ticket_code?: string | null;
+    /**
+     * The ticket that it is about.
+     */
+    ticket_id?: string | null;
+    /**
+     * Who it went to. Empty for one that came in, which went to the mailbox of the
+     * helpdesk.
+     */
+    to_address?: string | null;
+    /**
+     * How often sending was tried.
+     */
+    tries: number;
+    /**
+     * When it last changed.
+     */
+    updated_at: string;
+};
+
+/**
+ * Where an email stands.
+ */
+export type MailLogStatus = 'queued' | 'sent' | 'failed' | 'cancelled' | 'received';
+
+/**
+ * What the dashboard shows of the mail log.
+ */
+export type MailLogSummary = {
+    /**
+     * Emails that were given up in the last 7 days.
+     */
+    failed: number;
+    /**
+     * The latest emails, newest first.
+     */
+    latest: Array<MailLog>;
+    /**
+     * Emails that wait to be sent.
+     */
+    queued: number;
+    /**
+     * Emails that came in in the last 24 hours.
+     */
+    received_today: number;
+    /**
+     * Emails sent in the last 24 hours.
+     */
+    sent_today: number;
+};
+
+/**
  * Whether emails go out and come in.
  */
 export type MailStatus = {
@@ -4988,6 +5106,100 @@ export type PageLocation = {
          * Name of that kind.
          */
         type_name?: string | null;
+    }>;
+    /**
+     * This page's number, starting at 1.
+     */
+    page: number;
+    /**
+     * Rows per page.
+     */
+    page_size: number;
+    /**
+     * Rows across all pages.
+     */
+    total: number;
+};
+
+/**
+ * One page of a list.
+ */
+export type PageMailLog = {
+    /**
+     * Rows on this page.
+     */
+    items: Array<{
+        /**
+         * When it was written down or read.
+         */
+        created_at: string;
+        /**
+         * More about what it was for: the event of a ticket email or alert, the name
+         * of a report, or what became of an email that came in.
+         */
+        detail?: string | null;
+        /**
+         * Whether it went out or came in.
+         */
+        direction: MailDirection;
+        /**
+         * Who sent it. Empty for a sent email while no mail server is set up, because it
+         * only went to the program's log.
+         */
+        from_address?: string | null;
+        /**
+         * Its id.
+         */
+        id: string;
+        /**
+         * What it was for.
+         */
+        kind: MailKind;
+        /**
+         * What the mail server said about the last try, or why it was not sent.
+         */
+        problem?: string | null;
+        /**
+         * The customer that it is about.
+         */
+        project_id?: string | null;
+        /**
+         * Name of that customer.
+         */
+        project_name?: string | null;
+        /**
+         * When the mail server took it.
+         */
+        sent_at?: string | null;
+        /**
+         * Where it stands.
+         */
+        status: MailLogStatus;
+        /**
+         * Its subject.
+         */
+        subject: string;
+        /**
+         * Code of that ticket.
+         */
+        ticket_code?: string | null;
+        /**
+         * The ticket that it is about.
+         */
+        ticket_id?: string | null;
+        /**
+         * Who it went to. Empty for one that came in, which went to the mailbox of the
+         * helpdesk.
+         */
+        to_address?: string | null;
+        /**
+         * How often sending was tried.
+         */
+        tries: number;
+        /**
+         * When it last changed.
+         */
+        updated_at: string;
     }>;
     /**
      * This page's number, starting at 1.
@@ -11535,6 +11747,98 @@ export type UpdateLocationResponses = {
 };
 
 export type UpdateLocationResponse = UpdateLocationResponses[keyof UpdateLocationResponses];
+
+export type ListMailLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of an address, a subject or a ticket code.
+         */
+        search?: string;
+        /**
+         * Only sent or only received.
+         */
+        direction?: MailDirection;
+        /**
+         * Only of this kind.
+         */
+        kind?: MailKind;
+        /**
+         * Only in this state.
+         */
+        status?: MailLogStatus;
+        /**
+         * Only from this day on.
+         */
+        from?: string;
+        /**
+         * Only until this day.
+         */
+        to?: string;
+        /**
+         * Page number, starting at 1.
+         */
+        page?: number;
+        /**
+         * Rows per page, up to 100.
+         */
+        page_size?: number;
+    };
+    url: '/api/mail-logs';
+};
+
+export type ListMailLogsErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ListMailLogsError = ListMailLogsErrors[keyof ListMailLogsErrors];
+
+export type ListMailLogsResponses = {
+    200: PageMailLog;
+};
+
+export type ListMailLogsResponse = ListMailLogsResponses[keyof ListMailLogsResponses];
+
+export type GetMailLogSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/mail-logs/summary';
+};
+
+export type GetMailLogSummaryErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetMailLogSummaryError = GetMailLogSummaryErrors[keyof GetMailLogSummaryErrors];
+
+export type GetMailLogSummaryResponses = {
+    200: MailLogSummary;
+};
+
+export type GetMailLogSummaryResponse = GetMailLogSummaryResponses[keyof GetMailLogSummaryResponses];
+
+export type GetMailLogData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/mail-logs/{id}';
+};
+
+export type GetMailLogErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetMailLogError = GetMailLogErrors[keyof GetMailLogErrors];
+
+export type GetMailLogResponses = {
+    200: MailLog;
+};
+
+export type GetMailLogResponse = GetMailLogResponses[keyof GetMailLogResponses];
 
 export type GetMailStatusData = {
     body?: never;

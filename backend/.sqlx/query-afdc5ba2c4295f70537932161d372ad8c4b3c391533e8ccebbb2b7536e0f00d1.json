@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mail_logs (id, direction, kind, detail, to_address, subject, status,\n                                ticket_id, project_id, created_at, updated_at)\n         SELECT alert_emails.id, 'sent', 'alert', alerts.event, address, alerts.subject,\n                'queued', alerts.ticket_id, alerts.project_id, alert_emails.created_at,\n                alert_emails.created_at\n         FROM alert_emails\n         JOIN alerts ON alerts.id = alert_emails.alert_id\n         WHERE alert_emails.alert_id = $1 AND alert_emails.sent_at IS NULL\n         ON CONFLICT (id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "afdc5ba2c4295f70537932161d372ad8c4b3c391533e8ccebbb2b7536e0f00d1"
+}

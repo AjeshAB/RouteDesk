@@ -87,13 +87,14 @@ pub async fn list_readers(
     .await
 }
 
-/// Writes down that an email has to be sent.
-pub async fn insert(conn: &mut PgConnection, new: NewTicketEmail<'_>) -> sqlx::Result<()> {
+/// Writes down that an email has to be sent, and returns its id.
+pub async fn insert(conn: &mut PgConnection, new: NewTicketEmail<'_>) -> sqlx::Result<Uuid> {
+    let id = Uuid::now_v7();
     sqlx::query!(
         "INSERT INTO ticket_emails
              (id, ticket_id, entry_id, event, address, subject, body, has_page)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-        Uuid::now_v7(),
+        id,
         new.ticket_id,
         new.entry_id,
         new.event.as_str(),
@@ -104,7 +105,7 @@ pub async fn insert(conn: &mut PgConnection, new: NewTicketEmail<'_>) -> sqlx::R
     )
     .execute(conn)
     .await?;
-    Ok(())
+    Ok(id)
 }
 
 /// Takes one email that waits and counts the try. It stays locked until the
@@ -139,25 +140,26 @@ pub async fn mark_sent(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
 }
 
 /// Notes why an email could not be sent. It is given up after many tries, or if
-/// trying again is pointless.
+/// trying again is pointless. Returns whether it was given up.
 pub async fn note_problem(
     conn: &mut PgConnection,
     id: Uuid,
     problem: &str,
     is_final: bool,
-) -> sqlx::Result<()> {
-    sqlx::query!(
-        "UPDATE ticket_emails
-         SET problem = $2, failed_at = CASE WHEN $3 OR tries >= $4 THEN now() END
-         WHERE id = $1",
+) -> sqlx::Result<bool> {
+    let given_up = sqlx::query_scalar!(
+        r#"UPDATE ticket_emails
+           SET problem = $2, failed_at = CASE WHEN $3 OR tries >= $4 THEN now() END
+           WHERE id = $1
+           RETURNING failed_at IS NOT NULL AS "given_up!""#,
         id,
         problem,
         is_final,
         MAX_TRIES
     )
-    .execute(conn)
+    .fetch_optional(conn)
     .await?;
-    Ok(())
+    Ok(given_up.unwrap_or(true))
 }
 
 /// Lists the `Message-ID`s of what one person and we wrote to each other about a
@@ -222,20 +224,20 @@ pub async fn count_backlog(conn: &mut PgConnection) -> sqlx::Result<Backlog> {
     .await
 }
 
-/// Drops what waits for anybody but these addresses.
+/// Drops what waits for anybody but these addresses, and returns their ids.
 pub async fn drop_waiting(
     conn: &mut PgConnection,
     ticket_id: Uuid,
     addresses: &[String],
-) -> sqlx::Result<()> {
-    sqlx::query!(
+) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
         "DELETE FROM ticket_emails
          WHERE ticket_id = $1 AND sent_at IS NULL AND failed_at IS NULL
-           AND address <> ALL ($2)",
+           AND address <> ALL ($2)
+         RETURNING id",
         ticket_id,
         addresses
     )
-    .execute(conn)
-    .await?;
-    Ok(())
+    .fetch_all(conn)
+    .await
 }

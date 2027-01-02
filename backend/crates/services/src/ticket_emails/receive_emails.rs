@@ -92,7 +92,8 @@ async fn give_up(
 ) -> ServiceResult<()> {
     let mut tx = ctx.pool.begin().await?;
     let unknown = NewReceivedEmail::default();
-    db::received_emails::insert(&mut tx, unknown, IncomingOutcome::Unreadable).await?;
+    let id = db::received_emails::insert(&mut tx, unknown, IncomingOutcome::Unreadable).await?;
+    db::mail_logs::copy_received_email(&mut tx, id).await?;
     db::mailboxes::move_on(&mut tx, mailbox, validity, last).await?;
     tx.commit().await?;
     Ok(())

@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n               count(*) FILTER (WHERE status = 'failed'\n                                  AND updated_at > now() - INTERVAL '7 days') AS \"failed!\",\n               count(*) FILTER (WHERE status = 'queued') AS \"queued!\",\n               count(*) FILTER (WHERE status = 'sent'\n                                  AND sent_at > now() - INTERVAL '1 day') AS \"sent_today!\",\n               count(*) FILTER (WHERE status = 'received'\n                                  AND created_at > now() - INTERVAL '1 day') AS \"received_today!\"\n           FROM mail_logs\n           WHERE status IN ('failed', 'queued')\n              OR created_at > now() - INTERVAL '7 days'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "failed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "queued!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "sent_today!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "received_today!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "779dbf09da82b0ec8308d9b4ea59ae8c9d8730092cd630d3c18f151e3d61dd9d"
+}

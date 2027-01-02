@@ -47,6 +47,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - A short dashboard for staff on the operations home page, which refreshes by itself: how many tickets are open, paused, late and assigned to you, and the tickets that are not closed, the one due first at the top
 - A customer portal where customers see their own locations, links and invoices, without internal notes, costs or passwords
 - Logged-in devices, which an administrator can log out from a distance
+- A mail log of every email that was sent or read in the last 90 days: tickets, alerts, reports, password resets and tests, with the addresses, subject, status, tries and what the mail server said, never the text. It has a search, filters by direction, kind, status and day, and a summary on the staff dashboard with the failed count
 - A history of who changed what
 - A public website: a landing page, a contact form whose messages become tickets for the team that answers emails, and drafts of terms, privacy and refund policies that name your company
 - Light and dark mode, which follow the device or each person's own choice, and a menu of two bars: the areas as icons, and the pages of the open area, which can be hidden

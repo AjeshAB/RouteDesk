@@ -128,6 +128,15 @@ async fn the_closest_rule_counts_until_it_is_reset(pool: PgPool) {
 
     run(&app).await;
     assert_eq!(addresses(&app), ["kochi@example.com"]);
+    let log = admin.get("/api/mail-logs?kind=alert").await.expect(200);
+    assert_eq!(log["total"], 1);
+    assert_eq!(log["items"][0]["status"], "sent");
+    assert_eq!(log["items"][0]["detail"], event);
+    assert_eq!(
+        log["items"][0]["subject"],
+        "Installation is late: Jio at Kochi"
+    );
+    assert_eq!(log["items"][0]["project_name"], "Acme");
 
     admin.delete(&location_rule).await.expect(204);
     admin.delete(&location_rule).await.expect(404);

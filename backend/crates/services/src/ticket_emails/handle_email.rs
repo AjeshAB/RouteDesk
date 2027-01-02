@@ -184,5 +184,6 @@ async fn remember(
         subject: Some(&email.subject),
         ticket_id,
     };
-    Ok(db::received_emails::insert(conn, new, outcome).await?)
+    let id = db::received_emails::insert(conn, new, outcome).await?;
+    Ok(db::mail_logs::copy_received_email(conn, id).await?)
 }

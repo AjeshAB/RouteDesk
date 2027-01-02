@@ -20,16 +20,17 @@ pub struct NewReceivedEmail<'a> {
     pub ticket_id: Option<Uuid>,
 }
 
-/// Remembers an email.
+/// Remembers an email, and returns its id.
 pub async fn insert(
     conn: &mut PgConnection,
     new: NewReceivedEmail<'_>,
     outcome: IncomingOutcome,
-) -> sqlx::Result<()> {
+) -> sqlx::Result<Uuid> {
+    let id = Uuid::now_v7();
     sqlx::query!(
         "INSERT INTO received_emails (id, message_id, address, subject, outcome, ticket_id)
          VALUES ($1, $2, $3, $4, $5, $6)",
-        Uuid::now_v7(),
+        id,
         new.message_id,
         new.address,
         new.subject,
@@ -38,7 +39,7 @@ pub async fn insert(
     )
     .execute(conn)
     .await?;
-    Ok(())
+    Ok(id)
 }
 
 /// Whether an email was read before.

@@ -83,7 +83,8 @@ async fn write(
             subject: &subject,
             body: &body,
         };
-        db::ticket_emails::insert(conn, new).await?;
+        let id = db::ticket_emails::insert(conn, new).await?;
+        db::mail_logs::copy_ticket_email(conn, id).await?;
     }
     Ok(())
 }

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mail_logs\n         SET tries = tries + 1, from_address = $2, status = $3, problem = $4,\n             sent_at = CASE WHEN $3 = 'sent' THEN clock_timestamp() END,\n             updated_at = clock_timestamp()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aa84898b876bf032e7bc38ca23f31bf5e4455491628f43b6bfda580519d2c07f"
+}

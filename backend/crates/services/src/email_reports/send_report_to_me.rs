@@ -1,10 +1,12 @@
 //! Trying out a report.
 
-use domain::{access::Actor, email_reports::EmailReportInput, shared::DomainError};
+use domain::{
+    access::Actor, email_reports::EmailReportInput, mail_logs::MailKind, shared::DomainError,
+};
 use integrations::mail::Email;
 
 use super::preview_email_report::write_preview;
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, mail_logs::send_logged};
 
 /// Emails the preview of a report to the person who asks for it, and passes on what
 /// the mail server says. Returns the address.
@@ -26,11 +28,15 @@ pub async fn send_report_to_me(
         .ok_or(DomainError::NotSignedIn)?;
     let mut email = Email::automatic(user.email.clone(), written.subject, written.plain);
     email.html = Some(written.html);
-    ctx.mailer.send(email).await.map_err(|error| {
-        DomainError::Conflict(format!(
-            "The email could not be sent. The mail server said: {}",
-            error.reason
-        ))
-    })?;
+    // The connection would otherwise stay taken while the mail server answers.
+    drop(conn);
+    send_logged(ctx, MailKind::ReportTest, email)
+        .await?
+        .map_err(|error| {
+            DomainError::Conflict(format!(
+                "The email could not be sent. The mail server said: {}",
+                error.reason
+            ))
+        })?;
     Ok(user.email)
 }

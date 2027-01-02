@@ -31,6 +31,7 @@ pub mod link_equipment;
 pub mod links;
 pub mod lists;
 pub mod locations;
+pub mod mail_logs;
 pub mod monitoring;
 pub mod noc_wall;
 pub mod projects;

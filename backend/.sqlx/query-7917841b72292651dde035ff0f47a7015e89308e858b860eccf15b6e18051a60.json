@@ -1,0 +1,228 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mail_logs.id, mail_logs.direction, mail_logs.kind, mail_logs.detail,\n                  mail_logs.from_address, mail_logs.to_address, mail_logs.subject,\n                  mail_logs.status, mail_logs.tries, mail_logs.problem, mail_logs.ticket_id,\n                  tickets.code AS \"ticket_code?\", mail_logs.project_id,\n                  projects.name AS \"project_name?\", mail_logs.created_at,\n                  mail_logs.updated_at, mail_logs.sent_at\n           FROM mail_logs\n           LEFT JOIN tickets ON tickets.id = mail_logs.ticket_id\n           LEFT JOIN projects ON projects.id = mail_logs.project_id\n           WHERE ($1::text IS NULL\n                  OR strpos(lower(coalesce(mail_logs.to_address, '')), lower($1)) > 0\n                  OR strpos(lower(coalesce(mail_logs.from_address, '')), lower($1)) > 0\n                  OR strpos(lower(mail_logs.subject), lower($1)) > 0\n                  OR strpos(lower(coalesce(tickets.code, '')), lower($1)) > 0)\n             AND ($2::text IS NULL OR mail_logs.direction = $2)\n             AND ($3::text IS NULL OR mail_logs.kind = $3)\n             AND ($4::text IS NULL OR mail_logs.status = $4)\n             AND ($5::date IS NULL OR mail_logs.created_at >= $5::date::timestamp AT TIME ZONE $7)\n             AND ($6::date IS NULL\n                  OR mail_logs.created_at < ($6::date + 1)::timestamp AT TIME ZONE $7)\n           ORDER BY mail_logs.created_at DESC, mail_logs.id DESC\n           LIMIT $8 OFFSET $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "direction",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "direction"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "detail"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "from_address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "from_address"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "to_address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "to_address"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "tries",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "tries"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "problem",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "problem"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "ticket_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "ticket_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "ticket_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "project_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "sent_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mail_logs",
+            "name": "sent_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "7917841b72292651dde035ff0f47a7015e89308e858b860eccf15b6e18051a60"
+}
