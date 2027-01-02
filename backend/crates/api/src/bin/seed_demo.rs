@@ -4,7 +4,7 @@
 //! Usage: `cargo run --bin seed_demo`
 //!
 //! Every demo login shares one public password, so this refuses to run unless
-//! `APP_ORIGIN` points at this computer. Pass `--not-only-local` to run it on a
+//! `APP_ORIGIN` and `DATABASE_URL` both point at this computer. Pass `--not-only-local` to run it on a
 //! test server that nobody else can reach. Running it again adds only what is
 //! missing.
 
@@ -32,6 +32,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
             config.app_origin
         )
         .into());
+    }
+    if !not_only_local && !is_local_database(&config.database_url) {
+        return Err(
+            "DATABASE_URL points at another computer. Demo logins share a public password, so \
+             they must never reach a live database. For a private test database, run this again \
+             with --not-only-local."
+                .into(),
+        );
     }
 
     let ctx = AppContext {
@@ -67,21 +75,35 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// Whether an origin such as `http://localhost:3000` is this computer.
-fn is_local(origin: &str) -> bool {
-    let authority = origin.split_once("://").map_or(origin, |(_, rest)| rest);
-    let authority = authority.split('/').next().unwrap_or_default();
+/// Whether an address such as `http://localhost:3000` is this computer.
+fn is_local(address: &str) -> bool {
+    LOCAL_HOSTS.contains(&host_of(address))
+}
+
+/// Whether the database is on this computer. An address without a host, such
+/// as `postgres:///routedesk`, uses this computer's socket.
+fn is_local_database(url: &str) -> bool {
+    host_of(url).is_empty() || is_local(url)
+}
+
+/// The host of an address, without user name, password or port.
+fn host_of(address: &str) -> &str {
+    let authority = address.split_once("://").map_or(address, |(_, rest)| rest);
+    let authority = authority.split(['/', '?']).next().unwrap_or_default();
+    // The password may hold any character, so the host starts after the last `@`.
+    let authority = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, host)| host);
     // An IPv6 address keeps its brackets, and its colons are not a port.
-    let host = match authority.split_once(']') {
+    match authority.split_once(']') {
         Some((address, _)) => &authority[..=address.len()],
         None => authority.split(':').next().unwrap_or_default(),
-    };
-    LOCAL_HOSTS.contains(&host)
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::is_local;
+    use super::{is_local, is_local_database};
 
     #[test]
     fn knows_this_computer() {
@@ -90,5 +112,20 @@ mod tests {
         assert!(is_local("http://[::1]:3000"));
         assert!(!is_local("https://desk.example.com"));
         assert!(!is_local("https://localhost.example.com"));
+    }
+
+    #[test]
+    fn knows_a_database_on_this_computer() {
+        assert!(is_local_database(
+            "postgres://routedesk:routedesk@localhost:5433/routedesk"
+        ));
+        assert!(is_local_database("postgres://me@[::1]/routedesk"));
+        assert!(is_local_database("postgres:///routedesk"));
+        assert!(!is_local_database(
+            "postgres://routedesk:p@ss@db.example.com:5432/routedesk"
+        ));
+        assert!(!is_local_database(
+            "postgres://routedesk:localhost@db.example.com/routedesk"
+        ));
     }
 }

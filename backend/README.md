@@ -41,7 +41,7 @@ Every demo login has the password `routedesk-demo-login`, and nobody is asked to
 
 Running it again adds only what is missing. A demo project that exists already is left as it is, and so is a login whose email is taken.
 
-Because the password is public, the program refuses to run unless `APP_ORIGIN` is `localhost`, `127.0.0.1` or `[::1]`. On a test server that nobody else can reach, add `-- --not-only-local`. Never run it on a live site. The Docker image does not include it.
+Because the password is public, the program refuses to run unless `APP_ORIGIN` and the database in `DATABASE_URL` are on `localhost`, `127.0.0.1` or `[::1]`. On a test server that nobody else can reach, add `-- --not-only-local`. Never run it on a live site. The Docker image does not include it.
 
 The demo links have addresses from the ranges kept for documentation, such as `192.0.2.3`, so nothing real is pinged. Once the monitoring program runs, these addresses do not answer, and the demo links turn down after a few minutes. To keep the demo statuses, start the API without the worker.
 
