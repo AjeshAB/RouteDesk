@@ -24,6 +24,8 @@ export function AlertBell() {
         aria-expanded={isOpen}
         aria-label={unread > 0 ? `Alerts, ${unread} new` : "Alerts"}
         title="Alerts"
+        // Toasts about links that went down fly here (fly-to-bell.ts).
+        data-alert-bell=""
         onClick={() => setOpenOn(pathname)}
         className="text-ink-soft hover:bg-well relative grid size-11 shrink-0 place-items-center rounded-[10px] lg:size-9"
       >
