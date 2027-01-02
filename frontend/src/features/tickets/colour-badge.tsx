@@ -19,6 +19,14 @@ export function colourLook(colour: TicketColour) {
   return COLOURS[colour];
 }
 
+/**
+ * Whether a colour read as plain text is one of the known ones, for answers
+ * that do not name the type, such as the ticket on the NOC wall.
+ */
+export function isTicketColour(value: string): value is TicketColour {
+  return Object.hasOwn(COLOURS, value);
+}
+
 /** A status or priority in the colour that an administrator chose for it. */
 export function ColourBadge({
   colour,

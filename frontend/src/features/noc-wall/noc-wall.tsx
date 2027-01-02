@@ -105,7 +105,7 @@ export function NocWall() {
       {data && data.links.length > 0 && (
         <ul
           aria-label="Links with problems"
-          className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-3"
         >
           {data.links.map((entry) => (
             <li key={entry.link.link_id} className="min-w-0">
