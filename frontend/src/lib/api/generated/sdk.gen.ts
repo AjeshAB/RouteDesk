@@ -1236,7 +1236,7 @@ export const updateSavedReply = <ThrowOnError extends boolean = false>(options: 
 /**
  * Searches every record that the person can open, by any of its details.
  */
-export const searchEverything = <ThrowOnError extends boolean = false>(options: Options<SearchEverythingData, ThrowOnError>): RequestResult<SearchEverythingResponses, SearchEverythingErrors, ThrowOnError> => (options.client ?? client).get<SearchEverythingResponses, SearchEverythingErrors, ThrowOnError>({ url: '/api/search', ...options });
+export const searchEverything = <ThrowOnError extends boolean = false>(options?: Options<SearchEverythingData, ThrowOnError>): RequestResult<SearchEverythingResponses, SearchEverythingErrors, ThrowOnError> => (options?.client ?? client).get<SearchEverythingResponses, SearchEverythingErrors, ThrowOnError>({ url: '/api/search', ...options });
 
 /**
  * Lists our own registrations, the default one first.

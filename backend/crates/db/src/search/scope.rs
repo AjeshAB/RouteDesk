@@ -12,6 +12,10 @@ pub struct SearchScope {
     pub phrase: String,
     /// Whether to look at values without their separators as well.
     pub ignores_separators: bool,
+    /// Only records that stand here, in the stored form: the stage of a link,
+    /// the group of a ticket's status, or the status of a project or location.
+    /// The queries of other kinds do not look at it.
+    pub state: Option<String>,
     /// Most records to return.
     pub limit: i64,
     /// Limits the search to the projects of this customer login.

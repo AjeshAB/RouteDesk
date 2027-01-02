@@ -18,7 +18,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - A ticket for every link that monitoring finds down, one for each outage
 - A ticket for what has to be paid to the ISP of a link, some days before it is due. It closes by itself once the payment is recorded
 - Emails from customers that become tickets and replies, with their attachments, and emails to customers about a new ticket, an answer or its end. Each of them has your own text and is off until you switch it on
-- One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open. It reads plain phrases such as "down links in Kochi" or "open tickets Jio", has chips to narrow it to links, locations, projects, tickets and more, and remembers recent searches in the browser
+- One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open. It reads plain phrases such as "down links in Kochi" or "open tickets Jio", finds every record in a state with nothing else typed, such as "open tickets" or "live links", has chips to narrow it to links, locations, projects, tickets and more, and remembers recent searches in the browser
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
 - Locations under a project, each with the customer's own site ID, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
