@@ -4,7 +4,8 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Moves a ticket to another status. */
 export function useChangeTicketStatus(id: string) {
-  return useChange((body: StatusChange) =>
-    unwrap(changeTicketStatus({ path: { id }, body })),
+  return useChange(
+    (body: StatusChange) => unwrap(changeTicketStatus({ path: { id }, body })),
+    "status",
   );
 }

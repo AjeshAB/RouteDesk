@@ -5,5 +5,8 @@ import { sendTestEmail } from "@/lib/api/generated";
 
 /** Emails the person who asks for it. */
 export function useSendTestEmail() {
-  return useMutation({ mutationFn: () => unwrap(sendTestEmail()) });
+  return useMutation({
+    mutationFn: () => unwrap(sendTestEmail()),
+    meta: { sound: "save" },
+  });
 }

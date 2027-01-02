@@ -11,6 +11,7 @@ export function useDeleteRole() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => unwrap(deleteRole({ path: { id } })),
+    meta: { sound: "delete" },
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ROLES_KEY }),

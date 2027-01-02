@@ -17,6 +17,7 @@ export function useSaveRole(id: string | undefined) {
       id === undefined
         ? unwrap(createRole({ body: { ...body, portal } }))
         : unwrap(updateRole({ path: { id }, body })),
+    meta: { sound: "save" },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ROLES_KEY }),
   });
 }

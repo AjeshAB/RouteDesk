@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, KeyRound, LogOut } from "lucide-react";
+import { ChevronDown, KeyRound, LogOut, Volume2, VolumeX } from "lucide-react";
 
 import { Menu } from "@/components/ui/menu";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
@@ -8,12 +8,14 @@ import { useLogout } from "@/features/auth/use-logout";
 import { THEMES } from "@/features/theme/theme";
 import { THEME_LOOKS } from "@/features/theme/theme-looks";
 import { useTheme } from "@/features/theme/theme-provider";
+import { useSoundSetting } from "@/lib/sounds/use-sound-setting";
 
-/** Who is signed in, with the theme, the password and logging out. */
+/** Who is signed in, with the theme, sounds, the password and logging out. */
 export function AccountMenu() {
   const user = useCurrentUser();
   const logout = useLogout();
   const { theme, choose } = useTheme();
+  const sounds = useSoundSetting();
   return (
     <Menu
       label={`Your account, ${user.full_name}`}
@@ -34,6 +36,12 @@ export function AccountMenu() {
           isChosen: option === theme,
           onSelect: () => choose(option),
         })),
+        {
+          label: sounds.isOn ? "Turn sounds off" : "Turn sounds on",
+          icon: sounds.isOn ? VolumeX : Volume2,
+          startsGroup: true,
+          onSelect: () => sounds.choose(!sounds.isOn),
+        },
         {
           label: "Change password",
           icon: KeyRound,

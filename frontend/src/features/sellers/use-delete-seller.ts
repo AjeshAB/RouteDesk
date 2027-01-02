@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes one of our companies. */
 export function useDeleteSeller(id: string) {
-  return useChange(() => unwrap(deleteSeller({ path: { id } })));
+  return useChange(() => unwrap(deleteSeller({ path: { id } })), "delete");
 }
