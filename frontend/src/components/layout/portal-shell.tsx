@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { CurrentUserProvider } from "@/features/auth/current-user-provider";
+import { isMiniWallShown } from "@/features/noc-wall/mini-wall-state.server";
 import type { CurrentUserResponse } from "@/lib/api/generated";
 
 import { PortalFrame } from "./portal-frame";
@@ -16,7 +17,10 @@ export async function PortalShell({
 }) {
   return (
     <CurrentUserProvider user={user}>
-      <PortalFrame startsHidden={await isSubMenuHidden()}>
+      <PortalFrame
+        startsHidden={await isSubMenuHidden()}
+        startsWithMiniWall={await isMiniWallShown()}
+      >
         {children}
       </PortalFrame>
     </CurrentUserProvider>

@@ -160,6 +160,16 @@
     animation: fade-in 200ms ease-out;
   }
 
+  /* The small wall of links slides in from the right of the page. */
+  .slide-in-right {
+    animation: slide-in-right 220ms var(--ease-soft);
+  }
+
+  /* A toast comes in from the right, a little further than a side panel. */
+  .toast-motion {
+    animation: toast-in 280ms var(--ease-soft);
+  }
+
   /* A menu or list below a button grows out of it. */
   .popup-motion:popover-open {
     animation: drop-in 140ms var(--ease-soft);
@@ -252,6 +262,13 @@
     from {
       opacity: 0;
       transform: translateX(24px);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateX(32px) scale(0.98);
     }
   }
 

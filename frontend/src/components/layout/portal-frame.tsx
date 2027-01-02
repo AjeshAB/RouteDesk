@@ -3,7 +3,10 @@
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 
-import { useCurrentUser } from "@/features/auth/current-user-provider";
+import { LinkDownToasts } from "@/features/alerts/link-down-toasts";
+import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
+import { MiniWall } from "@/features/noc-wall/mini-wall";
+import { MINI_WALL_COOKIE, SHOWN } from "@/features/noc-wall/mini-wall-state";
 import { savePreference } from "@/lib/save-preference";
 
 import { AreaBar } from "./area-bar";
@@ -21,15 +24,24 @@ import { usePageEnter } from "./use-page-enter";
  * icons, and next to them the pages of the open area. On narrow ones both are
  * behind one button. A line at the top shows while the next page is on its
  * way, and the page rises into place when it arrives.
+ *
+ * Staff who may see the NOC wall also get a toast on any page when links go
+ * down, and can keep a small wall of links open on the right.
  */
 export function PortalFrame({
   startsHidden,
+  startsWithMiniWall,
   children,
 }: {
   startsHidden: boolean;
+  startsWithMiniWall: boolean;
   children: ReactNode;
 }) {
-  const areas = navigationFor(useCurrentUser());
+  const user = useCurrentUser();
+  const areas = navigationFor(user);
+  const canWatch = useCan("noc_wall.view") && user.portal === "operations";
+  const [hasMiniWall, setHasMiniWall] = useState(startsWithMiniWall);
+  const showsMiniWall = canWatch && hasMiniWall;
   const place = findPlace(areas, usePathname());
   const [isHidden, setIsHidden] = useState(startsHidden);
   const page = usePageEnter<HTMLElement>();
@@ -39,6 +51,11 @@ export function PortalFrame({
   const toggle = () => {
     savePreference(SUB_MENU_COOKIE, isHidden ? "shown" : HIDDEN);
     setIsHidden(!isHidden);
+  };
+
+  const toggleMiniWall = () => {
+    savePreference(MINI_WALL_COOKIE, hasMiniWall ? "hidden" : SHOWN);
+    setHasMiniWall(!hasMiniWall);
   };
 
   return (
@@ -54,11 +71,18 @@ export function PortalFrame({
         <TopBar
           place={place}
           subMenu={hasSubMenu ? { isHidden, onToggle: toggle } : undefined}
+          miniWall={
+            canWatch
+              ? { isShown: hasMiniWall, onToggle: toggleMiniWall }
+              : undefined
+          }
         />
         <main ref={page} className="flex flex-col gap-3 pb-6">
           {children}
         </main>
       </div>
+      {showsMiniWall && <MiniWall onClose={toggleMiniWall} />}
+      {canWatch && <LinkDownToasts besideMiniWall={showsMiniWall} />}
     </div>
   );
 }
