@@ -125,8 +125,8 @@ async fn add_project(
     let project_id = create_project(ctx, actor, input).await?.id;
     added.new_projects += 1;
     let mut number = first;
-    for site in project.sites {
-        let location_id = add_site(ctx, actor, choices, project_id, site).await?;
+    for (position, site) in project.sites.iter().enumerate() {
+        let location_id = add_site(ctx, actor, choices, project_id, site, position).await?;
         added.new_locations += 1;
         for link in site.links {
             let link_id = add_link(ctx, actor, choices, location_id, link, number).await?;
@@ -144,14 +144,18 @@ async fn add_project(
     Ok(project_id)
 }
 
-/// Adds a location of a project.
+/// Adds a location of a project. `position` numbers it within the project,
+/// for its made-up site ID.
 async fn add_site(
     ctx: &AppContext,
     actor: &Actor,
     choices: &Choices,
     project_id: Uuid,
     site: &DemoSite,
+    position: usize,
 ) -> ServiceResult<Uuid> {
+    let site_id = format!("SITE-{:03}", position + 1);
+    let details = BTreeMap::from([("site_id".to_owned(), Value::String(site_id))]);
     let location = LocationInput {
         name: site.name.to_owned(),
         billing_profile_id: None,
@@ -165,7 +169,7 @@ async fn add_site(
         postal_code: None,
         latitude: Some(site.position.0),
         longitude: Some(site.position.1),
-        details: Details::default(),
+        details: Details::from_values(details),
     };
     let new = NewLocation {
         project_id,
@@ -185,7 +189,13 @@ async fn add_link(
     number: usize,
 ) -> ServiceResult<Uuid> {
     let is_live = link.stage == Stage::Live;
-    let mut details = BTreeMap::from([("plan_name".to_owned(), json!("Demo plan"))]);
+    let mut details = BTreeMap::from([
+        ("plan_name".to_owned(), json!("Demo plan")),
+        (
+            "account_id".to_owned(),
+            Value::String(format!("DEMO-AC-{:04}", number + 1)),
+        ),
+    ]);
     if is_live {
         details.extend([
             ("ip_type".to_owned(), json!("Static")),

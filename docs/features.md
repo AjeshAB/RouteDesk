@@ -20,7 +20,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - One search over everything, with Ctrl+K or Cmd+K: names, codes, phone numbers, IP addresses, serial numbers, ticket messages, invoices and your own fields. Everyone finds only what they can open
 - Roles with any mix of permissions, chosen module by module, and role sets
 - Projects, one for each customer, with contacts and billing profiles (GST numbers are checked)
-- Locations under a project, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
+- Locations under a project, each with the customer's own site ID, and any number of ISP links at each: Primary, Secondary, Backup or roles of your own
 - Everything about a link from the first request to its end: about 65 optional details, equipment, contacts and a stage that moves from request to live
 - Wi-Fi, router and portal passwords, encrypted, with a record of everyone who looked at one
 - ISPs with their support contacts, and a settings page for the lists that forms offer

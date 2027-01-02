@@ -131,7 +131,7 @@ async fn links_that_work_already_start_live(pool: PgPool) {
     let mut link = link_details(&mut admin, "Primary").await;
     link["circuit_id"] = json!("CKT-77");
     link["details"] = json!({ "static_ipv4": "203.0.113.9", "installer_name": "Ravi",
-                              "notes": "Talk to the manager" });
+                              "account_id": "ACC-4410", "notes": "Talk to the manager" });
     let new = |day: &str| json!({ "location_id": location, "is_installed": true, "live_on": day, "link": link });
     admin
         .post("/api/links", new("2999-01-01"))
@@ -144,7 +144,7 @@ async fn links_that_work_already_start_live(pool: PgPool) {
     assert_eq!(created["stage"], "live");
     assert_eq!(created["live_on"], "2025-06-01");
 
-    for text in ["ckt-77", "203.0.113.9", "jio", "kochi"] {
+    for text in ["ckt-77", "203.0.113.9", "acc-4410", "jio", "kochi"] {
         let path = format!("/api/links?search={text}");
         assert_eq!(admin.get(&path).await.expect(200)["total"], 1, "{text}");
     }
