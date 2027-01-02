@@ -1,7 +1,7 @@
 "use client";
 
-import { FactList } from "@/components/ui/fact-list";
-import { Panel } from "@/components/ui/panel";
+import { PropertyList } from "@/components/ui/property-list";
+import { SideSection } from "@/components/ui/side-section";
 import type { Ticket } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 
@@ -16,15 +16,14 @@ export function TimesPanel({ ticket }: { ticket: Ticket }) {
   if (!replyDue && !due) return null;
   const isLate = (by: string, at: string) => new Date(at) > new Date(by);
   return (
-    <Panel title="Time" actions={<TimeBadge times={times} />}>
+    <SideSection title="Time" actions={<TimeBadge times={times} />}>
       {!times.state && !doneAt && (
-        <p className="text-ink-muted">
+        <p className="text-ink-muted text-sm">
           The clock stands still while the ticket is waiting.
         </p>
       )}
-      <FactList
-        isNarrow
-        facts={[
+      <PropertyList
+        properties={[
           {
             label: "First reply due",
             value: replyDue && !repliedAt ? formatDateTime(replyDue) : null,
@@ -49,6 +48,6 @@ export function TimesPanel({ ticket }: { ticket: Ticket }) {
           },
         ]}
       />
-    </Panel>
+    </SideSection>
   );
 }

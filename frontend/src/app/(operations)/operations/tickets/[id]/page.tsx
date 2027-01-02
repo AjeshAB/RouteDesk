@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { RequirePermission } from "@/features/access/require-permission";
-import { TicketPage } from "@/features/tickets/ticket-page";
+import { TicketView } from "@/features/tickets/ticket-view";
 
 export const metadata: Metadata = { title: "Ticket" };
 
@@ -12,7 +12,7 @@ export default async function TicketDetailPage({
   const { id } = await params;
   return (
     <RequirePermission permission="tickets.view">
-      <TicketPage id={id} />
+      <TicketView id={id} place="page" />
     </RequirePermission>
   );
 }

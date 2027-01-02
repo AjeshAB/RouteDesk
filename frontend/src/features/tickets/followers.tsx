@@ -2,12 +2,16 @@
 
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
+import { SideSection } from "@/components/ui/side-section";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
 import type { Ticket } from "@/lib/api/generated";
 
 import { useFollowTicket } from "./use-follow-ticket";
 
-/** Who hears about a ticket without working on it, and a button to join them. */
+/**
+ * Who hears about a ticket without working on it, and a button to join them,
+ * as a part of its side column.
+ */
 export function Followers({ ticket }: { ticket: Ticket }) {
   const me = useCurrentUser().id;
   const follow = useFollowTicket(ticket.id);
@@ -15,22 +19,26 @@ export function Followers({ ticket }: { ticket: Ticket }) {
   const isMine = ticket.assignees.some((person) => person.id === me);
   const names = ticket.followers.map((person) => person.full_name);
   return (
-    <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+    <SideSection
+      title="Followers"
+      actions={
+        // Whoever works on it hears about it anyway.
+        (follows || !isMine) && (
+          <Button
+            look="quiet"
+            size="small"
+            isBusy={follow.isPending}
+            onClick={() => follow.mutate(!follows)}
+          >
+            {follows ? "Stop following" : "Follow"}
+          </Button>
+        )
+      }
+    >
       <p className="text-ink-muted min-w-0 text-sm">
-        {names.length > 0
-          ? `Followed by ${names.join(", ")}`
-          : "Followed by nobody"}
+        {names.length > 0 ? names.join(", ") : "Nobody follows this ticket."}
       </p>
-      {/* Whoever works on it hears about it anyway. */}
-      {(follows || !isMine) && (
-        <Button
-          isBusy={follow.isPending}
-          onClick={() => follow.mutate(!follows)}
-        >
-          {follows ? "Stop following" : "Follow"}
-        </Button>
-      )}
       <ErrorAlert error={follow.error} />
-    </div>
+    </SideSection>
   );
 }

@@ -14,6 +14,11 @@ const COLOURS: Record<TicketColour, string> = {
   pink: "bg-tag-pink-soft text-tag-pink",
 };
 
+/** Text and ground of a colour, for other parts that should wear it. */
+export function colourLook(colour: TicketColour) {
+  return COLOURS[colour];
+}
+
 /** A status or priority in the colour that an administrator chose for it. */
 export function ColourBadge({
   colour,

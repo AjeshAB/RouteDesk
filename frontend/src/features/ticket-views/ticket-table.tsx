@@ -1,7 +1,7 @@
 "use client";
 
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { TextLink } from "@/components/ui/text-link";
+import { TicketLink } from "@/features/tickets/ticket-link";
 import type { Ticket, TicketField } from "@/lib/api/generated";
 
 import { TicketValue } from "./ticket-value";
@@ -30,9 +30,7 @@ export function TicketTable({
     header: "Ticket",
     render: (ticket) => (
       <>
-        <TextLink href={`/operations/tickets/${ticket.id}`}>
-          {ticket.subject}
-        </TextLink>
+        <TicketLink id={ticket.id}>{ticket.subject}</TicketLink>
         <span className="text-ink-muted block text-sm">{ticket.code}</span>
       </>
     ),

@@ -21,22 +21,24 @@ export function StagePanel({ linkId }: { linkId: string }) {
   const [move, setMove] = useState<StageMove | null>(null);
   if (!data) return error ? <ErrorAlert error={error} /> : <Loading />;
   return (
-    <Panel title="Progress">
+    <Panel
+      title="Progress"
+      // Next to the title, so that the steps and the history take one row less.
+      actions={
+        data.moves.length > 0 &&
+        data.moves.map((item) => (
+          <Button
+            key={item.to}
+            // Steps that need a reason go back or end the link.
+            look={item.needs_note ? "secondary" : "primary"}
+            onClick={() => setMove(item)}
+          >
+            {item.label}
+          </Button>
+        ))
+      }
+    >
       <StageSteps stage={data.stage} />
-      {data.moves.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {data.moves.map((item) => (
-            <Button
-              key={item.to}
-              // Steps that need a reason go back or end the link.
-              look={item.needs_note ? "secondary" : "primary"}
-              onClick={() => setMove(item)}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
-      )}
       <Fold title="Earlier steps">
         <ol className="flex flex-col gap-2">
           {data.events.map((event, index) => (

@@ -2,11 +2,11 @@
 
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
-import { TextLink } from "@/components/ui/text-link";
 import { useCan } from "@/features/auth/current-user-provider";
 import { ChecksBar } from "@/features/monitoring/checks-bar";
 import { PingButton } from "@/features/monitoring/ping-button";
 import { STATUSES } from "@/features/monitoring/statuses";
+import { TicketLink } from "@/features/tickets/ticket-link";
 import type { WallLink } from "@/lib/api/generated";
 import { formatLoss, formatMs } from "@/lib/format/measurements";
 
@@ -82,10 +82,7 @@ export function WallTile({ entry, now }: WallTileProps) {
       </div>
       {ticket && (
         <p className="text-sm">
-          <TextLink href={`/operations/tickets/${ticket.id}`}>
-            {ticket.code}
-          </TextLink>{" "}
-          {ticket.subject}
+          <TicketLink id={ticket.id}>{ticket.code}</TicketLink> {ticket.subject}
           <span className="text-ink-muted"> ({ticket.status_name})</span>
         </p>
       )}

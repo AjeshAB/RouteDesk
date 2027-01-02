@@ -5,12 +5,16 @@ import { classNames } from "@/lib/class-names";
 
 import { STAGES, STAGES_TO_LIVE } from "./link-stage";
 
-/** The way to a working link, with how far this one is. Hidden for other stages. */
+/**
+ * The way to a working link, with how far this one is. Hidden for other
+ * stages. The steps share one row where there is room and wrap where there is
+ * not, as in a narrow panel.
+ */
 export function StageSteps({ stage }: { stage: Stage }) {
   const current = STAGES_TO_LIVE.indexOf(stage);
   if (current < 0) return null;
   return (
-    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+    <ol className="flex flex-wrap gap-1.5">
       {STAGES_TO_LIVE.map((step, index) => {
         const isDone = index < current || stage === "live";
         const isCurrent = index === current && !isDone;
@@ -19,16 +23,16 @@ export function StageSteps({ stage }: { stage: Stage }) {
             key={step}
             aria-current={index === current ? "step" : undefined}
             className={classNames(
-              "rounded-control flex min-h-11 items-center gap-2 px-3 text-sm font-medium",
+              "flex min-h-9 flex-1 basis-32 items-center gap-1.5 rounded-[10px] px-2.5 text-sm leading-tight font-medium",
               isDone && "bg-good-soft text-good",
               isCurrent && "bg-brand text-on-brand",
               !isDone && !isCurrent && "bg-well text-ink-muted",
             )}
           >
             {isDone ? (
-              <Check size={16} aria-label="Done" />
+              <Check size={15} aria-label="Done" className="shrink-0" />
             ) : (
-              <span>{index + 1}</span>
+              <span className="shrink-0 tabular-nums">{index + 1}</span>
             )}
             {STAGES[step].label}
           </li>

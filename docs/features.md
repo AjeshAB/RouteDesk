@@ -9,6 +9,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Ticket settings on screen: your own statuses, types, priorities and timeline entries, which status can follow which, and what must be filled in first
 - A ticket board with drag and drop, and a list with groups. Both have filters on any field, sorting and their own columns. Views are saved for oneself, shared with all staff or pinned to the menu
 - Changes to many tickets at once, tags, merging of repeated tickets and an Excel download
+- A click on a ticket in any list opens it in a wide panel over the list, as in Jira, with its own address to share and the full page one click away. A ticket page keeps its story on the left and its status, people and facts in one box on the right
 - A ticket for each new connection, which follows the link from team to team until it is live, and the tickets on every link, location and project page
 - Customers raise tickets, answer, add files and see where they stand in their portal. Notes stay with staff
 - Time targets for the first reply and for the whole work, by priority, type or project, in working hours with holidays. Lists show the time left, and the team is told before and after a miss
