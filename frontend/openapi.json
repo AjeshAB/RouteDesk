@@ -9845,6 +9845,46 @@
         }
       }
     },
+    "/api/tickets/{id}/boost": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Gives a ticket the most urgent priority that is in use.",
+        "operationId": "boost_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tickets/{id}/candidates": {
       "get": {
         "tags": [
@@ -15867,6 +15907,62 @@
           "down"
         ]
       },
+      "LinkTicket": {
+        "type": "object",
+        "description": "The open ticket about a link, so that nobody raises a second one and its\npriority can be raised from where the problem shows.",
+        "required": [
+          "id",
+          "code",
+          "subject",
+          "status_name",
+          "status_colour",
+          "priority_id",
+          "priority_name",
+          "priority_colour",
+          "other_count"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Readable code, such as T-1001."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ticket id."
+          },
+          "other_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many other open tickets the link has besides this one."
+          },
+          "priority_colour": {
+            "type": "string",
+            "description": "Colour of its priority."
+          },
+          "priority_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its priority."
+          },
+          "priority_name": {
+            "type": "string",
+            "description": "Name of its priority."
+          },
+          "status_colour": {
+            "type": "string",
+            "description": "Colour of its status."
+          },
+          "status_name": {
+            "type": "string",
+            "description": "Name of its status."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What it is about."
+          }
+        }
+      },
       "LinkTotals": {
         "type": "object",
         "description": "Figures of a link over a range of time.",
@@ -16805,6 +16901,17 @@
             ],
             "format": "date-time",
             "description": "Since when. Empty if it is not monitored or was not checked yet."
+          },
+          "ticket": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LinkTicket",
+                "description": "The open ticket about the link, the one about the current outage first.\nEmpty if there is none, or the person may not see tickets."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -18708,6 +18815,17 @@
                   ],
                   "format": "date-time",
                   "description": "Since when. Empty if it is not monitored or was not checked yet."
+                },
+                "ticket": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LinkTicket",
+                      "description": "The open ticket about the link, the one about the current outage first.\nEmpty if there is none, or the person may not see tickets."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             },
@@ -24707,17 +24825,6 @@
           "location_works": {
             "type": "boolean",
             "description": "Whether another link at the same location works, so the site is on its\nbackup and not cut off."
-          },
-          "ticket": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/WallTicket",
-                "description": "The open ticket about the link, the one about this outage first. Empty\nif there is none, or the person may not see tickets."
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         }
       },
@@ -24737,40 +24844,6 @@
           "down",
           "weak"
         ]
-      },
-      "WallTicket": {
-        "type": "object",
-        "description": "The open ticket about a link, so that nobody raises a second one.",
-        "required": [
-          "id",
-          "code",
-          "subject",
-          "status_name",
-          "status_colour"
-        ],
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "Readable code, such as T-1001."
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Ticket id."
-          },
-          "status_colour": {
-            "type": "string",
-            "description": "Colour of its status."
-          },
-          "status_name": {
-            "type": "string",
-            "description": "Name of its status."
-          },
-          "subject": {
-            "type": "string",
-            "description": "What it is about."
-          }
-        }
       },
       "WorkCalendar": {
         "allOf": [

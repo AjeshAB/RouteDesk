@@ -5,7 +5,7 @@ mod saved_filter;
 mod wall;
 
 pub use saved_filter::{WallFilter, WallFilterInput, WallFilterSettings};
-pub use wall::{NocWall, WallLink, WallSort, WallStatus, WallTicket, count_locations};
+pub use wall::{NocWall, WallLink, WallSort, WallStatus, count_locations};
 
 /// Most links that the wall lists at once. More than this would not fit on a
 /// screen anyway, and the counts above the board still cover all of them.

@@ -2,6 +2,7 @@
 
 mod add_ticket_entry;
 mod assign_ticket;
+mod boost_ticket;
 mod change_ticket_status;
 mod change_tickets;
 mod correct_ticket_entry;
@@ -45,6 +46,7 @@ pub fn router() -> OpenApiRouter<AppState> {
             delete_ticket::delete_ticket
         ))
         .routes(routes!(change_ticket_status::change_ticket_status))
+        .routes(routes!(boost_ticket::boost_ticket))
         .routes(routes!(
             follow_ticket::follow_ticket,
             unfollow_ticket::unfollow_ticket

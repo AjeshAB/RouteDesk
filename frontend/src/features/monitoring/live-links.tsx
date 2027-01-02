@@ -5,13 +5,14 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
 import { TextLink } from "@/components/ui/text-link";
-import { useCan } from "@/features/auth/current-user-provider";
+import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import { usePortalPath } from "@/features/auth/use-portal-path";
 import type { MonitoredLink } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 import { formatLoss, formatMs } from "@/lib/format/measurements";
 
 import { ChecksBar } from "./checks-bar";
+import { LinkTicket } from "./link-ticket";
 import { PingButton } from "./ping-button";
 import { StatusBadge } from "./status-badge";
 import {
@@ -29,6 +30,9 @@ interface LiveLinksProps {
 export function LiveLinks({ query, onPage }: LiveLinksProps) {
   const portalPath = usePortalPath();
   const canPing = useCan("monitoring.ping");
+  // Customers never get tickets here, because some are internal.
+  const isStaff = useCurrentUser().portal === "operations";
+  const canSeeTickets = useCan("tickets.view") && isStaff;
   const links = useMonitoredLinks(query);
   const columns: Column<MonitoredLink>[] = [
     {
@@ -87,6 +91,14 @@ export function LiveLinks({ query, onPage }: LiveLinksProps) {
           ? "–"
           : formatDateTime(link.last_replied_at),
     },
+    ...(canSeeTickets
+      ? [
+          {
+            header: "Ticket",
+            render: (link: MonitoredLink) => <LinkTicket link={link} />,
+          },
+        ]
+      : []),
     ...(canPing
       ? [
           {

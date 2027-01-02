@@ -8,6 +8,7 @@ import { MoreMenu } from "@/components/ui/more-menu";
 import { useCan } from "@/features/auth/current-user-provider";
 import type { Ticket } from "@/lib/api/generated";
 
+import { BoostButton } from "./boost-button";
 import { TicketIcon } from "./ticket-icon";
 import { useDeleteTicket } from "./use-delete-ticket";
 
@@ -75,6 +76,9 @@ export function TicketHeader({
             }
           }
         />
+        {!ticket.merged_into_id && ticket.status_group !== "resolved" && (
+          <BoostButton ticket={ticket} />
+        )}
         {canEdit && (
           <ButtonLink
             look="primary"

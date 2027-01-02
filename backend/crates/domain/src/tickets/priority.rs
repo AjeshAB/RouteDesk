@@ -43,3 +43,49 @@ impl TicketPriorityInput {
         Ok(input)
     }
 }
+
+/// The most urgent priority that tickets can get: the active one that comes
+/// first. A boost gives a ticket this one. Empty if none is active.
+pub fn top_priority(priorities: &[TicketPriority]) -> Option<&TicketPriority> {
+    priorities
+        .iter()
+        .filter(|priority| priority.input.is_active)
+        .min_by_key(|priority| priority.input.position)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn priority(name: &str, position: i32, is_active: bool) -> TicketPriority {
+        TicketPriority {
+            id: Uuid::now_v7(),
+            input: TicketPriorityInput {
+                name: name.to_owned(),
+                colour: TicketColour::Red,
+                position,
+                is_active,
+            },
+        }
+    }
+
+    #[test]
+    fn the_top_priority_is_the_first_active_one() {
+        let priorities = [
+            priority("Low", 3, true),
+            priority("Emergency", 0, false),
+            priority("Urgent", 1, true),
+            priority("Normal", 2, true),
+        ];
+        assert_eq!(
+            top_priority(&priorities).map(|found| found.input.name.as_str()),
+            Some("Urgent")
+        );
+    }
+
+    #[test]
+    fn there_is_no_top_priority_without_an_active_one() {
+        assert!(top_priority(&[priority("Old", 0, false)]).is_none());
+        assert!(top_priority(&[]).is_none());
+    }
+}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.project_id, projects.name AS project_name, links.location_id,\n                  locations.name AS location_name, monitoring.status AS \"status!\",\n                  monitoring.status_since AS \"status_since?\", own_address AS \"own_address?\",\n                  static_ipv4 AS \"static_ipv4?\", last_checked_at AS \"last_checked_at?\",\n                  last_replied_at AS \"last_replied_at?\",\n                  (SELECT coalesce(jsonb_agg(jsonb_build_array(checked_at, avg_ms,\n                              (sent - received) * 100.0 / greatest(sent, 1))\n                              ORDER BY checked_at), '[]')\n                   FROM (SELECT checked_at, avg_ms, sent, received FROM link_checks\n                         WHERE link_id = links.id\n                         ORDER BY checked_at DESC LIMIT 30) AS latest)\n                      AS \"recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>\",\n                  -- Another link at the location works, even if badly.\n                  EXISTS (SELECT 1 FROM link_monitoring AS other\n                          JOIN links AS other_link ON other_link.id = other.link_id\n                          WHERE other_link.location_id = links.location_id\n                            AND other_link.id <> links.id\n                            AND other_link.stage NOT IN ('terminated', 'not_feasible')\n                            AND other.status IN ('up', 'weak')) AS \"location_works!\",\n                  ticket.id AS \"ticket_id?\", ticket.code AS \"ticket_code?\",\n                  ticket.subject AS \"ticket_subject?\", ticket.status_name AS \"ticket_status?\",\n                  ticket.status_colour AS \"ticket_colour?\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           -- The ticket about this outage first, then the newest open one.\n           LEFT JOIN LATERAL (\n               SELECT tickets.id, tickets.code, tickets.subject,\n                      ticket_statuses.name AS status_name, ticket_statuses.colour AS status_colour\n               FROM tickets\n               JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id\n               WHERE $9 AND tickets.link_id = links.id AND tickets.resolved_at IS NULL\n                 AND tickets.merged_into_id IS NULL\n               ORDER BY tickets.link_down_since IS NOT NULL DESC, tickets.created_at DESC\n               LIMIT 1) AS ticket ON TRUE\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, NULL))\n             AND monitoring.status IN ('down', 'weak')\n             AND ($8::text IS NULL OR monitoring.status = $8)\n           ORDER BY monitoring.status = 'weak',\n                    CASE WHEN $10 = 'longest' THEN monitoring.status_since END,\n                    CASE WHEN $10 = 'newest' THEN monitoring.status_since END DESC,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $11",
+  "query": "SELECT links.id, links.code, isps.name AS isp_name, roles.label AS \"role_name?\",\n                  locations.project_id, projects.name AS project_name, links.location_id,\n                  locations.name AS location_name, monitoring.status AS \"status!\",\n                  monitoring.status_since AS \"status_since?\", own_address AS \"own_address?\",\n                  static_ipv4 AS \"static_ipv4?\", last_checked_at AS \"last_checked_at?\",\n                  last_replied_at AS \"last_replied_at?\",\n                  (SELECT coalesce(jsonb_agg(jsonb_build_array(checked_at, avg_ms,\n                              (sent - received) * 100.0 / greatest(sent, 1))\n                              ORDER BY checked_at), '[]')\n                   FROM (SELECT checked_at, avg_ms, sent, received FROM link_checks\n                         WHERE link_id = links.id\n                         ORDER BY checked_at DESC LIMIT 30) AS latest)\n                      AS \"recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>\",\n                  -- Another link at the location works, even if badly.\n                  EXISTS (SELECT 1 FROM link_monitoring AS other\n                          JOIN links AS other_link ON other_link.id = other.link_id\n                          WHERE other_link.location_id = links.location_id\n                            AND other_link.id <> links.id\n                            AND other_link.stage NOT IN ('terminated', 'not_feasible')\n                            AND other.status IN ('up', 'weak')) AS \"location_works!\",\n                  ticket.id AS \"ticket_id?\", ticket.code AS \"ticket_code?\",\n                  ticket.subject AS \"ticket_subject?\", ticket.status_name AS \"ticket_status?\",\n                  ticket.status_colour AS \"ticket_colour?\",\n                  ticket.priority_id AS \"ticket_priority_id?\",\n                  ticket.priority_name AS \"ticket_priority?\",\n                  ticket.priority_colour AS \"ticket_priority_colour?\",\n                  ticket.total AS \"ticket_total?\"\n           FROM link_monitoring AS monitoring\n           JOIN links ON links.id = monitoring.link_id\n           JOIN locations ON locations.id = links.location_id\n           JOIN projects ON projects.id = locations.project_id\n           JOIN isps ON isps.id = links.isp_id\n           LEFT JOIN list_options AS roles ON roles.id = links.role_id\n           -- The ticket about this outage first, then the newest open one. The\n           -- count is taken before the limit, so it covers all open ones.\n           LEFT JOIN LATERAL (\n               SELECT tickets.id, tickets.code, tickets.subject,\n                      ticket_statuses.name AS status_name, ticket_statuses.colour AS status_colour,\n                      tickets.priority_id, ticket_priorities.name AS priority_name,\n                      ticket_priorities.colour AS priority_colour, count(*) OVER () AS total\n               FROM tickets\n               JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id\n               JOIN ticket_priorities ON ticket_priorities.id = tickets.priority_id\n               WHERE $9 AND tickets.link_id = links.id AND tickets.resolved_at IS NULL\n                 AND tickets.merged_into_id IS NULL\n               ORDER BY tickets.link_down_since IS NOT NULL DESC, tickets.created_at DESC\n               LIMIT 1) AS ticket ON TRUE\n           WHERE links.stage NOT IN ('terminated', 'not_feasible')\n             AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, NULL))\n             AND monitoring.status IN ('down', 'weak')\n             AND ($8::text IS NULL OR monitoring.status = $8)\n           ORDER BY monitoring.status = 'weak',\n                    CASE WHEN $10 = 'longest' THEN monitoring.status_since END,\n                    CASE WHEN $10 = 'newest' THEN monitoring.status_since END DESC,\n                    lower(projects.name), lower(locations.name), links.code\n           LIMIT $11",
   "describe": {
     "columns": [
       {
@@ -223,6 +223,45 @@
             "name": "colour"
           }
         }
+      },
+      {
+        "ordinal": 21,
+        "name": "ticket_priority_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tickets",
+            "name": "priority_id"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "ticket_priority?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "ticket_priority_colour?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ticket_priorities",
+            "name": "colour"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "ticket_total?",
+        "type_info": "Int8",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -261,8 +300,12 @@
       false,
       false,
       false,
-      false
+      false,
+      false,
+      false,
+      false,
+      null
     ]
   },
-  "hash": "77714e78f61b3e80e50b6a9fbc87d07860d15f954623f205ab88048c34752a17"
+  "hash": "b612d02560e412c3fbe2e99b274d7abd4e8e1f86e0471d1cddd8972ff1c820a2"
 }

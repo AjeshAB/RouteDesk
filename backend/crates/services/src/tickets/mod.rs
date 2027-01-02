@@ -3,6 +3,7 @@
 mod add_customer_reply;
 mod add_ticket_entry;
 mod assign_ticket;
+mod boost_ticket;
 mod change_ticket_status;
 mod change_tickets;
 mod correct_ticket_entry;
@@ -40,6 +41,7 @@ mod update_ticket;
 pub(crate) use add_customer_reply::add_customer_reply;
 pub use add_ticket_entry::add_ticket_entry;
 pub use assign_ticket::assign_ticket;
+pub use boost_ticket::boost_ticket;
 pub use change_ticket_status::change_ticket_status;
 pub use change_tickets::change_tickets;
 pub use correct_ticket_entry::correct_ticket_entry;
