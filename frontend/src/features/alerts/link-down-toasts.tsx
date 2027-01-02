@@ -77,9 +77,9 @@ export function LinkDownToasts({
       aria-live="polite"
       className={classNames(
         "pointer-events-none fixed top-20 right-3 z-50 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col gap-2",
-        // The small wall is 30% of the window wide there, and at least 20rem,
+        // The small wall is 20% of the window wide there, and at least 20rem,
         // with the gaps around it.
-        besideMiniWall && "xl:right-[calc(max(30vw,20rem)+1.5rem)]",
+        besideMiniWall && "xl:right-[calc(max(20vw,20rem)+1.5rem)]",
       )}
     >
       {toasts.map((toast) => (
