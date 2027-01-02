@@ -6,7 +6,7 @@ use sqlx::PgPool;
 use crate::support::{TestApp, add_link, add_location, add_project, location_details, option_id};
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
-async fn a_location_is_found_by_city_and_state_name(pool: PgPool) {
+async fn a_location_is_found_by_city_and_site_id(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;
     let project = add_project(&mut admin, "Acme").await;
@@ -16,15 +16,19 @@ async fn a_location_is_found_by_city_and_state_name(pool: PgPool) {
     details["city"] = json!("Kochi");
     details["region_code"] = json!("KL");
     details["type_id"] = json!(option_id(&mut admin, "location_type", "Branch").await);
+    details["details"] = json!({ "site_id": "BR-0042" });
     let stored = admin
         .put(&format!("/api/locations/{id}"), details)
         .await
         .expect(200);
     assert_eq!(stored["region_name"], "Kerala");
     assert_eq!(stored["type_name"], "Branch");
+    assert_eq!(stored["details"]["site_id"], "BR-0042");
 
-    let found = admin.get("/api/locations?search=kochi").await.expect(200);
-    assert_eq!(found["total"], 1);
+    for text in ["kochi", "br-0042"] {
+        let path = format!("/api/locations?search={text}");
+        assert_eq!(admin.get(&path).await.expect(200)["total"], 1, "{text}");
+    }
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]

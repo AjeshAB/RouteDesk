@@ -125,7 +125,8 @@ async fn select(
            WHERE ($1::uuid IS NULL OR links.id = $1)
              AND ($2::text IS NULL OR strpos(
                   lower(concat_ws(' ', links.code, links.circuit_id, isps.name, locations.name,
-                                  projects.name, links.details ->> 'static_ipv4')), lower($2)) > 0)
+                                  projects.name, links.details ->> 'static_ipv4',
+                                  links.details ->> 'account_id')), lower($2)) > 0)
              AND ($3::uuid IS NULL OR locations.project_id = $3)
              AND ($4::uuid IS NULL OR links.location_id = $4)
              AND ($5::uuid IS NULL OR links.isp_id = $5)
