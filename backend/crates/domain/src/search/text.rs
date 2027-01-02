@@ -45,6 +45,15 @@ impl SearchText {
         Ok(Self { phrase, words })
     }
 
+    /// No words, which every record matches. Only for a search that is narrowed
+    /// down otherwise, such as open tickets, because it would find everything.
+    pub fn nothing() -> Self {
+        Self {
+            phrase: String::new(),
+            words: Vec::new(),
+        }
+    }
+
     /// The words, in lower case and without repeats.
     pub fn words(&self) -> &[String] {
         &self.words
@@ -106,5 +115,12 @@ mod tests {
         assert!(SearchText::new(" a ").is_err());
         assert!(SearchText::new(&"a".repeat(201)).is_err());
         assert!(SearchText::new("ab").is_ok());
+    }
+
+    #[test]
+    fn nothing_has_no_words() {
+        let text = SearchText::nothing();
+        assert!(text.word_patterns().is_empty());
+        assert_eq!(text.phrase_pattern(), "");
     }
 }

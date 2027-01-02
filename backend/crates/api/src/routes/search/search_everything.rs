@@ -16,9 +16,14 @@ use crate::{
 #[into_params(parameter_in = Query)]
 pub struct SearchQuery {
     /// At least 2 characters. A match has every word, in any of its fields.
-    text: String,
+    /// Can be empty with a `state`, to find every record that stands there.
+    text: Option<String>,
     /// Returns more matches, of this kind only.
     kind: Option<SearchKind>,
+    /// Only records of `kind` that stand here: the stage of a link, the group
+    /// of a ticket's status ("open", "paused" or "resolved"), or the status of
+    /// a project or location.
+    state: Option<String>,
 }
 
 /// Searches every record that the person can open, by any of its details.
@@ -35,6 +40,13 @@ pub async fn search_everything(
     ApiQuery(query): ApiQuery<SearchQuery>,
 ) -> ApiResult<Json<Vec<SearchGroup>>> {
     Ok(Json(
-        services::search::search_everything(&state.ctx, &actor, &query.text, query.kind).await?,
+        services::search::search_everything(
+            &state.ctx,
+            &actor,
+            query.text.as_deref().unwrap_or_default(),
+            query.kind,
+            query.state.as_deref(),
+        )
+        .await?,
     ))
 }

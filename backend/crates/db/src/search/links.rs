@@ -26,6 +26,8 @@ pub(super) async fn find(
          JOIN projects ON projects.id = locations.project_id
          JOIN isps ON isps.id = links.isp_id
          LEFT JOIN list_options AS roles ON roles.id = links.role_id
-         LEFT JOIN list_options AS types ON types.id = links.connection_type_id"
+         LEFT JOIN list_options AS types ON types.id = links.connection_type_id
+         WHERE $8::text IS NULL OR links.stage = $8",
+        scope.state
     )
 }
