@@ -1,13 +1,11 @@
 //! Asking for a password reset link.
 
-use std::sync::Arc;
-
 use chrono::{Duration, Utc};
 use common::security::SecretToken;
-use domain::users::normalise_email;
+use domain::{mail_logs::MailKind, users::normalise_email};
 use integrations::mail::Email;
 
-use crate::{AppContext, ServiceError, ServiceResult};
+use crate::{AppContext, ServiceError, ServiceResult, mail_logs::send_logged};
 
 /// How long a link works.
 const LINK_LIFETIME_MINUTES: i64 = 30;
@@ -43,11 +41,13 @@ pub async fn request_password_reset(ctx: &AppContext, email: &str) -> ServiceRes
 
     // Sent in the background: waiting for a mail server would make known
     // addresses measurably slower than unknown ones.
-    let mailer = Arc::clone(&ctx.mailer);
+    let ctx = ctx.clone();
     let message = reset_email(user.email, &ctx.app_origin, &token.plain);
     tokio::spawn(async move {
-        if let Err(error) = mailer.send(message).await {
-            tracing::error!(%error, "password reset email failed");
+        match send_logged(&ctx, MailKind::PasswordReset, message).await {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => tracing::error!(%error, "password reset email failed"),
+            Err(error) => tracing::error!(%error, "password reset email could not be logged"),
         }
     });
     Ok(())

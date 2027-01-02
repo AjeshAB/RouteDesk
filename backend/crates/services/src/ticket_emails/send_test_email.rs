@@ -2,11 +2,12 @@
 
 use domain::{
     access::{Actor, catalogue::tickets},
+    mail_logs::MailKind,
     shared::DomainError,
 };
 use integrations::mail::Email;
 
-use crate::{AppContext, ServiceResult};
+use crate::{AppContext, ServiceResult, mail_logs::send_logged};
 
 /// Emails the person who asks for it, and passes on what the mail server says.
 /// Returns the address.
@@ -26,11 +27,13 @@ pub async fn send_test_email(ctx: &AppContext, actor: &Actor) -> ServiceResult<S
         "RouteDesk can send emails".to_owned(),
         "This is a test. The mail server works.".to_owned(),
     );
-    ctx.mailer.send(email).await.map_err(|error| {
-        DomainError::Conflict(format!(
-            "The email could not be sent. The mail server said: {}",
-            error.reason
-        ))
-    })?;
+    send_logged(ctx, MailKind::TestEmail, email)
+        .await?
+        .map_err(|error| {
+            DomainError::Conflict(format!(
+                "The email could not be sent. The mail server said: {}",
+                error.reason
+            ))
+        })?;
     Ok(user.email)
 }

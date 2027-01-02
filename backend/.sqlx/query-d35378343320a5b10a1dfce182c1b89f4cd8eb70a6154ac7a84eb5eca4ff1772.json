@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mail_logs\n         SET status = 'cancelled', problem = $2, updated_at = clock_timestamp()\n         WHERE id = ANY ($1) AND status = 'queued'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d35378343320a5b10a1dfce182c1b89f4cd8eb70a6154ac7a84eb5eca4ff1772"
+}
