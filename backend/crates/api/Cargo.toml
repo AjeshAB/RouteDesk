@@ -27,6 +27,7 @@ utoipa-axum.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+async-trait.workspace = true
 rust_xlsxwriter.workspace = true
 sqlx.workspace = true
 tower.workspace = true

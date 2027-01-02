@@ -3,6 +3,7 @@
 use std::{net::IpAddr, sync::Arc};
 
 use chrono::{DateTime, TimeDelta, Utc};
+use domain::monitoring::PingRate;
 use integrations::ping::Pinger;
 use serde_json::{Value, json};
 use services::monitoring::{Round, check_links};
@@ -43,9 +44,15 @@ async fn add_monitored_link(client: &mut TestClient) -> (Uuid, Uuid, Uuid) {
 /// Checks all links once.
 async fn check(app: &TestApp, at: DateTime<Utc>) -> Round {
     let pinger: Arc<dyn Pinger> = app.pinger.clone();
-    check_links(&app.pool, &pinger, &[ip(REFERENCE)], at)
-        .await
-        .unwrap()
+    check_links(
+        &app.pool,
+        &pinger,
+        &[ip(REFERENCE)],
+        PingRate::default(),
+        at,
+    )
+    .await
+    .unwrap()
 }
 
 /// Checks all links once a minute while they answer like this. The last check is
@@ -208,6 +215,25 @@ async fn nothing_is_stored_while_we_are_offline_ourselves(pool: PgPool) {
     assert_eq!(log["total"], 0);
     let summary = admin.get("/api/monitoring/summary").await.expect(200);
     assert_eq!(summary["is_stopped"], true);
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn a_link_that_answers_shows_that_we_are_online(pool: PgPool) {
+    let app = TestApp::new(pool);
+    let mut admin = app.admin().await;
+    let (_, location, silent) = add_monitored_link(&mut admin).await;
+    let answering = add_live_link(&mut admin, location, "Backup", "203.0.113.20").await;
+    app.pinger.answer(ip("203.0.113.20"), &GOOD);
+    // The reference address does not answer, but the other link does.
+    assert_eq!(check(&app, Utc::now()).await, Round::Done(2));
+    for (link, received) in [(silent, 0), (answering, 10)] {
+        let log = admin
+            .get(&format!("/api/links/{link}/checks"))
+            .await
+            .expect(200);
+        assert_eq!(log["total"], 1);
+        assert_eq!(log["items"][0]["received"], received);
+    }
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]

@@ -77,6 +77,7 @@ dependencies = [
 name = "api"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "axum",
  "chrono",
  "common",
@@ -2602,6 +2603,7 @@ dependencies = [
 name = "services"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "chrono",
  "common",
  "db",

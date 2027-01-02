@@ -5,7 +5,7 @@ use std::{
     net::{IpAddr, Ipv4Addr},
 };
 
-use super::env_reader::{ConfigError, required};
+use super::env_reader::{ConfigError, optional, required};
 
 /// Addresses that answer whenever the server itself is online: the public name
 /// servers of Cloudflare and Google.
@@ -23,6 +23,9 @@ pub struct WorkerConfig {
     /// Pinged when links do not answer, to find out whether it is our own
     /// internet connection that failed. Empty to skip that.
     pub reference_addresses: Vec<IpAddr>,
+    /// Pings per second for all links together, from
+    /// `MONITOR_PINGS_PER_SECOND`. Empty to use the standard rate.
+    pub pings_per_second: Option<u32>,
 }
 
 impl WorkerConfig {
@@ -33,6 +36,7 @@ impl WorkerConfig {
         Ok(Self {
             database_url: required("DATABASE_URL")?,
             reference_addresses: reference_addresses()?,
+            pings_per_second: pings_per_second()?,
         })
     }
 }
@@ -53,4 +57,18 @@ fn reference_addresses() -> Result<Vec<IpAddr>, ConfigError> {
             })
         })
         .collect()
+}
+
+/// Reads the rate of pings. Whether it is in range is for the monitoring rules
+/// to say.
+fn pings_per_second() -> Result<Option<u32>, ConfigError> {
+    const NAME: &str = "MONITOR_PINGS_PER_SECOND";
+    optional(NAME)
+        .map(|text| {
+            text.trim().parse().map_err(|_| ConfigError::Invalid {
+                name: NAME,
+                reason: "write a whole number of pings per second".to_owned(),
+            })
+        })
+        .transpose()
 }

@@ -12,6 +12,7 @@ mod measurement;
 mod monitor_filter;
 mod monitor_input;
 mod monitored_link;
+mod ping_rate;
 mod range;
 mod state;
 mod status;
@@ -33,6 +34,7 @@ pub use monitor_input::MonitorInput;
 pub use monitored_link::{
     MonitorSummary, MonitorTarget, MonitoredLink, MonitoringDetails, RecentCheck,
 };
+pub use ping_rate::{PingRate, PingRateError};
 pub use range::AnalyticsRange;
 pub use state::{MonitorState, StateChange, Streak};
 pub use status::{CheckResult, LinkStatus, MonitoringStatus};
