@@ -237,6 +237,45 @@
     animation: pulse-dot 1.4s ease-in-out infinite;
   }
 
+  /*
+   * The box of the search glows in the colours of the brand. The glow moves
+   * while an answer is on its way, so the search feels at work.
+   */
+  .search-glow {
+    background: linear-gradient(
+      115deg,
+      var(--color-brand),
+      var(--color-tag-teal),
+      var(--color-good-mark),
+      var(--color-brand)
+    );
+    background-size: 300% 100%;
+    box-shadow: 0 12px 36px -18px var(--color-brand);
+  }
+
+  .search-glow[data-busy] {
+    animation: glow-slide 1.4s linear infinite;
+  }
+
+  /* Words that wait for an answer, with light passing over them. */
+  .shimmer-text {
+    background: linear-gradient(
+        90deg,
+        var(--color-ink-muted) 35%,
+        var(--color-brand) 50%,
+        var(--color-ink-muted) 65%
+      )
+      0 0 / 300% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  /* A line of results rises into place. Its delay comes with it. */
+  .result-rise {
+    animation: rise-in 180ms var(--ease-soft) both;
+  }
+
   @keyframes spinner-turn {
     to {
       transform: rotate(1turn);
@@ -301,6 +340,21 @@
     }
     to {
       transform: scaleX(0.9);
+    }
+  }
+
+  @keyframes glow-slide {
+    to {
+      background-position: 300% 0;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -200% 0;
     }
   }
 
