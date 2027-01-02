@@ -126,6 +126,8 @@ async fn deactivating_logs_the_user_out_at_once(pool: PgPool) {
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn changing_someone_elses_email_needs_the_right_to_reset_passwords(pool: PgPool) {
     let app = TestApp::new(pool);
+    // Changes are refused while no Admin is left, so one must exist.
+    app.admin().await;
     // A role the editor may hand out, so only the email is in question.
     let staff = app.add_role("Reader", &["users.view"]).await;
     let id = app.add_user("ravi@example.com", staff).await;
