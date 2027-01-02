@@ -4,7 +4,8 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Moves a link to another stage. */
 export function useMoveLink(linkId: string) {
-  return useChange((body: StageChange) =>
-    unwrap(moveLink({ path: { id: linkId }, body })),
+  return useChange(
+    (body: StageChange) => unwrap(moveLink({ path: { id: linkId }, body })),
+    "status",
   );
 }

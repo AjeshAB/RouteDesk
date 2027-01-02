@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a project. */
 export function useDeleteProject(id: string) {
-  return useChange(() => unwrap(deleteProject({ path: { id } })));
+  return useChange(() => unwrap(deleteProject({ path: { id } })), "delete");
 }

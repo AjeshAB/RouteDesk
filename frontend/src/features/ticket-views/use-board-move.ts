@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { TicketField } from "@/lib/api/generated";
+import { playSound } from "@/lib/sounds/play-sound";
 
 import { moveTicket, type TicketMove } from "./move-ticket";
 import { TICKET_GROUPS_KEY } from "./use-ticket-groups";
@@ -22,8 +23,10 @@ export function useBoardMove(field: TicketField) {
     setPending(next);
     try {
       await moveTicket(field, next);
+      playSound("status");
     } catch (problem) {
       setError(problem);
+      playSound("error");
     }
     await queryClient.invalidateQueries({ queryKey: TICKET_GROUPS_KEY });
     setPending(null);

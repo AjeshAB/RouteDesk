@@ -10,6 +10,7 @@ export function useDeleteRoleSet() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => unwrap(deleteRoleSet({ path: { id } })),
+    meta: { sound: "delete" },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ROLE_SETS_KEY }),
   });
 }

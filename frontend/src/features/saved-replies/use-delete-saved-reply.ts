@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a saved reply. */
 export function useDeleteSavedReply(id: string) {
-  return useChange(() => unwrap(deleteSavedReply({ path: { id } })));
+  return useChange(() => unwrap(deleteSavedReply({ path: { id } })), "delete");
 }

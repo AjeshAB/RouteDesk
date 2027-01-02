@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a saved filter of the wall. */
 export function useDeleteWallFilter(id: string) {
-  return useChange(() => unwrap(deleteWallFilter({ path: { id } })));
+  return useChange(() => unwrap(deleteWallFilter({ path: { id } })), "delete");
 }

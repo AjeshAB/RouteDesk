@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a file. */
 export function useDeleteFile(id: string) {
-  return useChange(() => unwrap(deleteFile({ path: { id } })));
+  return useChange(() => unwrap(deleteFile({ path: { id } })), "delete");
 }

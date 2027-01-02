@@ -17,6 +17,7 @@ export function useSaveRoleSet(id: string | undefined) {
       id === undefined
         ? unwrap(createRoleSet({ body }))
         : unwrap(updateRoleSet({ path: { id }, body })),
+    meta: { sound: "save" },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ROLE_SETS_KEY }),
   });
 }

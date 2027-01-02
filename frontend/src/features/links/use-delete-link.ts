@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a link. */
 export function useDeleteLink(id: string) {
-  return useChange(() => unwrap(deleteLink({ path: { id } })));
+  return useChange(() => unwrap(deleteLink({ path: { id } })), "delete");
 }

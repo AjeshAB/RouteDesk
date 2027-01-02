@@ -11,5 +11,6 @@ export function useChangePassword() {
   return useMutation({
     mutationFn: (body: ChangePasswordRequest) =>
       unwrap(changePassword({ body })),
+    meta: { sound: "save" },
   });
 }

@@ -13,6 +13,7 @@ export function useSaveTeam(id: string | undefined) {
       id === undefined
         ? unwrap(createTeam({ body }))
         : unwrap(updateTeam({ path: { id }, body })),
+    meta: { sound: "save" },
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: TEAMS_KEY }),

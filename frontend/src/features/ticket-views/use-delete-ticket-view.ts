@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a view. */
 export function useDeleteTicketView(id: string) {
-  return useChange(() => unwrap(deleteTicketView({ path: { id } })));
+  return useChange(() => unwrap(deleteTicketView({ path: { id } })), "delete");
 }
