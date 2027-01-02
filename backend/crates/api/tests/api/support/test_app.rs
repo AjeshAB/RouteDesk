@@ -35,18 +35,24 @@ pub struct TestApp {
     /// What the services work with.
     pub ctx: AppContext,
     router: Router,
+    origin: String,
 }
 
 impl TestApp {
     /// Builds the API on a database prepared by `#[sqlx::test]`.
     pub fn new(pool: PgPool) -> Self {
+        Self::at(pool, "http://app.test")
+    }
+
+    /// The same, served at another address, such as this computer's.
+    pub fn at(pool: PgPool, origin: &str) -> Self {
         let mailer = Arc::new(MemoryMailer::default());
         let inbox = Arc::new(MemoryInbox::default());
         let files = Arc::new(MemoryStore::default());
         let pinger = Arc::new(MemoryPinger::default());
         let state = AppState {
             http: HttpSettings {
-                app_origin: "http://app.test".to_owned(),
+                app_origin: origin.to_owned(),
                 cookie_secure: false,
                 trusted_proxy_hops: 1,
             },
@@ -56,7 +62,7 @@ impl TestApp {
                 inbox: Some(inbox.clone()),
                 files: files.clone(),
                 pinger: pinger.clone(),
-                app_origin: "http://app.test".to_owned(),
+                app_origin: origin.to_owned(),
                 secret_box: SecretBox::from_hex(&"a1".repeat(32)).unwrap(),
                 session_policy: SessionPolicy::new(24, 30),
             },
@@ -69,12 +75,15 @@ impl TestApp {
             pinger,
             ctx: state.ctx.clone(),
             router: build_router(state),
+            origin: origin.to_owned(),
         }
     }
 
     /// A visitor who is not logged in.
     pub fn visitor(&self) -> TestClient {
-        TestClient::new(self.router.clone())
+        let mut client = TestClient::new(self.router.clone());
+        client.origin.clone_from(&self.origin);
+        client
     }
 
     /// Finds a preset role.

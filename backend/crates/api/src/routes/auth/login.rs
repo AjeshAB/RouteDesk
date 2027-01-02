@@ -3,14 +3,15 @@
 use axum::{
     Json,
     extract::State,
-    http::{HeaderName, HeaderValue, header},
+    http::{HeaderMap, HeaderName, HeaderValue, header},
+    response::AppendHeaders,
 };
 use serde::{Deserialize, Serialize};
-use services::auth::{self, LoginStep};
+use services::auth::{self, LoginResult, LoginStep};
 use utoipa::ToSchema;
 
 use crate::{
-    cookies::{challenge_cookie, session_cookie},
+    cookies::{challenge_cookie, device_cookie, read_device_mark, session_cookie},
     error::{ApiResult, ErrorBody},
     extractors::{ApiJson, Client},
     state::AppState,
@@ -47,22 +48,34 @@ pub struct LoginResponse {
 pub async fn login(
     State(state): State<AppState>,
     Client(client): Client,
+    headers: HeaderMap,
     ApiJson(body): ApiJson<LoginRequest>,
-) -> ApiResult<([(HeaderName, HeaderValue); 1], Json<LoginResponse>)> {
+) -> ApiResult<(
+    AppendHeaders<[(HeaderName, HeaderValue); 2]>,
+    Json<LoginResponse>,
+)> {
     let secure = state.http.cookie_secure;
-    let (cookie, code_needed) =
-        match auth::login(&state.ctx, &body.email, body.password, &client).await? {
-            LoginStep::SignedIn(session) => (
-                session_cookie(&session.token, session.expires_at, secure)?,
-                false,
-            ),
-            LoginStep::CodeNeeded(challenge) => (
-                challenge_cookie(&challenge.token, challenge.expires_at, secure)?,
-                true,
-            ),
-        };
+    // A browser that knew the password before is spared the limits that stop
+    // strangers guessing from everywhere.
+    let mark = read_device_mark(&headers, secure);
+    let LoginResult { step, device_mark } =
+        auth::login(&state.ctx, &body.email, body.password, &client, mark).await?;
+    let (cookie, code_needed) = match step {
+        LoginStep::SignedIn(session) => (
+            session_cookie(&session.token, session.expires_at, secure)?,
+            false,
+        ),
+        LoginStep::CodeNeeded(challenge) => (
+            challenge_cookie(&challenge.token, challenge.expires_at, secure)?,
+            true,
+        ),
+    };
+    // Appended, because a plain list of headers would keep only the last one.
     Ok((
-        [(header::SET_COOKIE, cookie)],
+        AppendHeaders([
+            (header::SET_COOKIE, cookie),
+            (header::SET_COOKIE, device_cookie(&device_mark, secure)?),
+        ]),
         Json(LoginResponse { code_needed }),
     ))
 }

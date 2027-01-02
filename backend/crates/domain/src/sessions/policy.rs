@@ -52,10 +52,13 @@ impl LoginAttempts {
     /// Whether to refuse further attempts for now.
     ///
     /// The limit for one person at one place is low. The other two are higher,
-    /// so that a stranger cannot easily lock someone out and an office sharing
-    /// one address is not blocked by a few mistakes.
-    pub fn is_blocked(self) -> bool {
-        self.for_email_and_ip >= 5 || self.for_email >= 50 || self.for_ip >= 50
+    /// so that an office sharing one address is not blocked by a few mistakes.
+    /// A browser that gave this account's right password before is spared the
+    /// wider two, so that strangers guessing from elsewhere cannot lock the
+    /// person out of their own devices.
+    pub fn is_blocked(self, is_known_device: bool) -> bool {
+        self.for_email_and_ip >= 5
+            || !is_known_device && (self.for_email >= 50 || self.for_ip >= 50)
     }
 
     /// The counts without the attempt being made, which is recorded before
@@ -81,22 +84,39 @@ mod tests {
             for_email: 49,
             for_ip: 49,
         };
-        assert!(!calm.is_blocked());
+        assert!(!calm.is_blocked(false));
         assert!(
             LoginAttempts {
                 for_email_and_ip: 5,
                 ..calm
             }
-            .is_blocked()
+            .is_blocked(false)
         );
         assert!(
             LoginAttempts {
                 for_email: 50,
                 ..calm
             }
-            .is_blocked()
+            .is_blocked(false)
         );
-        assert!(LoginAttempts { for_ip: 50, ..calm }.is_blocked());
+        assert!(LoginAttempts { for_ip: 50, ..calm }.is_blocked(false));
+    }
+
+    #[test]
+    fn spares_known_devices_the_wide_limits() {
+        let attacked = LoginAttempts {
+            for_email_and_ip: 0,
+            for_email: 500,
+            for_ip: 500,
+        };
+        assert!(attacked.is_blocked(false));
+        assert!(!attacked.is_blocked(true));
+        // Guessing from one place is stopped all the same.
+        let guessing = LoginAttempts {
+            for_email_and_ip: 5,
+            ..attacked
+        };
+        assert!(guessing.is_blocked(true));
     }
 
     #[test]
@@ -110,6 +130,6 @@ mod tests {
         assert_eq!(counted.for_email_and_ip, 4);
         assert_eq!(counted.for_email, 0);
         assert_eq!(counted.for_ip, 0);
-        assert!(!counted.is_blocked());
+        assert!(!counted.is_blocked(false));
     }
 }

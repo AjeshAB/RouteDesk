@@ -3,10 +3,14 @@
 use chrono::{DateTime, Duration, Utc};
 use common::security::SecretToken;
 use domain::{
-    sessions::ClientInfo, shared::DomainError, two_factor::CHALLENGE_MINUTES,
+    demo::{DEMO_PASSWORD, is_on_this_computer},
+    sessions::ClientInfo,
+    shared::DomainError,
+    two_factor::CHALLENGE_MINUTES,
     users::normalise_email,
 };
 
+use super::known_device::{is_known_device, mark_device};
 use crate::{AppContext, ServiceError, ServiceResult, shared::passwords};
 
 /// A session that was just created.
@@ -34,15 +38,29 @@ pub enum LoginStep {
     CodeNeeded(NewChallenge),
 }
 
+/// A correct password, and what came of it.
+pub struct LoginResult {
+    /// Logged in, or waiting for a code.
+    pub step: LoginStep,
+    /// The mark for the browser's cookie that it knows this account. See
+    /// [`is_blocked`](domain::sessions::LoginAttempts::is_blocked).
+    pub device_mark: String,
+}
+
 /// Checks the credentials and starts a session for this device, or, for people
 /// with two-step sign-in, waits for their code.
+///
+/// `device_mark` is the browser's mark from an earlier correct password, if it
+/// has one.
 pub async fn login(
     ctx: &AppContext,
     email: &str,
     password: String,
     client: &ClientInfo,
-) -> ServiceResult<LoginStep> {
+    device_mark: Option<&str>,
+) -> ServiceResult<LoginResult> {
     let email = normalise_email(email);
+    let is_known = is_known_device(ctx, device_mark, &email);
     let mut conn = ctx.pool.acquire().await?;
 
     // Recorded before counting, so that guesses sent at the same moment all
@@ -52,7 +70,7 @@ pub async fn login(
     let attempts = db::failed_logins::count_recent(&mut conn, &email, &client.ip)
         .await?
         .before_this_one();
-    if attempts.is_blocked() {
+    if attempts.is_blocked(is_known) {
         return Err(DomainError::TooManyAttempts.into());
     }
 
@@ -61,6 +79,7 @@ pub async fn login(
     // cannot take all of them from the rest of the API.
     drop(conn);
     let stored_hash = credentials.as_ref().map(|user| user.password_hash.clone());
+    let is_demo_password = password == DEMO_PASSWORD;
     let is_correct = passwords::verify(password, stored_hash).await?;
 
     let Some(user) = credentials.filter(|_| is_correct) else {
@@ -70,8 +89,19 @@ pub async fn login(
     if !user.is_active {
         return Err(DomainError::AccountDeactivated.into());
     }
+    // The demo password is public. Wherever others can reach the site, it
+    // would let anyone in, so it only works on this computer.
+    if is_demo_password && !is_on_this_computer(&ctx.app_origin) {
+        return Err(DomainError::Forbidden(
+            "The demo password works only when RouteDesk runs on this computer. Use \
+             Forgot password to choose a password of your own."
+                .to_owned(),
+        )
+        .into());
+    }
 
     let token = SecretToken::generate().map_err(ServiceError::random)?;
+    let device_mark = mark_device(ctx, &email)?;
 
     let mut tx = ctx.pool.begin().await?;
     db::failed_logins::clear(&mut tx, &email, &client.ip).await?;
@@ -92,5 +122,5 @@ pub async fn login(
         })
     };
     tx.commit().await?;
-    Ok(step)
+    Ok(LoginResult { step, device_mark })
 }

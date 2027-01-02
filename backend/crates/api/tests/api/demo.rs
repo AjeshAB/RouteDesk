@@ -52,7 +52,7 @@ async fn adds_everything_once(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn the_wall_and_the_portals_show_the_demo(pool: PgPool) {
-    let app = TestApp::new(pool);
+    let app = TestApp::at(pool, "http://localhost:3000");
     seed_demo(&app.ctx).await.unwrap();
 
     let mut admin = app.visitor();
@@ -81,4 +81,24 @@ async fn the_wall_and_the_portals_show_the_demo(pool: PgPool) {
     assert_eq!(names, ["Kayal Retail"]);
     let wall: Value = customer.get("/api/noc-wall").await.expect(403);
     assert!(wall["message"].is_string());
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn demo_logins_are_refused_on_a_real_site(pool: PgPool) {
+    let app = TestApp::new(pool);
+    seed_demo(&app.ctx).await.unwrap();
+
+    // The password is public, so anyone could log in with it.
+    let error = app
+        .visitor()
+        .login(DEMO_ADMIN_EMAIL, DEMO_PASSWORD)
+        .await
+        .expect(403);
+    assert!(error["message"].as_str().unwrap().contains("this computer"));
+    let mut customer = app.visitor();
+    customer
+        .login(&customer_email("Kayal Retail"), DEMO_PASSWORD)
+        .await
+        .expect(403);
+    customer.get("/api/auth/me").await.expect(401);
 }

@@ -72,6 +72,36 @@ async fn repeated_failures_are_stopped_for_that_address_only(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
+async fn guesses_from_everywhere_cannot_lock_out_a_known_browser(pool: PgPool) {
+    let app = TestApp::new(pool);
+    let mut laptop = app.admin().await;
+    laptop
+        .post("/api/auth/logout", Value::Null)
+        .await
+        .expect(204);
+    // Strangers guess the Admin's password from many addresses.
+    sqlx::query(
+        "INSERT INTO failed_logins (email, ip)
+         SELECT 'admin@example.com', '198.51.100.' || n FROM generate_series(1, 60) n",
+    )
+    .execute(&app.pool)
+    .await
+    .unwrap();
+
+    // A new browser waits until the guessing stops.
+    app.visitor()
+        .login("admin@example.com", PASSWORD)
+        .await
+        .expect(429);
+    // The Admin's own browser gave the right password before, so it still works.
+    laptop
+        .login("admin@example.com", PASSWORD)
+        .await
+        .expect(200);
+    laptop.get("/api/auth/me").await.expect(200);
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
 async fn guesses_sent_at_once_cannot_pass_the_limit_together(pool: PgPool) {
     let app = TestApp::new(pool);
     app.admin().await;
