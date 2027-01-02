@@ -50,7 +50,8 @@ export function NavigationProgress() {
 
 /** Whether a click follows a link to another page of ours in this tab. */
 function isPageChange(event: MouseEvent): boolean {
-  if (event.button !== 0) return false;
+  // The link handled the click itself, such as a ticket opening over a list.
+  if (event.defaultPrevented || event.button !== 0) return false;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return false;
   }

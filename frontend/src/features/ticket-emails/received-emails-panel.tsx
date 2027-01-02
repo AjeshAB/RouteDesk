@@ -3,7 +3,7 @@
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Panel } from "@/components/ui/panel";
-import { TextLink } from "@/components/ui/text-link";
+import { TicketLink } from "@/features/tickets/ticket-link";
 import { formatDateTime } from "@/lib/format/date-time";
 
 import { OUTCOMES } from "./outcomes";
@@ -37,9 +37,9 @@ export function ReceivedEmailsPanel() {
               <p className="text-ink-soft">
                 {OUTCOMES[email.outcome]}{" "}
                 {email.ticket_id && (
-                  <TextLink href={`/operations/tickets/${email.ticket_id}`}>
+                  <TicketLink id={email.ticket_id}>
                     {email.ticket_code}
-                  </TextLink>
+                  </TicketLink>
                 )}
               </p>
             </li>

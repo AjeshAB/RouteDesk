@@ -1,20 +1,34 @@
 "use client";
 
-import { FactList } from "@/components/ui/fact-list";
-import { Panel } from "@/components/ui/panel";
+import { PropertyList } from "@/components/ui/property-list";
+import { SideSection } from "@/components/ui/side-section";
 import { TextLink } from "@/components/ui/text-link";
 import type { Ticket } from "@/lib/api/generated";
 import { formatDateTime } from "@/lib/format/date-time";
 
+import { AssigneesValue } from "./assignees-value";
 import { ColourBadge } from "./colour-badge";
 import { TicketIcon } from "./ticket-icon";
 
-/** What a ticket is about and who raised it, for the top of its page. */
-export function TicketFacts({ ticket }: { ticket: Ticket }) {
+/**
+ * Who works on a ticket, what it is about and who raised it, as short rows
+ * for the side column.
+ */
+export function TicketProperties({ ticket }: { ticket: Ticket }) {
   return (
-    <Panel title="About">
-      <FactList
-        facts={[
+    <SideSection title="Details">
+      <PropertyList
+        properties={[
+          { label: "Assigned to", value: <AssigneesValue ticket={ticket} /> },
+          { label: "Team", value: ticket.team_name ?? "No team" },
+          {
+            label: "Priority",
+            value: (
+              <ColourBadge colour={ticket.priority_colour}>
+                {ticket.priority_name}
+              </ColourBadge>
+            ),
+          },
           {
             label: "Type",
             value: (
@@ -22,14 +36,6 @@ export function TicketFacts({ ticket }: { ticket: Ticket }) {
                 <TicketIcon name={ticket.type_icon} />
                 {ticket.type_name}
               </span>
-            ),
-          },
-          {
-            label: "Priority",
-            value: (
-              <ColourBadge colour={ticket.priority_colour}>
-                {ticket.priority_name}
-              </ColourBadge>
             ),
           },
           {
@@ -73,6 +79,6 @@ export function TicketFacts({ ticket }: { ticket: Ticket }) {
           },
         ]}
       />
-    </Panel>
+    </SideSection>
   );
 }

@@ -25,7 +25,8 @@ export function TimelinePanel({
   const timeline = useTicketTimeline(ticket.id, page);
   const [correcting, setCorrecting] = useState<TicketEntry | null>(null);
   return (
-    <Panel title="Timeline">
+    // The tab above already says "Timeline".
+    <Panel>
       {canEdit && <EntryForm ticket={ticket} />}
       <ErrorAlert error={timeline.error} />
       {timeline.isPending && <Loading />}

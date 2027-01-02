@@ -7,7 +7,6 @@ import { FilterSelect } from "@/components/ui/filter-select";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
 import { Panel } from "@/components/ui/panel";
-import { TextLink } from "@/components/ui/text-link";
 import { useCan } from "@/features/auth/current-user-provider";
 import { STATUS_GROUPS } from "@/features/ticket-settings/status-groups";
 import { formatDateTime } from "@/lib/format/date-time";
@@ -15,6 +14,7 @@ import { useListFilters } from "@/lib/use-list-filters";
 
 import { ColourBadge } from "./colour-badge";
 import { placeInput, type PlaceKey } from "./place";
+import { TicketLink } from "./ticket-link";
 import { useTicketSearch } from "./use-ticket-search";
 
 const GROUPS = Object.entries(STATUS_GROUPS).map(([value, { label }]) => ({
@@ -75,9 +75,7 @@ export function TicketsPanel({ place }: { place: PlaceKey }) {
                 header: "Ticket",
                 render: (ticket) => (
                   <>
-                    <TextLink href={`/operations/tickets/${ticket.id}`}>
-                      {ticket.subject}
-                    </TextLink>
+                    <TicketLink id={ticket.id}>{ticket.subject}</TicketLink>
                     <span className="text-ink-muted block text-sm">
                       {ticket.code}, {ticket.type_name}
                     </span>

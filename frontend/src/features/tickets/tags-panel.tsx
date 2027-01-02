@@ -4,12 +4,12 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Panel } from "@/components/ui/panel";
+import { SideSection } from "@/components/ui/side-section";
 import type { Ticket } from "@/lib/api/generated";
 
 import { TagsDialog } from "./tags-dialog";
 
-/** The free labels of a ticket. */
+/** The free labels of a ticket, as a part of its side column. */
 export function TagsPanel({
   ticket,
   canEdit,
@@ -19,18 +19,18 @@ export function TagsPanel({
 }) {
   const [isEditing, setIsEditing] = useState(false);
   return (
-    <Panel
+    <SideSection
       title="Tags"
       actions={
         canEdit && (
-          <Button look="quiet" onClick={() => setIsEditing(true)}>
+          <Button look="quiet" size="small" onClick={() => setIsEditing(true)}>
             Change<span className="sr-only"> tags</span>
           </Button>
         )
       }
     >
       {ticket.tags.length === 0 ? (
-        <p className="text-ink-muted">No tags.</p>
+        <p className="text-ink-muted text-sm">No tags.</p>
       ) : (
         <ul className="flex flex-wrap gap-1.5">
           {ticket.tags.map((tag) => (
@@ -43,6 +43,6 @@ export function TagsPanel({
       {isEditing && (
         <TagsDialog ticket={ticket} onClose={() => setIsEditing(false)} />
       )}
-    </Panel>
+    </SideSection>
   );
 }

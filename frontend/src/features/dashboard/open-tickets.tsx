@@ -8,8 +8,8 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
 import { Pagination } from "@/components/ui/pagination";
 import { Panel } from "@/components/ui/panel";
-import { TextLink } from "@/components/ui/text-link";
 import { ColourBadge } from "@/features/tickets/colour-badge";
+import { TicketLink } from "@/features/tickets/ticket-link";
 import { TimeBadge } from "@/features/tickets/time-badge";
 import { useTicketSearch } from "@/features/tickets/use-ticket-search";
 import { formatDateTime } from "@/lib/format/date-time";
@@ -47,9 +47,7 @@ export function OpenTickets() {
                 header: "Ticket",
                 render: (ticket) => (
                   <>
-                    <TextLink href={`/operations/tickets/${ticket.id}`}>
-                      {ticket.subject}
-                    </TextLink>
+                    <TicketLink id={ticket.id}>{ticket.subject}</TicketLink>
                     <span className="text-ink-muted block text-sm">
                       {ticket.code}, {ticket.type_name}
                     </span>
