@@ -7,6 +7,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery, Feasibility, Network and Sales exist from the start
 - Tickets for new connections, faults, payments and other requests, about a link, location or project, each with a team, people, files and a timeline of notes, calls, visits and changes
 - Ticket settings on screen: your own statuses, types, priorities and timeline entries, which status can follow which, and what must be filled in first
+- A boost that gives a ticket the most urgent priority in one click, on its page and in live monitoring
 - A ticket board with drag and drop, and a list with groups. Both have filters on any field, sorting and their own columns. Views are saved for oneself, shared with all staff or pinned to the menu
 - Changes to many tickets at once, tags, merging of repeated tickets and an Excel download
 - A click on a ticket in any list opens it in a wide panel over the list, as in Jira, with its own address to share and the full page one click away. A ticket page keeps its story on the left and its status, people and facts in one box on the right
@@ -36,6 +37,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - Reports by email, every day, week or month: the tickets of a team, what happened to tickets, unpaid customer invoices, ISP payments that are due and ISP invoices that are missing. You choose the time and who gets them, and see each one before you switch it on
 - Uptime monitoring: the static IP of every live link is pinged once a minute, 10,000 links in about 17 seconds at a rate of pings that can be set. A live view shows what is up, weak or down, and each link has its uptime, outages, latency, packet loss and jitter for up to a year, and a log of every single ping for 30 days
 - Live monitoring and an uptime report by link, project, location or ISP, with filters for project, location, state, ISP, role and connection, and alerts for links and locations that are down or weak
+- The open ticket of each link in live monitoring, with its status and priority, or a button to raise one that is filled in from the link
 - A NOC wall for a screen in the network team's room: one board of the links that are down or weak across all projects, with counts of sites that are cut off or on their backup, the open ticket of each link, and buttons to ping it, change its monitoring or raise a ticket. It refreshes by itself, fills the screen, and keeps its filters in the address and under a name, for oneself or shared with the team
 - Live link news on every staff page: when links go down, one toast names them (links that drop together share one), then shrinks into the alert bell. A button beside the profile opens a small NOC wall on the right, with the counts and the links that are down or weak, newest first. It stays open from page to page and is remembered on the device
 - Files, such as installation photos, ISP invoices and contracts, on a project, location, link or ISP, each marked for customers, for staff or only for people who see costs

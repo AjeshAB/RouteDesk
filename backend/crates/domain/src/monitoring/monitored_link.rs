@@ -8,7 +8,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::{Limits, LinkStatus, MonitorInput, MonitoringStatus};
-use crate::{alerts::AlertTarget, fields::Details};
+use crate::{alerts::AlertTarget, fields::Details, tickets::LinkTicket};
 
 /// A link that has to be checked.
 #[derive(Debug, Clone)]
@@ -65,6 +65,9 @@ pub struct MonitoredLink {
     pub last_replied_at: Option<DateTime<Utc>>,
     /// The latest checks, oldest first.
     pub recent: Vec<RecentCheck>,
+    /// The open ticket about the link, the one about the current outage first.
+    /// Empty if there is none, or the person may not see tickets.
+    pub ticket: Option<LinkTicket>,
 }
 
 /// How many links there are of each status.

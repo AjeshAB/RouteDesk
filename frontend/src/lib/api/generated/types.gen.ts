@@ -3222,6 +3222,49 @@ export type LinkStagesResponse = {
 export type LinkStatus = 'up' | 'weak' | 'down';
 
 /**
+ * The open ticket about a link, so that nobody raises a second one and its
+ * priority can be raised from where the problem shows.
+ */
+export type LinkTicket = {
+    /**
+     * Readable code, such as T-1001.
+     */
+    code: string;
+    /**
+     * Ticket id.
+     */
+    id: string;
+    /**
+     * How many other open tickets the link has besides this one.
+     */
+    other_count: number;
+    /**
+     * Colour of its priority.
+     */
+    priority_colour: string;
+    /**
+     * Its priority.
+     */
+    priority_id: string;
+    /**
+     * Name of its priority.
+     */
+    priority_name: string;
+    /**
+     * Colour of its status.
+     */
+    status_colour: string;
+    /**
+     * Name of its status.
+     */
+    status_name: string;
+    /**
+     * What it is about.
+     */
+    subject: string;
+};
+
+/**
  * Figures of a link over a range of time.
  */
 export type LinkTotals = {
@@ -3803,6 +3846,7 @@ export type MonitoredLink = {
      * Since when. Empty if it is not monitored or was not checked yet.
      */
     status_since?: string | null;
+    ticket?: LinkTicket | null;
 };
 
 /**
@@ -4965,6 +5009,7 @@ export type PageMonitoredLink = {
          * Since when. Empty if it is not monitored or was not checked yet.
          */
         status_since?: string | null;
+        ticket?: LinkTicket | null;
     }>;
     /**
      * This page's number, starting at 1.
@@ -8577,7 +8622,6 @@ export type WallLink = {
      * backup and not cut off.
      */
     location_works: boolean;
-    ticket?: WallTicket | null;
 };
 
 /**
@@ -8589,32 +8633,6 @@ export type WallSort = 'longest' | 'newest' | 'name';
  * Which problems the wall shows. Empty means both.
  */
 export type WallStatus = 'down' | 'weak';
-
-/**
- * The open ticket about a link, so that nobody raises a second one.
- */
-export type WallTicket = {
-    /**
-     * Readable code, such as T-1001.
-     */
-    code: string;
-    /**
-     * Ticket id.
-     */
-    id: string;
-    /**
-     * Colour of its status.
-     */
-    status_colour: string;
-    /**
-     * Name of its status.
-     */
-    status_name: string;
-    /**
-     * What it is about.
-     */
-    subject: string;
-};
 
 /**
  * When people work.
@@ -13693,6 +13711,27 @@ export type AssignTicketResponses = {
 };
 
 export type AssignTicketResponse = AssignTicketResponses[keyof AssignTicketResponses];
+
+export type BoostTicketData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{id}/boost';
+};
+
+export type BoostTicketErrors = {
+    '4XX': ErrorBody;
+};
+
+export type BoostTicketError = BoostTicketErrors[keyof BoostTicketErrors];
+
+export type BoostTicketResponses = {
+    200: Ticket;
+};
+
+export type BoostTicketResponse = BoostTicketResponses[keyof BoostTicketResponses];
 
 export type ListTicketCandidatesData = {
     body?: never;

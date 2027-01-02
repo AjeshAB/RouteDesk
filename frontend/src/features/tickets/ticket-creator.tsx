@@ -13,8 +13,14 @@ import { useCreateTicket } from "./use-create-ticket";
 import { usePlace } from "./use-place";
 import { useTicketOptions } from "./use-ticket-options";
 
+interface TicketCreatorProps {
+  about: PlaceKey | null;
+  /** A subject to start from, such as the problem that live monitoring saw. */
+  subject?: string;
+}
+
 /** Page body for raising a ticket, maybe about a place that is known already. */
-export function TicketCreator({ about }: { about: PlaceKey | null }) {
+export function TicketCreator({ about, subject = "" }: TicketCreatorProps) {
   const router = useRouter();
   const options = useTicketOptions();
   const teams = useTeams();
@@ -30,7 +36,7 @@ export function TicketCreator({ about }: { about: PlaceKey | null }) {
         <TicketForm
           isNew
           initial={{
-            subject: "",
+            subject,
             type_id: type.id,
             priority_id: type.default_priority_id,
             team_id: type.default_team_id,

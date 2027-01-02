@@ -35,7 +35,7 @@ interface WallTileProps {
  * The actions sit in a footer at the bottom, small enough to fit on one line.
  */
 export function WallTile({ entry, now }: WallTileProps) {
-  const { link, location_works, ticket } = entry;
+  const { link, location_works } = entry;
   const canSeeUptime = useCan("monitoring.view");
   const canChange = useCan("monitoring.toggle");
   const canPing = useCan("monitoring.ping");
@@ -111,7 +111,7 @@ export function WallTile({ entry, now }: WallTileProps) {
         </div>
         {/* Pushed to the bottom, so the tickets of tiles side by side line up. */}
         <div className="mt-auto">
-          <WallTicket ticket={ticket} linkId={link.link_id} />
+          <WallTicket ticket={link.ticket} linkId={link.link_id} />
         </div>
       </div>
       {hasActions && (

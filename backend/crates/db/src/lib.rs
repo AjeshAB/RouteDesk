@@ -48,6 +48,7 @@ pub mod link_monitors;
 pub mod link_report;
 pub mod link_stages;
 pub mod link_status_periods;
+mod link_tickets;
 pub mod links;
 pub mod lists;
 pub mod live_links;

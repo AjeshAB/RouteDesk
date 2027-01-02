@@ -16,7 +16,7 @@ use domain::{
 use sqlx::{PgConnection, types::Json};
 use uuid::Uuid;
 
-use crate::stored::parse_stored;
+use crate::{link_tickets::TicketColumns, stored::parse_stored};
 
 /// What is set for a link, and where it stands.
 #[derive(Debug, Clone)]
@@ -218,12 +218,14 @@ pub async fn find(conn: &mut PgConnection, link_id: Uuid) -> sqlx::Result<LinkMo
 }
 
 /// Lists links with their latest checks, and counts how many there are on all
-/// pages.
+/// pages. Leaves out tickets unless `with_tickets`, for people who may not see
+/// them.
 pub async fn list(
     conn: &mut PgConnection,
     filter: &MonitorFilter,
     status: Option<MonitoringStatus>,
     sort: LiveSort,
+    with_tickets: bool,
     page: PageRequest,
 ) -> sqlx::Result<(Vec<MonitoredLink>, i64)> {
     let rows = sqlx::query!(
@@ -240,6 +242,13 @@ pub async fn list(
                          WHERE link_id = links.id AND monitoring.status <> 'unmonitored'
                          ORDER BY checked_at DESC LIMIT 30) AS latest)
                       AS "recent!: Json<Vec<(DateTime<Utc>, Option<f32>, f32)>>",
+                  ticket.id AS "ticket_id?", ticket.code AS "ticket_code?",
+                  ticket.subject AS "ticket_subject?", ticket.status_name AS "ticket_status?",
+                  ticket.status_colour AS "ticket_colour?",
+                  ticket.priority_id AS "ticket_priority_id?",
+                  ticket.priority_name AS "ticket_priority?",
+                  ticket.priority_colour AS "ticket_priority_colour?",
+                  ticket.total AS "ticket_total?",
                   count(*) OVER () AS "total!"
            FROM link_monitoring AS monitoring
            JOIN links ON links.id = monitoring.link_id
@@ -249,6 +258,20 @@ pub async fn list(
            LEFT JOIN list_options AS roles ON roles.id = links.role_id
            LEFT JOIN link_checks AS latest ON latest.link_id = links.id
                 AND latest.checked_at = last_checked_at AND monitoring.status <> 'unmonitored'
+           -- The ticket about this outage first, then the newest open one. The
+           -- count is taken before the limit, so it covers all open ones.
+           LEFT JOIN LATERAL (
+               SELECT tickets.id, tickets.code, tickets.subject,
+                      ticket_statuses.name AS status_name, ticket_statuses.colour AS status_colour,
+                      tickets.priority_id, ticket_priorities.name AS priority_name,
+                      ticket_priorities.colour AS priority_colour, count(*) OVER () AS total
+               FROM tickets
+               JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id
+               JOIN ticket_priorities ON ticket_priorities.id = tickets.priority_id
+               WHERE $13 AND tickets.link_id = links.id AND tickets.resolved_at IS NULL
+                 AND tickets.merged_into_id IS NULL
+               ORDER BY tickets.link_down_since IS NOT NULL DESC, tickets.created_at DESC
+               LIMIT 1) AS ticket ON TRUE
            WHERE links.stage NOT IN ('terminated', 'not_feasible')
              AND links.id IN (SELECT find_monitored_links($1, $2, $3, $4, $5, $6, $7, $8))
              AND ($9::text IS NULL OR monitoring.status = $9)
@@ -276,7 +299,8 @@ pub async fn list(
         status.map(MonitoringStatus::as_str),
         sort.as_str(),
         page.limit(),
-        page.offset()
+        page.offset(),
+        with_tickets
     )
     .fetch_all(conn)
     .await?;
@@ -285,6 +309,18 @@ pub async fn list(
         .into_iter()
         .map(|row| {
             let address = pinged_address(row.own_address.as_deref(), row.static_ipv4.as_deref());
+            let ticket = TicketColumns {
+                id: row.ticket_id,
+                code: row.ticket_code,
+                subject: row.ticket_subject,
+                status_name: row.ticket_status,
+                status_colour: row.ticket_colour,
+                priority_id: row.ticket_priority_id,
+                priority_name: row.ticket_priority,
+                priority_colour: row.ticket_priority_colour,
+                total: row.ticket_total,
+            }
+            .into_ticket();
             Ok(MonitoredLink {
                 link_id: row.id,
                 code: row.code,
@@ -309,6 +345,7 @@ pub async fn list(
                         loss_percent,
                     })
                     .collect(),
+                ticket,
             })
         })
         .collect::<sqlx::Result<_>>()?;

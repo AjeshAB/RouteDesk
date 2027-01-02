@@ -100,9 +100,12 @@ async fn the_wall_shows_problems_of_every_project_with_their_tickets(pool: PgPoo
     let first = &wall["links"][0];
     assert_eq!(first["location_works"], true);
     assert_eq!(first["link"]["project_name"], "Acme");
-    assert_eq!(first["ticket"]["subject"], "Link down: Jio at Kochi");
+    assert_eq!(
+        first["link"]["ticket"]["subject"],
+        "Link down: Jio at Kochi"
+    );
     assert_eq!(wall["links"][1]["location_works"], false);
-    assert!(wall["links"][2]["ticket"].is_null());
+    assert!(wall["links"][2]["link"]["ticket"].is_null());
 
     let newest = admin.get("/api/noc-wall?sort=newest").await.expect(200);
     assert_eq!(ids(&newest), [net.beta_down, net.acme_down, net.acme_weak]);
@@ -121,7 +124,7 @@ async fn the_wall_shows_problems_of_every_project_with_their_tickets(pool: PgPoo
         .await
         .unwrap();
     let wall = admin.get("/api/noc-wall").await.expect(200);
-    assert!(wall["links"][0]["ticket"].is_null());
+    assert!(wall["links"][0]["link"]["ticket"].is_null());
 
     let choices = admin.get("/api/noc-wall/filter-choices").await.expect(200);
     assert_eq!(choices["projects"].as_array().unwrap().len(), 2);
@@ -157,7 +160,7 @@ async fn the_wall_needs_its_permission_and_is_never_for_customers(pool: PgPool) 
         .await;
     let wall = wall_only.get("/api/noc-wall").await.expect(200);
     assert_eq!(wall["links"].as_array().unwrap().len(), 3);
-    assert!(wall["links"][0]["ticket"].is_null());
+    assert!(wall["links"][0]["link"]["ticket"].is_null());
 
     let mut customer = app.customer_of("owner@example.com", &[net.beta]).await;
     for path in paths {

@@ -44,21 +44,6 @@ stored_enum! {
     }
 }
 
-/// The open ticket about a link, so that nobody raises a second one.
-#[derive(Debug, Clone, Serialize, ToSchema)]
-pub struct WallTicket {
-    /// Ticket id.
-    pub id: Uuid,
-    /// Readable code, such as T-1001.
-    pub code: String,
-    /// What it is about.
-    pub subject: String,
-    /// Name of its status.
-    pub status_name: String,
-    /// Colour of its status.
-    pub status_colour: String,
-}
-
 /// A link on the wall.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct WallLink {
@@ -67,9 +52,6 @@ pub struct WallLink {
     /// Whether another link at the same location works, so the site is on its
     /// backup and not cut off.
     pub location_works: bool,
-    /// The open ticket about the link, the one about this outage first. Empty
-    /// if there is none, or the person may not see tickets.
-    pub ticket: Option<WallTicket>,
 }
 
 /// The whole board.
@@ -138,9 +120,9 @@ mod tests {
                 last_checked_at: None,
                 last_replied_at: None,
                 recent: Vec::new(),
+                ticket: None,
             },
             location_works,
-            ticket: None,
         }
     }
 

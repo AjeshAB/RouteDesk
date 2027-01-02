@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { useCan } from "@/features/auth/current-user-provider";
 import { ColourBadge, isTicketColour } from "@/features/tickets/colour-badge";
 import { TicketLink } from "@/features/tickets/ticket-link";
-import type { WallTicket as Ticket } from "@/lib/api/generated";
+import type { LinkTicket as Ticket } from "@/lib/api/generated";
 
 interface WallTicketProps {
   ticket: Ticket | null | undefined;

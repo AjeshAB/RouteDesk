@@ -4,11 +4,11 @@
 use chrono::{DateTime, Utc};
 use domain::{
     monitoring::{MonitorFilter, MonitoredLink, RecentCheck},
-    noc_wall::{WallLink, WallSort, WallStatus, WallTicket},
+    noc_wall::{WallLink, WallSort, WallStatus},
 };
 use sqlx::{PgConnection, types::Json};
 
-use crate::{link_monitors::pinged_address, stored::parse_stored};
+use crate::{link_monitors::pinged_address, link_tickets::TicketColumns, stored::parse_stored};
 
 /// Lists the links that are down or weak, down ones first, at most `limit`.
 /// Leaves out tickets unless `with_tickets`, for people who may not see them.
@@ -43,19 +43,27 @@ pub async fn list(
                             AND other.status IN ('up', 'weak')) AS "location_works!",
                   ticket.id AS "ticket_id?", ticket.code AS "ticket_code?",
                   ticket.subject AS "ticket_subject?", ticket.status_name AS "ticket_status?",
-                  ticket.status_colour AS "ticket_colour?"
+                  ticket.status_colour AS "ticket_colour?",
+                  ticket.priority_id AS "ticket_priority_id?",
+                  ticket.priority_name AS "ticket_priority?",
+                  ticket.priority_colour AS "ticket_priority_colour?",
+                  ticket.total AS "ticket_total?"
            FROM link_monitoring AS monitoring
            JOIN links ON links.id = monitoring.link_id
            JOIN locations ON locations.id = links.location_id
            JOIN projects ON projects.id = locations.project_id
            JOIN isps ON isps.id = links.isp_id
            LEFT JOIN list_options AS roles ON roles.id = links.role_id
-           -- The ticket about this outage first, then the newest open one.
+           -- The ticket about this outage first, then the newest open one. The
+           -- count is taken before the limit, so it covers all open ones.
            LEFT JOIN LATERAL (
                SELECT tickets.id, tickets.code, tickets.subject,
-                      ticket_statuses.name AS status_name, ticket_statuses.colour AS status_colour
+                      ticket_statuses.name AS status_name, ticket_statuses.colour AS status_colour,
+                      tickets.priority_id, ticket_priorities.name AS priority_name,
+                      ticket_priorities.colour AS priority_colour, count(*) OVER () AS total
                FROM tickets
                JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id
+               JOIN ticket_priorities ON ticket_priorities.id = tickets.priority_id
                WHERE $9 AND tickets.link_id = links.id AND tickets.resolved_at IS NULL
                  AND tickets.merged_into_id IS NULL
                ORDER BY tickets.link_down_since IS NOT NULL DESC, tickets.created_at DESC
@@ -86,24 +94,18 @@ pub async fn list(
     rows.into_iter()
         .map(|row| {
             let address = pinged_address(row.own_address.as_deref(), row.static_ipv4.as_deref());
-            let ticket = match (
-                row.ticket_id,
-                row.ticket_code,
-                row.ticket_subject,
-                row.ticket_status,
-                row.ticket_colour,
-            ) {
-                (Some(id), Some(code), Some(subject), Some(status_name), Some(status_colour)) => {
-                    Some(WallTicket {
-                        id,
-                        code,
-                        subject,
-                        status_name,
-                        status_colour,
-                    })
-                }
-                _ => None,
-            };
+            let ticket = TicketColumns {
+                id: row.ticket_id,
+                code: row.ticket_code,
+                subject: row.ticket_subject,
+                status_name: row.ticket_status,
+                status_colour: row.ticket_colour,
+                priority_id: row.ticket_priority_id,
+                priority_name: row.ticket_priority,
+                priority_colour: row.ticket_priority_colour,
+                total: row.ticket_total,
+            }
+            .into_ticket();
             Ok(WallLink {
                 link: MonitoredLink {
                     link_id: row.id,
@@ -129,9 +131,9 @@ pub async fn list(
                             loss_percent,
                         })
                         .collect(),
+                    ticket,
                 },
                 location_works: row.location_works,
-                ticket,
             })
         })
         .collect()
