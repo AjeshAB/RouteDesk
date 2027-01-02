@@ -19,6 +19,11 @@ use super::{
 use crate::{AppContext, ServiceResult, teams::record_team_changes};
 
 /// Stores changed details. Deactivating a user logs out all their devices.
+///
+/// Whoever sets someone else's email could send that person's password reset
+/// link to themselves, so doing that also needs the right to reset passwords.
+/// A changed email ends the person's open reset links, and when someone else
+/// changed it, their devices too, so a takeover cannot go unnoticed.
 pub async fn update_user(
     ctx: &AppContext,
     actor: &Actor,
@@ -37,6 +42,11 @@ pub async fn update_user(
         require_own_access_unchanged(actor, &before, input)?;
     }
     require_can_manage_user(&mut tx, actor, id).await?;
+    let is_new_email = before.email != input.email;
+    let is_someone_else = id != actor.user_id;
+    if is_new_email && is_someone_else {
+        actor.require(users::RESET_PASSWORD)?;
+    }
     require_can_manage(actor, &new_roles)?;
     require_projects_fit(actor, input, &new_roles)?;
 
@@ -49,7 +59,10 @@ pub async fn update_user(
         )
         .into());
     }
-    if !input.is_active {
+    if is_new_email {
+        db::password_resets::cancel_for_user(&mut tx, id).await?;
+    }
+    if !input.is_active || is_new_email && is_someone_else {
         db::sessions::revoke_for_user(&mut tx, id, None).await?;
     }
     let after = db::users::find(&mut tx, id)

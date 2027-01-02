@@ -16,6 +16,11 @@ const MAX_ROW: u32 = 20_000;
 const MAX_COLUMN: u32 = 1_000;
 /// The header is in one of the first rows. The template has headings above it.
 const HEADER_ROWS: usize = 5;
+/// Cells kept in memory at most, counting the empty ones that fill each row up
+/// to its last value. A real file of the largest allowed size needs a small
+/// part of this, but one stray value far to the right on thousands of rows
+/// would otherwise fill the server's memory before the row limit is checked.
+const MAX_CELLS: usize = 250_000;
 
 /// Reads the sheet with the locations from an `.xlsx` file.
 ///
@@ -23,11 +28,9 @@ const HEADER_ROWS: usize = 5;
 /// message for the person who chose the file.
 pub fn read_site_import(file: &[u8]) -> Result<Sheet, DomainError> {
     if !is_reasonable_size(file).map_err(|_| unreadable())? {
-        return Err(problem(
-            "This file is too large. Split it into several files.",
-        ));
+        return Err(too_large());
     }
-    let rows = read_rows(file).map_err(|_| unreadable())?;
+    let rows = read_rows(file)?;
     let Some(header_at) = rows.iter().take(HEADER_ROWS).position(is_header) else {
         return Err(problem(format!(
             "The file has no column named “{NAME_HEADER}”. Start from the template."
@@ -41,7 +44,15 @@ pub fn read_site_import(file: &[u8]) -> Result<Sheet, DomainError> {
 }
 
 /// Reads all rows that hold anything.
-fn read_rows(file: &[u8]) -> Result<Vec<SheetRow>, XlsxError> {
+fn read_rows(file: &[u8]) -> Result<Vec<SheetRow>, DomainError> {
+    read_cells(file)
+        .map_err(|_| unreadable())?
+        .ok_or_else(too_large)
+}
+
+/// Reads the rows, or gives `None` when they would take more than
+/// [`MAX_CELLS`] cells.
+fn read_cells(file: &[u8]) -> Result<Option<Vec<SheetRow>>, XlsxError> {
     let mut workbook: Xlsx<_> = Xlsx::new(Cursor::new(file))?;
     let names = workbook.sheet_names();
     let name = names
@@ -52,6 +63,7 @@ fn read_rows(file: &[u8]) -> Result<Vec<SheetRow>, XlsxError> {
         .unwrap_or_default();
     let mut reader = workbook.worksheet_cells_reader(&name)?;
     let mut rows: Vec<SheetRow> = Vec::new();
+    let mut kept_cells = 0_usize;
     while let Some(cell) = reader.next_cell()? {
         let (row, column) = cell.get_position();
         let value = cell_from(cell.get_value());
@@ -68,12 +80,16 @@ fn read_rows(file: &[u8]) -> Result<Vec<SheetRow>, XlsxError> {
         if let Some(last) = rows.last_mut() {
             let column = column as usize;
             if last.cells.len() <= column {
+                kept_cells += column + 1 - last.cells.len();
+                if kept_cells > MAX_CELLS {
+                    return Ok(None);
+                }
                 last.cells.resize(column + 1, Cell::Empty);
             }
             last.cells[column] = value;
         }
     }
-    Ok(rows)
+    Ok(Some(rows))
 }
 
 fn is_header(row: &SheetRow) -> bool {
@@ -120,6 +136,10 @@ fn cell_from_moment(moment: &ExcelDateTime) -> Cell {
         Some(time) => Cell::Date(time.date()),
         None => Cell::Broken,
     }
+}
+
+fn too_large() -> DomainError {
+    problem("This file is too large. Split it into several files.")
 }
 
 fn unreadable() -> DomainError {

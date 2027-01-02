@@ -80,3 +80,16 @@ fn refuses_files_that_unpack_to_too_much() {
     assert!(file.len() < 1024 * 1024);
     assert!(refusal(&file).contains("too large"));
 }
+
+#[test]
+fn refuses_rows_padded_far_to_the_right() {
+    let mut workbook = Workbook::new();
+    let sheet = workbook.add_worksheet().set_name("Sites").unwrap();
+    sheet.write(0, 0, "Location name").unwrap();
+    // Small on disk, but each row would be filled up to its last column.
+    for row in 1..1_000 {
+        sheet.write(row, 900, "x").unwrap();
+    }
+    let file = workbook.save_to_buffer().unwrap();
+    assert!(refusal(&file).contains("too large"));
+}
