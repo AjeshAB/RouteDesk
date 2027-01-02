@@ -14,7 +14,9 @@ export function WallMonitorButton({ linkId }: { linkId: string }) {
   if (!useCan("monitoring.toggle")) return null;
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>Settings</Button>
+      <Button size="small" onClick={() => setIsOpen(true)}>
+        Settings
+      </Button>
       {isOpen && (
         <LoadedMonitorDialog linkId={linkId} onClose={() => setIsOpen(false)} />
       )}

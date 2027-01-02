@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useCan } from "@/features/auth/current-user-provider";
@@ -13,15 +13,17 @@ interface PingButtonProps {
   name: string;
   /** Uses a short text, for tables. */
   isCompact?: boolean;
+  /** `small` fits a dense row, such as the footer of a NOC wall tile. */
+  size?: ComponentProps<typeof Button>["size"];
 }
 
 /** Pings a link right now, for people who may. */
-export function PingButton({ linkId, name, isCompact }: PingButtonProps) {
+export function PingButton({ linkId, name, isCompact, size }: PingButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   if (!useCan("monitoring.ping")) return null;
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>
+      <Button size={size} onClick={() => setIsOpen(true)}>
         {isCompact ? "Ping" : "Ping now"}
       </Button>
       {isOpen && (
