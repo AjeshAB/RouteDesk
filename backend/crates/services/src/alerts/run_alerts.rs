@@ -147,6 +147,7 @@ async fn notify(
             .collect();
         let addresses: Vec<_> = addresses.into_iter().collect();
         db::alert_emails::insert(conn, alert.id, &addresses).await?;
+        db::mail_logs::copy_alert_emails(conn, alert.id).await?;
     }
     Ok(())
 }

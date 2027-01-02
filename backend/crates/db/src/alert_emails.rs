@@ -57,6 +57,23 @@ pub async fn take_waiting(conn: &mut PgConnection, most: i64) -> sqlx::Result<Ve
     .await
 }
 
+/// Notes that a message could not be sent. One that the mail server refused for
+/// good is not tried again. Returns whether it was given up.
+pub async fn note_problem(conn: &mut PgConnection, id: Uuid, is_final: bool) -> sqlx::Result<bool> {
+    let given_up = sqlx::query_scalar!(
+        r#"UPDATE alert_emails
+           SET tries = CASE WHEN $2 THEN greatest(tries, $3) ELSE tries END
+           WHERE id = $1
+           RETURNING tries >= $3 AS "given_up!""#,
+        id,
+        is_final,
+        MAX_TRIES
+    )
+    .fetch_optional(conn)
+    .await?;
+    Ok(given_up.unwrap_or(true))
+}
+
 /// Notes that a message was handed over.
 pub async fn mark_sent(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
     sqlx::query!("UPDATE alert_emails SET sent_at = now() WHERE id = $1", id)

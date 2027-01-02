@@ -29,6 +29,7 @@ mod link_tickets;
 mod links;
 mod lists;
 mod locations;
+mod mail_logs;
 mod modules;
 mod monitoring;
 mod monitoring_load;

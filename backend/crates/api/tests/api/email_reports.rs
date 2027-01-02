@@ -139,6 +139,9 @@ async fn tries_again_and_says_what_went_wrong(pool: PgPool) {
         .unwrap();
     assert_eq!(report["last_run"]["waiting"], 1);
     assert_eq!(report["last_run"]["problem"], "The server is full");
+    let log = admin.get("/api/mail-logs?kind=report").await.expect(200);
+    assert_eq!(log["items"][0]["status"], "queued");
+    assert_eq!(log["items"][0]["problem"], "The server is full");
 
     app.mailer.refuse(None);
     run(&app).await;
@@ -149,6 +152,9 @@ async fn tries_again_and_says_what_went_wrong(pool: PgPool) {
         .unwrap();
     run(&app).await;
     assert_eq!(app.mailer.sent().len(), 1);
+    let log = admin.get("/api/mail-logs?kind=report").await.expect(200);
+    assert_eq!(log["items"][0]["status"], "sent");
+    assert_eq!(log["items"][0]["tries"], 2);
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]

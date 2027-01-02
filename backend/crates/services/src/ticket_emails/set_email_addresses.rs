@@ -39,7 +39,9 @@ pub async fn set_email_addresses(
     let is_new = |address: &&String| !before.email_addresses.contains(address);
     let added: Vec<_> = addresses.iter().filter(is_new).cloned().collect();
     db::tickets::set_email_addresses(&mut tx, id, &addresses).await?;
-    db::ticket_emails::drop_waiting(&mut tx, id, &addresses).await?;
+    let dropped = db::ticket_emails::drop_waiting(&mut tx, id, &addresses).await?;
+    let reason = "The address was taken off the ticket before the email went out.";
+    db::mail_logs::cancel(&mut tx, &dropped, reason).await?;
     let after = settle_ticket(&mut tx, actor, RuleTrigger::Changed, Some(&before), id).await?;
     email_customer::about_being_added(&mut tx, &after, &added).await?;
     tx.commit().await?;

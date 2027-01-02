@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ticket_emails\n           SET problem = $2, failed_at = CASE WHEN $3 OR tries >= $4 THEN now() END\n           WHERE id = $1\n           RETURNING failed_at IS NOT NULL AS \"given_up!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "given_up!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "bbf6594b8232a1977fc59c5c20baeb6c09eb8556c8541cfc3809793c57e2b2c1"
+}

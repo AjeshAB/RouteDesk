@@ -23,6 +23,7 @@ mod link_equipment;
 mod links;
 mod lists;
 mod locations;
+mod mail_logs;
 mod modules;
 mod monitoring;
 mod noc_wall;
@@ -78,6 +79,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(invoices::router())
         .merge(isp_payments::router())
         .merge(isps::router())
+        .merge(mail_logs::router())
         .merge(link_credentials::router())
         .merge(link_equipment::router())
         .merge(links::router())

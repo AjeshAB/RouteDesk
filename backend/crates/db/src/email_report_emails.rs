@@ -36,12 +36,13 @@ pub struct WaitingReportEmail {
     pub html: String,
 }
 
-/// Writes down a report and that it has to be sent to these addresses.
+/// Writes down a report and that it has to be sent to these addresses. Returns the
+/// id of the run.
 pub async fn insert(
     conn: &mut PgConnection,
     new: NewReportRun<'_>,
     addresses: &[String],
-) -> sqlx::Result<()> {
+) -> sqlx::Result<Uuid> {
     let run_id = Uuid::now_v7();
     sqlx::query!(
         "INSERT INTO email_report_runs (id, report_id, subject, plain, html)
@@ -62,7 +63,7 @@ pub async fn insert(
     )
     .execute(conn)
     .await?;
-    Ok(())
+    Ok(run_id)
 }
 
 /// Takes one email that waits and counts the try. It stays locked until the
@@ -95,25 +96,26 @@ pub async fn mark_sent(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<()> {
 }
 
 /// Notes why an email could not be sent. It is given up after many tries, or if
-/// trying again is pointless.
+/// trying again is pointless. Returns whether it was given up.
 pub async fn note_problem(
     conn: &mut PgConnection,
     id: Uuid,
     problem: &str,
     is_final: bool,
-) -> sqlx::Result<()> {
-    sqlx::query!(
-        "UPDATE email_report_emails
-         SET problem = $2, failed_at = CASE WHEN $3 OR tries >= $4 THEN now() END
-         WHERE id = $1",
+) -> sqlx::Result<bool> {
+    let given_up = sqlx::query_scalar!(
+        r#"UPDATE email_report_emails
+           SET problem = $2, failed_at = CASE WHEN $3 OR tries >= $4 THEN now() END
+           WHERE id = $1
+           RETURNING failed_at IS NOT NULL AS "given_up!""#,
         id,
         problem,
         is_final,
         MAX_TRIES
     )
-    .execute(conn)
+    .fetch_optional(conn)
     .await?;
-    Ok(())
+    Ok(given_up.unwrap_or(true))
 }
 
 /// Removes reports that were written more than so many days ago.

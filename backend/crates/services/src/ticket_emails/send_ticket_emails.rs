@@ -1,6 +1,6 @@
 //! Sending emails about tickets.
 
-use domain::ticket_emails::EmailFooter;
+use domain::{mail_logs::MailTry, ticket_emails::EmailFooter};
 use integrations::mail::Email;
 
 use crate::{AppContext, ServiceResult};
@@ -26,6 +26,11 @@ pub async fn send_ticket_emails(ctx: &AppContext) -> ServiceResult<()> {
             // It would come back to us and go round in circles.
             let problem = "This is the address of the helpdesk itself.";
             db::ticket_emails::note_problem(&mut tx, id, problem, true).await?;
+            let attempt = MailTry::Refused {
+                problem,
+                given_up: true,
+            };
+            db::mail_logs::note_try(&mut tx, id, ctx.mailer.sender(), attempt).await?;
             tx.commit().await?;
             continue;
         }
@@ -44,14 +49,21 @@ pub async fn send_ticket_emails(ctx: &AppContext) -> ServiceResult<()> {
             to: waiting.address,
             subject: waiting.subject,
         };
-        match ctx.mailer.send(email).await {
-            Ok(()) => db::ticket_emails::mark_sent(&mut tx, id).await?,
+        let sent = ctx.mailer.send(email).await;
+        let attempt = match &sent {
+            Ok(()) => {
+                db::ticket_emails::mark_sent(&mut tx, id).await?;
+                MailTry::Sent
+            }
             Err(error) => {
                 tracing::warn!(email_id = %id, %error, "an email about a ticket was not sent");
                 let problem = &error.reason;
-                db::ticket_emails::note_problem(&mut tx, id, problem, error.is_final).await?;
+                let given_up =
+                    db::ticket_emails::note_problem(&mut tx, id, problem, error.is_final).await?;
+                MailTry::Refused { problem, given_up }
             }
-        }
+        };
+        db::mail_logs::note_try(&mut tx, id, ctx.mailer.sender(), attempt).await?;
         tx.commit().await?;
     }
 }

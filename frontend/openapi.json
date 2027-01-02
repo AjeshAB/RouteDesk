@@ -5212,6 +5212,184 @@
         }
       }
     },
+    "/api/mail-logs": {
+      "get": {
+        "tags": [
+          "mail_logs"
+        ],
+        "summary": "Lists the emails that were sent or read, newest first.",
+        "operationId": "list_mail_logs",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of an address, a subject or a ticket code.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Only sent or only received.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MailDirection"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Only of this kind.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MailKind"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only in this state.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MailLogStatus"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Only from this day on.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Only until this day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, starting at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Rows per page, up to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MailLog"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mail-logs/summary": {
+      "get": {
+        "tags": [
+          "mail_logs"
+        ],
+        "summary": "Counts recent emails and lists the latest few, for the dashboard.",
+        "operationId": "get_mail_log_summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailLogSummary"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mail-logs/{id}": {
+      "get": {
+        "tags": [
+          "mail_logs"
+        ],
+        "summary": "Shows one email that was sent or read.",
+        "operationId": "get_mail_log",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailLog"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mail-status": {
       "get": {
         "tags": [
@@ -16500,6 +16678,195 @@
           }
         }
       },
+      "MailDirection": {
+        "type": "string",
+        "description": "Whether an email went out or came in.",
+        "enum": [
+          "sent",
+          "received"
+        ]
+      },
+      "MailKind": {
+        "type": "string",
+        "description": "What an email was for, which tells where it came from in RouteDesk.",
+        "enum": [
+          "ticket",
+          "alert",
+          "report",
+          "password_reset",
+          "test_email",
+          "report_test"
+        ]
+      },
+      "MailLog": {
+        "type": "object",
+        "description": "One email that RouteDesk sent or read.",
+        "required": [
+          "id",
+          "direction",
+          "kind",
+          "subject",
+          "status",
+          "tries",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was written down or read."
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "More about what it was for: the event of a ticket email or alert, the name\nof a report, or what became of an email that came in."
+          },
+          "direction": {
+            "$ref": "#/components/schemas/MailDirection",
+            "description": "Whether it went out or came in."
+          },
+          "from_address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who sent it. Empty for a sent email while no mail server is set up, because it\nonly went to the program's log."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its id."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MailKind",
+            "description": "What it was for."
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the mail server said about the last try, or why it was not sent."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The customer that it is about."
+          },
+          "project_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of that customer."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the mail server took it."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MailLogStatus",
+            "description": "Where it stands."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Its subject."
+          },
+          "ticket_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of that ticket."
+          },
+          "ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The ticket that it is about."
+          },
+          "to_address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who it went to. Empty for one that came in, which went to the mailbox of the\nhelpdesk."
+          },
+          "tries": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How often sending was tried."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it last changed."
+          }
+        }
+      },
+      "MailLogStatus": {
+        "type": "string",
+        "description": "Where an email stands.",
+        "enum": [
+          "queued",
+          "sent",
+          "failed",
+          "cancelled",
+          "received"
+        ]
+      },
+      "MailLogSummary": {
+        "type": "object",
+        "description": "What the dashboard shows of the mail log.",
+        "required": [
+          "latest",
+          "failed",
+          "queued",
+          "sent_today",
+          "received_today"
+        ],
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails that were given up in the last 7 days."
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailLog"
+            },
+            "description": "The latest emails, newest first."
+          },
+          "queued": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails that wait to be sent."
+          },
+          "received_today": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails that came in in the last 24 hours."
+          },
+          "sent_today": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails sent in the last 24 hours."
+          }
+        }
+      },
       "MailStatus": {
         "type": "object",
         "description": "Whether emails go out and come in.",
@@ -18694,6 +19061,157 @@
                     "null"
                   ],
                   "description": "Name of that kind."
+                }
+              }
+            },
+            "description": "Rows on this page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "This page's number, starting at 1.",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page.",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows across all pages."
+          }
+        }
+      },
+      "Page_MailLog": {
+        "type": "object",
+        "description": "One page of a list.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One email that RouteDesk sent or read.",
+              "required": [
+                "id",
+                "direction",
+                "kind",
+                "subject",
+                "status",
+                "tries",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was written down or read."
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "More about what it was for: the event of a ticket email or alert, the name\nof a report, or what became of an email that came in."
+                },
+                "direction": {
+                  "$ref": "#/components/schemas/MailDirection",
+                  "description": "Whether it went out or came in."
+                },
+                "from_address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who sent it. Empty for a sent email while no mail server is set up, because it\nonly went to the program's log."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Its id."
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/MailKind",
+                  "description": "What it was for."
+                },
+                "problem": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What the mail server said about the last try, or why it was not sent."
+                },
+                "project_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The customer that it is about."
+                },
+                "project_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of that customer."
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When the mail server took it."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/MailLogStatus",
+                  "description": "Where it stands."
+                },
+                "subject": {
+                  "type": "string",
+                  "description": "Its subject."
+                },
+                "ticket_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code of that ticket."
+                },
+                "ticket_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The ticket that it is about."
+                },
+                "to_address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who it went to. Empty for one that came in, which went to the mailbox of the\nhelpdesk."
+                },
+                "tries": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "How often sending was tried."
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it last changed."
                 }
               }
             },
