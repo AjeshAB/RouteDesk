@@ -9,6 +9,7 @@ export function useCreateUser() {
   const refresh = useRefreshMembers();
   return useMutation({
     mutationFn: (body: UserRequest) => unwrap(createUser({ body })),
+    meta: { sound: "save" },
     onSuccess: refresh,
   });
 }

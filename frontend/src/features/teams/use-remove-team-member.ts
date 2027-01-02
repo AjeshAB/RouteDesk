@@ -11,6 +11,7 @@ export function useRemoveTeamMember(teamId: string) {
   return useMutation({
     mutationFn: (userId: string) =>
       unwrap(removeTeamMember({ path: { id: teamId, user_id: userId } })),
+    meta: { sound: "delete" },
     onSuccess: refresh,
   });
 }

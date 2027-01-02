@@ -11,6 +11,12 @@ import { useState, type ReactNode } from "react";
 import { ConnectionNotice } from "@/features/connection/connection-notice";
 import { ApiError } from "@/lib/api/api-error";
 import { loadPage } from "@/lib/load-page";
+import {
+  soundAfterError,
+  soundAfterSuccess,
+} from "@/lib/sounds/mutation-sounds";
+import { playSound } from "@/lib/sounds/play-sound";
+import { useUnlockSounds } from "@/lib/sounds/use-unlock-sounds";
 
 /** Codes that no retry can fix, with the page that can. */
 const REDIRECTS: Record<string, `/${string}`> = {
@@ -29,7 +35,17 @@ function handleSessionError(error: unknown) {
 function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({ onError: handleSessionError }),
-    mutationCache: new MutationCache({ onError: handleSessionError }),
+    mutationCache: new MutationCache({
+      onSuccess: (_data, _input, _context, mutation) => {
+        const sound = soundAfterSuccess(mutation.meta);
+        if (sound) playSound(sound);
+      },
+      onError: (error, _input, _context, mutation) => {
+        const sound = soundAfterError(mutation.meta, error);
+        if (sound) playSound(sound);
+        handleSessionError(error);
+      },
+    }),
     defaultOptions: {
       queries: {
         // Try again when the connection fails, not when the API said no.
@@ -42,11 +58,13 @@ function createQueryClient() {
 
 /**
  * Everything that client components need around them, and the note that shows
- * while RouteDesk cannot reach its server.
+ * while RouteDesk cannot reach its server. Changes that name a sound play it
+ * once the server has answered.
  */
 export function Providers({ children }: { children: ReactNode }) {
   // Kept in state so that each visitor gets their own on the server.
   const [queryClient] = useState(createQueryClient);
+  useUnlockSounds();
   return (
     <QueryClientProvider client={queryClient}>
       {children}

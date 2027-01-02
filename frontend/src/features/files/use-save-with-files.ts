@@ -46,6 +46,7 @@ export function useSaveWithFiles<Input>(
       }
       return savedId.current;
     },
+    meta: { sound: "save" },
     // Also after a problem, because the record can be there already.
     onSettled: () => void queryClient.invalidateQueries(),
   });

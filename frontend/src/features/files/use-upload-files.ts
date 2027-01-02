@@ -22,6 +22,7 @@ export function useUploadFiles(owner: RecordOwner) {
         onUploaded(file);
       }
     },
+    meta: { sound: "save" },
     // Also after a problem, because files before it are there already.
     onSettled: () => void queryClient.invalidateQueries(),
   });

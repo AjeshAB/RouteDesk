@@ -7,5 +7,6 @@ import { resetUserPassword } from "@/lib/api/generated";
 export function useResetUserPassword(id: string) {
   return useMutation({
     mutationFn: () => unwrap(resetUserPassword({ path: { id } })),
+    meta: { sound: "save" },
   });
 }

@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a refund that was entered by mistake. */
 export function useDeleteIspRefund(id: string) {
-  return useChange(() => unwrap(deleteIspRefund({ path: { id } })));
+  return useChange(() => unwrap(deleteIspRefund({ path: { id } })), "delete");
 }

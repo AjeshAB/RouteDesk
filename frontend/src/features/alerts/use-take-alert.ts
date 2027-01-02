@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Says that you take care of an alert. */
 export function useTakeAlert(id: string) {
-  return useChange(() => unwrap(takeAlert({ path: { id } })));
+  return useChange(() => unwrap(takeAlert({ path: { id } })), "status");
 }

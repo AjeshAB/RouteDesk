@@ -8,5 +8,6 @@ export function useSendReportToMe() {
   return useMutation({
     mutationFn: (report: EmailReportInput) =>
       unwrap(sendReportToMe({ body: report })),
+    meta: { sound: "save" },
   });
 }

@@ -80,7 +80,7 @@ export function LinkList({ title, actions, ispId }: LinkListProps) {
     <Panel title={title} actions={actions}>
       <div className="flex flex-wrap gap-3">
         <SearchInput
-          label="Search by ISP, location, circuit or IP"
+          label="Search by ISP, location, circuit, account or IP"
           value={filters.search}
           onChange={(text) => setFilter("search", text)}
         />

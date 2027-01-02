@@ -4,5 +4,5 @@ import { useChange } from "@/lib/api/use-change";
 
 /** Removes a report. */
 export function useDeleteEmailReport(id: string) {
-  return useChange(() => unwrap(deleteEmailReport({ path: { id } })));
+  return useChange(() => unwrap(deleteEmailReport({ path: { id } })), "delete");
 }

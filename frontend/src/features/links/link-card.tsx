@@ -17,7 +17,13 @@ import { linkName } from "./link-name";
 import { StageBadge } from "./link-stage";
 
 /** Keys of the built-in details that people look up most. */
-const DETAILS = ["static_ipv4", "gateway", "customer_id", "account_number"];
+const DETAILS = [
+  "static_ipv4",
+  "gateway",
+  "customer_id",
+  "account_id",
+  "account_number",
+];
 
 /** One link on the page of its location: what it is and how it works now. */
 export function LinkCard({ link }: { link: Link }) {

@@ -5,6 +5,13 @@ use crate::fields::{Field, FieldGroup};
 /// The fields, by heading.
 pub(super) const GROUPS: &[FieldGroup] = &[
     FieldGroup {
+        key: "site",
+        label: "Site",
+        // The customer's own name for the site, which their tickets and
+        // spreadsheets use, next to our code such as L-0001.
+        fields: &[Field::text("site_id", "Site ID")],
+    },
+    FieldGroup {
         key: "address",
         label: "More about the address",
         fields: &[

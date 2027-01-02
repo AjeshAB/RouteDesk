@@ -10,6 +10,7 @@ export function useUpdateUser(id: string) {
   return useMutation({
     mutationFn: (body: UserRequest) =>
       unwrap(updateUser({ path: { id }, body })),
+    meta: { sound: "save" },
     onSuccess: refresh,
   });
 }
