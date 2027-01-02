@@ -34,7 +34,10 @@ export function MailLogDetail({ id, onClose }: MailLogDetailProps) {
         <div className="flex flex-col gap-4">
           <PropertyList
             properties={[
-              { label: "Status", value: <MailStatusBadge status={log.status} /> },
+              {
+                label: "Status",
+                value: <MailStatusBadge status={log.status} />,
+              },
               {
                 label: "Direction",
                 value: log.direction === "sent" ? "Sent" : "Received",
@@ -57,7 +60,10 @@ export function MailLogDetail({ id, onClose }: MailLogDetailProps) {
                 label: log.direction === "sent" ? "Written" : "Read",
                 value: formatDateTime(log.created_at),
               },
-              { label: "Sent", value: log.sent_at && formatDateTime(log.sent_at) },
+              {
+                label: "Sent",
+                value: log.sent_at && formatDateTime(log.sent_at),
+              },
               {
                 label: "Tries",
                 value: log.direction === "sent" ? String(log.tries) : null,

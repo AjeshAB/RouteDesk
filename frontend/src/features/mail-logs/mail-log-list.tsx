@@ -162,7 +162,9 @@ export function MailLogList() {
               rows={logs.data.items}
               rowKey={(log) => log.id}
               emptyMessage={
-                isFiltered ? "No emails match." : "No emails have been sent or read yet."
+                isFiltered
+                  ? "No emails match."
+                  : "No emails have been sent or read yet."
               }
             />
             <Pagination
@@ -174,9 +176,7 @@ export function MailLogList() {
           </>
         )}
       </Panel>
-      {openId && (
-        <MailLogDetail id={openId} onClose={() => setOpenId(null)} />
-      )}
+      {openId && <MailLogDetail id={openId} onClose={() => setOpenId(null)} />}
     </>
   );
 }
