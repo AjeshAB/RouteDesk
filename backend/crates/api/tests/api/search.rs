@@ -332,3 +332,96 @@ async fn what_we_pay_is_found_by_those_who_may_see_it(pool: PgPool) {
     let mut customer = app.customer_of("c@example.com", &[acme.project]).await;
     assert!(counts(&mut customer, "zebra").await.is_empty());
 }
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn a_state_is_looked_for_in_every_record(pool: PgPool) {
+    let app = TestApp::new(pool.clone());
+    let mut admin = app.admin().await;
+    let acme = add_project(&mut admin, "Acme").await;
+    let kochi = add_location(&mut admin, acme, "Kochi").await;
+    let link = add_link(&mut admin, kochi, "Primary").await;
+    // The ticket that followed the new link would be counted as well.
+    run(&pool, "DELETE FROM tickets WHERE link_id = $1", link).await;
+    let mut ticket = ticket_details(&mut admin, "Link down", "Printer jam").await;
+    ticket["location_id"] = json!(kochi);
+    ticket["is_for_customer"] = json!(true);
+    let oldest = id_of(&admin.post("/api/tickets", ticket.clone()).await.expect(201));
+    // More tickets than one kind returns, all newer, so the oldest is not
+    // among the best matches of "jam".
+    for _ in 0..50 {
+        admin.post("/api/tickets", ticket.clone()).await.expect(201);
+    }
+    sqlx::query(
+        "UPDATE tickets SET status_id = (SELECT id FROM ticket_statuses
+                                          WHERE status_group = 'resolved' LIMIT 1)
+         WHERE id <> $1",
+    )
+    .bind(oldest)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    for path in [
+        "/api/search?kind=ticket&state=open",
+        "/api/search?text=jam&kind=ticket&state=open",
+        "/api/search?text=&kind=ticket&state=open",
+    ] {
+        let found = admin.get(path).await.expect(200);
+        assert_eq!(found[0]["total"], 1, "{path}");
+        assert_eq!(found[0]["hits"][0]["id"], json!(oldest), "{path}");
+    }
+    let resolved = admin.get("/api/search?kind=ticket&state=resolved").await;
+    assert_eq!(resolved.expect(200)[0]["total"], 50);
+    let paused = admin.get("/api/search?kind=ticket&state=paused").await;
+    assert!(paused.expect(200).as_array().unwrap().is_empty());
+
+    // Links by their stage, projects and locations by their status.
+    let found = admin.get("/api/search?kind=link&state=requested").await;
+    assert_eq!(found.expect(200)[0]["total"], 1);
+    let found = admin.get("/api/search?kind=link&state=live").await;
+    assert!(found.expect(200).as_array().unwrap().is_empty());
+    let found = admin.get("/api/search?kind=project&state=active").await;
+    assert_eq!(found.expect(200)[0]["hits"][0]["id"], json!(acme));
+    let found = admin
+        .get("/api/search?text=kochi&kind=location&state=closed")
+        .await;
+    assert!(found.expect(200).as_array().unwrap().is_empty());
+
+    // A state needs a kind that has it, and without one, words are needed.
+    let error = admin.get("/api/search?state=open").await.expect(422);
+    assert!(error["fields"]["state"].is_string());
+    let error = admin
+        .get("/api/search?kind=ticket&state=live")
+        .await
+        .expect(422);
+    assert!(error["fields"]["state"].is_string());
+    let error = admin.get("/api/search?kind=ticket").await.expect(422);
+    assert!(error["fields"]["text"].is_string());
+
+    // Customers still find only their own tickets, and nobody else's.
+    let other = add_project(&mut admin, "Other").await;
+    let mut customer = app.customer_of("c@example.com", &[acme]).await;
+    let mut stranger = app.customer_of("o@example.com", &[other]).await;
+    let path = "/api/search?kind=ticket&state=open";
+    assert_eq!(customer.get(path).await.expect(200)[0]["total"], 1);
+    assert!(
+        stranger
+            .get(path)
+            .await
+            .expect(200)
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let mut nobody = app.signed_in_with("x@example.com", &["alerts.view"]).await;
+    assert!(
+        nobody
+            .get(path)
+            .await
+            .expect(200)
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    app.visitor().get(path).await.expect(401);
+}

@@ -22,6 +22,9 @@ pub async fn reply_to_ticket(
 ) -> ServiceResult<CustomerTicket> {
     actor.require(tickets::CREATE)?;
     let mut tx = ctx.pool.begin().await?;
+    // Checked before locking, so that a customer cannot hold up tickets that
+    // are not theirs, and again after, in case it moved in the meantime.
+    load_customer_ticket(&mut tx, actor, id).await?;
     db::tickets::lock(&mut tx, id).await?;
     let ticket = load_customer_ticket(&mut tx, actor, id).await?;
     if let Some(code) = ticket.merged_into_code {

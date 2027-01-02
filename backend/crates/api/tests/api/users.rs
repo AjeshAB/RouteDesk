@@ -124,6 +124,45 @@ async fn deactivating_logs_the_user_out_at_once(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
+async fn changing_someone_elses_email_needs_the_right_to_reset_passwords(pool: PgPool) {
+    let app = TestApp::new(pool);
+    // Changes are refused while no Admin is left, so one must exist.
+    app.admin().await;
+    // A role the editor may hand out, so only the email is in question.
+    let staff = app.add_role("Reader", &["users.view"]).await;
+    let id = app.add_user("ravi@example.com", staff).await;
+    let mut ravi = app.logged_in("ravi@example.com").await;
+    let mut editor = app
+        .signed_in_with("editor@example.com", &["users.view", "users.edit"])
+        .await;
+    let path = format!("/api/users/{id}");
+
+    // Otherwise the editor could send Ravi's reset link to their own address.
+    editor
+        .put(&path, details("editor+ravi@example.com", true, &[staff]))
+        .await
+        .expect(403);
+    editor
+        .put(&path, details("ravi@example.com", true, &[staff]))
+        .await
+        .expect(200);
+    ravi.get("/api/auth/me").await.expect(200);
+
+    let mut manager = app
+        .signed_in_with(
+            "manager@example.com",
+            &["users.view", "users.edit", "users.reset_password"],
+        )
+        .await;
+    manager
+        .put(&path, details("ravi.new@example.com", true, &[staff]))
+        .await
+        .expect(200);
+    // Ravi notices at once, because the change ends every open session.
+    ravi.get("/api/auth/me").await.expect(401);
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
 async fn user_managers_cannot_reach_beyond_their_own_access(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;

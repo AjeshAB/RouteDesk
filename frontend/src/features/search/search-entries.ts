@@ -112,28 +112,6 @@ export function startSections(
   ].filter((section) => section.entries.length > 0);
 }
 
-/** Matches of one kind that stand where the search asked. */
-export function filteredSection(
-  portal: Portal,
-  kind: SearchKind,
-  hits: SearchHit[],
-): SearchSection[] {
-  if (hits.length === 0) return [];
-  return [
-    {
-      key: kind,
-      ...SEARCH_KINDS[kind],
-      entries: hits.map((hit) => ({
-        key: `${kind}-${hit.id}`,
-        type: "hit",
-        kind,
-        hit,
-        href: targetPath(portal, hit.target),
-      })),
-    },
-  ];
-}
-
 /** Links that are down or weak, as the NOC wall lists them. */
 export function watchedSection(portal: Portal, wall: NocWall): SearchSection[] {
   if (wall.links.length === 0) return [];

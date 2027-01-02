@@ -42,7 +42,8 @@ pub async fn login_code(
     headers: HeaderMap,
     ApiJson(body): ApiJson<LoginCodeRequest>,
 ) -> ApiResult<(StatusCode, AppendHeaders<[(HeaderName, HeaderValue); 2]>)> {
-    let token = read_challenge_token(&headers).ok_or(DomainError::LoginExpired)?;
+    let token = read_challenge_token(&headers, state.http.cookie_secure)
+        .ok_or(DomainError::LoginExpired)?;
     let session = auth::finish_login(&state.ctx, token, &body.code, &client).await?;
     let secure = state.http.cookie_secure;
     // Appended, because a plain list of headers would keep only the last one.

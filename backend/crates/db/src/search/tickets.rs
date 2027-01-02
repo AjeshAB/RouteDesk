@@ -39,6 +39,8 @@ pub(super) async fn find(
          LEFT JOIN locations ON locations.id = tickets.location_id
          LEFT JOIN links ON links.id = tickets.link_id
          LEFT JOIN isps ON isps.id = links.isp_id
-         WHERE $4::uuid IS NULL OR tickets.is_for_customer"
+         WHERE ($4::uuid IS NULL OR tickets.is_for_customer)
+           AND ($8::text IS NULL OR statuses.status_group = $8)",
+        scope.state
     )
 }

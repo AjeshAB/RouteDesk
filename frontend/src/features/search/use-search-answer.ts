@@ -3,11 +3,9 @@ import { useCan, useCurrentUser } from "@/features/auth/current-user-provider";
 import type { SearchGroup } from "@/lib/api/generated";
 
 import { chipKinds, type KindChip } from "./chip-kinds";
-import { filterHits } from "./filter-hits";
 import type { StateWord } from "./query-words";
 import type { ReadQuery } from "./read-query";
 import {
-  filteredSection,
   pageSection,
   searchSections,
   watchedSection,
@@ -15,8 +13,8 @@ import {
 } from "./search-entries";
 import { SEARCH_KINDS } from "./search-kinds";
 import { stateLabel } from "./state-label";
+import { storedState } from "./stored-state";
 import { MIN_SEARCH_LENGTH, useSearch } from "./use-search";
-import { useTicketStatuses } from "./use-ticket-statuses";
 import { useWatchedLinks } from "./use-watched-links";
 
 /** Everything that the search shows for what was typed. */
@@ -39,8 +37,8 @@ export interface SearchAnswer {
 /**
  * Finds what a read search asks for. Plain words search everything, or one
  * kind. Down and weak links come from the NOC wall, for those who may see it.
- * Other states, such as open tickets or live links, are picked from the best
- * matches of their kind, since the search itself does not know them.
+ * Other states, such as open tickets or live links, go to the search with the
+ * kind, which looks at every record, so "open tickets" alone finds them all.
  */
 export function useSearchAnswer(read: ReadQuery, typed: string): SearchAnswer {
   const user = useCurrentUser();
@@ -51,10 +49,11 @@ export function useSearchAnswer(read: ReadQuery, typed: string): SearchAnswer {
   const watchStatus = state?.type === "monitoring" ? state.status : null;
   const isWatch = watchStatus !== null && canWatch;
 
-  const everything = useSearch(text, null, !kind && !isWatch);
-  const oneKind = useSearch(text, kind, kind !== null && !isWatch);
+  // Set only with a kind, which every state word chooses.
+  const stored = kind && state ? storedState(state) : null;
+  const everything = useSearch(text, null, null, !kind && !isWatch);
+  const oneKind = useSearch(text, kind, stored, kind !== null && !isWatch);
   const watched = useWatchedLinks(text, watchStatus, isWatch);
-  const tickets = useTicketStatuses(!isWatch && state?.type === "ticket_group");
 
   // Counts for the chips come from the search of everything, also while one
   // kind is shown, as long as it was for the same words.
@@ -89,7 +88,7 @@ export function useSearchAnswer(read: ReadQuery, typed: string): SearchAnswer {
     };
   }
 
-  if (!hasText) {
+  if (!hasText && !stored) {
     // "tickets" alone still finds the page with the tickets.
     const pages =
       typed.length >= MIN_SEARCH_LENGTH ? [pageSection(menu, typed)] : [];
@@ -121,37 +120,28 @@ export function useSearchAnswer(read: ReadQuery, typed: string): SearchAnswer {
       ? `The best ${group.hits.length} of ${group.total}. Add a word to narrow them down.`
       : undefined;
 
-  if (state?.type === "ticket_group" && tickets.isLoading) {
-    // Showing every ticket first would make the list jump.
-    return { ...base, isBusy: true, sections: [] };
-  }
-
-  if (state && kind && state.type !== "monitoring") {
-    const hits = group ? filterHits(group.hits, state, tickets.statuses) : [];
-    if (hits !== null) {
-      const phrase = statePhrase(state, kindName);
-      return {
-        ...base,
-        sections: filteredSection(user.portal, kind, hits),
-        summary:
-          hits.length > 0
-            ? `${capitalised(phrase)}${forText}: ${hits.length}.`
-            : undefined,
-        note:
-          group && group.total > group.hits.length
-            ? `Picked from the best ${group.hits.length} of ${group.total} ${kindName}. Add a word to narrow them down.`
-            : undefined,
-        nothing: `No ${phrase}${forText}.`,
-      };
-    }
+  if (state && kind && stored) {
+    const phrase = statePhrase(state, kindName);
+    const shown = group?.hits.length ?? 0;
+    return {
+      ...base,
+      sections: searchSections(user.portal, menu, text, data, kind),
+      summary:
+        group && group.total > 0
+          ? `${capitalised(phrase)}${forText}: ${group.total}.`
+          : undefined,
+      note:
+        group && group.total > shown
+          ? `Showing the ${hasText ? "best" : "newest"} ${shown}. Add a word to narrow them down.`
+          : undefined,
+      nothing: `No ${phrase}${forText}.`,
+    };
   }
 
   const unread =
     state?.type === "monitoring"
       ? "Only people who can see the NOC wall can find links by whether they work, so these are all matching links."
-      : state?.type === "ticket_group"
-        ? "The ticket statuses could not be loaded, so these are all matching tickets."
-        : undefined;
+      : undefined;
   return {
     ...base,
     sections: searchSections(user.portal, menu, text, data, kind),
