@@ -64,13 +64,13 @@ export function RatesDialog({
               {SITUATIONS[situation]}
             </p>
             <Button
+              icon={Plus}
               look="quiet"
               aria-label={`Add a tax for: ${SITUATIONS[situation]}`}
               onClick={() =>
                 setRates([...rates, { situation, name: "", rate_bp: 0 }])
               }
             >
-              <Plus size={18} aria-hidden />
               Add tax
             </Button>
           </div>

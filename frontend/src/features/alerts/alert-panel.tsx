@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCheck } from "lucide-react";
 import type { MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,11 @@ export function AlertPanel({ onClose }: { onClose: () => void }) {
       <div onClick={closeOnLink}>
         {(alerts.data?.unread ?? 0) > 0 && (
           <div className="flex justify-end pb-2">
-            <Button isBusy={read.isPending} onClick={() => read.mutate()}>
+            <Button
+              icon={CheckCheck}
+              isBusy={read.isPending}
+              onClick={() => read.mutate()}
+            >
               Mark all as seen
             </Button>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +47,7 @@ export function AlertRuleRow({ owner, current }: AlertRuleRowProps) {
       </Badge>
       {canEdit && !isCompany && isOwn && (
         <Button
+          icon={Undo2}
           look="quiet"
           isBusy={reset.isPending}
           aria-label={`Remove the own rule for ${event.label}`}
@@ -56,6 +58,7 @@ export function AlertRuleRow({ owner, current }: AlertRuleRowProps) {
       )}
       {canEdit && (
         <Button
+          icon={Pencil}
           look="quiet"
           aria-label={`Edit ${event.label}`}
           onClick={() => setIsEditing(true)}

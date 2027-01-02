@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,11 @@ export function FilesPanel({
     <Panel
       title="Files"
       actions={
-        canAdd && <Button onClick={() => setIsAdding(true)}>Add files</Button>
+        canAdd && (
+          <Button icon={Plus} onClick={() => setIsAdding(true)}>
+            Add files
+          </Button>
+        )
       }
     >
       <ErrorAlert error={files.error} />

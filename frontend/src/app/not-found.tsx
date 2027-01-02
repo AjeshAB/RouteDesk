@@ -1,3 +1,5 @@
+import { House } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { AuthCard } from "@/features/auth/auth-card";
 
@@ -5,7 +7,7 @@ import { AuthCard } from "@/features/auth/auth-card";
 export default function NotFoundPage() {
   return (
     <AuthCard title="This page does not exist">
-      <ButtonLink look="primary" href="/">
+      <ButtonLink icon={House} look="primary" href="/">
         Go to the start page
       </ButtonLink>
     </AuthCard>

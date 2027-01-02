@@ -1,5 +1,7 @@
 "use client";
 
+import { ChartLine } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { useCan } from "@/features/auth/current-user-provider";
@@ -113,9 +115,10 @@ export function WallTile({ entry, now }: WallTileProps) {
         </div>
       </div>
       {hasActions && (
-        <footer className="border-line flex flex-wrap gap-2 border-t px-4 py-3 pl-6">
+        <footer className="border-line flex flex-wrap gap-1.5 border-t px-3 py-3 pl-6">
           {canSeeUptime && (
             <ButtonLink
+              icon={ChartLine}
               size="small"
               href={`/operations/links/${link.link_id}/monitoring`}
             >

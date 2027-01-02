@@ -1,3 +1,5 @@
+import { Upload } from "lucide-react";
+
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -41,7 +43,12 @@ export function ImportCheck({
           title={`This file adds ${counts}`}
           description="Nothing has been saved yet."
           actions={
-            <Button look="primary" isBusy={isBusy} onClick={onImport}>
+            <Button
+              look="primary"
+              icon={Upload}
+              isBusy={isBusy}
+              onClick={onImport}
+            >
               {`Import ${counts}`}
             </Button>
           }

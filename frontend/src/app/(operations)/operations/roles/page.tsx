@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export default async function RolesPage() {
         description="A role decides what people can do in each module."
         actions={
           can(user, "roles.create") && (
-            <ButtonLink look="primary" href="/operations/roles/new">
+            <ButtonLink icon={Plus} look="primary" href="/operations/roles/new">
               New role
             </ButtonLink>
           )

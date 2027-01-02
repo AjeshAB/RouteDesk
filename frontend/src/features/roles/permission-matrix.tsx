@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckCheck, X } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Fold } from "@/components/ui/fold";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -50,6 +52,7 @@ export function PermissionMatrix({
         {!isReadOnly && (
           <div className="flex gap-2">
             <Button
+              icon={CheckCheck}
               onClick={() =>
                 onChange(toggleModules(selection, modules, true, canGrant))
               }
@@ -57,6 +60,7 @@ export function PermissionMatrix({
               Select all
             </Button>
             <Button
+              icon={X}
               onClick={() =>
                 onChange(toggleModules(selection, modules, false, canGrant))
               }

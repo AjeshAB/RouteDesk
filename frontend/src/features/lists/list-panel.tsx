@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,7 @@ export function ListPanel({
       description={description}
       actions={
         canEdit && (
-          <Button onClick={() => setEditing("new")}>
+          <Button icon={Plus} onClick={() => setEditing("new")}>
             Add<span className="sr-only"> to {title}</span>
           </Button>
         )
@@ -46,6 +47,7 @@ export function ListPanel({
             {!option.is_active && <Badge>Hidden</Badge>}
             {canEdit && (
               <Button
+                icon={Pencil}
                 look="quiet"
                 aria-label={`Edit ${option.label}`}
                 onClick={() => setEditing(option)}

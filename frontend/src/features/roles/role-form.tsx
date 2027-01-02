@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, Plus, Save, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -159,11 +160,16 @@ export function RoleForm({
 
       <ErrorAlert error={error} />
       <div className="rounded-control border-line bg-panel sticky bottom-3 z-10 flex justify-end gap-2 border p-2 shadow-md">
-        <ButtonLink href="/operations/roles">
+        <ButtonLink href="/operations/roles" icon={isReadOnly ? ArrowLeft : X}>
           {isReadOnly ? "Back to roles" : "Cancel"}
         </ButtonLink>
         {!isReadOnly && (
-          <Button type="submit" look="primary" isBusy={save.isPending}>
+          <Button
+            type="submit"
+            look="primary"
+            icon={mode === "edit" ? Save : Plus}
+            isBusy={save.isPending}
+          >
             {mode === "edit" ? "Save changes" : "Create role"}
           </Button>
         )}

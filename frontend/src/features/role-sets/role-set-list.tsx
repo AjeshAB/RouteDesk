@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,7 @@ export function RoleSetList() {
         <span className="flex gap-1">
           {canEdit && (
             <Button
+              icon={Pencil}
               look="quiet"
               aria-label={`Edit ${set.name}`}
               onClick={() => setOpen(set)}
@@ -66,6 +68,7 @@ export function RoleSetList() {
           )}
           {canDelete && (
             <Button
+              icon={Trash2}
               look="quiet"
               aria-label={`Delete ${set.name}`}
               onClick={() => {
@@ -99,7 +102,11 @@ export function RoleSetList() {
       )}
       {canCreate && (
         <div>
-          <Button disabled={!roles.data} onClick={() => setOpen("new")}>
+          <Button
+            icon={Plus}
+            disabled={!roles.data}
+            onClick={() => setOpen("new")}
+          >
             New role set
           </Button>
         </div>

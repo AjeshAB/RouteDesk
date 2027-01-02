@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { ArrowLeft, Download, MapPin } from "lucide-react";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -44,13 +44,17 @@ export function SiteImportPage({ projectId }: { projectId: string }) {
       <PageHeader
         title="Import locations"
         description={`Add many locations and ISP links to ${project.data.name} at once.`}
-        actions={<ButtonLink href={projectPath}>Back to project</ButtonLink>}
+        actions={
+          <ButtonLink icon={ArrowLeft} href={projectPath}>
+            Back to project
+          </ButtonLink>
+        }
       />
       {sites.data ? (
         <Panel title="Import finished">
           <Alert tone="good">{`Added ${describeCounts(sites.data)}.`}</Alert>
           <div>
-            <ButtonLink look="primary" href={projectPath}>
+            <ButtonLink icon={MapPin} look="primary" href={projectPath}>
               See the locations
             </ButtonLink>
           </div>
@@ -63,11 +67,11 @@ export function SiteImportPage({ projectId }: { projectId: string }) {
           >
             <div>
               <ButtonLink
+                icon={Download}
                 href={`/api/projects/${projectId}/site-import/template`}
                 prefetch={false}
                 download
               >
-                <Download size={18} aria-hidden />
                 Download template
               </ButtonLink>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useDroppable } from "@dnd-kit/react";
 import { useId } from "react";
 
@@ -72,7 +73,9 @@ export function BoardColumnList({
       )}
       {hidden > 0 &&
         (onMore ? (
-          <Button onClick={onMore}>Show more ({hidden})</Button>
+          <Button icon={ChevronDown} onClick={onMore}>
+            Show more ({hidden})
+          </Button>
         ) : (
           <p className="text-ink-muted px-1 text-sm">
             {hidden} more. Add a filter to see them.

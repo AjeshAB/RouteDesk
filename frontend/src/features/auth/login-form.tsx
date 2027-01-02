@@ -1,5 +1,6 @@
 "use client";
 
+import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
@@ -51,6 +52,7 @@ export function LoginForm() {
       </Field>
       {/* Stays busy after success, while the portal loads. */}
       <Button
+        icon={LogIn}
         type="submit"
         look="primary"
         isBusy={login.isPending || login.isSuccess}

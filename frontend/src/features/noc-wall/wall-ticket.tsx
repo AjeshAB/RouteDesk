@@ -1,5 +1,7 @@
 "use client";
 
+import { TicketPlus } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { useCan } from "@/features/auth/current-user-provider";
@@ -42,6 +44,7 @@ export function WallTicket({ ticket, linkId }: WallTicketProps) {
           </p>
           {canRaise && (
             <ButtonLink
+              icon={TicketPlus}
               size="small"
               href={`/operations/tickets/new?link=${linkId}`}
             >

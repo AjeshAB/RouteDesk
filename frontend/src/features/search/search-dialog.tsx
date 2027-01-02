@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, type KeyboardEvent } from "react";
 
@@ -97,12 +97,13 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
           onKeyDown={onKeyDown}
         />
         {/* Phones have no Escape key. */}
-        <Button onClick={onClose}>Close</Button>
+        <Button icon={X} onClick={onClose}>
+          Close
+        </Button>
       </div>
       {kind && (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Button look="quiet" onClick={() => showKind(null)}>
-            <ArrowLeft size={18} aria-hidden />
+          <Button icon={ArrowLeft} look="quiet" onClick={() => showKind(null)}>
             Search everything
           </Button>
           <span className="text-ink-muted text-sm">

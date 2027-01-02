@@ -1,5 +1,7 @@
 "use client";
 
+import { X } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { HistoryList } from "@/features/history/history-list";
@@ -36,7 +38,9 @@ export function ChargeHistoryDialog({
           </section>
         )}
         <div className="flex justify-end">
-          <Button onClick={onClose}>Close</Button>
+          <Button icon={X} onClick={onClose}>
+            Close
+          </Button>
         </div>
       </div>
     </Dialog>

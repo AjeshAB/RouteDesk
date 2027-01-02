@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -73,6 +74,7 @@ export function DeviceList() {
         return (
           canRevoke && (
             <Button
+              icon={LogOut}
               look="quiet"
               aria-label={`Log out ${device.user_name}, ${describeDevice(device.user_agent)}`}
               onClick={() => {

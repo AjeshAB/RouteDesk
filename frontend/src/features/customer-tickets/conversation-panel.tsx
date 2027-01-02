@@ -1,5 +1,7 @@
 "use client";
 
+import { TicketPlus } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
@@ -51,6 +53,7 @@ export function ConversationPanel({ ticket }: { ticket: CustomerTicket }) {
             still wrong.
           </p>
           <ButtonLink
+            icon={TicketPlus}
             href={
               ticket.link_id
                 ? `/customer/tickets/new?link=${ticket.link_id}`

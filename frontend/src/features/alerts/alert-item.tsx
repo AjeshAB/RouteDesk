@@ -1,5 +1,7 @@
 "use client";
 
+import { Hand } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -48,6 +50,7 @@ export function AlertItem({ alert }: { alert: Alert }) {
       ) : (
         !alert.closed_at && (
           <Button
+            icon={Hand}
             isBusy={take.isPending}
             aria-label={`I take care of: ${alert.subject}`}
             onClick={() => take.mutate()}

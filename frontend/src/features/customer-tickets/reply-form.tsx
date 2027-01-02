@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,12 @@ export function ReplyForm({ ticket }: { ticket: CustomerTicket }) {
       />
       <ErrorAlert error={error} />
       <div className="flex justify-end">
-        <Button type="submit" look="primary" isBusy={reply.isPending}>
+        <Button
+          icon={Send}
+          type="submit"
+          look="primary"
+          isBusy={reply.isPending}
+        >
           Send reply
         </Button>
       </div>

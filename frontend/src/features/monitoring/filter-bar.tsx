@@ -1,7 +1,7 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ListFilter } from "lucide-react";
+import { ListFilter, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -79,12 +79,15 @@ export function FilterBar({
           onChange={(search) => onChange({ search })}
         />
         {children}
-        <Button aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
-          <ListFilter size={16} aria-hidden />
+        <Button
+          icon={ListFilter}
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+        >
           Filters{chosen > 0 && ` (${chosen})`}
         </Button>
         {(chosen > 0 || filters.search !== "") && (
-          <Button look="quiet" onClick={() => onChange(NO_FILTERS)}>
+          <Button icon={X} look="quiet" onClick={() => onChange(NO_FILTERS)}>
             Clear
           </Button>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -50,7 +51,11 @@ export function IspPage({ id }: { id: string }) {
               }
             />
             {canEdit && (
-              <ButtonLink look="primary" href={`/operations/isps/${id}/edit`}>
+              <ButtonLink
+                icon={Pencil}
+                look="primary"
+                href={`/operations/isps/${id}/edit`}
+              >
                 Edit
               </ButtonLink>
             )}

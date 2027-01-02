@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { OrderedChoice } from "@/components/ui/ordered-choice";
@@ -67,7 +69,7 @@ export function DisplayDialog({
           />
         )}
         <div className="flex justify-end">
-          <Button look="primary" onClick={onClose}>
+          <Button icon={Check} look="primary" onClick={onClose}>
             Done
           </Button>
         </div>

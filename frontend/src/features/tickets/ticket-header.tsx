@@ -1,6 +1,6 @@
 "use client";
 
-import { Merge } from "lucide-react";
+import { Merge, Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -77,6 +77,7 @@ export function TicketHeader({
         />
         {canEdit && (
           <ButtonLink
+            icon={Pencil}
             look="primary"
             href={`/operations/tickets/${ticket.id}/edit`}
           >

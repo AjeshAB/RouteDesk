@@ -1,3 +1,4 @@
+import { TicketPlus } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -19,7 +20,11 @@ export default async function CustomerTicketsPage() {
         description="Your requests, and our answers."
         actions={
           can(user, "tickets.create") && (
-            <ButtonLink look="primary" href="/customer/tickets/new">
+            <ButtonLink
+              icon={TicketPlus}
+              look="primary"
+              href="/customer/tickets/new"
+            >
               New ticket
             </ButtonLink>
           )

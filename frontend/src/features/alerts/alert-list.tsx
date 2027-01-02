@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckCheck } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { FilterSelect } from "@/components/ui/filter-select";
@@ -31,7 +33,11 @@ export function AlertList() {
           onChange={(state) => setFilter("state", state)}
         />
         {(alerts.data?.unread ?? 0) > 0 && (
-          <Button isBusy={read.isPending} onClick={() => read.mutate()}>
+          <Button
+            icon={CheckCheck}
+            isBusy={read.isPending}
+            onClick={() => read.mutate()}
+          >
             Mark all as seen
           </Button>
         )}

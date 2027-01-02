@@ -88,6 +88,7 @@ export function BulkDialog({
     <FormDialog
       title={`${action.label}: ${plural(tickets.length, "ticket")}`}
       submitLabel={action.label}
+      submitIcon={action.icon}
       isBusy={change.isPending}
       isIncomplete={key.endsWith("tags") && list.length === 0}
       error={change.error}

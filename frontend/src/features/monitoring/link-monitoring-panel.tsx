@@ -1,5 +1,7 @@
 "use client";
 
+import { ChartLine } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
@@ -25,7 +27,10 @@ function LiveStatus({ linkId }: { linkId: string }) {
       actions={
         <>
           {monitoring?.address && <PingButton linkId={linkId} name="link" />}
-          <ButtonLink href={portalPath(`/links/${linkId}/monitoring`)}>
+          <ButtonLink
+            icon={ChartLine}
+            href={portalPath(`/links/${linkId}/monitoring`)}
+          >
             Uptime and pings
           </ButtonLink>
         </>

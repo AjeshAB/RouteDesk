@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,11 @@ export function TeamPage({ id }: { id: string }) {
         title={team.name}
         description={team.description}
         actions={
-          canEdit && <Button onClick={() => setIsEditing(true)}>Edit</Button>
+          canEdit && (
+            <Button icon={Pencil} onClick={() => setIsEditing(true)}>
+              Edit
+            </Button>
+          )
         }
       />
       <SectionTabs

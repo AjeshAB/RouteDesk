@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,9 @@ export function BillingProfilesPanel({
       description="Who invoices are addressed to. Add more than one if locations are billed separately."
       actions={
         canEdit && (
-          <Button onClick={() => setEditing("new")}>Add billing profile</Button>
+          <Button icon={Plus} onClick={() => setEditing("new")}>
+            Add billing profile
+          </Button>
         )
       }
     >

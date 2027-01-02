@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -66,6 +67,7 @@ export function LocationPage({ id }: { id: string }) {
             />
             {canEdit && (
               <ButtonLink
+                icon={Pencil}
                 look="primary"
                 href={`/operations/locations/${id}/edit`}
               >

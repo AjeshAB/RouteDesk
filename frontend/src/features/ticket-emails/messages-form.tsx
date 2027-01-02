@@ -1,5 +1,7 @@
 "use client";
 
+import { Save } from "lucide-react";
+
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -105,7 +107,12 @@ export function MessagesForm({
         <ErrorAlert error={error} />
         {save.isSuccess && <Alert tone="good">Saved.</Alert>}
         <div className="flex justify-end">
-          <Button type="submit" look="primary" isBusy={save.isPending}>
+          <Button
+            icon={Save}
+            type="submit"
+            look="primary"
+            isBusy={save.isPending}
+          >
             Save changes
           </Button>
         </div>

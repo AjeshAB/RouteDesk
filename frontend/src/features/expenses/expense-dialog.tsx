@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -83,7 +84,10 @@ export function ExpenseDialog({ kind, expense, onClose }: ExpenseDialogProps) {
                 <span>
                   Location: <strong>{locationName}</strong>
                 </span>
-                <Button onClick={() => setValue("location_id", null)}>
+                <Button
+                  icon={Pencil}
+                  onClick={() => setValue("location_id", null)}
+                >
                   Change
                 </Button>
               </div>

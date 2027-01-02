@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,9 @@ export function PaymentsPanel({
       actions={
         canEdit &&
         invoice.open > 0 && (
-          <Button onClick={() => setIsAdding(true)}>Record payment</Button>
+          <Button icon={Banknote} onClick={() => setIsAdding(true)}>
+            Record payment
+          </Button>
         )
       }
     >

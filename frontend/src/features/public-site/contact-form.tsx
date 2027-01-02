@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Send } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
@@ -62,6 +62,7 @@ export function ContactForm() {
           We will answer by email at {form.email}.
         </p>
         <Button
+          icon={Send}
           onClick={() => {
             setForm(EMPTY);
             request.reset();
@@ -146,7 +147,12 @@ export function ContactForm() {
           </Link>
           .
         </span>
-        <Button type="submit" look="primary" isBusy={request.isPending}>
+        <Button
+          icon={Send}
+          type="submit"
+          look="primary"
+          isBusy={request.isPending}
+        >
           Send message
         </Button>
       </div>

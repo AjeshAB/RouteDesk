@@ -1,5 +1,7 @@
 "use client";
 
+import { Bell } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { useCan } from "@/features/auth/current-user-provider";
@@ -24,7 +26,7 @@ export function AlertPauseNotice({ pause }: { pause: AlertPause }) {
         {pause.reason && `: ${pause.reason}`}
       </p>
       {canEdit && (
-        <Button isBusy={end.isPending} onClick={() => end.mutate()}>
+        <Button icon={Bell} isBusy={end.isPending} onClick={() => end.mutate()}>
           End pause
         </Button>
       )}

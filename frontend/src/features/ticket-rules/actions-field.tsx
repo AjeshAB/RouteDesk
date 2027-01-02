@@ -55,8 +55,10 @@ export function ActionsField({ value, error, onChange }: ActionsFieldProps) {
       </ol>
       {error && <p className="text-bad text-sm">{error}</p>}
       <div>
-        <Button onClick={() => onChange([...value, startAction("priority")])}>
-          <Plus size={18} aria-hidden />
+        <Button
+          icon={Plus}
+          onClick={() => onChange([...value, startAction("priority")])}
+        >
           Add action
         </Button>
       </div>

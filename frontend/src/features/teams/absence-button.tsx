@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarCheck, CalendarOff } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function AbsenceButton({ person, absence }: AbsenceButtonProps) {
     <>
       {absence.is_away ? (
         <Button
+          icon={CalendarCheck}
           isBusy={change.isPending}
           onClick={() => change.mutate({ is_away: false })}
         >
@@ -32,6 +34,7 @@ export function AbsenceButton({ person, absence }: AbsenceButtonProps) {
       ) : (
         <Button
           look={person.name ? "quiet" : "secondary"}
+          icon={CalendarOff}
           onClick={() => setIsAsking(true)}
         >
           {person.name ? "Away" : "I am away"}

@@ -1,3 +1,4 @@
+import { LogIn } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Logo } from "@/components/layout/logo";
@@ -16,7 +17,7 @@ export default function DemoPage() {
         <Logo />
         <span className="flex items-center gap-3">
           <ThemeSwitch />
-          <ButtonLink look="primary" href="/login">
+          <ButtonLink icon={LogIn} look="primary" href="/login">
             Log in
           </ButtonLink>
         </span>

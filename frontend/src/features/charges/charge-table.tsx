@@ -1,5 +1,7 @@
 "use client";
 
+import { Pencil } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import type { Charge, ChargeSide } from "@/lib/api/generated";
@@ -87,6 +89,7 @@ export function ChargeTable({
             render: (charge: Charge) => (
               <div className="flex gap-2">
                 <Button
+                  icon={Pencil}
                   aria-label={`Edit ${charge.description ?? charge.type_name}`}
                   onClick={() => onEdit(charge)}
                 >

@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity, ChartLine } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { Loading } from "@/components/ui/loading";
@@ -32,10 +34,13 @@ function Status({ projectId }: { projectId: string }) {
       actions={
         group && (
           <>
-            <ButtonLink href={`/operations/monitoring?${query}`}>
+            <ButtonLink
+              icon={Activity}
+              href={`/operations/monitoring?${query}`}
+            >
               Live view
             </ButtonLink>
-            <ButtonLink href={`/operations/uptime?${query}`}>
+            <ButtonLink icon={ChartLine} href={`/operations/uptime?${query}`}>
               Uptime report
             </ButtonLink>
           </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Plus } from "lucide-react";
+
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
@@ -14,7 +16,10 @@ export function LocationLinks({ locationId }: { locationId: string }) {
   const canAdd = useCan("links.create");
   const links = useLinks({ location_id: locationId, page_size: 100 });
   const addButton = canAdd && (
-    <ButtonLink href={`/operations/links/new?location=${locationId}`}>
+    <ButtonLink
+      icon={Plus}
+      href={`/operations/links/new?location=${locationId}`}
+    >
       Add link
     </ButtonLink>
   );

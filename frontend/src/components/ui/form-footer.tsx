@@ -1,5 +1,8 @@
+import { X } from "lucide-react";
+
 import { Button, ButtonLink } from "./button";
 import { ErrorAlert } from "./error-alert";
+import { labelIcon } from "./label-icon";
 
 interface FormFooterProps {
   submitLabel: string;
@@ -23,8 +26,15 @@ export function FormFooter({
     <>
       <ErrorAlert error={error} />
       <div className="rounded-control border-line bg-panel sticky bottom-3 z-10 flex justify-end gap-2 border p-2 shadow-md">
-        <ButtonLink href={cancelHref}>Cancel</ButtonLink>
-        <Button type="submit" look="primary" isBusy={isBusy}>
+        <ButtonLink icon={X} href={cancelHref}>
+          Cancel
+        </ButtonLink>
+        <Button
+          type="submit"
+          look="primary"
+          icon={labelIcon(submitLabel)}
+          isBusy={isBusy}
+        >
           {submitLabel}
         </Button>
       </div>

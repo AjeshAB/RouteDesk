@@ -1,5 +1,7 @@
 "use client";
 
+import { Send } from "lucide-react";
+
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -20,7 +22,11 @@ export function MailStatusPanel() {
       title="Mail server"
       actions={
         status?.sender && (
-          <Button isBusy={test.isPending} onClick={() => test.mutate()}>
+          <Button
+            icon={Send}
+            isBusy={test.isPending}
+            onClick={() => test.mutate()}
+          >
             Send me a test email
           </Button>
         )

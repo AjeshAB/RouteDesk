@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,9 @@ export function SellersPanel() {
       description="Who invoices come from. Add one for each tax registration."
       actions={
         canEdit && (
-          <Button onClick={() => setEditing("new")}>Add company</Button>
+          <Button icon={Plus} onClick={() => setEditing("new")}>
+            Add company
+          </Button>
         )
       }
     >

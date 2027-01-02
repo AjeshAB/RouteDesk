@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -73,6 +75,7 @@ export function GroupedView({
             />
             {total > tickets.length && (
               <Button
+                icon={ArrowRight}
                 className="mt-2"
                 onClick={() => onOpen(conditionFor(groupBy, value ?? ""))}
               >

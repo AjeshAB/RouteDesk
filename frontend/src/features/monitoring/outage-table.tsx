@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,11 @@ export function OutageTable({ periods }: { periods: StatusPeriod[] }) {
         emptyMessage="The link was never down or weak in this time."
       />
       {problems.length > rows.length && (
-        <Button className="self-center" onClick={() => setShowsAll(true)}>
+        <Button
+          icon={ChevronDown}
+          className="self-center"
+          onClick={() => setShowsAll(true)}
+        >
           Show all {problems.length}
         </Button>
       )}

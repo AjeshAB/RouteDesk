@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -66,6 +67,7 @@ export function ProjectPage({ id }: { id: string }) {
             />
             {canEdit && (
               <ButtonLink
+                icon={Pencil}
                 look="primary"
                 href={`/operations/projects/${id}/edit`}
               >
@@ -91,6 +93,7 @@ export function ProjectPage({ id }: { id: string }) {
                     <ImportButton projectId={id} />
                     {canAddLocation && (
                       <ButtonLink
+                        icon={Plus}
                         href={`/operations/locations/new?project=${id}`}
                       >
                         Add location

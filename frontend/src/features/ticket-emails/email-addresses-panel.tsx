@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,12 @@ export function EmailAddressesPanel({
       actions={
         canEdit &&
         !ticket.merged_into_id && (
-          <Button look="quiet" size="small" onClick={() => setIsEditing(true)}>
+          <Button
+            icon={Pencil}
+            look="quiet"
+            size="small"
+            onClick={() => setIsEditing(true)}
+          >
             Change<span className="sr-only"> who is emailed</span>
           </Button>
         )

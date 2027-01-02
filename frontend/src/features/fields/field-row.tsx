@@ -1,3 +1,5 @@
+import { Pencil } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { RecordField } from "@/lib/api/generated";
@@ -31,6 +33,7 @@ export function FieldRow({ field, onEdit }: FieldRowProps) {
       {!is_shown && <Badge>Hidden</Badge>}
       {onEdit && (
         <Button
+          icon={Pencil}
           look="quiet"
           aria-label={`Edit ${field.label}`}
           onClick={onEdit}

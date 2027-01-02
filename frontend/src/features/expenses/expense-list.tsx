@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,7 @@ export function ExpenseList() {
           <span />
         )}
         {may(kind, "create") && (
-          <Button look="primary" onClick={() => setIsAdding(true)}>
+          <Button icon={Plus} look="primary" onClick={() => setIsAdding(true)}>
             Add expense
           </Button>
         )}

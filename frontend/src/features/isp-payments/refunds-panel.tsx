@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,9 @@ export function RefundsPanel({ payment }: { payment: IspPaymentDetails }) {
       title="Refunds"
       actions={
         canRefund && (
-          <Button onClick={() => setEditing("new")}>Add refund</Button>
+          <Button icon={Plus} onClick={() => setEditing("new")}>
+            Add refund
+          </Button>
         )
       }
     >

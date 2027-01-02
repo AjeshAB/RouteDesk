@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ export function NewTeamButton() {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
-      <Button look="primary" onClick={() => setIsOpen(true)}>
+      <Button icon={Plus} look="primary" onClick={() => setIsOpen(true)}>
         New team
       </Button>
       {isOpen && <TeamDialog onClose={() => setIsOpen(false)} />}

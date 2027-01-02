@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Image as ImageIcon } from "lucide-react";
+import { FileText, Image as ImageIcon, Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,11 @@ export function FileRow({
       </div>
       {canEdit && (
         <div className="flex gap-2">
-          <Button onClick={onEdit} aria-label={`Edit file ${file.name}`}>
+          <Button
+            icon={Pencil}
+            onClick={onEdit}
+            aria-label={`Edit file ${file.name}`}
+          >
             Edit
           </Button>
           <DeleteButton noun="file" name={file.name} removal={removal}>

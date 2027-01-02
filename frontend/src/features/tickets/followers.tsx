@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import { SideSection } from "@/components/ui/side-section";
@@ -27,6 +29,7 @@ export function Followers({ ticket }: { ticket: Ticket }) {
           <Button
             look="quiet"
             size="small"
+            icon={follows ? EyeOff : Eye}
             isBusy={follow.isPending}
             onClick={() => follow.mutate(!follows)}
           >

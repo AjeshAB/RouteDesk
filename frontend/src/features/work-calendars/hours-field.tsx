@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Coffee, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -79,6 +79,7 @@ export function HoursField({ value, error, onChange }: HoursFieldProps) {
                     )}
                     {spans.length === 1 && (
                       <Button
+                        icon={Coffee}
                         look="quiet"
                         className="px-3"
                         aria-label={`Add hours after a break on ${label}`}

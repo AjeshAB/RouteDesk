@@ -1,5 +1,7 @@
 "use client";
 
+import { TicketPlus } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -47,7 +49,10 @@ export function CustomerTicketList({ title, place }: CustomerTicketListProps) {
       actions={
         place &&
         canCreate && (
-          <ButtonLink href={`/customer/tickets/new?${place.kind}=${place.id}`}>
+          <ButtonLink
+            icon={TicketPlus}
+            href={`/customer/tickets/new?${place.kind}=${place.id}`}
+          >
             Raise ticket
           </ButtonLink>
         )

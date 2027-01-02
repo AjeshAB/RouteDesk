@@ -40,16 +40,16 @@ export function TemporaryPasswordDialog({
           <code className="flex-1 text-lg font-semibold break-all select-all">
             {password}
           </code>
-          <Button onClick={copy}>
-            {isCopied ? (
-              <Check size={18} aria-hidden />
-            ) : (
-              <Copy size={18} aria-hidden />
-            )}
+          <Button icon={isCopied ? Check : Copy} onClick={copy}>
             {isCopied ? "Copied" : "Copy"}
           </Button>
         </div>
-        <Button look="primary" className="self-end" onClick={onClose}>
+        <Button
+          icon={Check}
+          look="primary"
+          className="self-end"
+          onClick={onClose}
+        >
           Done
         </Button>
       </div>

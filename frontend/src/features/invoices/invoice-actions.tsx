@@ -1,5 +1,6 @@
 "use client";
 
+import { ReceiptText, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -34,7 +35,7 @@ export function InvoiceActions({ invoice }: { invoice: InvoiceDetails }) {
           What is on it is still due, so a new draft is made within the hour
           with the prices of that moment. To stop it, end the price first.
         </DeleteButton>
-        <Button look="primary" onClick={() => setOpen("issue")}>
+        <Button icon={Send} look="primary" onClick={() => setOpen("issue")}>
           Issue invoice
         </Button>
         {open === "issue" && (
@@ -61,7 +62,9 @@ export function InvoiceActions({ invoice }: { invoice: InvoiceDetails }) {
   if (invoice.status === "credited") return null;
   return (
     <>
-      <Button onClick={() => setOpen("credit")}>Credit note</Button>
+      <Button icon={ReceiptText} onClick={() => setOpen("credit")}>
+        Credit note
+      </Button>
       {open === "credit" && (
         <CreditDialog
           invoice={invoice}

@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export default async function LinksPage() {
         description="Every internet link, across all locations."
         actions={
           can(user, "links.create") && (
-            <ButtonLink look="primary" href="/operations/links/new">
+            <ButtonLink icon={Plus} look="primary" href="/operations/links/new">
               New link
             </ButtonLink>
           )

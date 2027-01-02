@@ -1,5 +1,7 @@
 "use client";
 
+import { RotateCw, X } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -58,8 +60,11 @@ export function PingDialog({
           </>
         )}
         <div className="flex justify-end gap-2">
-          <Button onClick={onClose}>Close</Button>
+          <Button icon={X} onClick={onClose}>
+            Close
+          </Button>
           <Button
+            icon={RotateCw}
             look="primary"
             isBusy={ping.isFetching}
             onClick={() => void ping.refetch()}

@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound, LogIn, Mail } from "lucide-react";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -41,7 +42,9 @@ export function ResetPasswordForm() {
         <Alert tone="bad">
           This link is incomplete. Please ask for a new one.
         </Alert>
-        <ButtonLink href="/forgot-password">Ask for a new link</ButtonLink>
+        <ButtonLink icon={Mail} href="/forgot-password">
+          Ask for a new link
+        </ButtonLink>
       </div>
     );
   }
@@ -51,7 +54,7 @@ export function ResetPasswordForm() {
         <Alert tone="good">
           Your password is changed, and all your devices are logged out.
         </Alert>
-        <ButtonLink look="primary" href="/login">
+        <ButtonLink icon={LogIn} look="primary" href="/login">
           Log in
         </ButtonLink>
       </div>
@@ -76,11 +79,18 @@ export function ResetPasswordForm() {
         onPasswordChange={setPassword}
         onRepeatedChange={setRepeated}
       />
-      <Button type="submit" look="primary" isBusy={reset.isPending || !token}>
+      <Button
+        icon={KeyRound}
+        type="submit"
+        look="primary"
+        isBusy={reset.isPending || !token}
+      >
         Set new password
       </Button>
       {error?.code === "conflict" && (
-        <ButtonLink href="/forgot-password">Ask for a new link</ButtonLink>
+        <ButtonLink icon={Mail} href="/forgot-password">
+          Ask for a new link
+        </ButtonLink>
       )}
     </form>
   );

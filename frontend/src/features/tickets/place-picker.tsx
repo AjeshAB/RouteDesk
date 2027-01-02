@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,9 @@ export function PlacePicker({
       {value ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="font-medium">{value.name}</span>
-          <Button onClick={() => onChange(null)}>Change</Button>
+          <Button icon={Pencil} onClick={() => onChange(null)}>
+            Change
+          </Button>
         </div>
       ) : (
         <>
