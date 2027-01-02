@@ -28,6 +28,8 @@ pub struct Role {
     pub is_protected: bool,
     /// What the role allows.
     pub permissions: PermissionSet,
+    /// Whether people with this role must sign in with a code from an app.
+    pub requires_two_factor: bool,
     /// How many users hold it.
     pub user_count: i64,
     /// When it was last changed.

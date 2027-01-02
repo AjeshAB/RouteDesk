@@ -59,7 +59,7 @@ async fn the_wall_and_the_portals_show_the_demo(pool: PgPool) {
     admin
         .login(DEMO_ADMIN_EMAIL, DEMO_PASSWORD)
         .await
-        .expect(204);
+        .expect(200);
     let wall = admin.get("/api/noc-wall").await.expect(200);
     for status in ["down", "weak", "up"] {
         assert!(wall[status].as_i64().unwrap() > 0, "no link is {status}");
@@ -70,7 +70,7 @@ async fn the_wall_and_the_portals_show_the_demo(pool: PgPool) {
     customer
         .login(&customer_email("Kayal Retail"), DEMO_PASSWORD)
         .await
-        .expect(204);
+        .expect(200);
     let projects = customer.get("/api/projects").await.expect(200);
     let names: Vec<&str> = projects["items"]
         .as_array()

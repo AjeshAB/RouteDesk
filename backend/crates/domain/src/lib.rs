@@ -5,6 +5,7 @@
 //!
 //! - [`access`]: modules, permissions and what a signed-in person may do
 //! - [`users`], [`roles`], [`teams`], [`sessions`]: the records and their rules
+//! - [`two_factor`]: codes from an authenticator app after the password
 //! - [`projects`], [`locations`], [`isps`], [`links`], [`contacts`]: customers,
 //!   their sites and their internet links
 //! - [`charges`], [`tax`], [`sellers`], [`invoices`]: prices and billing
@@ -59,5 +60,6 @@ pub mod ticket_emails;
 pub mod ticket_rules;
 pub mod ticket_targets;
 pub mod tickets;
+pub mod two_factor;
 pub mod users;
 pub mod work_calendars;

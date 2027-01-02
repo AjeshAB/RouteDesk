@@ -43,6 +43,7 @@ mod ticket_settings;
 mod ticket_targets;
 mod ticket_views;
 mod tickets;
+mod two_factor;
 mod users;
 mod work_calendars;
 
@@ -100,6 +101,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(ticket_targets::router())
         .merge(ticket_views::router())
         .merge(tickets::router())
+        .merge(two_factor::router())
         .merge(users::router())
         .merge(work_calendars::router());
     OpenApiRouter::with_openapi(ApiInfo::openapi()).nest("/api", features)

@@ -22,6 +22,11 @@ pub struct CurrentUserResponse {
     full_name: String,
     /// Whether they must choose a new password before anything else.
     must_change_password: bool,
+    /// Whether they sign in with a code from an authenticator app.
+    two_factor_enabled: bool,
+    /// Whether a role of theirs needs two-step sign-in that they have not set
+    /// up. It comes straight after a new password, before anything else.
+    must_set_up_two_factor: bool,
     /// Names of their roles.
     role_names: Vec<String>,
     /// The portal to open.
@@ -42,7 +47,10 @@ pub async fn current_user(
     CurrentSession(current): CurrentSession,
 ) -> ApiResult<Json<CurrentUserResponse>> {
     let user = current.user;
+    let must_set_up_two_factor = user.must_set_up_two_factor();
     Ok(Json(CurrentUserResponse {
+        two_factor_enabled: user.two_factor_enabled,
+        must_set_up_two_factor,
         id: user.id,
         email: user.email,
         full_name: user.full_name,

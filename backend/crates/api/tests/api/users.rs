@@ -31,7 +31,7 @@ async fn a_new_user_must_replace_the_temporary_password(pool: PgPool) {
     let temporary = created["temporary_password"].as_str().unwrap();
 
     let mut asha = app.visitor();
-    asha.login("asha@example.com", temporary).await.expect(204);
+    asha.login("asha@example.com", temporary).await.expect(200);
     let error = asha.get("/api/modules").await.expect(403);
     assert_eq!(error["code"], "password_change_required");
 

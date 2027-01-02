@@ -58,6 +58,10 @@ impl From<DomainError> for ApiError {
             DomainError::PasswordChangeRequired => {
                 (StatusCode::FORBIDDEN, "password_change_required")
             }
+            DomainError::TwoFactorSetupRequired => {
+                (StatusCode::FORBIDDEN, "two_factor_setup_required")
+            }
+            DomainError::LoginExpired => (StatusCode::UNAUTHORIZED, "login_expired"),
             DomainError::Forbidden(_) => (StatusCode::FORBIDDEN, "forbidden"),
             DomainError::NotFound(_) => (StatusCode::NOT_FOUND, "not_found"),
             DomainError::Conflict(_) => (StatusCode::CONFLICT, "conflict"),

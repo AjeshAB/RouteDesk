@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_two_factor (user_id, ciphertext, key_id) VALUES ($1, $2, $3)\n         ON CONFLICT (user_id) DO UPDATE\n         SET ciphertext = EXCLUDED.ciphertext, key_id = EXCLUDED.key_id,\n             enabled_at = NULL, last_used_step = NULL, created_at = now()\n         WHERE user_two_factor.enabled_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "663733f2c3cc550a550e7f5e7c0e68815aff006b28bb867e98238c0415e48d28"
+}

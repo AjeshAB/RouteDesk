@@ -1,4 +1,4 @@
-//! A small stand-in for a browser: sends JSON and remembers the session cookie.
+//! A small stand-in for a browser: sends JSON and remembers its cookies.
 
 use axum::{
     Router,
@@ -11,7 +11,8 @@ use tower::ServiceExt;
 /// One device.
 pub struct TestClient {
     router: Router,
-    cookie: Option<String>,
+    /// Name and value of each cookie that the API set, as a browser keeps them.
+    cookies: Vec<(String, String)>,
     /// IP address the requests appear to come from.
     pub ip: String,
     /// Origin the requests claim to come from.
@@ -42,7 +43,7 @@ impl TestClient {
     pub(super) fn new(router: Router) -> Self {
         Self {
             router,
-            cookie: None,
+            cookies: Vec::new(),
             ip: "203.0.113.1".to_owned(),
             origin: "http://app.test".to_owned(),
         }
@@ -77,8 +78,13 @@ impl TestClient {
             .uri(path)
             .header(header::ORIGIN, &self.origin)
             .header("x-forwarded-for", &self.ip);
-        if let Some(cookie) = &self.cookie {
-            request = request.header(header::COOKIE, cookie);
+        if !self.cookies.is_empty() {
+            let cookie: Vec<String> = self
+                .cookies
+                .iter()
+                .map(|(name, value)| format!("{name}={value}"))
+                .collect();
+            request = request.header(header::COOKIE, cookie.join("; "));
         }
         if let Some(content_type) = content_type {
             request = request.header(header::CONTENT_TYPE, content_type);
@@ -90,9 +96,14 @@ impl TestClient {
             .oneshot(request.body(body).unwrap())
             .await
             .unwrap();
-        if let Some(cookie) = response.headers().get(header::SET_COOKIE) {
+        for cookie in response.headers().get_all(header::SET_COOKIE) {
             let pair = cookie.to_str().unwrap().split(';').next().unwrap();
-            self.cookie = Some(pair.to_owned());
+            let (name, value) = pair.split_once('=').unwrap();
+            self.cookies.retain(|(kept, _)| kept != name);
+            // An empty value with no lifetime left is how a cookie is removed.
+            if !value.is_empty() {
+                self.cookies.push((name.to_owned(), value.to_owned()));
+            }
         }
         let status = response.status().as_u16();
         let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();

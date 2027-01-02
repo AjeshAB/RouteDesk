@@ -11,6 +11,8 @@ pub const CREATE: Permission = Permission::define("users.create");
 pub const EDIT: Permission = Permission::define("users.edit");
 /// Give a user a new temporary password.
 pub const RESET_PASSWORD: Permission = Permission::define("users.reset_password");
+/// Remove a user's two-step sign-in, such as after a lost phone.
+pub const RESET_TWO_FACTOR: Permission = Permission::define("users.reset_two_factor");
 
 /// The module as shown when editing a role.
 pub(super) const MODULE: Module = Module {
@@ -41,6 +43,12 @@ pub(super) const MODULE: Module = Module {
             permission: RESET_PASSWORD,
             label: "Reset password",
             description: "Give a user a new temporary password",
+            audience: Audience::Operations,
+        },
+        Action {
+            permission: RESET_TWO_FACTOR,
+            label: "Reset two-step sign-in",
+            description: "Remove a user's authenticator app, such as after a lost phone",
             audience: Audience::Operations,
         },
     ],

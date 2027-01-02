@@ -12,6 +12,7 @@ calamine.workspace = true
 chrono.workspace = true
 domain.workspace = true
 krilla.workspace = true
+qrcode.workspace = true
 rust_xlsxwriter.workspace = true
 thiserror.workspace = true
 ttf-parser.workspace = true

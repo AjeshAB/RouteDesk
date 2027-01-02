@@ -14,6 +14,10 @@ const ACTIONS: Record<string, string> = {
   deleted: "Removed",
   password_changed: "Password changed",
   password_revealed: "Password viewed",
+  two_factor_enabled: "Two-step sign-in turned on",
+  two_factor_disabled: "Two-step sign-in turned off",
+  two_factor_reset: "Two-step sign-in reset",
+  backup_codes_replaced: "New backup codes",
 };
 
 /** Says what happened, such as "Changed". */

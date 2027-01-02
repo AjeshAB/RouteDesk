@@ -50,6 +50,7 @@ pub mod ticket_settings;
 pub mod ticket_targets;
 pub mod ticket_views;
 pub mod tickets;
+pub mod two_factor;
 pub mod users;
 pub mod work_calendars;
 

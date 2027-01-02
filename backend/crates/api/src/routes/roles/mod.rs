@@ -4,6 +4,7 @@ mod create_role;
 mod delete_role;
 mod get_role;
 mod list_roles;
+mod require_two_factor;
 mod role_response;
 mod update_role;
 
@@ -20,4 +21,5 @@ pub fn router() -> OpenApiRouter<AppState> {
             update_role::update_role,
             delete_role::delete_role
         ))
+        .routes(routes!(require_two_factor::require_two_factor))
 }

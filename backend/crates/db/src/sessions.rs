@@ -14,23 +14,25 @@ pub struct OpenSession {
     pub user_id: Uuid,
 }
 
-/// Stores a new session.
+/// Stores a new session. `used_two_factor` says whether a code was given.
 pub async fn insert(
     conn: &mut PgConnection,
     user_id: Uuid,
     token_hash: &[u8],
     client: &ClientInfo,
     expires_at: DateTime<Utc>,
+    used_two_factor: bool,
 ) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO sessions (id, user_id, token_hash, ip, user_agent, expires_at)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO sessions (id, user_id, token_hash, ip, user_agent, expires_at, used_two_factor)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         Uuid::now_v7(),
         user_id,
         token_hash,
         client.ip,
         client.user_agent,
         expires_at,
+        used_two_factor,
     )
     .execute(conn)
     .await?;
@@ -87,7 +89,7 @@ pub async fn list_open(
         DeviceSession,
         r#"SELECT sessions.id, sessions.user_id, users.full_name AS user_name,
                   users.email AS user_email, sessions.ip, sessions.user_agent,
-                  sessions.created_at, sessions.last_seen_at,
+                  sessions.used_two_factor, sessions.created_at, sessions.last_seen_at,
                   ARRAY(SELECT roles.name FROM user_access_roles AS held
                         JOIN roles ON roles.id = held.role_id
                         WHERE held.user_id = users.id

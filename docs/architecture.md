@@ -201,6 +201,18 @@ Other protections:
 
 New users and users whose password an administrator resets get a temporary password. Until they replace it, the API refuses everything else.
 
+### Two-step sign-in
+
+- People can add a code from an authenticator app (TOTP: SHA-1, six digits, 30 seconds, which every common app understands). `common/src/security/authenticator_key.rs` works out the codes with the `totp-rs` crate.
+- Setting up creates a secret, shows it as a QR code and as letters, and changes nothing until a first code from the app proves that the app has it. The secret is encrypted like stored passwords, tied to its owner.
+- With it on, a correct password does not start a session. It starts a *login challenge*, whose secret sits in a cookie of its own for 10 minutes. `POST /api/auth/login/code` then takes the code and starts the session.
+- A code is accepted for its own 30 seconds and one step either side, and only once: `last_used_step` refuses it a second time.
+- Ten backup codes of 12 characters each stand in for the app once each. Only their SHA-256, mixed with the owner's id, is stored.
+- Five wrong codes in 15 minutes stop further codes for that person, however many logins are started.
+- Turning it off or getting new backup codes needs the password and a code. Turning it on logs out the other devices.
+- A role can require it. Its people are then refused everything but the setup, as with a temporary password, until they have set it up. It cannot be turned off while a role requires it.
+- An administrator with `users.reset_two_factor` can remove it, such as after a lost phone. That logs the person out everywhere.
+
 ## Roles and permissions
 
 - A **module** is an area of the product, such as Tickets. It has **actions**, such as view, edit and assign. Each action is a permission with a key like `tickets.assign`.

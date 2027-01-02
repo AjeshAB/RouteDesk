@@ -518,12 +518,53 @@
           "auth"
         ],
         "summary": "Logs in with email and password, and sets the session cookie.",
+        "description": "For people with two-step sign-in, it sets a cookie that waits for the code\ninstead, for a few minutes.",
         "operationId": "login",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login/code": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Finishes a login with the code from the person's app, and sets the session\ncookie.",
+        "description": "Needs the cookie that `/auth/login` set. Answers `login_expired` when that\nis missing or too old: the person then enters their password again.",
+        "operationId": "login_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginCodeRequest"
               }
             }
           },
@@ -7398,6 +7439,56 @@
         }
       }
     },
+    "/api/roles/{id}/two-factor": {
+      "put": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Says whether people with the role must use two-step sign-in. Works for the\nAdmin role too, for Admins.",
+        "operationId": "require_two_factor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleTwoFactorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saved-replies": {
       "get": {
         "tags": [
@@ -10404,6 +10495,174 @@
         }
       }
     },
+    "/api/two-factor": {
+      "get": {
+        "tags": [
+          "two_factor"
+        ],
+        "summary": "Says whether two-step sign-in is on for the signed-in person.",
+        "operationId": "get_two_factor_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/backup-codes": {
+      "post": {
+        "tags": [
+          "two_factor"
+        ],
+        "summary": "Replaces the backup codes with new ones. The old ones stop working.",
+        "operationId": "replace_backup_codes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordAndCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupCodesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/confirm": {
+      "post": {
+        "tags": [
+          "two_factor"
+        ],
+        "summary": "Turns two-step sign-in on with a first code from the app, logs out the\nperson's other devices and returns the backup codes.",
+        "operationId": "confirm_two_factor_setup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTwoFactorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupCodesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/setup": {
+      "post": {
+        "tags": [
+          "two_factor"
+        ],
+        "summary": "Creates a new secret for an authenticator app, with its QR code.",
+        "description": "The secret is returned this once, to its owner only. Sign-in does not change\nuntil `/two-factor/confirm` receives a first code.",
+        "operationId": "start_two_factor_setup",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorSetup"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/turn-off": {
+      "post": {
+        "tags": [
+          "two_factor"
+        ],
+        "summary": "Turns two-step sign-in off. Refused while a role of the person needs it.",
+        "operationId": "turn_off_two_factor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordAndCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "tags": [
@@ -10648,6 +10907,38 @@
               }
             }
           },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{id}/reset-two-factor": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Removes a user's two-step sign-in and logs out their devices.",
+        "operationId": "reset_user_two_factor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
           "4XX": {
             "content": {
               "application/json": {
@@ -11492,6 +11783,22 @@
           "customer"
         ]
       },
+      "BackupCodesResponse": {
+        "type": "object",
+        "description": "New backup codes, shown only this once.",
+        "required": [
+          "backup_codes"
+        ],
+        "properties": {
+          "backup_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Each works once in place of a code from the app."
+          }
+        }
+      },
       "BillingPlan": {
         "type": "object",
         "description": "What can be invoiced, and what stands in the way of the rest.",
@@ -11951,6 +12258,19 @@
               "$ref": "#/components/schemas/MonthlyTotal"
             },
             "description": "Running charges per month, for each currency."
+          }
+        }
+      },
+      "ConfirmTwoFactorRequest": {
+        "type": "object",
+        "description": "The first code from the app.",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The six digits that the app shows."
           }
         }
       },
@@ -12417,6 +12737,8 @@
           "email",
           "full_name",
           "must_change_password",
+          "two_factor_enabled",
+          "must_set_up_two_factor",
           "role_names",
           "portal",
           "permissions"
@@ -12439,6 +12761,10 @@
             "type": "boolean",
             "description": "Whether they must choose a new password before anything else."
           },
+          "must_set_up_two_factor": {
+            "type": "boolean",
+            "description": "Whether a role of theirs needs two-step sign-in that they have not set\nup. It comes straight after a new password, before anything else."
+          },
           "permissions": {
             "type": "array",
             "items": {
@@ -12456,6 +12782,10 @@
               "type": "string"
             },
             "description": "Names of their roles."
+          },
+          "two_factor_enabled": {
+            "type": "boolean",
+            "description": "Whether they sign in with a code from an authenticator app."
           }
         }
       },
@@ -13128,6 +13458,7 @@
           "role_names",
           "ip",
           "user_agent",
+          "used_two_factor",
           "logged_in_at",
           "last_active_at",
           "is_online",
@@ -13167,6 +13498,10 @@
               "type": "string"
             },
             "description": "Role names of the user."
+          },
+          "used_two_factor": {
+            "type": "boolean",
+            "description": "Whether a code from an app or a backup code was given at login."
           },
           "user_agent": {
             "type": "string",
@@ -16473,6 +16808,19 @@
           "closed"
         ]
       },
+      "LoginCodeRequest": {
+        "type": "object",
+        "description": "The second step of logging in.",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The six digits that the authenticator app shows, or a backup code."
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "description": "Login details.",
@@ -16488,6 +16836,19 @@
           "password": {
             "type": "string",
             "description": "Password."
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "description": "What comes after a correct password.",
+        "required": [
+          "code_needed"
+        ],
+        "properties": {
+          "code_needed": {
+            "type": "boolean",
+            "description": "True when the person uses two-step sign-in: send the code from their app\nto `/auth/login/code` next. False when they are logged in already."
           }
         }
       },
@@ -17437,6 +17798,7 @@
                 "role_names",
                 "ip",
                 "user_agent",
+                "used_two_factor",
                 "logged_in_at",
                 "last_active_at",
                 "is_online",
@@ -17476,6 +17838,10 @@
                     "type": "string"
                   },
                   "description": "Role names of the user."
+                },
+                "used_two_factor": {
+                  "type": "boolean",
+                  "description": "Whether a code from an app or a backup code was given at login."
                 },
                 "user_agent": {
                   "type": "string",
@@ -19547,6 +19913,8 @@
                 "full_name",
                 "is_active",
                 "must_change_password",
+                "two_factor_enabled",
+                "two_factor_required",
                 "created_at",
                 "roles",
                 "teams",
@@ -19607,6 +19975,14 @@
                     "$ref": "#/components/schemas/UserTeam"
                   },
                   "description": "The teams they are in, by name. Each gives the role of their position."
+                },
+                "two_factor_enabled": {
+                  "type": "boolean",
+                  "description": "Whether they sign in with a code from an authenticator app."
+                },
+                "two_factor_required": {
+                  "type": "boolean",
+                  "description": "Whether one of their roles insists on that."
                 }
               }
             },
@@ -19731,6 +20107,24 @@
           "tax_number_label": {
             "type": "string",
             "description": "What the tax number is called, such as \"GST number\"."
+          }
+        }
+      },
+      "PasswordAndCodeRequest": {
+        "type": "object",
+        "description": "The password and a code, for changes that need both.",
+        "required": [
+          "password",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A code from the app, or a backup code."
+          },
+          "password": {
+            "type": "string",
+            "description": "The person's password."
           }
         }
       },
@@ -20824,6 +21218,7 @@
           "portal",
           "is_protected",
           "permissions",
+          "requires_two_factor",
           "user_count",
           "updated_at"
         ],
@@ -20855,6 +21250,10 @@
           "portal": {
             "$ref": "#/components/schemas/Portal",
             "description": "Portal the role opens."
+          },
+          "requires_two_factor": {
+            "type": "boolean",
+            "description": "Whether people with the role must sign in with a code from an app."
           },
           "updated_at": {
             "type": "string",
@@ -20953,6 +21352,19 @@
           "portal": {
             "$ref": "#/components/schemas/Portal",
             "description": "Portal the role opens."
+          }
+        }
+      },
+      "RoleTwoFactorRequest": {
+        "type": "object",
+        "description": "Whether a role needs two-step sign-in.",
+        "required": [
+          "is_required"
+        ],
+        "properties": {
+          "is_required": {
+            "type": "boolean",
+            "description": "True to make everybody with the role sign in with a code from an app."
           }
         }
       },
@@ -24473,6 +24885,53 @@
           "arrears"
         ]
       },
+      "TwoFactorSetup": {
+        "type": "object",
+        "description": "What an app needs to be set up. Shown to its owner once, while setting up.",
+        "required": [
+          "secret",
+          "setup_address",
+          "qr_code_svg"
+        ],
+        "properties": {
+          "qr_code_svg": {
+            "type": "string",
+            "description": "A QR code of the address, as an SVG picture."
+          },
+          "secret": {
+            "type": "string",
+            "description": "The secret in letters, for typing into an app by hand."
+          },
+          "setup_address": {
+            "type": "string",
+            "description": "The `otpauth://` address, which phones open in their app."
+          }
+        }
+      },
+      "TwoFactorStatus": {
+        "type": "object",
+        "description": "Whether two-step sign-in is on, and whether it has to be.",
+        "required": [
+          "is_enabled",
+          "is_required",
+          "backup_codes_left"
+        ],
+        "properties": {
+          "backup_codes_left": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Backup codes that have not been used yet."
+          },
+          "is_enabled": {
+            "type": "boolean",
+            "description": "Whether codes from an app are asked for at sign-in."
+          },
+          "is_required": {
+            "type": "boolean",
+            "description": "Whether one of the person's roles insists on it. It cannot be turned off\nthen."
+          }
+        }
+      },
       "UpdateRoleRequest": {
         "type": "object",
         "description": "New details of a role.",
@@ -24508,6 +24967,8 @@
           "full_name",
           "is_active",
           "must_change_password",
+          "two_factor_enabled",
+          "two_factor_required",
           "created_at",
           "roles",
           "teams",
@@ -24568,6 +25029,14 @@
               "$ref": "#/components/schemas/UserTeam"
             },
             "description": "The teams they are in, by name. Each gives the role of their position."
+          },
+          "two_factor_enabled": {
+            "type": "boolean",
+            "description": "Whether they sign in with a code from an authenticator app."
+          },
+          "two_factor_required": {
+            "type": "boolean",
+            "description": "Whether one of their roles insists on that."
           }
         }
       },

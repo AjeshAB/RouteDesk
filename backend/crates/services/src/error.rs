@@ -1,6 +1,6 @@
 //! The error type of all services.
 
-use common::security::{PasswordHashError, SecretBoxError};
+use common::security::{AuthenticatorKeyError, PasswordHashError, SecretBoxError};
 use documents::DocumentError;
 use domain::shared::DomainError;
 use integrations::{files::FileStoreError, ping::PingError};
@@ -33,6 +33,12 @@ impl From<PasswordHashError> for ServiceError {
 
 impl From<SecretBoxError> for ServiceError {
     fn from(error: SecretBoxError) -> Self {
+        Self::Internal(error.to_string())
+    }
+}
+
+impl From<AuthenticatorKeyError> for ServiceError {
+    fn from(error: AuthenticatorKeyError) -> Self {
         Self::Internal(error.to_string())
     }
 }

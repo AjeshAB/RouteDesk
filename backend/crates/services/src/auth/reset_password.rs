@@ -34,6 +34,7 @@ pub async fn reset_password(
     db::users::set_password(&mut tx, user_id, &hash, false).await?;
     db::password_resets::cancel_for_user(&mut tx, user_id).await?;
     db::sessions::revoke_for_user(&mut tx, user_id, None).await?;
+    db::login_challenges::delete_for_user(&mut tx, user_id).await?;
     db::change_log::insert(
         &mut tx,
         ChangeEntry {

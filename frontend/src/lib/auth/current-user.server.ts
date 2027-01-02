@@ -44,7 +44,11 @@ export async function requirePortal(
 ): Promise<CurrentUserResponse> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.must_change_password || user.portal !== portal) {
+  if (
+    user.must_change_password ||
+    user.must_set_up_two_factor ||
+    user.portal !== portal
+  ) {
     redirect(homeFor(user));
   }
   return user;
