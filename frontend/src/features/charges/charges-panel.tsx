@@ -1,5 +1,6 @@
 "use client";
 
+import { History, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -61,16 +62,23 @@ function Charges({
       description={`Charges for this ${owner.kind}, before tax.`}
       actions={
         <>
-          <Button look="quiet" onClick={() => setIsHistoryOpen(true)}>
+          <Button
+            icon={History}
+            look="quiet"
+            onClick={() => setIsHistoryOpen(true)}
+          >
             History
           </Button>
           {canEditCosts && access.canSeeCosts && (
-            <Button onClick={() => setEditing({ side: "isp" })}>
+            <Button icon={Plus} onClick={() => setEditing({ side: "isp" })}>
               Add cost
             </Button>
           )}
           {canEditPrices && access.canSeePrices && (
-            <Button onClick={() => setEditing({ side: "customer" })}>
+            <Button
+              icon={Plus}
+              onClick={() => setEditing({ side: "customer" })}
+            >
               Add price
             </Button>
           )}

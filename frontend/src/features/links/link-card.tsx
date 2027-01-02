@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { FactList } from "@/components/ui/fact-list";
 import { Panel } from "@/components/ui/panel";
@@ -34,6 +36,7 @@ export function LinkCard({ link }: { link: Link }) {
             <StageBadge stage={link.stage} />
           </span>
           <ButtonLink
+            icon={ArrowRight}
             href={portalPath(`/links/${link.id}`)}
             aria-label={`Open ${linkName(link)}`}
           >

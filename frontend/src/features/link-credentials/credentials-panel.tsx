@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,11 @@ export function CredentialsPanel({
       title="Logins and passwords"
       description="A password hides itself after 30 seconds. Every look is recorded in the history."
       actions={
-        canEdit && <Button onClick={() => setEditing("new")}>Add login</Button>
+        canEdit && (
+          <Button icon={Plus} onClick={() => setEditing("new")}>
+            Add login
+          </Button>
+        )
       }
     >
       <ErrorAlert error={credentials.error} />

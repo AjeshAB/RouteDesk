@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -22,7 +23,11 @@ export default async function ProjectsPage() {
           <>
             <ProjectListMenu />
             {can(user, "projects.create") && (
-              <ButtonLink look="primary" href="/operations/projects/new">
+              <ButtonLink
+                icon={Plus}
+                look="primary"
+                href="/operations/projects/new"
+              >
                 New project
               </ButtonLink>
             )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { Pencil } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import type { IspRefund } from "@/lib/api/generated";
@@ -42,7 +44,11 @@ export function RefundRow({
       </div>
       {canEdit && (
         <div className="flex gap-2">
-          <Button aria-label={`Edit refund of ${amount}`} onClick={onEdit}>
+          <Button
+            icon={Pencil}
+            aria-label={`Edit refund of ${amount}`}
+            onClick={onEdit}
+          >
             Edit
           </Button>
           <DeleteButton

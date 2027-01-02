@@ -1,5 +1,6 @@
 "use client";
 
+import { UserMinus, UserPlus } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -86,6 +87,7 @@ export function TeamMembersPanel({ team }: { team: Team }) {
             absence={member.absence}
           />
           <Button
+            icon={UserMinus}
             look="quiet"
             aria-label={`Remove ${member.full_name}`}
             onClick={() => {
@@ -115,7 +117,9 @@ export function TeamMembersPanel({ team }: { team: Team }) {
       )}
       {canManage && canFindUsers && team.is_active && members.data && (
         <div>
-          <Button onClick={() => setIsAdding(true)}>Add person</Button>
+          <Button icon={UserPlus} onClick={() => setIsAdding(true)}>
+            Add person
+          </Button>
         </div>
       )}
       {isAdding && members.data && (

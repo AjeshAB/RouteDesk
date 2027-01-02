@@ -1,5 +1,7 @@
 "use client";
 
+import { Power, PowerOff } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
 import type { ScheduledReportResponse } from "@/lib/api/generated";
@@ -15,6 +17,7 @@ export function SwitchReport({ report }: { report: ScheduledReportResponse }) {
     <>
       <ErrorAlert error={save.error} />
       <Button
+        icon={report.is_on ? PowerOff : Power}
         aria-label={`${verb} ${report.name}`}
         isBusy={save.isPending}
         onClick={() =>

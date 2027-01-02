@@ -1,5 +1,6 @@
 "use client";
 
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useRef } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -86,7 +87,10 @@ export function NocWall() {
             : "Refreshes by itself."}
         </p>
         {screen.isPossible && (
-          <Button onClick={screen.toggle}>
+          <Button
+            icon={screen.isFull ? Minimize2 : Maximize2}
+            onClick={screen.toggle}
+          >
             {screen.isFull ? "Leave full screen" : "Full screen"}
           </Button>
         )}

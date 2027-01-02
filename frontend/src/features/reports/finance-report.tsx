@@ -59,10 +59,10 @@ export function FinanceReport() {
         actions={
           canExport && (
             <Button
+              icon={Download}
               isBusy={download.isPending}
               onClick={() => download.mutate(query)}
             >
-              <Download size={18} aria-hidden />
               Excel
             </Button>
           )

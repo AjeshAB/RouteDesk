@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +24,12 @@ export function TagsPanel({
       title="Tags"
       actions={
         canEdit && (
-          <Button look="quiet" size="small" onClick={() => setIsEditing(true)}>
+          <Button
+            icon={Pencil}
+            look="quiet"
+            size="small"
+            onClick={() => setIsEditing(true)}
+          >
             Change<span className="sr-only"> tags</span>
           </Button>
         )

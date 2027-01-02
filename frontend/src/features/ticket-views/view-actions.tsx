@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Pencil, Pin, PinOff } from "lucide-react";
+import { Copy, Pencil, Pin, PinOff, Save, Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,7 @@ export function ViewActions({
             <span className="text-ink-muted px-1">This view was changed.</span>
             {canChange && (
               <Button
+                icon={Save}
                 look="primary"
                 isBusy={save.isPending}
                 onClick={() =>
@@ -60,7 +61,9 @@ export function ViewActions({
                 Save changes
               </Button>
             )}
-            <Button onClick={() => onOpen(view.id)}>Undo changes</Button>
+            <Button icon={Undo2} onClick={() => onOpen(view.id)}>
+              Undo changes
+            </Button>
           </>
         )}
         <MoreMenu

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -34,7 +35,11 @@ export function OpenTickets() {
     <Panel
       title="Tickets not closed"
       description="Open and paused tickets of every team, the one due first at the top."
-      actions={<ButtonLink href="/operations/tickets">All tickets</ButtonLink>}
+      actions={
+        <ButtonLink icon={ArrowRight} href="/operations/tickets">
+          All tickets
+        </ButtonLink>
+      }
     >
       <ErrorAlert error={tickets.error} />
       {tickets.isPending && <Loading />}

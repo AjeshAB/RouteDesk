@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { FolderOpen, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ export function ProjectFilter({
   if (!useCan("projects.view")) return null;
   return (
     <div className="flex gap-1">
-      <Button onClick={() => setIsOpen(true)}>
+      <Button icon={FolderOpen} onClick={() => setIsOpen(true)}>
         {value ? <ProjectName id={value} /> : "All projects"}
       </Button>
       {value && (

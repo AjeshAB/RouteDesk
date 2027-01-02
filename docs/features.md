@@ -49,6 +49,7 @@ Everything RouteDesk can do today. Add a line here when you build something new.
 - One way through the records: Projects in the menu, then the locations of a project, then the ISP links of a location with their live status and main details on one page
 - Pages that show one part at a time, such as the costs or the contacts of a link, drop-down lists with a search, and tables that scroll below their headings
 - Light motion: pages, dialogs and menus ease in, buttons give way when pressed and turn while they work, a line at the top shows while the next page loads, and a note says when the server cannot be reached. It is left out for people whose device asks for less motion
+- Buttons carry a small icon in front of their label, from one icon set, so that actions such as add, edit, save and delete are quick to spot in both light and dark mode
 - Demo data for trying RouteDesk on your own computer: five made-up customers with sites and links at every stage, a day of monitoring with links that are up, weak and down, and a login for every role
 
 Emails need a mail server. Until there is one, they are written to the log of the API. See [Connecting a mail server](../backend/README.md#connecting-a-mail-server).

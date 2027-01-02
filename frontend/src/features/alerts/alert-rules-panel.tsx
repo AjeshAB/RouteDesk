@@ -1,5 +1,6 @@
 "use client";
 
+import { BellOff } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,9 @@ function AlertRules({ owner }: { owner: AlertOwner }) {
       }
       actions={
         canEdit && (
-          <Button onClick={() => setIsPausing(true)}>Pause alerts</Button>
+          <Button icon={BellOff} onClick={() => setIsPausing(true)}>
+            Pause alerts
+          </Button>
         )
       }
     >

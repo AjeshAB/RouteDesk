@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export function AddMemberDialog({
       {person ? (
         <div className="flex items-center justify-between gap-3">
           <span className="font-semibold">{person.name}</span>
-          <Button look="quiet" onClick={() => setPerson(null)}>
+          <Button icon={RefreshCw} look="quiet" onClick={() => setPerson(null)}>
             Choose someone else
           </Button>
         </div>

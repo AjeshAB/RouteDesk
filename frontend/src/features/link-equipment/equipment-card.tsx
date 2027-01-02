@@ -1,5 +1,7 @@
 "use client";
 
+import { Pencil } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { FactList } from "@/components/ui/fact-list";
@@ -28,6 +30,7 @@ export function EquipmentCard({
         {canEdit && (
           <div className="flex gap-2">
             <Button
+              icon={Pencil}
               onClick={onEdit}
               aria-label={`Edit equipment ${equipment.type_name}`}
             >

@@ -1,5 +1,6 @@
 "use client";
 
+import { Settings } from "lucide-react";
 import { useState } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -67,9 +68,13 @@ export function LinkMonitoringPage({ id }: { id: string }) {
         description={`Link ${code}`}
         actions={
           <>
-            <ButtonLink href={portalPath(`/links/${id}`)}>Open link</ButtonLink>
+            <ButtonLink icon={ArrowRight} href={portalPath(`/links/${id}`)}>
+              Open link
+            </ButtonLink>
             {canChange && (
-              <Button onClick={() => setIsEditing(true)}>Settings</Button>
+              <Button icon={Settings} onClick={() => setIsEditing(true)}>
+                Settings
+              </Button>
             )}
             {monitoring.address && <PingButton linkId={id} name={code} />}
           </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Hand, UserMinus, UserPlus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function AssigneesValue({ ticket }: { ticket: Ticket }) {
         <div className="-ml-3 flex flex-wrap gap-1">
           {canEdit && ids.length === 0 && (
             <Button
+              icon={Hand}
               look="quiet"
               size="small"
               isBusy={assign.isPending}
@@ -51,6 +53,7 @@ export function AssigneesValue({ ticket }: { ticket: Ticket }) {
           )}
           {canEdit && ids.includes(me) && (
             <Button
+              icon={UserMinus}
               look="quiet"
               size="small"
               isBusy={assign.isPending}
@@ -61,6 +64,7 @@ export function AssigneesValue({ ticket }: { ticket: Ticket }) {
           )}
           {canAssign && (
             <Button
+              icon={UserPlus}
               look="quiet"
               size="small"
               onClick={() => setIsChoosing(true)}

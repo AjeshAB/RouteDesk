@@ -88,10 +88,10 @@ export function ViewToolbar({
           onChange={(search) => onChange({ query: { ...query, search } })}
         />
         <Button
+          icon={ListFilter}
           aria-expanded={isFiltering}
           onClick={() => setIsFiltering(!isFiltering)}
         >
-          <ListFilter size={16} aria-hidden />
           Filters
           {query.conditions.length > 0 && ` (${query.conditions.length})`}
         </Button>
@@ -174,12 +174,10 @@ export function ViewToolbar({
             <DirectionIcon size={18} aria-hidden />
           </Button>
         )}
-        <Button onClick={() => setIsChoosing(true)}>
-          <Columns3 size={16} aria-hidden />
+        <Button icon={Columns3} onClick={() => setIsChoosing(true)}>
           {isBoard ? "Cards and columns" : "Columns"}
         </Button>
-        <Button isBusy={isExporting} onClick={onExport}>
-          <Download size={16} aria-hidden />
+        <Button icon={Download} isBusy={isExporting} onClick={onExport}>
           Excel
         </Button>
       </div>

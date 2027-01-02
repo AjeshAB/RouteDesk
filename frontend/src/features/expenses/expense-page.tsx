@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -58,7 +59,11 @@ export function ExpensePage({ id }: { id: string }) {
               }
             />
             {canEdit && (
-              <Button look="primary" onClick={() => setIsEditing(true)}>
+              <Button
+                icon={Pencil}
+                look="primary"
+                onClick={() => setIsEditing(true)}
+              >
                 Edit
               </Button>
             )}

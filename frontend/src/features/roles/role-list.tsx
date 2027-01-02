@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -61,6 +62,7 @@ export function RoleList() {
         <span className="flex gap-1">
           {canCreate && (
             <ButtonLink
+              icon={Copy}
               look="quiet"
               href={`/operations/roles/new?copy=${role.id}`}
               aria-label={`Copy ${role.name}`}
@@ -70,6 +72,7 @@ export function RoleList() {
           )}
           {canDelete && !role.is_protected && (
             <Button
+              icon={Trash2}
               look="quiet"
               aria-label={`Delete ${role.name}`}
               disabled={role.user_count > 0}

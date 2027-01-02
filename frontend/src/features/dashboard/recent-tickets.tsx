@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button";
 import { ChoiceTabs } from "@/components/ui/choice-tabs";
 import { DataTable } from "@/components/ui/data-table";
@@ -40,7 +42,13 @@ export function RecentTickets({
   return (
     <Panel
       title="Recent tickets"
-      actions={allHref && <ButtonLink href={allHref}>All tickets</ButtonLink>}
+      actions={
+        allHref && (
+          <ButtonLink icon={ArrowRight} href={allHref}>
+            All tickets
+          </ButtonLink>
+        )
+      }
     >
       <ChoiceTabs
         label="Status"

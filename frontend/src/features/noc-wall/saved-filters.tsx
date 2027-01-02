@@ -1,5 +1,6 @@
 "use client";
 
+import { BookmarkPlus, Save } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -67,9 +68,13 @@ export function SavedFilters({ filters, onChange }: SavedFiltersProps) {
         ]}
       />
       {chosen && canChange && isChanged(filters, chosen.settings) && (
-        <Button onClick={() => setDialog("change")}>Update saved filter</Button>
+        <Button icon={Save} onClick={() => setDialog("change")}>
+          Update saved filter
+        </Button>
       )}
-      <Button onClick={() => setDialog("new")}>Save filters</Button>
+      <Button icon={BookmarkPlus} onClick={() => setDialog("new")}>
+        Save filters
+      </Button>
       {chosen && canChange && (
         <RemoveFilter
           filter={chosen}

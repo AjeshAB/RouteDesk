@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Percent } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -44,12 +45,14 @@ export function TaxCategoryCard({
         {canEdit && (
           <div className="flex gap-2">
             <Button
+              icon={Pencil}
               aria-label={`Edit ${category.name}`}
               onClick={() => setOpen("details")}
             >
               Edit
             </Button>
             <Button
+              icon={Percent}
               aria-label={`New rates for ${category.name}`}
               onClick={() => setOpen("rates")}
             >

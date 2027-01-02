@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Badge } from "./badge";
@@ -59,7 +60,7 @@ export function SettingsList<Entry extends Item>({
       description={description}
       actions={
         canChange("new") && (
-          <Button onClick={() => setEditing("new")}>
+          <Button icon={Plus} onClick={() => setEditing("new")}>
             Add<span className="sr-only"> to {title}</span>
           </Button>
         )
@@ -78,6 +79,7 @@ export function SettingsList<Entry extends Item>({
             {item.is_active === false && <Badge>Switched off</Badge>}
             {canChange(item) && (
               <Button
+                icon={Pencil}
                 look="quiet"
                 aria-label={`Edit ${item.name}`}
                 onClick={() => setEditing(item)}

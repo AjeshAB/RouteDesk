@@ -102,16 +102,16 @@ export function FilterPanel({
       </ul>
       <div className="flex flex-wrap gap-2">
         <Button
+          icon={Plus}
           onClick={() =>
             onChange([...value, ...fields.slice(0, 1).map(startCondition)])
           }
           disabled={fields.length === 0}
         >
-          <Plus size={18} aria-hidden />
           Add filter
         </Button>
         {value.length > 0 && (
-          <Button look="quiet" onClick={() => onChange([])}>
+          <Button icon={X} look="quiet" onClick={() => onChange([])}>
             Remove all
           </Button>
         )}

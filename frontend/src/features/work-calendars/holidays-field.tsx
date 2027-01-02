@@ -53,8 +53,10 @@ export function HolidaysField({ value, error, onChange }: HolidaysFieldProps) {
       ))}
       {error && <p className="text-bad text-sm">{error}</p>}
       <div>
-        <Button onClick={() => onChange([...value, { day: "", name: "" }])}>
-          <Plus size={18} aria-hidden />
+        <Button
+          icon={Plus}
+          onClick={() => onChange([...value, { day: "", name: "" }])}
+        >
           Add holiday
         </Button>
       </div>

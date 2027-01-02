@@ -1,5 +1,7 @@
 "use client";
 
+import { Pencil } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
@@ -57,6 +59,7 @@ export function TimelineRow({ item, canEdit, onCorrect }: TimelineRowProps) {
           </p>
           {canEdit && entry.author_id === me && (
             <Button
+              icon={Pencil}
               look="quiet"
               className="-my-2"
               onClick={() => onCorrect(entry)}

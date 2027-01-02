@@ -1,3 +1,4 @@
+import { UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -19,7 +20,11 @@ export default async function UsersPage() {
         description="Everyone who can log in to RouteDesk."
         actions={
           can(user, "users.create") && (
-            <ButtonLink look="primary" href="/operations/users/new">
+            <ButtonLink
+              icon={UserPlus}
+              look="primary"
+              href="/operations/users/new"
+            >
               New user
             </ButtonLink>
           )

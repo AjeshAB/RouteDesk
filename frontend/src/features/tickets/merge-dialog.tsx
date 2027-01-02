@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -48,7 +49,9 @@ export function MergeDialog({
       {target ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="font-medium">{target.name}</span>
-          <Button onClick={() => setTarget(null)}>Choose another</Button>
+          <Button icon={RefreshCw} onClick={() => setTarget(null)}>
+            Choose another
+          </Button>
         </div>
       ) : (
         <TicketSearch

@@ -11,6 +11,7 @@ import type { StageMove } from "@/lib/api/generated";
 import { formatDate } from "@/lib/format/date";
 
 import { STAGES } from "./link-stage";
+import { moveIcon } from "./move-icon";
 import { StageDialog } from "./stage-dialog";
 import { StageSteps } from "./stage-steps";
 import { useLinkStages } from "./use-link-stages";
@@ -31,6 +32,7 @@ export function StagePanel({ linkId }: { linkId: string }) {
             key={item.to}
             // Steps that need a reason go back or end the link.
             look={item.needs_note ? "secondary" : "primary"}
+            icon={moveIcon(item)}
             onClick={() => setMove(item)}
           >
             {item.label}

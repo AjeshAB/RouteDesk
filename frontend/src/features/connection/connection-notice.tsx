@@ -1,5 +1,6 @@
 "use client";
 
+import { RotateCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,12 @@ export function ConnectionNotice() {
       )}
       <p className="flex-1 font-medium">{MESSAGES[connection]}</p>
       {connection === "unreachable" && (
-        <Button look="quiet" onClick={tryAgain} className="shrink-0">
+        <Button
+          icon={RotateCw}
+          look="quiet"
+          onClick={tryAgain}
+          className="shrink-0"
+        >
           Try again
         </Button>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote, CircleMinus } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -131,6 +132,7 @@ export function DueTable({
       {canCreate && dues.length > 0 && (
         <div className="bg-panel sticky bottom-0 flex flex-wrap items-center gap-3 py-3">
           <Button
+            icon={Banknote}
             look="primary"
             disabled={ticked.length === 0 || problem !== null}
             onClick={() => setOpen("payment")}
@@ -138,6 +140,7 @@ export function DueTable({
             Record payment
           </Button>
           <Button
+            icon={CircleMinus}
             disabled={ticked.length === 0}
             onClick={() => setOpen("waiver")}
           >

@@ -1,5 +1,6 @@
 "use client";
 
+import { Ban, Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -48,10 +49,16 @@ export function IspPaymentPage({ id }: { id: string }) {
               <PaymentStatusBadge status={payment.status} />
             </span>
             {canReject && payment.status !== "rejected" && (
-              <Button onClick={() => setOpen("reject")}>Reject</Button>
+              <Button icon={Ban} onClick={() => setOpen("reject")}>
+                Reject
+              </Button>
             )}
             {canEdit && isPaid && (
-              <Button look="primary" onClick={() => setOpen("edit")}>
+              <Button
+                icon={Pencil}
+                look="primary"
+                onClick={() => setOpen("edit")}
+              >
                 Edit
               </Button>
             )}

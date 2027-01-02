@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -44,6 +45,7 @@ export function UserEditor({ id }: { id: string }) {
           !isOwnAccount &&
           user.data && (
             <Button
+              icon={KeyRound}
               onClick={() => {
                 reset.reset();
                 setIsConfirming(true);

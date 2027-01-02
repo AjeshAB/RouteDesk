@@ -1,5 +1,6 @@
 "use client";
 
+import { Radar } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function PingButton({ linkId, name, isCompact, size }: PingButtonProps) {
   if (!useCan("monitoring.ping")) return null;
   return (
     <>
-      <Button size={size} onClick={() => setIsOpen(true)}>
+      <Button size={size} icon={Radar} onClick={() => setIsOpen(true)}>
         {isCompact ? "Ping" : "Ping now"}
       </Button>
       {isOpen && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -30,11 +31,15 @@ export function BulkBar({
       <div className="flex flex-wrap items-center gap-2">
         <span className="px-1 font-semibold">{tickets.length} selected</span>
         {actions.map((item) => (
-          <Button key={item.key} onClick={() => setAction(item)}>
+          <Button
+            key={item.key}
+            icon={item.icon}
+            onClick={() => setAction(item)}
+          >
             {item.label}
           </Button>
         ))}
-        <Button look="quiet" onClick={onDone}>
+        <Button icon={X} look="quiet" onClick={onDone}>
           Clear selection
         </Button>
       </div>

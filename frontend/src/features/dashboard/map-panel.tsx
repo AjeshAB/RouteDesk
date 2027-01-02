@@ -1,5 +1,6 @@
 "use client";
 
+import { Expand } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
 import { Panel } from "@/components/ui/panel";
@@ -72,7 +73,11 @@ export function MapPanel({ sites }: { sites: DashboardSite[] }) {
           {together && (
             <div className="flex items-center justify-between gap-2">
               <strong>{plural(together.length, "location")} here</strong>
-              <Button look="quiet" onClick={() => setTogether(null)}>
+              <Button
+                icon={Expand}
+                look="quiet"
+                onClick={() => setTogether(null)}
+              >
                 Show all
               </Button>
             </div>

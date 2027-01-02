@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "./button";
@@ -11,6 +12,7 @@ export function DeleteButton(deletion: Deletion) {
   return (
     <>
       <Button
+        icon={Trash2}
         aria-label={`Delete ${deletion.noun} ${deletion.name}`}
         onClick={() => {
           deletion.removal.reset();

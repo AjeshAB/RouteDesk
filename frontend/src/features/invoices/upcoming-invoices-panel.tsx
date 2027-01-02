@@ -1,5 +1,7 @@
 "use client";
 
+import { Receipt } from "lucide-react";
+
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -32,7 +34,11 @@ export function UpcomingInvoicesPanel({ projectId }: { projectId: string }) {
       actions={
         canCreate &&
         isDue && (
-          <Button isBusy={create.isPending} onClick={() => create.mutate()}>
+          <Button
+            icon={Receipt}
+            isBusy={create.isPending}
+            onClick={() => create.mutate()}
+          >
             Create due invoices now
           </Button>
         )

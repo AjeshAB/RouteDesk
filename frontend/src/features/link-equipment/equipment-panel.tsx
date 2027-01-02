@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,9 @@ export function EquipmentPanel({
       title="Equipment"
       actions={
         canEdit && (
-          <Button onClick={() => setEditing("new")}>Add equipment</Button>
+          <Button icon={Plus} onClick={() => setEditing("new")}>
+            Add equipment
+          </Button>
         )
       }
     >

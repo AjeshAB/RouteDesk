@@ -45,11 +45,11 @@ export function InvoicePage({ id }: { id: string }) {
               <InvoiceStatusBadge invoice={invoice} />
             </span>
             <ButtonLink
+              icon={Download}
               href={`/api/invoices/${id}/pdf`}
               prefetch={false}
               download
             >
-              <Download size={18} aria-hidden />
               PDF
             </ButtonLink>
             <InvoiceActions invoice={invoice} />

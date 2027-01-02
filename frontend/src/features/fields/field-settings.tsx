@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export function FieldSettings() {
           panelId={panelId}
         />
         {canEdit && (
-          <Button look="primary" onClick={() => setEditing("new")}>
+          <Button icon={Plus} look="primary" onClick={() => setEditing("new")}>
             Add field
           </Button>
         )}

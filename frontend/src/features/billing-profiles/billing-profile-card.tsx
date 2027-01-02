@@ -1,5 +1,7 @@
 "use client";
 
+import { Pencil } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
@@ -35,6 +37,7 @@ export function BillingProfileCard({
       {canEdit && (
         <div className="flex gap-2">
           <Button
+            icon={Pencil}
             onClick={onEdit}
             aria-label={`Edit billing profile ${profile.legal_name}`}
           >

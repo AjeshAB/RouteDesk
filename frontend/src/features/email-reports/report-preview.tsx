@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, Mail, X } from "lucide-react";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -19,6 +20,7 @@ export function ReportPreview({ report }: { report: ScheduledReportResponse }) {
   return (
     <>
       <Button
+        icon={Eye}
         look="quiet"
         aria-label={`Preview ${report.name}`}
         onClick={() => setIsOpen(true)}
@@ -60,8 +62,11 @@ function PreviewDialog({
           />
         )}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button onClick={onClose}>Close</Button>
+          <Button icon={X} onClick={onClose}>
+            Close
+          </Button>
           <Button
+            icon={Mail}
             look="primary"
             isBusy={send.isPending}
             onClick={() => send.mutate(input)}

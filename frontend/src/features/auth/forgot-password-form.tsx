@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -23,7 +24,9 @@ export function ForgotPasswordForm() {
           If {email} has an account, a reset link is on its way. It works for 30
           minutes.
         </Alert>
-        <ButtonLink href="/login">Back to login</ButtonLink>
+        <ButtonLink icon={ArrowLeft} href="/login">
+          Back to login
+        </ButtonLink>
       </div>
     );
   }
@@ -49,10 +52,15 @@ export function ForgotPasswordForm() {
           />
         )}
       </Field>
-      <Button type="submit" look="primary" isBusy={request.isPending}>
+      <Button
+        icon={Send}
+        type="submit"
+        look="primary"
+        isBusy={request.isPending}
+      >
         Send reset link
       </Button>
-      <ButtonLink look="quiet" href="/login">
+      <ButtonLink icon={ArrowLeft} look="quiet" href="/login">
         Back to login
       </ButtonLink>
     </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown, Save, UserPlus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -210,11 +210,16 @@ export function UserForm({
 
       <ErrorAlert error={error} />
       <div className="rounded-control border-line bg-panel sticky bottom-3 z-10 flex justify-end gap-2 border p-2 shadow-md">
-        <ButtonLink href="/operations/users">
+        <ButtonLink href="/operations/users" icon={isReadOnly ? ArrowLeft : X}>
           {isReadOnly ? "Back to users" : "Cancel"}
         </ButtonLink>
         {!isReadOnly && (
-          <Button type="submit" look="primary" isBusy={isBusy}>
+          <Button
+            type="submit"
+            look="primary"
+            icon={user ? Save : UserPlus}
+            isBusy={isBusy}
+          >
             {user ? "Save changes" : "Add user"}
           </Button>
         )}

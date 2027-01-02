@@ -1,5 +1,7 @@
 "use client";
 
+import { RotateCw } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { AuthCard } from "@/features/auth/auth-card";
 
@@ -10,7 +12,11 @@ export default function ErrorPage() {
       title="RouteDesk is not available right now"
       description="Please try again in a moment."
     >
-      <Button look="primary" onClick={() => window.location.reload()}>
+      <Button
+        icon={RotateCw}
+        look="primary"
+        onClick={() => window.location.reload()}
+      >
         Try again
       </Button>
     </AuthCard>

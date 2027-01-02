@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,9 @@ export function TaxPanel() {
       description="What is sold, and which tax is added. Check changes with your accountant."
       actions={
         canEdit && (
-          <Button onClick={() => setIsAdding(true)}>Add tax category</Button>
+          <Button icon={Plus} onClick={() => setIsAdding(true)}>
+            Add tax category
+          </Button>
         )
       }
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquarePlus } from "lucide-react";
+import { MessageSquarePlus, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -66,10 +66,15 @@ export function EntryForm({ ticket }: { ticket: Ticket }) {
       />
       <ErrorAlert error={error} />
       <div className="flex flex-wrap justify-end gap-2">
-        <Button onClick={close} disabled={save.isPending}>
+        <Button icon={X} onClick={close} disabled={save.isPending}>
           Cancel
         </Button>
-        <Button type="submit" look="primary" isBusy={save.isPending}>
+        <Button
+          type="submit"
+          look="primary"
+          icon={entry.is_public ? Send : MessageSquarePlus}
+          isBusy={save.isPending}
+        >
           {entry.is_public ? "Send reply" : "Add to timeline"}
         </Button>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus, Save, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -71,8 +72,15 @@ export function RoleSetDialog({ roles, roleSet, onClose }: RoleSetDialogProps) {
         )}
         <ErrorAlert error={error} />
         <div className="flex justify-end gap-2">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" look="primary" isBusy={save.isPending}>
+          <Button icon={X} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            look="primary"
+            icon={roleSet ? Save : Plus}
+            isBusy={save.isPending}
+          >
             {roleSet ? "Save changes" : "Create role set"}
           </Button>
         </div>

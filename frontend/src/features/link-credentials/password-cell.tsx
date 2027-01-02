@@ -20,7 +20,6 @@ export function PasswordCell({ credential }: { credential: Credential }) {
     return <span className="text-ink-muted">Not stored</span>;
   }
   const isShown = password !== undefined;
-  const Icon = isShown ? EyeOff : Eye;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <code className="break-all whitespace-pre-wrap">
@@ -28,12 +27,12 @@ export function PasswordCell({ credential }: { credential: Credential }) {
       </code>
       {canReveal && (
         <Button
+          icon={isShown ? EyeOff : Eye}
           look="quiet"
           isBusy={isPending}
           aria-label={`${isShown ? "Hide" : "Show"} password of ${credential.name}`}
           onClick={isShown ? hide : show}
         >
-          <Icon size={18} aria-hidden />
           {isShown ? "Hide" : "Show"}
         </Button>
       )}

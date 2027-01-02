@@ -1,5 +1,6 @@
 "use client";
 
+import { Settings } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ export function WallMonitorButton({ linkId }: { linkId: string }) {
   if (!useCan("monitoring.toggle")) return null;
   return (
     <>
-      <Button size="small" onClick={() => setIsOpen(true)}>
+      <Button icon={Settings} size="small" onClick={() => setIsOpen(true)}>
         Settings
       </Button>
       {isOpen && (

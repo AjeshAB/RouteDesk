@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound, LogOut, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -62,6 +63,7 @@ export function ChangePasswordForm({ isRequired }: { isRequired: boolean }) {
         onRepeatedChange={setRepeated}
       />
       <Button
+        icon={KeyRound}
         type="submit"
         look="primary"
         isBusy={change.isPending || change.isSuccess}
@@ -70,6 +72,7 @@ export function ChangePasswordForm({ isRequired }: { isRequired: boolean }) {
       </Button>
       {isRequired ? (
         <Button
+          icon={LogOut}
           look="quiet"
           isBusy={logout.isPending}
           onClick={() => logout.mutate()}
@@ -77,7 +80,7 @@ export function ChangePasswordForm({ isRequired }: { isRequired: boolean }) {
           Log out
         </Button>
       ) : (
-        <ButtonLink look="quiet" href="/">
+        <ButtonLink icon={X} look="quiet" href="/">
           Cancel
         </ButtonLink>
       )}
