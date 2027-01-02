@@ -7736,8 +7736,8 @@
           {
             "name": "text",
             "in": "query",
-            "description": "At least 2 characters. A match has every word, in any of its fields.",
-            "required": true,
+            "description": "At least 2 characters. A match has every word, in any of its fields.\nCan be empty with a `state`, to find every record that stands there.",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -7749,6 +7749,15 @@
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/SearchKind"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Only records of `kind` that stand here: the stage of a link, the group\nof a ticket's status (\"open\", \"paused\" or \"resolved\"), or the status of\na project or location.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],

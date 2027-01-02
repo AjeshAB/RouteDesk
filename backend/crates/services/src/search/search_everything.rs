@@ -2,7 +2,7 @@
 
 use domain::{
     access::Actor,
-    search::{SearchGroup, SearchKind, SearchText, sort_groups},
+    search::{SearchGroup, SearchKind, SearchState, SearchText, sort_groups},
 };
 
 use super::scope::{scope_for, searched_keys};
@@ -16,6 +16,11 @@ const HITS_OF_ONE_KIND: i64 = 50;
 /// Finds records that have all the words of `text`, the kind with the best match
 /// first. With `only`, finds more of a single kind.
 ///
+/// With a `state` as well, finds only records of that kind that stand there,
+/// such as open tickets. The query leaves the others out, so none are missed
+/// because they were not among the best matches. Then `text` may be empty, and
+/// the newest come first.
+///
 /// There is no permission to search. Instead, people find exactly what they can
 /// open: kinds that are closed to them are skipped, and customers only find what
 /// belongs to their own projects.
@@ -24,13 +29,22 @@ pub async fn search_everything(
     actor: &Actor,
     text: &str,
     only: Option<SearchKind>,
+    state: Option<&str>,
 ) -> ServiceResult<Vec<SearchGroup>> {
+    let state = state
+        .map(|state| SearchState::new(only, state))
+        .transpose()?;
     let kinds = SearchKind::ALL
         .into_iter()
         .filter(|kind| only.is_none_or(|only| only == *kind) && kind.is_open_to(actor));
-    let text = SearchText::new(text)?;
+    let text = if state.is_some() && text.trim().is_empty() {
+        SearchText::nothing()
+    } else {
+        SearchText::new(text)?
+    };
     let limit = only.map_or(HITS_PER_KIND, |_| HITS_OF_ONE_KIND);
     let mut scope = scope_for(actor, &text, limit);
+    scope.state = state.map(|state| state.as_str().to_owned());
     let mut groups = Vec::new();
     let mut conn = ctx.pool.acquire().await?;
     for kind in kinds {

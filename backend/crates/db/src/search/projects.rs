@@ -16,6 +16,8 @@ pub(super) async fn find(
         scope,
         "SELECT id, 'project' AS page, id AS page_id, id AS project_id, name AS title, code,
                 NULL AS context, status, NULL::text[] AS fact_keys, NULL::text[] AS fact_values, details, created_at
-         FROM projects"
+         FROM projects
+         WHERE $8::text IS NULL OR status = $8",
+        scope.state
     )
 }

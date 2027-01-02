@@ -72,6 +72,27 @@ async fn repeated_failures_are_stopped_for_that_address_only(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
+async fn guesses_sent_at_once_cannot_pass_the_limit_together(pool: PgPool) {
+    let app = TestApp::new(pool);
+    app.admin().await;
+    let mut guesses = tokio::task::JoinSet::new();
+    for _ in 0..12 {
+        let mut attacker = app.visitor();
+        attacker.ip = "198.51.100.8".to_owned();
+        guesses.spawn(async move { attacker.login("admin@example.com", "guess").await.status });
+    }
+
+    let mut checked = 0;
+    while let Some(status) = guesses.join_next().await {
+        if status.unwrap() == 401 {
+            checked += 1;
+        }
+    }
+    // Only as many passwords were tried as one person may try in a row.
+    assert!(checked <= 5, "{checked} guesses were checked");
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
 async fn requests_from_other_websites_are_refused(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;

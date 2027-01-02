@@ -28,6 +28,8 @@ pub(super) async fn find(
          LEFT JOIN list_options AS types ON types.id = locations.type_id
          LEFT JOIN list_options AS products ON products.id = locations.product_id
          LEFT JOIN regions ON regions.country_code = locations.country_code
-                          AND regions.code = locations.region_code"
+                          AND regions.code = locations.region_code
+         WHERE $8::text IS NULL OR locations.status = $8",
+        scope.state
     )
 }

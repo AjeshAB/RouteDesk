@@ -57,6 +57,17 @@ impl LoginAttempts {
     pub fn is_blocked(self) -> bool {
         self.for_email_and_ip >= 5 || self.for_email >= 50 || self.for_ip >= 50
     }
+
+    /// The counts without the attempt being made, which is recorded before
+    /// counting so that attempts made at the same time see each other.
+    #[must_use]
+    pub fn before_this_one(self) -> Self {
+        Self {
+            for_email_and_ip: (self.for_email_and_ip - 1).max(0),
+            for_email: (self.for_email - 1).max(0),
+            for_ip: (self.for_ip - 1).max(0),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -86,5 +97,19 @@ mod tests {
             .is_blocked()
         );
         assert!(LoginAttempts { for_ip: 50, ..calm }.is_blocked());
+    }
+
+    #[test]
+    fn leaves_out_the_attempt_being_made() {
+        let counted = LoginAttempts {
+            for_email_and_ip: 5,
+            for_email: 1,
+            for_ip: 0,
+        }
+        .before_this_one();
+        assert_eq!(counted.for_email_and_ip, 4);
+        assert_eq!(counted.for_email, 0);
+        assert_eq!(counted.for_ip, 0);
+        assert!(!counted.is_blocked());
     }
 }

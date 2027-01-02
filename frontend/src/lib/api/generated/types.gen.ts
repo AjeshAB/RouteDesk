@@ -12871,15 +12871,22 @@ export type UpdateSavedReplyResponse = UpdateSavedReplyResponses[keyof UpdateSav
 export type SearchEverythingData = {
     body?: never;
     path?: never;
-    query: {
+    query?: {
         /**
          * At least 2 characters. A match has every word, in any of its fields.
+         * Can be empty with a `state`, to find every record that stands there.
          */
-        text: string;
+        text?: string;
         /**
          * Returns more matches, of this kind only.
          */
         kind?: SearchKind;
+        /**
+         * Only records of `kind` that stand here: the stage of a link, the group
+         * of a ticket's status ("open", "paused" or "resolved"), or the status of
+         * a project or location.
+         */
+        state?: string;
     };
     url: '/api/search';
 };

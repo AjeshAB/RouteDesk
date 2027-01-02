@@ -26,6 +26,7 @@ pub(super) fn scope_for(actor: &Actor, text: &SearchText, limit: i64) -> SearchS
         words: text.word_patterns(),
         phrase: text.phrase_pattern(),
         ignores_separators: text.has_long_number(),
+        state: None,
         limit,
         visible_to: actor.limited_to(),
         pages: SearchPage::open_to(actor)

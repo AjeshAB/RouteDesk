@@ -20,7 +20,8 @@ impl FromRequestParts<AppState> for CurrentSession {
         parts: &mut Parts,
         state: &AppState,
     ) -> Result<Self, Self::Rejection> {
-        let token = read_session_token(&parts.headers).ok_or(DomainError::NotSignedIn)?;
+        let token = read_session_token(&parts.headers, state.http.cookie_secure)
+            .ok_or(DomainError::NotSignedIn)?;
         Ok(Self(authenticate(&state.ctx, token).await?))
     }
 }
