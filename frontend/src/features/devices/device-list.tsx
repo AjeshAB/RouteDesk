@@ -56,7 +56,14 @@ export function DeviceList() {
     },
     {
       header: "Logged in",
-      render: (device) => formatDateTime(device.logged_in_at),
+      render: (device) => (
+        <>
+          {formatDateTime(device.logged_in_at)}
+          <span className="text-ink-muted block text-sm">
+            {device.used_two_factor ? "With a code" : "With a password"}
+          </span>
+        </>
+      ),
     },
     {
       header: "Last active",

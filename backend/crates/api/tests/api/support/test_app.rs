@@ -147,7 +147,7 @@ impl TestApp {
     /// Logs in an existing user on a new device.
     pub async fn logged_in(&self, email: &str) -> TestClient {
         let mut client = self.visitor();
-        client.login(email, PASSWORD).await.expect(204);
+        client.login(email, PASSWORD).await.expect(200);
         client
     }
 }

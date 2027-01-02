@@ -22,6 +22,7 @@ import { useUnlockSounds } from "@/lib/sounds/use-unlock-sounds";
 const REDIRECTS: Record<string, `/${string}`> = {
   not_signed_in: "/login",
   password_change_required: "/change-password",
+  two_factor_setup_required: "/two-step-sign-in",
 };
 
 /** Sends people to the right page when their session has ended. */

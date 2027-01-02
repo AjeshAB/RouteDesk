@@ -47,6 +47,8 @@ pub struct DeviceResponse {
     ip: String,
     /// Browser at login, as it described itself.
     user_agent: String,
+    /// Whether a code from an app or a backup code was given at login.
+    used_two_factor: bool,
     /// When the user logged in on this device.
     logged_in_at: DateTime<Utc>,
     /// When the device was last used.
@@ -70,6 +72,7 @@ impl DeviceResponse {
             role_names: session.role_names,
             ip: session.ip,
             user_agent: session.user_agent,
+            used_two_factor: session.used_two_factor,
             logged_in_at: session.created_at,
             last_active_at: session.last_seen_at,
         }

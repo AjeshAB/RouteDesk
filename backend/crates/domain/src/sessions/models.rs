@@ -29,6 +29,8 @@ pub struct DeviceSession {
     pub ip: String,
     /// Browser at login.
     pub user_agent: String,
+    /// Whether they gave a code from their app or a backup code at login.
+    pub used_two_factor: bool,
     /// When they logged in.
     pub created_at: DateTime<Utc>,
     /// Last request, to within a minute.

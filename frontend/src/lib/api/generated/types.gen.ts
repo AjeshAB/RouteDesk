@@ -415,6 +415,16 @@ export type AssignTicketRequest = {
 export type Audience = 'both' | 'operations' | 'customer';
 
 /**
+ * New backup codes, shown only this once.
+ */
+export type BackupCodesResponse = {
+    /**
+     * Each works once in place of a code from the app.
+     */
+    backup_codes: Array<string>;
+};
+
+/**
  * What can be invoiced, and what stands in the way of the rest.
  */
 export type BillingPlan = {
@@ -713,6 +723,16 @@ export type ChargesResponse = {
      * Running charges per month, for each currency.
      */
     monthly: Array<MonthlyTotal>;
+};
+
+/**
+ * The first code from the app.
+ */
+export type ConfirmTwoFactorRequest = {
+    /**
+     * The six digits that the app shows.
+     */
+    code: string;
 };
 
 /**
@@ -1035,6 +1055,11 @@ export type CurrentUserResponse = {
      */
     must_change_password: boolean;
     /**
+     * Whether a role of theirs needs two-step sign-in that they have not set
+     * up. It comes straight after a new password, before anything else.
+     */
+    must_set_up_two_factor: boolean;
+    /**
      * Keys of everything they may do. Use them to hide what does not apply;
      * the server checks every request regardless.
      */
@@ -1047,6 +1072,10 @@ export type CurrentUserResponse = {
      * Names of their roles.
      */
     role_names: Array<string>;
+    /**
+     * Whether they sign in with a code from an authenticator app.
+     */
+    two_factor_enabled: boolean;
 };
 
 /**
@@ -1513,6 +1542,10 @@ export type DeviceResponse = {
      * Role names of the user.
      */
     role_names: Array<string>;
+    /**
+     * Whether a code from an app or a backup code was given at login.
+     */
+    used_two_factor: boolean;
     /**
      * Browser at login, as it described itself.
      */
@@ -3579,6 +3612,16 @@ export type LocationInput = {
 export type LocationStatus = 'planned' | 'active' | 'closed';
 
 /**
+ * The second step of logging in.
+ */
+export type LoginCodeRequest = {
+    /**
+     * The six digits that the authenticator app shows, or a backup code.
+     */
+    code: string;
+};
+
+/**
  * Login details.
  */
 export type LoginRequest = {
@@ -3590,6 +3633,17 @@ export type LoginRequest = {
      * Password.
      */
     password: string;
+};
+
+/**
+ * What comes after a correct password.
+ */
+export type LoginResponse = {
+    /**
+     * True when the person uses two-step sign-in: send the code from their app
+     * to `/auth/login/code` next. False when they are logged in already.
+     */
+    code_needed: boolean;
 };
 
 /**
@@ -4329,6 +4383,10 @@ export type PageDeviceResponse = {
          * Role names of the user.
          */
         role_names: Array<string>;
+        /**
+         * Whether a code from an app or a backup code was given at login.
+         */
+        used_two_factor: boolean;
         /**
          * Browser at login, as it described itself.
          */
@@ -5676,6 +5734,14 @@ export type PageUser = {
          * The teams they are in, by name. Each gives the role of their position.
          */
         teams: Array<UserTeam>;
+        /**
+         * Whether they sign in with a code from an authenticator app.
+         */
+        two_factor_enabled: boolean;
+        /**
+         * Whether one of their roles insists on that.
+         */
+        two_factor_required: boolean;
     }>;
     /**
      * This page's number, starting at 1.
@@ -5754,6 +5820,20 @@ export type Party = {
      * What the tax number is called, such as "GST number".
      */
     tax_number_label: string;
+};
+
+/**
+ * The password and a code, for changes that need both.
+ */
+export type PasswordAndCodeRequest = {
+    /**
+     * A code from the app, or a backup code.
+     */
+    code: string;
+    /**
+     * The person's password.
+     */
+    password: string;
 };
 
 /**
@@ -6485,6 +6565,10 @@ export type RoleResponse = {
      */
     portal: Portal;
     /**
+     * Whether people with the role must sign in with a code from an app.
+     */
+    requires_two_factor: boolean;
+    /**
      * When it was last changed.
      */
     updated_at: string;
@@ -6557,6 +6641,16 @@ export type RoleSummary = {
      * Portal the role opens.
      */
     portal: Portal;
+};
+
+/**
+ * Whether a role needs two-step sign-in.
+ */
+export type RoleTwoFactorRequest = {
+    /**
+     * True to make everybody with the role sign in with a code from an app.
+     */
+    is_required: boolean;
 };
 
 /**
@@ -8609,6 +8703,43 @@ export type TimelineStep = {
 export type Timing = 'advance' | 'arrears';
 
 /**
+ * What an app needs to be set up. Shown to its owner once, while setting up.
+ */
+export type TwoFactorSetup = {
+    /**
+     * A QR code of the address, as an SVG picture.
+     */
+    qr_code_svg: string;
+    /**
+     * The secret in letters, for typing into an app by hand.
+     */
+    secret: string;
+    /**
+     * The `otpauth://` address, which phones open in their app.
+     */
+    setup_address: string;
+};
+
+/**
+ * Whether two-step sign-in is on, and whether it has to be.
+ */
+export type TwoFactorStatus = {
+    /**
+     * Backup codes that have not been used yet.
+     */
+    backup_codes_left: number;
+    /**
+     * Whether codes from an app are asked for at sign-in.
+     */
+    is_enabled: boolean;
+    /**
+     * Whether one of the person's roles insists on it. It cannot be turned off
+     * then.
+     */
+    is_required: boolean;
+};
+
+/**
  * New details of a role.
  */
 export type UpdateRoleRequest = {
@@ -8671,6 +8802,14 @@ export type User = {
      * The teams they are in, by name. Each gives the role of their position.
      */
     teams: Array<UserTeam>;
+    /**
+     * Whether they sign in with a code from an authenticator app.
+     */
+    two_factor_enabled: boolean;
+    /**
+     * Whether one of their roles insists on that.
+     */
+    two_factor_required: boolean;
 };
 
 /**
@@ -9208,10 +9347,29 @@ export type LoginErrors = {
 export type LoginError = LoginErrors[keyof LoginErrors];
 
 export type LoginResponses = {
+    200: LoginResponse;
+};
+
+export type LoginResponse2 = LoginResponses[keyof LoginResponses];
+
+export type LoginCodeData = {
+    body: LoginCodeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/login/code';
+};
+
+export type LoginCodeErrors = {
+    '4XX': ErrorBody;
+};
+
+export type LoginCodeError = LoginCodeErrors[keyof LoginCodeErrors];
+
+export type LoginCodeResponses = {
     204: void;
 };
 
-export type LoginResponse = LoginResponses[keyof LoginResponses];
+export type LoginCodeResponse = LoginCodeResponses[keyof LoginCodeResponses];
 
 export type LogoutData = {
     body?: never;
@@ -12788,6 +12946,27 @@ export type UpdateRoleResponses = {
 
 export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
 
+export type RequireTwoFactorData = {
+    body: RoleTwoFactorRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/roles/{id}/two-factor';
+};
+
+export type RequireTwoFactorErrors = {
+    '4XX': ErrorBody;
+};
+
+export type RequireTwoFactorError = RequireTwoFactorErrors[keyof RequireTwoFactorErrors];
+
+export type RequireTwoFactorResponses = {
+    200: RoleResponse;
+};
+
+export type RequireTwoFactorResponse = RequireTwoFactorResponses[keyof RequireTwoFactorResponses];
+
 export type ListSavedRepliesData = {
     body?: never;
     path?: never;
@@ -14284,6 +14463,101 @@ export type ListTicketTimelineResponses = {
 
 export type ListTicketTimelineResponse = ListTicketTimelineResponses[keyof ListTicketTimelineResponses];
 
+export type GetTwoFactorStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/two-factor';
+};
+
+export type GetTwoFactorStatusErrors = {
+    '4XX': ErrorBody;
+};
+
+export type GetTwoFactorStatusError = GetTwoFactorStatusErrors[keyof GetTwoFactorStatusErrors];
+
+export type GetTwoFactorStatusResponses = {
+    200: TwoFactorStatus;
+};
+
+export type GetTwoFactorStatusResponse = GetTwoFactorStatusResponses[keyof GetTwoFactorStatusResponses];
+
+export type ReplaceBackupCodesData = {
+    body: PasswordAndCodeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/two-factor/backup-codes';
+};
+
+export type ReplaceBackupCodesErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ReplaceBackupCodesError = ReplaceBackupCodesErrors[keyof ReplaceBackupCodesErrors];
+
+export type ReplaceBackupCodesResponses = {
+    200: BackupCodesResponse;
+};
+
+export type ReplaceBackupCodesResponse = ReplaceBackupCodesResponses[keyof ReplaceBackupCodesResponses];
+
+export type ConfirmTwoFactorSetupData = {
+    body: ConfirmTwoFactorRequest;
+    path?: never;
+    query?: never;
+    url: '/api/two-factor/confirm';
+};
+
+export type ConfirmTwoFactorSetupErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ConfirmTwoFactorSetupError = ConfirmTwoFactorSetupErrors[keyof ConfirmTwoFactorSetupErrors];
+
+export type ConfirmTwoFactorSetupResponses = {
+    200: BackupCodesResponse;
+};
+
+export type ConfirmTwoFactorSetupResponse = ConfirmTwoFactorSetupResponses[keyof ConfirmTwoFactorSetupResponses];
+
+export type StartTwoFactorSetupData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/two-factor/setup';
+};
+
+export type StartTwoFactorSetupErrors = {
+    '4XX': ErrorBody;
+};
+
+export type StartTwoFactorSetupError = StartTwoFactorSetupErrors[keyof StartTwoFactorSetupErrors];
+
+export type StartTwoFactorSetupResponses = {
+    200: TwoFactorSetup;
+};
+
+export type StartTwoFactorSetupResponse = StartTwoFactorSetupResponses[keyof StartTwoFactorSetupResponses];
+
+export type TurnOffTwoFactorData = {
+    body: PasswordAndCodeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/two-factor/turn-off';
+};
+
+export type TurnOffTwoFactorErrors = {
+    '4XX': ErrorBody;
+};
+
+export type TurnOffTwoFactorError = TurnOffTwoFactorErrors[keyof TurnOffTwoFactorErrors];
+
+export type TurnOffTwoFactorResponses = {
+    204: void;
+};
+
+export type TurnOffTwoFactorResponse = TurnOffTwoFactorResponses[keyof TurnOffTwoFactorResponses];
+
 export type ListUsersData = {
     body?: never;
     path?: never;
@@ -14409,6 +14683,27 @@ export type ResetUserPasswordResponses = {
 };
 
 export type ResetUserPasswordResponse = ResetUserPasswordResponses[keyof ResetUserPasswordResponses];
+
+export type ResetUserTwoFactorData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/users/{id}/reset-two-factor';
+};
+
+export type ResetUserTwoFactorErrors = {
+    '4XX': ErrorBody;
+};
+
+export type ResetUserTwoFactorError = ResetUserTwoFactorErrors[keyof ResetUserTwoFactorErrors];
+
+export type ResetUserTwoFactorResponses = {
+    204: void;
+};
+
+export type ResetUserTwoFactorResponse = ResetUserTwoFactorResponses[keyof ResetUserTwoFactorResponses];
 
 export type ListWorkCalendarsData = {
     body?: never;

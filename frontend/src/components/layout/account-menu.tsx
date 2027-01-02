@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronDown, KeyRound, LogOut, Volume2, VolumeX } from "lucide-react";
+import {
+  ChevronDown,
+  KeyRound,
+  LogOut,
+  Smartphone,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 
 import { Menu } from "@/components/ui/menu";
 import { useCurrentUser } from "@/features/auth/current-user-provider";
@@ -10,7 +17,10 @@ import { THEME_LOOKS } from "@/features/theme/theme-looks";
 import { useTheme } from "@/features/theme/theme-provider";
 import { useSoundSetting } from "@/lib/sounds/use-sound-setting";
 
-/** Who is signed in, with the theme, sounds, the password and logging out. */
+/**
+ * Who is signed in, with the theme, sounds, the password, two-step sign-in and
+ * logging out.
+ */
 export function AccountMenu() {
   const user = useCurrentUser();
   const logout = useLogout();
@@ -47,6 +57,11 @@ export function AccountMenu() {
           icon: KeyRound,
           href: "/change-password",
           startsGroup: true,
+        },
+        {
+          label: "Two-step sign-in",
+          icon: Smartphone,
+          href: "/two-step-sign-in",
         },
         { label: "Log out", icon: LogOut, onSelect: () => logout.mutate() },
       ]}

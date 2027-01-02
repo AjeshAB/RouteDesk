@@ -23,6 +23,12 @@ pub enum DomainError {
     /// The user has to choose their own password first.
     #[error("Please choose a new password to continue.")]
     PasswordChangeRequired,
+    /// A role of the user needs two-step sign-in, which they have not set up.
+    #[error("Please set up two-step sign-in to continue.")]
+    TwoFactorSetupRequired,
+    /// The password was right too long ago, or the login was started elsewhere.
+    #[error("The login took too long. Please enter your email and password again.")]
+    LoginExpired,
     /// The person is signed in but may not do this.
     #[error("{0}")]
     Forbidden(String),

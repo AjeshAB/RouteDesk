@@ -53,6 +53,10 @@ pub struct User {
     pub is_active: bool,
     /// Whether they still use a temporary password.
     pub must_change_password: bool,
+    /// Whether they sign in with a code from an authenticator app.
+    pub two_factor_enabled: bool,
+    /// Whether one of their roles insists on that.
+    pub two_factor_required: bool,
     /// When they last logged in.
     pub last_login_at: Option<DateTime<Utc>>,
     /// When the account was created.
@@ -64,6 +68,13 @@ pub struct User {
     /// The projects a customer login can see, by name. Empty for staff, who are
     /// not limited to projects.
     pub projects: Vec<UserProject>,
+}
+
+impl User {
+    /// Whether they have to set up two-step sign-in before anything else.
+    pub fn must_set_up_two_factor(&self) -> bool {
+        self.two_factor_required && !self.two_factor_enabled
+    }
 }
 
 /// Limits a list of users. Empty fields do not limit anything.

@@ -7,12 +7,13 @@ import { SectionTabs } from "@/components/ui/section-tabs";
 import { RequirePermission } from "@/features/access/require-permission";
 import { RoleSetList } from "@/features/role-sets/role-set-list";
 import { RoleList } from "@/features/roles/role-list";
+import { TwoFactorRoles } from "@/features/roles/two-factor-roles";
 import { requirePortal } from "@/lib/auth/current-user.server";
 import { can } from "@/lib/auth/permissions";
 
 export const metadata: Metadata = { title: "Roles" };
 
-/** Roles and role sets. */
+/** Roles, role sets, and the roles that need two-step sign-in. */
 export default async function RolesPage() {
   const user = await requirePortal("operations");
   return (
@@ -33,6 +34,11 @@ export default async function RolesPage() {
         sections={[
           { key: "roles", label: "Roles", content: <RoleList /> },
           { key: "sets", label: "Role sets", content: <RoleSetList /> },
+          {
+            key: "two-step",
+            label: "Two-step sign-in",
+            content: <TwoFactorRoles />,
+          },
         ]}
       />
     </RequirePermission>

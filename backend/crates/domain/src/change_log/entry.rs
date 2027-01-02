@@ -113,6 +113,14 @@ pub enum ChangeAction {
     PasswordRevealed,
     /// The login was ended by an administrator.
     Revoked,
+    /// Two-step sign-in was turned on.
+    TwoFactorEnabled,
+    /// Two-step sign-in was turned off by its owner.
+    TwoFactorDisabled,
+    /// Two-step sign-in was removed by an administrator.
+    TwoFactorReset,
+    /// New backup codes replaced the old ones.
+    BackupCodesReplaced,
 }
 
 impl ChangeAction {
@@ -125,6 +133,10 @@ impl ChangeAction {
             Self::PasswordChanged => "password_changed",
             Self::PasswordRevealed => "password_revealed",
             Self::Revoked => "revoked",
+            Self::TwoFactorEnabled => "two_factor_enabled",
+            Self::TwoFactorDisabled => "two_factor_disabled",
+            Self::TwoFactorReset => "two_factor_reset",
+            Self::BackupCodesReplaced => "backup_codes_replaced",
         }
     }
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { KeyRound } from "lucide-react";
+import { KeyRound, ShieldOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorAlert } from "@/components/ui/error-alert";
@@ -16,6 +17,7 @@ import { useTeams } from "@/features/teams/use-teams";
 
 import { TemporaryPasswordDialog } from "./temporary-password-dialog";
 import { useResetUserPassword } from "./use-reset-user-password";
+import { useResetUserTwoFactor } from "./use-reset-user-two-factor";
 import { useUpdateUser } from "./use-update-user";
 import { useUser } from "./use-users";
 import { UserForm } from "./user-form";
@@ -26,13 +28,16 @@ export function UserEditor({ id }: { id: string }) {
   const isOwnAccount = useCurrentUser().id === id;
   const canEdit = useCan("users.edit");
   const canReset = useCan("users.reset_password");
+  const canResetTwoFactor = useCan("users.reset_two_factor");
   const user = useUser(id);
   const roles = useRoles();
   const roleSets = useRoleSets();
   const teams = useTeams();
   const update = useUpdateUser(id);
   const reset = useResetUserPassword(id);
+  const resetTwoFactor = useResetUserTwoFactor(id);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isConfirmingTwoFactor, setIsConfirmingTwoFactor] = useState(false);
   const loadError = user.error ?? roles.error ?? roleSets.error ?? teams.error;
 
   return (
@@ -41,18 +46,41 @@ export function UserEditor({ id }: { id: string }) {
         title={user.data?.full_name ?? "User"}
         description={user.data?.email}
         actions={
-          canReset &&
           !isOwnAccount &&
           user.data && (
-            <Button
-              icon={KeyRound}
-              onClick={() => {
-                reset.reset();
-                setIsConfirming(true);
-              }}
-            >
-              Reset password
-            </Button>
+            <>
+              <span className="self-center">
+                {user.data.two_factor_enabled ? (
+                  <Badge tone="good">Two-step sign-in on</Badge>
+                ) : (
+                  user.data.two_factor_required && (
+                    <Badge tone="warn">Two-step sign-in not set up</Badge>
+                  )
+                )}
+              </span>
+              {canResetTwoFactor && user.data.two_factor_enabled && (
+                <Button
+                  icon={ShieldOff}
+                  onClick={() => {
+                    resetTwoFactor.reset();
+                    setIsConfirmingTwoFactor(true);
+                  }}
+                >
+                  Reset two-step sign-in
+                </Button>
+              )}
+              {canReset && (
+                <Button
+                  icon={KeyRound}
+                  onClick={() => {
+                    reset.reset();
+                    setIsConfirming(true);
+                  }}
+                >
+                  Reset password
+                </Button>
+              )}
+            </>
           )
         }
       />
@@ -94,6 +122,28 @@ export function UserEditor({ id }: { id: string }) {
           <p>
             {user.data.full_name} is logged out everywhere and gets a temporary
             password, which you pass on.
+          </p>
+        </ConfirmDialog>
+      )}
+      {isConfirmingTwoFactor && user.data && (
+        <ConfirmDialog
+          title="Reset two-step sign-in?"
+          confirmLabel="Reset two-step sign-in"
+          isBusy={resetTwoFactor.isPending}
+          error={resetTwoFactor.error}
+          onClose={() => setIsConfirmingTwoFactor(false)}
+          onConfirm={() =>
+            resetTwoFactor.mutate(undefined, {
+              onSuccess: () => setIsConfirmingTwoFactor(false),
+            })
+          }
+        >
+          <p>
+            {user.data.full_name} is logged out everywhere and can log in with
+            their password alone. Do this when they lost their phone, after
+            checking that the request really comes from them.
+            {user.data.two_factor_required &&
+              " Their role needs two-step sign-in, so they set it up again at their next login."}
           </p>
         </ConfirmDialog>
       )}

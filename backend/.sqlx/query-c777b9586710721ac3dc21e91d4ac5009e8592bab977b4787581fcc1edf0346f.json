@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM failed_two_factor_codes WHERE attempted_at < now() - interval '1 day'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "c777b9586710721ac3dc21e91d4ac5009e8592bab977b4787581fcc1edf0346f"
+}

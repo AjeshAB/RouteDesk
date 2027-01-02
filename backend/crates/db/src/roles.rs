@@ -17,6 +17,7 @@ struct RoleRow {
     description: String,
     portal: String,
     is_protected: bool,
+    requires_two_factor: bool,
     updated_at: DateTime<Utc>,
     permissions: Vec<String>,
     user_count: i64,
@@ -39,6 +40,7 @@ impl TryFrom<RoleRow> for Role {
             description: row.description,
             portal: parse_stored(&row.portal)?,
             is_protected: row.is_protected,
+            requires_two_factor: row.requires_two_factor,
             user_count: row.user_count,
             updated_at: row.updated_at,
         })
@@ -49,7 +51,7 @@ impl TryFrom<RoleRow> for Role {
 async fn select(conn: &mut PgConnection, ids: Option<&[Uuid]>) -> sqlx::Result<Vec<Role>> {
     sqlx::query_as!(
         RoleRow,
-        r#"SELECT id, name, description, portal, is_protected, updated_at,
+        r#"SELECT id, name, description, portal, is_protected, requires_two_factor, updated_at,
                   ARRAY(SELECT permission FROM role_permissions
                         WHERE role_id = roles.id) AS "permissions!",
                   (SELECT count(*) FROM user_access_roles WHERE role_id = roles.id) AS "user_count!"
@@ -121,6 +123,22 @@ pub async fn update(conn: &mut PgConnection, id: Uuid, input: &RoleInput) -> sql
     .execute(&mut *conn)
     .await?;
     replace_permissions(conn, id, &input.permissions).await
+}
+
+/// Says whether people with the role must sign in with a code from an app.
+pub async fn set_requires_two_factor(
+    conn: &mut PgConnection,
+    id: Uuid,
+    requires_two_factor: bool,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE roles SET requires_two_factor = $2, updated_at = now() WHERE id = $1",
+        id,
+        requires_two_factor
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
 }
 
 /// Removes a role. Fails if a user still holds it.

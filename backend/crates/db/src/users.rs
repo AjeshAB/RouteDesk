@@ -35,6 +35,8 @@ struct UserRow {
     must_change_password: bool,
     last_login_at: Option<DateTime<Utc>>,
     created_at: DateTime<Utc>,
+    two_factor_enabled: bool,
+    two_factor_required: bool,
 }
 
 /// Loads the password hash for a login name.
@@ -70,8 +72,15 @@ pub async fn lock_credentials(
 pub async fn find(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<User>> {
     let row = sqlx::query_as!(
         UserRow,
-        "SELECT id, email, full_name, is_active, must_change_password, last_login_at, created_at
-         FROM users WHERE id = $1",
+        r#"SELECT id, email, full_name, is_active, must_change_password, last_login_at, created_at,
+                  EXISTS (SELECT 1 FROM user_two_factor
+                          WHERE user_id = users.id AND enabled_at IS NOT NULL)
+                      AS "two_factor_enabled!",
+                  EXISTS (SELECT 1 FROM user_access_roles AS held
+                          JOIN roles ON roles.id = held.role_id
+                          WHERE held.user_id = users.id AND roles.requires_two_factor)
+                      AS "two_factor_required!"
+           FROM users WHERE id = $1"#,
         id
     )
     .fetch_optional(&mut *conn)
@@ -88,8 +97,15 @@ pub async fn list(
 ) -> sqlx::Result<Vec<User>> {
     let rows = sqlx::query_as!(
         UserRow,
-        "SELECT id, email, full_name, is_active, must_change_password, last_login_at, created_at
-         FROM users
+        r#"SELECT id, email, full_name, is_active, must_change_password, last_login_at, created_at,
+                  EXISTS (SELECT 1 FROM user_two_factor
+                          WHERE user_id = users.id AND enabled_at IS NOT NULL)
+                      AS "two_factor_enabled!",
+                  EXISTS (SELECT 1 FROM user_access_roles AS held
+                          JOIN roles ON roles.id = held.role_id
+                          WHERE held.user_id = users.id AND roles.requires_two_factor)
+                      AS "two_factor_required!"
+           FROM users
          WHERE ($1::text IS NULL
                 OR strpos(lower(full_name), lower($1)) > 0
                 OR strpos(email, lower($1)) > 0)
@@ -99,7 +115,7 @@ pub async fn list(
            AND ($4::uuid IS NULL OR EXISTS (
                 SELECT 1 FROM team_members WHERE user_id = users.id AND team_id = $4))
          ORDER BY lower(full_name), id
-         LIMIT $5 OFFSET $6",
+         LIMIT $5 OFFSET $6"#,
         filter.search,
         filter.is_active,
         filter.role_id,
@@ -370,6 +386,8 @@ async fn attach_access(conn: &mut PgConnection, rows: Vec<UserRow>) -> sqlx::Res
             full_name: row.full_name,
             is_active: row.is_active,
             must_change_password: row.must_change_password,
+            two_factor_enabled: row.two_factor_enabled,
+            two_factor_required: row.two_factor_required,
             last_login_at: row.last_login_at,
             created_at: row.created_at,
         })

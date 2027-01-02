@@ -21,6 +21,8 @@ pub struct RoleResponse {
     is_protected: bool,
     /// Keys of what the role allows.
     permissions: Vec<String>,
+    /// Whether people with the role must sign in with a code from an app.
+    requires_two_factor: bool,
     /// How many users hold it.
     user_count: i64,
     /// When it was last changed.
@@ -36,6 +38,7 @@ impl From<Role> for RoleResponse {
             description: role.description,
             portal: role.portal,
             is_protected: role.is_protected,
+            requires_two_factor: role.requires_two_factor,
             user_count: role.user_count,
             updated_at: role.updated_at,
         }

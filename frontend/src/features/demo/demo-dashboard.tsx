@@ -22,6 +22,8 @@ const VISITOR: CurrentUserResponse = {
   role_names: [],
   permissions: [],
   must_change_password: false,
+  two_factor_enabled: false,
+  must_set_up_two_factor: false,
 };
 
 /** The dashboard with made-up data. Asks the API for nothing. */

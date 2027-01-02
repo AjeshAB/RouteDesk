@@ -3,6 +3,7 @@
 Everything RouteDesk can do today. Add a line here when you build something new.
 
 - Login, logout, automatic session renewal, forgotten and changed passwords
+- Two-step sign-in with an authenticator app such as Google Authenticator, Microsoft Authenticator, Authy or 1Password, with one-time backup codes; roles can require it, and an administrator can reset it after a lost phone
 - Users, with one or more roles each
 - Teams, in which each person is a Lead or an Employee and gets the access that comes with it. Delivery, Feasibility, Network and Sales exist from the start
 - Tickets for new connections, faults, payments and other requests, about a link, location or project, each with a team, people, files and a timeline of notes, calls, visits and changes

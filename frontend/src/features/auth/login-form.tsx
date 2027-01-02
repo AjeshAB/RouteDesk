@@ -9,23 +9,42 @@ import { ErrorAlert } from "@/components/ui/error-alert";
 import { Field } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { TextInput } from "@/components/ui/text-input";
+import type { ApiError } from "@/lib/api/api-error";
 
+import { LoginCodeForm } from "./login-code-form";
 import { useLogin } from "./use-login";
 
-/** Email and password, the one way in for customers and staff. */
+/**
+ * Email and password, the one way in for customers and staff. People with
+ * two-step sign-in then give the code from their app.
+ */
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [restartError, setRestartError] = useState<ApiError | null>(null);
   const login = useLogin();
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    setRestartError(null);
     login.mutate({ email, password });
+  }
+
+  if (login.data?.code_needed) {
+    return (
+      <LoginCodeForm
+        onRestart={(error) => {
+          login.reset();
+          setPassword("");
+          setRestartError(error ?? null);
+        }}
+      />
+    );
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <ErrorAlert error={login.error} />
+      <ErrorAlert error={login.error ?? restartError} />
       <Field label="Email">
         {(control) => (
           <TextInput

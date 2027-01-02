@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT sessions.id, sessions.user_id, users.full_name AS user_name,\n                  users.email AS user_email, sessions.ip, sessions.user_agent,\n                  sessions.created_at, sessions.last_seen_at,\n                  ARRAY(SELECT roles.name FROM user_access_roles AS held\n                        JOIN roles ON roles.id = held.role_id\n                        WHERE held.user_id = users.id\n                        ORDER BY roles.name) AS \"role_names!\"\n           FROM sessions\n           JOIN users ON users.id = sessions.user_id\n           WHERE sessions.revoked_at IS NULL\n             AND sessions.expires_at > now()\n             AND sessions.last_seen_at > $1\n             AND users.is_active\n             AND ($2::text IS NULL\n                  OR strpos(lower(users.full_name), lower($2)) > 0\n                  OR strpos(users.email, lower($2)) > 0\n                  OR strpos(sessions.ip, $2) > 0)\n           ORDER BY sessions.last_seen_at DESC, sessions.id\n           LIMIT $3 OFFSET $4",
+  "query": "SELECT sessions.id, sessions.user_id, users.full_name AS user_name,\n                  users.email AS user_email, sessions.ip, sessions.user_agent,\n                  sessions.used_two_factor, sessions.created_at, sessions.last_seen_at,\n                  ARRAY(SELECT roles.name FROM user_access_roles AS held\n                        JOIN roles ON roles.id = held.role_id\n                        WHERE held.user_id = users.id\n                        ORDER BY roles.name) AS \"role_names!\"\n           FROM sessions\n           JOIN users ON users.id = sessions.user_id\n           WHERE sessions.revoked_at IS NULL\n             AND sessions.expires_at > now()\n             AND sessions.last_seen_at > $1\n             AND users.is_active\n             AND ($2::text IS NULL\n                  OR strpos(lower(users.full_name), lower($2)) > 0\n                  OR strpos(users.email, lower($2)) > 0\n                  OR strpos(sessions.ip, $2) > 0)\n           ORDER BY sessions.last_seen_at DESC, sessions.id\n           LIMIT $3 OFFSET $4",
   "describe": {
     "columns": [
       {
@@ -71,6 +71,17 @@
       },
       {
         "ordinal": 6,
+        "name": "used_two_factor",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "sessions",
+            "name": "used_two_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "last_seen_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -92,7 +103,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "role_names!",
         "type_info": "TextArray",
         "origin": "Expression"
@@ -115,8 +126,9 @@
       false,
       false,
       false,
+      false,
       null
     ]
   },
-  "hash": "dac99bba1d21924dfa4f891189edadbf917d753a76c570a9ac776d5010023f72"
+  "hash": "85fe5c73b4027966e60d75f9fe8bf5e4a7502bf532b622d5c23f3ecbd39a3e14"
 }

@@ -57,7 +57,7 @@ async fn a_link_sets_a_new_password_once(pool: PgPool) {
     visitor
         .login("admin@example.com", NEW_PASSWORD)
         .await
-        .expect(204);
+        .expect(200);
     app.visitor()
         .post("/api/auth/reset-password", reset)
         .await

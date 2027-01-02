@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, description, portal, is_protected, updated_at,\n                  ARRAY(SELECT permission FROM role_permissions\n                        WHERE role_id = roles.id) AS \"permissions!\",\n                  (SELECT count(*) FROM user_access_roles WHERE role_id = roles.id) AS \"user_count!\"\n           FROM roles\n           WHERE $1::uuid[] IS NULL OR id = ANY($1)\n           ORDER BY is_protected DESC, lower(name)",
+  "query": "SELECT id, name, description, portal, is_protected, requires_two_factor, updated_at,\n                  ARRAY(SELECT permission FROM role_permissions\n                        WHERE role_id = roles.id) AS \"permissions!\",\n                  (SELECT count(*) FROM user_access_roles WHERE role_id = roles.id) AS \"user_count!\"\n           FROM roles\n           WHERE $1::uuid[] IS NULL OR id = ANY($1)\n           ORDER BY is_protected DESC, lower(name)",
   "describe": {
     "columns": [
       {
@@ -60,6 +60,17 @@
       },
       {
         "ordinal": 5,
+        "name": "requires_two_factor",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "requires_two_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -70,13 +81,13 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "permissions!",
         "type_info": "TextArray",
         "origin": "Expression"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "user_count!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -94,9 +105,10 @@
       false,
       false,
       false,
+      false,
       null,
       null
     ]
   },
-  "hash": "bb97bb5554132ae41c7e5a989a4b600c426d24c0dc0e0f074f1b9e44288139cc"
+  "hash": "a527759c285a762bf3ac092f2995f6e6caa26b2c285d51abe38a4912adbbb6c6"
 }

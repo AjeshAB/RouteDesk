@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO two_factor_backup_codes (id, user_id, code_hash)\n         SELECT new.id, $1, new.code_hash FROM unnest($2::uuid[], $3::bytea[]) AS new (id, code_hash)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "ByteaArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3aea35f23806893262b56330109150078b4766c856bb61dda723fd80d97358cd"
+}
