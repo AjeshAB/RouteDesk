@@ -133,8 +133,8 @@ flowchart LR
 - `api/src/mail_timer.rs` sends and reads every 30 seconds, separately, so that a slow mailbox does not hold up answers.
 - **Sending.** An email is stored in the transaction of the change that it is about. Each address gets its own, so nobody sees the others. The four kinds (`domain/src/ticket_emails/event.rs`) are off until an administrator switches them on.
 - **Receiving.** `Inbox` in `integrations/src/mail` only reads. `mailboxes` remembers the last email that was seen, and `received_emails` what became of each, so none is handled twice.
-- **Which ticket?** The email that it answers decides, or else the number in the subject. Anybody can write a number, so the sender must also belong to the ticket. Everyone else gets a ticket of their own. An email whose sender fails the check of the mail host (DMARC) counts as one from a stranger.
-- An email from a colleague becomes an internal note. Holiday notices and newsletters are left alone, and so is our own address, so that two programs never answer each other without end.
+- **Which ticket?** The email that it answers decides, or else the number in the subject. Anybody can write a number, so the sender must also belong to the ticket, and must either answer one of our emails or pass the mail host's check (DMARC). Everyone else gets a ticket of their own, with a note that names the ticket it is about, so staff can merge it. An email whose sender fails that check counts as one from a stranger.
+- An email from a colleague becomes an internal note only if it answers one of our emails and passes the mail host's check. Only the topmost `Authentication-Results` counts, so the mailbox's provider has to add one. Holiday notices and newsletters are left alone, and so is our own address, so that two programs never answer each other without end.
 
 ## Monitoring
 
@@ -193,7 +193,8 @@ flowchart LR
 
 Other protections:
 
-- Five failed logins for one email from one address pause that combination for 15 minutes. Higher limits apply per email and per address.
+- Five failed logins for one email from one address pause that combination for 15 minutes. Higher limits apply per email and per address, but not to a browser that gave that account's right password before: it keeps a sealed mark in a cookie for 180 days, so strangers guessing from everywhere cannot lock the person out of their own devices.
+- The public demo password is refused unless `APP_ORIGIN` is this computer.
 - Login and "forgot password" answer the same way whether or not an account exists.
 - Reset links work once, for 30 minutes, at most three per hour and account.
 - Changing a password logs out the other devices. Resetting it logs out all of them.

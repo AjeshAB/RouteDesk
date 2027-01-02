@@ -68,6 +68,17 @@ impl SecretBox {
         Ok([nonce.as_slice(), &encrypted].concat())
     }
 
+    /// Encrypts `plain` into letters and digits, which can go in a cookie.
+    pub fn seal(&self, plain: &str, owner: &[u8]) -> Result<String, SecretBoxError> {
+        Ok(hex::encode(self.encrypt(plain, owner)?))
+    }
+
+    /// Decrypts what [`seal`](Self::seal) returned.
+    pub fn open(&self, sealed: &str, owner: &[u8]) -> Result<String, SecretBoxError> {
+        let stored = hex::decode(sealed).map_err(|_| SecretBoxError::Decrypt)?;
+        self.decrypt(&stored, owner)
+    }
+
     /// Decrypts what [`encrypt`](Self::encrypt) returned.
     pub fn decrypt(&self, stored: &[u8], owner: &[u8]) -> Result<String, SecretBoxError> {
         let (nonce, encrypted) = stored
@@ -111,6 +122,20 @@ mod tests {
         stored[20] ^= 1;
         assert!(secrets.decrypt(&stored, b"link 1").is_err());
         assert!(secrets.decrypt(b"short", b"link 1").is_err());
+    }
+
+    #[test]
+    fn seals_text_for_a_cookie() {
+        let secrets = secret_box("a");
+        let sealed = secrets.seal("me@example.com", b"device").unwrap();
+        assert!(
+            sealed
+                .chars()
+                .all(|character| character.is_ascii_hexdigit())
+        );
+        assert_eq!(secrets.open(&sealed, b"device").unwrap(), "me@example.com");
+        assert!(secrets.open(&sealed, b"other").is_err());
+        assert!(secrets.open("not hex", b"device").is_err());
     }
 
     #[test]

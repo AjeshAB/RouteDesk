@@ -37,6 +37,9 @@ pub struct IncomingEmail {
     pub is_automatic: bool,
     /// Whether our mail server found that the address of the sender is false.
     pub is_forged: bool,
+    /// Whether our mail server confirmed the address of the sender (DMARC passed).
+    /// Without a result from our server, it is not confirmed.
+    pub is_verified: bool,
     /// Files that came with it.
     pub attachments: Vec<Attachment>,
 }
@@ -58,6 +61,7 @@ impl IncomingEmail {
             answers: ids_it_answers(&message),
             is_automatic: is_automatic(&message, &address),
             is_forged: is_forged(&message),
+            is_verified: is_verified(&message),
             attachments: attachments_of(&message),
             address,
         })
@@ -127,6 +131,11 @@ fn is_forged(message: &Message) -> bool {
     header(message, "Authentication-Results").is_some_and(|value| value.contains("dmarc=fail"))
 }
 
+/// Like [`is_forged`], only the topmost result counts.
+fn is_verified(message: &Message) -> bool {
+    header(message, "Authentication-Results").is_some_and(|value| value.contains("dmarc=pass"))
+}
+
 fn attachments_of(message: &Message) -> Vec<Attachment> {
     let kept = message.attachments().filter_map(|part| {
         let content = part.contents();
@@ -172,7 +181,7 @@ mod tests {
         assert_eq!(email.message_id.as_deref(), Some("<new@example.com>"));
         assert_eq!(email.answers.last().unwrap(), "<two@acme.example>");
         assert!(email.text.contains("It is down"), "{}", email.text);
-        assert!(!email.is_automatic && !email.is_forged);
+        assert!(!email.is_automatic && !email.is_forged && !email.is_verified);
     }
 
     #[test]
@@ -197,6 +206,8 @@ mod tests {
         let rest = "From: a@example.com\n\nHi";
         assert!(read(&format!("{own}{other}{rest}")).is_forged);
         assert!(!read(&format!("{other}{own}{rest}")).is_forged);
+        assert!(!read(&format!("{own}{other}{rest}")).is_verified);
+        assert!(read(&format!("{other}{own}{rest}")).is_verified);
     }
 
     #[test]

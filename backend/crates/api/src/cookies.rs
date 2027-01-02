@@ -1,4 +1,5 @@
-//! The session cookie, and the cookie of a login that waits for its code.
+//! The session cookie, the cookie of a login that waits for its code, and the
+//! mark of a browser that logged in before.
 
 use axum::http::{HeaderMap, HeaderValue, header};
 use chrono::{DateTime, Utc};
@@ -17,13 +18,21 @@ const CHALLENGE_COOKIE: &str = "routedesk_login_code";
 /// The same over HTTPS, for the same reason as [`SECURE_SESSION_COOKIE`].
 const SECURE_CHALLENGE_COOKIE: &str = "__Host-routedesk_login_code";
 
-/// Which of the two cookies.
+/// Name of the cookie that marks a browser which gave an account's right
+/// password before, so that strangers' guesses cannot lock it out.
+const DEVICE_COOKIE: &str = "routedesk_device";
+/// The same over HTTPS, for the same reason as [`SECURE_SESSION_COOKIE`].
+const SECURE_DEVICE_COOKIE: &str = "__Host-routedesk_device";
+
+/// Which of the cookies.
 #[derive(Clone, Copy)]
 enum Cookie {
     /// The session.
     Session,
     /// A correct password waiting for its code.
     Challenge,
+    /// A browser that logged in before.
+    Device,
 }
 
 /// The cookie's name, which depends on whether it is sent only over HTTPS.
@@ -33,6 +42,8 @@ fn cookie_name(cookie: Cookie, secure: bool) -> &'static str {
         (Cookie::Session, false) => SESSION_COOKIE,
         (Cookie::Challenge, true) => SECURE_CHALLENGE_COOKIE,
         (Cookie::Challenge, false) => CHALLENGE_COOKIE,
+        (Cookie::Device, true) => SECURE_DEVICE_COOKIE,
+        (Cookie::Device, false) => DEVICE_COOKIE,
     }
 }
 
@@ -44,6 +55,11 @@ pub fn read_session_token(headers: &HeaderMap, secure: bool) -> Option<&str> {
 /// Reads the secret of a login that waits for its code.
 pub fn read_challenge_token(headers: &HeaderMap, secure: bool) -> Option<&str> {
     read_cookie(headers, cookie_name(Cookie::Challenge, secure))
+}
+
+/// Reads the mark of a browser that logged in before.
+pub fn read_device_mark(headers: &HeaderMap, secure: bool) -> Option<&str> {
+    read_cookie(headers, cookie_name(Cookie::Device, secure))
 }
 
 /// Finds one cookie among all that a request carries.
@@ -89,6 +105,15 @@ pub fn challenge_cookie(
 /// Builds the header that removes the wait for a code, once it is over.
 pub fn clear_challenge_cookie(secure: bool) -> Result<HeaderValue, ApiError> {
     build(Cookie::Challenge, "", 0, secure)
+}
+
+/// Builds the header that marks this browser as one that logged in before.
+///
+/// It stays after logging out, because it only spares the browser the limits
+/// meant for strangers' guesses.
+pub fn device_cookie(mark: &str, secure: bool) -> Result<HeaderValue, ApiError> {
+    let max_age = services::auth::KNOWN_DEVICE_DAYS * 24 * 60 * 60;
+    build(Cookie::Device, mark, max_age, secure)
 }
 
 /// `HttpOnly` keeps the secret away from scripts. `SameSite=Lax` keeps other
@@ -151,6 +176,24 @@ mod tests {
                 .to_str()
                 .unwrap()
                 .starts_with("__Host-routedesk_session=abc; Path=/;")
+        );
+    }
+
+    #[test]
+    fn keeps_the_device_mark_apart() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::COOKIE,
+            HeaderValue::from_static("routedesk_device=ghi; routedesk_session=abc"),
+        );
+        assert_eq!(read_device_mark(&headers, false), Some("ghi"));
+        assert_eq!(read_device_mark(&headers, true), None);
+        let cookie = device_cookie("ghi", true).unwrap();
+        assert!(
+            cookie
+                .to_str()
+                .unwrap()
+                .starts_with("__Host-routedesk_device=ghi; Path=/;")
         );
     }
 

@@ -191,13 +191,15 @@ async fn strangers_get_a_ticket_of_their_own(pool: PgPool) {
     assert_eq!(tickets.len(), 3);
     assert!(tickets[0]["project_id"].is_null());
     assert!(tickets[0]["created_by_name"].is_null());
-    let note = entries(&mut admin, id_of(&tickets[0])).await[0].clone();
-    assert!(
-        note["entry"]["body"]
-            .as_str()
-            .unwrap()
-            .starts_with("Be careful")
-    );
+    let notes = entries(&mut admin, id_of(&tickets[0])).await;
+    let says = |start: &str| {
+        notes
+            .iter()
+            .any(|note| note["entry"]["body"].as_str().unwrap().starts_with(start))
+    };
+    assert!(says("Be careful"));
+    // Staff learn which ticket it is about, so they can merge it if it belongs.
+    assert!(says(&format!("This email is about {code}.")));
 
     // Staff can answer a stranger, who has no login.
     let id = id_of(&tickets[1]);
@@ -248,14 +250,30 @@ async fn programs_and_repeated_emails_raise_nothing(pool: PgPool) {
 async fn colleagues_write_notes_and_files_are_kept(pool: PgPool) {
     let app = TestApp::new(pool);
     let mut admin = app.admin().await;
+    let project = add_project(&mut admin, "Acme").await;
+    app.customer_of("anu@acme.example", &[project]).await;
     switch_on(&app, &mut admin).await;
-    let id = add_ticket(&mut admin, "General request", "Router").await;
-    let code = all_tickets(&mut admin).await[0]["code"].clone();
-    let subject = format!("About {}", code.as_str().unwrap());
-    receive(&app, "admin@example.com", &subject, "", "Ask Jio").await;
+    receive(&app, "anu@acme.example", "Router", "", "It is down").await;
+    let ticket = all_tickets(&mut admin).await[0].clone();
+    let (id, code) = (id_of(&ticket), ticket["code"].as_str().unwrap().to_owned());
+    let ours = answering(&app.mailer.sent()[0]);
+    let confirmed = "Authentication-Results: mx.test; dkim=pass; dmarc=pass\r\n";
+    let subject = format!("Re: [{code}] Router");
+
+    // Anyone can write a colleague's address and a ticket number.
+    receive(&app, "admin@example.com", &subject, confirmed, "Close it").await;
+    assert_eq!(outcome(&mut admin).await["outcome"], "ticket");
+    // An answer to one of our emails is not enough while the sender is unconfirmed.
+    receive(&app, "admin@example.com", &subject, &ours, "Refund them").await;
+    assert_eq!(outcome(&mut admin).await["outcome"], "ticket");
+    assert!(entries(&mut admin, id).await.is_empty());
+
+    let both = format!("{confirmed}{ours}");
+    receive(&app, "admin@example.com", &subject, &both, "Ask Jio").await;
     assert_eq!(outcome(&mut admin).await["outcome"], "note");
     let entry = entries(&mut admin, id).await[0]["entry"].clone();
     assert_eq!(entry["is_public"], false);
+    assert_eq!(entry["body"], "Ask Jio");
 
     let mixed = "MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=x\r\n";
     let parts = "--x\r\n\r\nSee the file.\r\n\
